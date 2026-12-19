@@ -294,8 +294,11 @@ def enrich_rides(days, all_metrics, cfg):
             for r in m["rides"]:
                 if r["max"] > 0:
                     ride_avgs[park][norm(r["ride"])].append(r["max"])
+    pops = {}
     for d in days:
         for park, m in all_metrics[d].items():
+            if park not in pops:
+                pops[park] = popularity(park, days, all_metrics)
             info = ride_info(park, cfg)
             ov = {norm(n): k for k, names in overrides.get(park, {}).items() for n in names}
             today_avg = {norm(r["ride"]): r["avg"] for r in m["rides"]}
@@ -304,6 +307,7 @@ def enrich_rides(days, all_metrics, cfg):
                 i = info.get(k, {})
                 r["kind"] = ov.get(k) or i.get("kind") or guess_kind(r["ride"], r["land"])
                 r["lat"], r["lon"] = i.get("lat"), i.get("lon")
+                r["pop"] = (pops[park].get(r["ride"]) or (0,))[0]
                 if i.get("transport") or NO_PICK.search(r["ride"]):
                     r["nopick"] = True
                 prof = {h: round(statistics.mean(v), 1) for h, v in profiles[park][k].items()}
@@ -879,7 +883,8 @@ def best_pick(m, kind):
     c = [r for r in m["now"] if r["state"] == "open" and r.get("kind") == kind and not r.get("nopick")]
     if not c:
         return None
-    return min(c, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]), r["wait"]))
+    # short queue first; bonus when it's below its usual wait, and for popular rides (up to 15 min for the most popular)
+    return min(c, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]) - 0.15 * r.get("pop", 0), r["wait"]))
 
 
 def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom="", top_right="", group=False, top_extra=""):
@@ -1047,7 +1052,7 @@ PLAN_JS = """
     while(out.length<5&&left.length){
       let best=null;
       for(const r of left){const m=metres(here,r.pos);const walk=m==null?6:m/70;const wait=predict(r,t+walk,t0);
-        const cost=walk+wait-0.3*Math.max(0,r.typ-wait); /* shortest walk + queue wins; small bonus if below its usual wait */if(!best||cost<best.cost)best={r,m,walk,wait,cost};}
+        const cost=walk+wait-0.3*Math.max(0,r.typ-wait)-0.15*(r.pop||0); /* shortest walk + queue wins; bonus if below usual and for popular rides */if(!best||cost<best.cost)best={r,m,walk,wait,cost};}
       left.splice(left.indexOf(best.r),1);t+=best.walk;
       out.push({...best,at:t,from});t+=best.wait+5;if(best.r.pos[0]!=null){here=best.r.pos;from=best.r.n;}
     }
@@ -1136,8 +1141,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         live_now = last == days[-1] and lm.get("open_now")
         plan_data = {"open": bool(live_now), "now": lm["last"], "start": p.get("entrance") or [p.get("lat"), p.get("lon")],
                      "rides": [{"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"],
-                                "typ": r.get("typ", 0), "ra": r.get("ravg", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
-                               for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show"]}
+                                "typ": r.get("typ", 0), "ra": r.get("ravg", 0), "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
+                               for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show" and not r.get("nopick")]}
         planner = ('<div class="lbcard planner" id="planner"><h3>🗺️ Your next 5 rides</h3>'
                    '<div class="chips" style="margin-bottom:8px"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button>'
                    '<button class="chipbtn" data-pk="thrill">⚡ Thrill</button></div>'
@@ -1755,7 +1760,7 @@ function bestRide(rides,kind){
   let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!r[4]&&!NOPICK.test(r[0]));
   if(!c.length)return null;
   const pool=c.slice();  /* every open ride of this type: the shortest queue wins */
-  const sc=r=>r[1]-0.3*Math.max(0,r[3]-r[1]);pool.sort((a,b)=>sc(a)-sc(b)||a[1]-b[1]);
+  const sc=r=>r[1]-0.3*Math.max(0,r[3]-r[1])-0.15*(r[5]||0);  /* short queue, below usual, popular */pool.sort((a,b)=>sc(a)-sc(b)||a[1]-b[1]);
   return pool[0];
 }
 function bestHtml(p,kind){
@@ -1902,7 +1907,7 @@ def index_page(days, all_metrics, labels, cfg):
                "now": m["timeline"][-1]["avg"] if is_open else None,
                "lv": level(m["timeline"][-1]["avg"] if is_open else (m["avg_wait"] if m else None))[0],
                "spark": [t["avg"] for t in m["timeline"]] if is_open else [],
-               "rides": [[r["ride"], r["wait"], r.get("kind", "family"), r.get("typ", 0), int(bool(r.get("nopick")))] for r in m["now"] if r["state"] == "open"] if is_open else [],
+               "rides": [[r["ride"], r["wait"], r.get("kind", "family"), r.get("typ", 0), int(bool(r.get("nopick"))), r.get("pop", 0)] for r in m["now"] if r["state"] == "open"] if is_open else [],
                "top": [[r["ride"], r["wait"], ride_level(r["wait"], r.get("ravg"))] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
