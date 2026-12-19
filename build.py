@@ -545,16 +545,20 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 .daylinks a{padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13.5px;font-weight:600}
 .daylinks a:hover{text-decoration:none;border-color:var(--accent)}
 
-/* park layout: stats and chart on the left, live ride list on the right */
+/* park layout: summary tiles across the top; live queues (multi-column) and chart on the left; leaderboards on the right */
+.park-tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(min-width:1100px){.park-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--soft)),var(--soft))}
+.tile.pick .v{font-size:17px;line-height:1.25}
 .park-body{display:grid;grid-template-columns:1fr;gap:20px}
 .park-main{min-width:0}
-@media(min-width:960px){
-  .park-body{grid-template-columns:minmax(0,1fr) 340px}
-  .park-side .now{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
-  .park-side .rides{overflow-y:auto;flex:1;padding-right:4px}
-  .park-body .tiles{grid-template-columns:repeat(3,1fr)}
-  .park-body .cols{grid-template-columns:1fr 1fr}
+.park-side .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.park-side h3{margin:0 0 8px;font-size:15px;font-weight:700}
+@media(min-width:1000px){
+  .park-body{grid-template-columns:minmax(0,1fr) 320px}
+  .park-side{position:sticky;top:16px;align-self:start}
 }
+.park-main .chart{margin-top:18px}
 /* right now */
 .now{margin:0;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
 .now-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -563,8 +567,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 .live.stale{background:var(--none);animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,176,123,.6)}70%{box-shadow:0 0 0 9px rgba(24,176,123,0)}100%{box-shadow:0 0 0 0 rgba(24,176,123,0)}}
 .now input{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:190px}
-.rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-@media(min-width:960px){.park-side .rides{grid-template-columns:1fr}.park-side .now input{width:100%}}
+.rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}
 .ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .ride .rn{font-weight:600;font-size:14px;line-height:1.25}
 .ride .rn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
@@ -754,6 +757,15 @@ document.querySelectorAll('.live[data-ts]').forEach(dot=>{
 """
 
 
+def best_pick(m, kind):
+    """Same rule as the home page: shortest wait compared with how long the ride usually is."""
+    c = [r for r in m["now"] if r["state"] == "open" and r.get("kind") == kind]
+    if not c:
+        return None
+    worth = [r for r in c if r.get("typ", 0) >= 10] or c
+    return min(worth, key=lambda r: (r["wait"] - 0.7 * r.get("typ", 0), r["wait"]))
+
+
 def park_section(park, m, title_html, cid, is_latest, sub_extra=""):
     lv, lvname = level(m["avg_wait"])
     temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
@@ -767,9 +779,21 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra=""):
         ("🔧", "Breakdowns", str(m["rides_with_downtime"]), f"{m['total_downtime_min']} ride-minutes down"),
         ("🌦️", "Weather", temp, f"rain {fmt(m['rain_mm'],' mm',1)} · wind {fmt(m['wind_max'],' m/s',0)}"),
     ]
+    live = is_latest and m.get("open_now", True)
+    picks = []
+    for kind, icon, title in (("thrill", "⚡", "Thrill seekers: head to"), ("family", "👨‍👩‍👧", "Families: head to")):
+        b = best_pick(m, kind) if live else None
+        if b:
+            usual = f" · usually {fmt(b['typ'], ' min', 0)}" if b.get("typ", 0) > b["wait"] + 4 else ""
+            picks.append((icon, title, esc(b["ride"]),
+                          f'<span class="chip lv-{level(b["wait"])[0] if b["wait"] else "quiet"}">{b["wait"]} min</span>{usual}'
+                          if b["wait"] else f'<span class="chip lv-quiet">walk on</span>{usual}', True))
+        else:
+            picks.append((icon, title, "–", "no rides open right now" if live else "shown while the park is open", True))
+    tiles = [(ic, k, v, s_, False) for ic, k, v, s_ in tiles] + picks
     tiles_html = "".join(
-        f'<div class="tile"><div class="k"><span class="ic">{ic}</span>{k}</div><div class="v">{v}</div><div class="s">{s}</div></div>'
-        for ic, k, v, s in tiles)
+        f'<div class="tile{" pick" if pk else ""}"><div class="k"><span class="ic">{ic}</span>{k}</div><div class="v">{v}</div><div class="s">{s_}</div></div>'
+        for ic, k, v, s_, pk in tiles)
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
         f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
@@ -778,12 +802,14 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra=""):
     return f"""<section class="card" id="{esc(park)}">
 <div class="park-head"><div><h2>{title_html}</h2><div class="sub">Data from {m['first']} to {m['last']} local time{sub_extra}</div></div>
 <span class="badge lv-{lv}">{lvname}</span></div>
+<div class="tiles park-tiles">{tiles_html}</div>
 <div class="park-body"><div class="park-main">
-<div class="tiles">{tiles_html}</div>
+{now_html(park, m, is_latest)}
 <div class="chart"><canvas id="{cid}"></canvas></div>
-<div class="cols"><div><h3>🎢 Longest average queues</h3>{ride_list(m['rides'], 'avg', ' min')}</div>
-<div><h3>🔧 Most time broken down</h3>{ride_list(m['rides'], 'down_min', ' min')}</div></div>
-</div><aside class="park-side">{now_html(park, m, is_latest)}</aside></div>
+</div><aside class="park-side">
+<div class="lbcard"><h3>🎢 Longest average queues today</h3>{ride_list(m['rides'], 'avg', ' min')}</div>
+<div class="lbcard"><h3>🔧 Most time broken down</h3>{ride_list(m['rides'], 'down_min', ' min')}</div>
+</aside></div>
 <details><summary>Every ride ({len(m['rides'])})</summary><div class="tablewrap">
 <table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead>
 <tbody>{rows}</tbody></table></div></details></section>"""
