@@ -27,8 +27,6 @@
     {"slug": "chessington", "label": "Chessington World of Adventures", "match": ["chessington"], "tpw_id": "ae959d1f-9fcc-4aab-8063-71e641fa57f4"},
     {"slug": "legoland-windsor", "label": "LEGOLAND Windsor", "match": ["legoland windsor"], "tpw_id": "a4f71074-e616-4de4-9278-72fdecbdc995"},
     {"slug": "paultons-park", "label": "Paultons Park", "match": ["paultons"], "tpw_id": "6535c36f-ea51-4156-824e-f304b27fb1f6"},
-    {"slug": "pleasurewood-hills", "label": "Pleasurewood Hills", "match": ["pleasurewood"]},
-    {"slug": "drayton-manor", "label": "Drayton Manor", "match": ["drayton manor"]},
     {"slug": "blackpool-pleasure-beach", "label": "Blackpool Pleasure Beach", "match": ["blackpool"], "tpw_id": "3782a489-b9ca-428f-8bb5-4de4fc38d815"},
     {"slug": "flamingo-land", "label": "Flamingo Land", "match_any": ["flamingo"], "tpw_id": "2fa98365-3f69-4741-a1c5-1f7e3a322b23"},
     {"slug": "efteling", "label": "Efteling", "country": "Netherlands", "match_any": ["efteling"], "exclude": ["water", "aqua"], "tpw_id": "30713cf6-69a9-47c9-a505-52bb965f01be"},
