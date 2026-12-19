@@ -2295,7 +2295,7 @@ body.dash{min-height:100vh}
 .prow:hover{background:var(--soft);text-decoration:none}
 .prow .pn{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow .pm{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:2px}.prow .pm span{white-space:nowrap}
-.best .rec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.best .rec-w{display:inline-block;min-width:54px;font-weight:700;font-size:12.5px;color:var(--mute)}
+.prow>.best{grid-column:1/-1;margin-top:-4px}.best .rec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.best .rec-w{display:inline-block;min-width:54px;font-weight:700;font-size:12.5px;color:var(--mute)}
 .prow .pv{text-align:right;font-weight:800;font-size:22px;line-height:1}
 .prow .pv small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
 .prow .pv small.pv-k{margin:0 0 3px;white-space:nowrap;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
@@ -2348,8 +2348,8 @@ function renderList(){
     else if(!p.open)bits.push(`<span>${p.nxt?'Opens '+p.nxt:p.day?'Last open '+p.when:'No data yet'}</span>`);
     const meta=bits.join('');
     const val=p.open?`<small class="pv-k">Average queue</small><span class="tx-${p.lv}">${Math.round(p.now)}</span><small>mins now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
-    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div>${p.open?bestBoth(p):''}</div>`+
-      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
+    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
+      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
   document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Attraction</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
     ps2.map(p=>`<tr><td><a href="parks/${p.slug}.html"><strong>${p.label}</strong></a></td>`+HIST.rows[p.slug].map((v,i)=>v==null?'<td class="n sub">–</td>':
