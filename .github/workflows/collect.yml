@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: collect
@@ -15,7 +16,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Get the code
         run: |
@@ -51,4 +52,19 @@ jobs:
               sleep $((i * 5))
             done
             exit 1
+          fi
+      # GitHub's cron often doesn't fire for this repo, so each manual run queues the next one
+      # at the following quarter hour. Only one run can wait in the queue, so chains can't pile up.
+      # To stop it, disable this workflow in the Actions tab.
+      - name: Queue the next run
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep $(( 900 - $(date +%s) % 900 ))
+          waiting=$(gh api "repos/${{ github.repository }}/actions/workflows/collect.yml/runs?status=queued" --jq '.total_count')
+          if [ "$waiting" = "0" ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches" -f ref=main
+          else
+            echo "A run is already queued."
           fi
