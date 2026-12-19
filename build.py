@@ -2517,10 +2517,10 @@ function showTip(el){
   const p=PARKS.find(x=>x.slug===el.dataset.slug);if(!p)return;
   const lvl={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'No data'}[p.lv];
   const head=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:6px"><div><h4>${p.label}</h4>`+
-    `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}</div>`+
-    `${p.tz?`<div class="sub">🕘 Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></div>`:''}`+
-    `<div class="sub">📅 ${p.open?(p.hrs?`Open ${p.hrs}`:'Hours not published'):p.nxt?`Opens ${p.nxt}`:p.hrs?`Today ${p.hrs}`:'No opening date announced'}</div></div>`+
-    (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>';
+    `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}</div></div>`+
+    (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>'+
+    `<div style="margin:-2px 0 6px">${p.tz?`<div class="sub">🕘 Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></div>`:''}`+
+    `<div class="sub">📅 ${(p.open?(p.hrs?`Open ${p.hrs}`:'Hours not published'):p.nxt?`Opens ${p.nxt}`:p.hrs?`Today ${p.hrs}`:'No opening date announced').replace(/([0-9]{1,2}:[0-9]{2}(?:–[0-9]{1,2}:[0-9]{2})?)/g,'<b>$1</b>')}</div></div>`;
   let body;
   if(p.open){
     body=`<div class="sub" style="margin-bottom:4px">Average wait now <strong class="tx-${p.lv}">${Math.round(p.now)} min</strong>`+
@@ -2528,7 +2528,7 @@ function showTip(el){
       (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${r[2]||LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
   }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
   if(p.open)body=bestBoth(p)+body;
-  const dr=DRIVE[p.slug];
+  const dr0=DRIVE[p.slug],dr=dr0&&dr0.s>=60&&dr0.m>=500?dr0:null;  /* OSRM gives 0 when it can't route: show no time rather than "0 min" */
   body+=`<div class="sub" style="margin-top:8px">${dr?`🚗 About ${fmtDrive(dr.s)} drive (${Math.round(dr.m/1609)} mi) · `:''}`+
     `<a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving" target="_blank" rel="noopener" onclick="event.stopPropagation()">Live traffic directions →</a></div>`;
   tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px;color:var(--accent);font-weight:600">'+(matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches?'Tap here':'Click')+' to open the attraction dashboard →</div>';
