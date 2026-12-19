@@ -445,12 +445,12 @@ def nice_date(d, long=True):
     return date.fromisoformat(d).strftime("%A %-d %B %Y" if long else "%a %-d %b")
 
 
-def page(title, hero, body, cfg, script=""):
+def page(title, hero, body, cfg, script="", body_class=""):
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="theme-color" content="#6d3cf5">{FONTS}<style>{CSS}</style></head>
-<body><header class="hero"><div class="wrap">{hero}</div></header>
+<body class="{body_class}"><header class="hero"><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
 {script}</body></html>"""
@@ -541,7 +541,7 @@ def now_html(park, m, is_latest):
         if r["state"] == "open":
             lv = level(r["wait"])[0] if r["wait"] > 0 else "quiet"
             w = f'{r["wait"]}<small>min</small>' if r["wait"] > 0 else "Walk on"
-            cells.append(f'<div class="ride" data-n="{key}">{name}<span class="w lv-{lv}">{w}</span></div>')
+            cells.append(f'<div class="ride" data-n="{key}">{name}<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span></div>')
         else:
             label, cls, tip = CLOSED_LABEL.get(r["state"], CLOSED_LABEL["notyet"])
             if r["state"] == "allday" and is_latest:
@@ -631,6 +631,52 @@ if(HIST.length){
 """
 
 
+def mini_map(slug, info, labels):
+    """Close-up map around one park, with other tracked parks nearby."""
+    mp = load_map()
+    p = info.get(slug)
+    if not mp or not p:
+        return ""
+    x, y = project(mp, p["lat"], p["lon"])
+    w, h = 130, 150
+    vb = f"{x - w / 2:.1f} {y - h / 2:.1f} {w} {h}"
+    ctry = country_of(p)
+    paths = "".join(f'<path class="land{" home" if name == ctry else ""}" d="{d}"/>' for name, d in mp["countries"].items())
+    near = []
+    for s2, q in info.items():
+        if s2 == slug:
+            continue
+        qx, qy = project(mp, q["lat"], q["lon"])
+        if abs(qx - x) < w / 2 and abs(qy - y) < h / 2:
+            near.append(f'<a href="{esc(s2)}.html"><circle class="odot" cx="{qx}" cy="{qy}" r="2.2"/>'
+                        f'<text class="olbl" x="{qx + 3.5}" y="{qy + 1.5}">{esc(labels.get(s2, s2))}</text></a>')
+    return f"""<svg class="mini" viewBox="{vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map showing where {esc(p['label'])} is">
+{paths}{''.join(near)}<circle class="mring" cx="{x}" cy="{y}" r="7"/><circle class="mdot" cx="{x}" cy="{y}" r="3.6"/>
+<text class="mlbl" x="{x}" y="{y - 7}" text-anchor="middle">{esc(p['label'])}</text></svg>"""
+
+
+MINI_CSS = """
+.wide .wrap{max-width:1440px}
+.park-wrap{display:grid;grid-template-columns:1fr;gap:18px}
+.park-wrap>.card,.park-wrap>div>.card{margin:18px 0 0}
+@media(min-width:1240px){.park-wrap{grid-template-columns:280px minmax(0,1fr)}.minimap{position:sticky;top:16px;align-self:start}}
+.minimap{padding:0;overflow:hidden}
+.minimap svg.mini{display:block;width:100%;height:300px;background:color-mix(in srgb,var(--rain) 14%,var(--card))}
+.mini .land{fill:var(--line);stroke:var(--card);stroke-width:.4}
+.mini .land.home{fill:color-mix(in srgb,var(--accent) 22%,var(--soft))}
+.mini .mdot{fill:var(--accent2);stroke:#fff;stroke-width:1.2}
+.mini .mring{fill:none;stroke:var(--accent2);stroke-width:1.2;animation:mring 1.6s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes mring{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
+.mini .mlbl{font-size:5.5px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:1.6px}
+.mini .odot{fill:var(--mute);stroke:#fff;stroke-width:.7}
+.mini .olbl{font-size:3.8px;font-weight:600;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:1px}
+.minimap .facts{padding:14px 16px}
+.minimap .facts h3{margin:0 0 6px;font-size:16px}
+.minimap .facts dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13.5px}
+.minimap .facts dt{color:var(--mute)}.minimap .facts dd{margin:0;font-weight:600;text-align:right}
+"""
+
+
 def park_page(slug, label, days, all_metrics, info, labels, cfg):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
@@ -648,13 +694,24 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
         lead = "Park closed. Queue times will appear here when the park opens."
     hero = (f'<span class="eyebrow">🎢 Park dashboard</span><h1>{esc(label)}</h1>'
             f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
+    p = info.get(slug, {})
+    status = ('<span class="badge lv-quiet" style="font-size:11px">Open now</span>' if have and have[-1] == days[-1]
+              and all_metrics[have[-1]][slug].get("open_now") else '<span class="badge lv-none" style="font-size:11px">Park closed</span>')
+    facts = [("Status", status), ("Country", esc(country_of(p)) if p else "–"),
+             ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
+    if have:
+        facts.append(("Last recorded", nice_date(have[-1], False)))
+    map_card = (f'<aside class="card minimap">{mini_map(slug, info, labels)}<div class="facts"><h3>📍 Where it is</h3><dl>'
+                + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) +
+                f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></div></aside>')
     body, charts, hist = [], {}, []
     if have:
         last = have[-1]
         charts["c0"] = all_metrics[last][slug]["timeline"]
         title = "Today" if last == date.today().isoformat() else esc(nice_date(last))
-        body.append(park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
-                                 f' · <a href="../days/{last}.html">all parks that day →</a>'))
+        body.append(f'<div class="park-wrap">{map_card}<div>' +
+                    park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
+                                 f' · <a href="../days/{last}.html">all parks that day →</a>') + '</div></div>')
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
@@ -677,11 +734,11 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
 <th>Busiest ride</th><th class="n">Breakdowns</th><th class="n">Rides available</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></section>""")
     else:
-        body.append('<div class="card"><h2>Park closed</h2><p class="sub">No queue times recorded yet. '
-                    'Most UK parks close for winter, so this page will fill in once the park reopens.</p></div>')
+        body.append(f'<div class="park-wrap">{map_card}<div><div class="card"><h2>Park closed</h2><p class="sub">No queue times recorded yet. '
+                    'Most UK parks close for winter, so this page will fill in once the park reopens.</p></div></div></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};' + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + '</script>')
-    return page(f"{label} queue times", hero, "".join(body), cfg, script)
+    return page(f"{label} queue times", hero, f"<style>{MINI_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
 
 
 PARK_COLOURS = ["#6d3cf5", "#ff4d8d", "#18b07b", "#f2762e", "#3ba7f0", "#e7b416", "#9b59b6", "#14b8a6", "#e5384f", "#64748b"]
