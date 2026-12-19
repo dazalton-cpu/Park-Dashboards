@@ -321,6 +321,39 @@ def auto_areas(rides):
             r["area"] = f"Around {name}"
 
 
+def queue_forecasts(days, all_metrics, cfg, lookback=30):
+    """Forecast each ride's queue, hour by hour, for every recorded day, using only the days before it.
+
+    Each earlier day's hourly queues are scaled by how busy that day was expected to be compared with this one
+    (weekday, school and public holidays), recent days counting most. Stored as r["fc_hourly"] and r["fc_avg"]
+    (the forecast average over the hours the ride actually ran), so forecasts can be checked against actual queues.
+    """
+    country = {p["slug"]: country_of(p) for p in cfg.get("parks", []) if p.get("slug")}
+    for i, d in enumerate(days):
+        dd = date.fromisoformat(d)
+        for park, m in all_metrics[d].items():
+            c = country.get(park, "")
+            prev = [p for p in days[:i] if park in all_metrics[p]][-lookback:]
+            if not prev:
+                continue
+            f_d = day_factor(dd, c, cfg)[0]
+            acc = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
+            for j, p in enumerate(prev):
+                w = FC_DECAY ** (len(prev) - 1 - j)
+                k = f_d / (day_factor(date.fromisoformat(p), c, cfg)[0] or 1)
+                for r in all_metrics[p][park]["rides"]:
+                    for h, v in r.get("hourly", {}).items():
+                        a = acc[norm(r["ride"])][h]
+                        a[0] += v * k * w; a[1] += w
+            for r in m["rides"]:
+                hf = {h: round(a[0] / a[1], 1) for h, a in acc.get(norm(r["ride"]), {}).items() if a[1]}
+                if not hf:
+                    continue
+                r["fc_hourly"] = hf
+                hrs_ = [h for h in r.get("hourly", {}) if h in hf] or list(hf)
+                r["fc_avg"] = round(statistics.mean(hf[h] for h in hrs_), 1)
+
+
 def enrich_rides(days, all_metrics, cfg):
     """Add ride type, location and typical wait by hour (from every recorded day) to each day's live list."""
     overrides = cfg.get("ride_types", {})
@@ -330,6 +363,7 @@ def enrich_rides(days, all_metrics, cfg):
             for r in m["rides"]:
                 for h, v in r.get("hourly", {}).items():
                     profiles[park][norm(r["ride"])][h].append(v)
+    queue_forecasts(days, all_metrics, cfg)
     ride_avgs = defaultdict(lambda: defaultdict(list))
     for d in days:
         for park, m in all_metrics[d].items():
@@ -579,7 +613,7 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 .avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
 .avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
 
-.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#1b1736;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw .hm-n{font-size:11.5px}}
+.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}\n.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#6d3cf5);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}\n.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#1b1736;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw .hm-n{font-size:11.5px}}
 .hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
 .hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
 
@@ -944,6 +978,19 @@ STATE_ORDER = {"open": 0, "down": 1, "allday": 2, "notyet": 3, "scheduled": 4}
 GENERIC_AREAS = {"", "family", "thrill", "thrills", "rides", "attractions", "other", "kids", "family rides", "thrill rides"}
 
 
+def next_hour(r, now_hhmm):
+    """Expected queue an hour from now: the current queue scaled by the ride's usual change from this hour to the next."""
+    prof = r.get("prof") or {}
+    try:
+        h0 = int(now_hhmm[:2])
+    except (TypeError, ValueError):
+        return None
+    a, b = prof.get(f"{h0:02d}"), prof.get(f"{(h0 + 1) % 24:02d}")
+    if not a or b is None or not r.get("wait"):
+        return None
+    return int(round(r["wait"] * min(2.5, max(0.4, b / a)) / 5) * 5)
+
+
 def now_html(park, m, is_latest, group=False):
     closed_now = is_latest and not m.get("open_now", True)
     is_latest = is_latest and not closed_now
@@ -971,6 +1018,11 @@ def now_html(park, m, is_latest, group=False):
         if r["state"] == "open":
             lv = ride_level(r["wait"], r.get("ravg"))
             w = f'{r["wait"]}<small>min</small>' if r["wait"] > 0 else "Walk on"
+            nx = next_hour(r, m["last"]) if is_latest else None
+            if nx is not None and abs(nx - r["wait"]) >= 5:
+                up = nx > r["wait"]
+                name = name.replace("</small></div>", f' · <span class="trend {"up" if up else "dn"}" title="Forecast for the next hour, from this ride\'s usual pattern through the day">'
+                                    f'{"↑" if up else "↓"} ~{nx} min next hour</span></small></div>')
             cells.append(f'<a class="ride" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}">{name}<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span></a>')
         else:
             label, cls, tip = CLOSED_LABEL.get(r["state"], CLOSED_LABEL["notyet"])
@@ -1102,8 +1154,15 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
     lv, lvname = level(m["avg_wait"])
     temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
             if m["temp_min"] is not None else "–")
+    fcr = [r for r in m["rides"] if r.get("fc_avg") is not None and r["avg"]]
+    fc_sub = "across open rides"
+    if fcr and m["avg_wait"] and statistics.mean(r["avg"] for r in fcr):
+        # forecast for the park average: the actual average scaled by forecast ÷ actual on the rides we could forecast
+        pf = m["avg_wait"] * statistics.mean(r["fc_avg"] for r in fcr) / statistics.mean(r["avg"] for r in fcr)
+        fc_sub = f'across open rides · forecast {pf:.0f} min'
+
     tiles = [
-        ("⏱️", "Average wait", f'<span class="tx-{lv}">{fmt(m["avg_wait"], " min", 0)}</span>', "across open rides"),
+        ("⏱️", "Average wait", f'<span class="tx-{lv}">{fmt(m["avg_wait"], " min", 0)}</span>', fc_sub),
         ("🔥", "Peak", fmt(m["peak_wait"], " min", 0), f"at {m['peak_time']}"),
         ("🌙", "Quietest hour", f"{m['quiet_hour']}:00" if m["quiet_hour"] else "–",
          f"busiest {m['busy_hour']}:00" if m["busy_hour"] else "needs a few hours of data"),
@@ -1178,12 +1237,17 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
                         f'{"walk on" if not v else str(v) + " min"}"></div>')
             cells = "".join(cell(i, t) for i, t in enumerate(times))
             href = esc("../ride.html?" + urllib.parse.urlencode({"p": park, "r": r["ride"]}))
-            hrow.append(f'<a class="hm-n" href="{href}">{esc(r["ride"])}</a>{cells}')
+            fa = r.get("fc_avg")
+            hrow.append(f'<a class="hm-n" href="{href}">{esc(r["ride"])}</a>{cells}'
+                        f'<div class="hm-v" title="Actual average queue">{fmt(r["avg"], "", 0)}</div>'
+                        f'<div class="hm-v hm-fc" title="Forecast average queue, made from earlier days">{fmt(fa, "", 0)}</div>')
         step = max(1, -(-len(times) // 4))
-        head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
+        head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times)) + \
+            '<div class="hm-t hm-vh">Avg</div><div class="hm-t hm-vh f">Fcst</div>'
         qheat = (f'<details class="qheat" open><summary>Queues through the day, ride by ride</summary>'
-                 f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet. Grouped by area, longest average queue first.</div>'
-                 f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:var(--hmn,minmax(140px,220px)) repeat({len(times)},minmax(var(--hmc,8px),1fr))"><div></div>{head}{"".join(hrow)}</div></div></details>')
+                 f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet. Grouped by area, longest average queue first, with actual vs forecast average queue at the end of each row.</div>'
+                 f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:var(--hmn,minmax(140px,220px)) repeat({len(times)},minmax(var(--hmc,8px),1fr)) 32px 40px"><div></div>{head}{"".join(hrow)}</div></div>'
+                 f'<div class="sub" style="font-size:12px;margin-top:6px">Avg is the actual average queue (min); Fcst is what we forecast from earlier days, allowing for weekends and holidays. – means not enough history yet.</div></details>')
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
         f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
@@ -1310,7 +1374,8 @@ PLAN_JS = """
       let best=null;
       const favs=left.filter(r=>Prof.has(PLAN.slug,'fav',r.n));  /* favourites go into the plan first, in the quickest order */
       for(const r of (favs.length?favs:left)){const m=metres(here,r.pos);const walk=m==null?6:m/70;const wait=predict(r,t+walk,t0);
-        const cost=walk+wait-0.3*Math.max(0,r.typ-wait)-0.15*(r.pop||0)-(Prof.has(PLAN.slug,'fav',r.n)?FAV_BONUS:0); /* shortest walk + queue wins; bonus if below usual and for popular rides */if(!best||cost<best.cost)best={r,m,walk,wait,cost};}
+        const rise=Math.max(0,predict(r,t+walk+60,t0)-wait);  /* queue due to grow in the next hour: better done now than later */
+        const cost=walk+wait-0.3*Math.max(0,r.typ-wait)-0.25*rise-0.15*(r.pop||0)-(Prof.has(PLAN.slug,'fav',r.n)?FAV_BONUS:0); /* shortest walk + queue wins; bonus if below usual and for popular rides */if(!best||cost<best.cost)best={r,m,walk,wait,cost,rise};}
       left.splice(left.indexOf(best.r),1);t+=best.walk;
       out.push({...best,at:t,from});t+=best.wait+5;if(best.r.pos[0]!=null){here=best.r.pos;from=best.r.n;}
     }
@@ -1318,10 +1383,10 @@ PLAN_JS = """
     const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy'; /* quarters of the ride's worst queue */
     const top=Math.max(...out.map(x=>Math.max(x.wait,x.r.typ)),5);
     box.querySelector('.plan-body').innerHTML='<ol class="lb">'+out.map((x,i)=>`<li><span class="rank">${i+1}</span><div>`+
-      `<div class="name">${Prof.has(PLAN.slug,'fav',x.r.n)?'★ ':''}${x.r.n}<small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.typ>x.wait+4?` · usually ${Math.round(x.r.typ)} min`:''}</small></div>`+
+      `<div class="name">${Prof.has(PLAN.slug,'fav',x.r.n)?'★ ':''}${x.r.n}<small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.typ>x.wait+4?` · usually ${Math.round(x.r.typ)} min`:''}${x.rise>=10?` · <span class="trend up">queue rising, go early</span>`:''}</small></div>`+
       `<div class="bar"><i style="width:${Math.max(4,Math.round(100*x.wait/top))}%;background:var(--${LV(x.wait,x.r.ra)})"></i></div></div>`+
       `<span class="val">${x.wait?'~'+x.wait+' min':'walk on'}</span></li>`).join('')+'</ol>'+
-      `<p class="sub" style="margin:8px 0 0;font-size:12px">Done by about ${hm(t)}. Waits are predicted from today's queues and each ride's usual pattern; updates every 15 minutes.</p>`;
+      `<p class="sub" style="margin:8px 0 0;font-size:12px">Done by about ${hm(t)}. Waits are predicted from today's queues and each ride's usual pattern through the day, and rides whose queues are about to grow are moved earlier; updates every 15 minutes.</p>`;
   }
   box.querySelectorAll('[data-pk]').forEach(b=>{b.classList.toggle('on',b.dataset.pk===kind);b.addEventListener('click',()=>{kind=b.dataset.pk;
     box.querySelectorAll('[data-pk]').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('qt_kind',kind);}catch(e){}plan();});});
