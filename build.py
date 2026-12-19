@@ -443,6 +443,15 @@ def analyse_day(day, cfg=None):
         close_at = adv[4] if adv and adv[4].tzinfo else None
         n_open = {t: sum(1 for r in samples[t] if r["is_open"] == "1") for t in ts_sorted}
         peak_n = max(n_open.values(), default=0)
+        # Queue-Times can keep a whole park "open" for hours after closing. If the park's own feed (ThemeParks.wiki) says
+        # every ride is closed right now, trust it: readings after the advertised close are dropped.
+        e_tpw = tpw().get(park, {})
+        live = e_tpw.get("live") or {}
+        tpw_shut = bool(live) and not any(v == "OPERATING" for v in live.values()) and e_tpw.get("live_ts") and \
+            (datetime.now(timezone.utc) - datetime.fromisoformat(e_tpw["live_ts"])).total_seconds() < 40 * 60
+        if tpw_shut and close_at is not None:
+            while len(ts_sorted) > 1 and datetime.fromisoformat(ts_sorted[-1]) > close_at + timedelta(minutes=10):
+                samples.pop(ts_sorted.pop())
         while len(ts_sorted) > 1 and (n_open[ts_sorted[-1]] < 0.1 * peak_n or (
                 close_at is not None and datetime.fromisoformat(ts_sorted[-1]) > close_at and n_open[ts_sorted[-1]] < 0.25 * peak_n)):
             samples.pop(ts_sorted.pop())
@@ -2980,7 +2989,11 @@ def main():
         adv = advertised_hours().get((slug, days[-1]))
         peak = max((p["open"] for p in m["timeline"]), default=0)
         still_busy = m["timeline"] and m["timeline"][-1]["open"] >= 0.5 * peak  # most rides still running: open late today
-        if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20) and not still_busy:
+        e_tpw = tpw().get(slug, {})
+        live = e_tpw.get("live") or {}
+        tpw_shut = bool(live) and not any(v == "OPERATING" for v in live.values()) and e_tpw.get("live_ts") and \
+            (now - datetime.fromisoformat(e_tpw["live_ts"])).total_seconds() < 40 * 60
+        if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20) and (not still_busy or tpw_shut):
             m["open_now"] = False  # past the advertised close with most rides shut: the park has closed
     for i, d in enumerate(days):
         prev_day = days[i - 1] if i > 0 else None
