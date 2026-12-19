@@ -2295,7 +2295,7 @@ body.dash{min-height:100vh}
 .prow:hover{background:var(--soft);text-decoration:none}
 .prow .pn{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow .pm{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:2px}.prow .pm span{white-space:nowrap}
-.prow>.best{grid-column:1/-1;margin-top:-4px}.best .rec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.best .rec-w{display:inline-block;min-width:54px;font-weight:700;font-size:12.5px;color:var(--mute)}
+.prow>.best{grid-column:1/-1;margin-top:-4px}.prow .pv small.pv-s{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}.best .rec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prow>.best .rec{display:flex;align-items:baseline;gap:0;white-space:normal;overflow:visible;margin:2px 0}.prow>.best .rec strong{flex:1;min-width:0}.prow>.best .rec-w,.prow>.best .rec-i{flex:none}.rec-a{margin-left:10px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}.rec-hk{text-transform:none;letter-spacing:0;font-weight:500}.best .rec-w{display:inline-block;min-width:54px;font-weight:700;font-size:12.5px;color:var(--mute)}
 .prow .pv{text-align:right;font-weight:800;font-size:22px;line-height:1}
 .prow .pv small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
 .prow .pv small.pv-k{margin:0 0 3px;white-space:nowrap;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
@@ -2371,10 +2371,13 @@ function bestHtml(p,kind){
   const label={all:'Best ride now',thrill:'Best thrill ride now',family:'Best family ride now'}[kind];
   return `<div class="best">⭐ ${label}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;
 }
-function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k,p.slug);if(!b)return `<span class="rec sub" title="${lab}"><span class="rec-i">${ic}</span>No ${k} rides open right now</span>`;
-    return `<span class="rec" title="${lab}: ${b[0]}"><span class="rec-i">${ic}</span><span class="rec-w">${b[1]?b[1]+' min':'walk on'}</span><strong>${Prof.has(p.slug,'fav',b[0])?'★ ':''}${b[0]}</strong></span>`;};
+function kindAvg(p,k){const w=(p.rides||[]).filter(r=>r[2]===k&&!r[4]&&r[1]>0).map(r=>r[1]);return w.length?Math.round(w.reduce((a,b)=>a+b,0)/w.length):null;}
+function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k,p.slug),av=kindAvg(p,k);
+    const avg=`<span class="rec-a" title="Average ${k} ride queue right now">${av!=null?'avg '+av+' min':''}</span>`;
+    if(!b)return `<span class="rec sub" title="${lab}"><span class="rec-i">${ic}</span>No ${k} rides open right now</span>`;
+    return `<span class="rec" title="${lab}: ${b[0]}"><span class="rec-i">${ic}</span><span class="rec-w">${b[1]?b[1]+' min':'walk on'}</span><strong>${Prof.has(p.slug,'fav',b[0])?'★ ':''}${b[0]}</strong>${avg}</span>`;};
   const h=one('thrill','⚡','Thrill ride')+one('family','👨‍👩‍👧','Family ride');
-  return h?`<div class="best"><span class="rec-h">Recommended rides</span>${h}</div>`:'';}
+  return h?`<div class="best"><span class="rec-h">Recommended rides <span class="rec-hk">· avg = all rides of that type</span></span>${h}</div>`:'';}
 let rideKind='all';
 let DRIVE={};
 function fmtDrive(sec){const m=Math.round(sec/60);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;}
