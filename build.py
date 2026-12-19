@@ -2275,7 +2275,8 @@ body.dash{min-height:100vh}
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .chipbtn:hover{border-color:var(--accent)}
 .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.mapbox{position:relative;flex:1;min-height:0}
+.mapbox{position:relative;flex:1;min-height:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.mapbox *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mapbox svg{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.mapbox svg.drag{cursor:grabbing}
 .pframe{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:10 8}.pname{fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:6px;font-size:30px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}.mapctl button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -2351,6 +2352,11 @@ let mapDragged=false;
     mapDragged=true;svg.classList.add('drag');if(svg.hasPointerCapture&&!svg.hasPointerCapture(e.pointerId))try{svg.setPointerCapture(e.pointerId);}catch(_){}
     const v=start.v;svg.setAttribute('viewBox',`${v[0]-dx*start.u} ${v[1]-dy*start.u} ${v[2]} ${v[3]}`);});
   const end=e=>{pts.delete(e.pointerId);svg.classList.remove('drag');if(!pts.size)start=null;};
+  const box=svg.closest('.mapbox')||svg;['selectstart','contextmenu','dragstart'].forEach(ev=>box.addEventListener(ev,e=>e.preventDefault()));
+  let t0=null;svg.addEventListener('touchstart',e=>{const t=e.touches[0];t0=e.touches.length>1?null:{x:t.clientX,y:t.clientY,h:null};
+    if(e.touches.length>1)e.preventDefault();const sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount)sel.removeAllRanges();},{passive:false});
+  svg.addEventListener('touchmove',e=>{if(e.touches.length>1){e.preventDefault();return;}if(!t0)return;const t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;
+    if(t0.h===null&&Math.hypot(dx,dy)>6)t0.h=Math.abs(dx)>Math.abs(dy);if(t0.h)e.preventDefault();},{passive:false});
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   svg.addEventListener('click',e=>{if(mapDragged){e.stopPropagation();e.preventDefault();mapDragged=false;}},true);
   svg.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY);},{passive:false});
