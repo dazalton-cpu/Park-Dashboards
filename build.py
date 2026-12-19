@@ -1080,7 +1080,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
             hrow.append(f'<a class="hm-n" href="{href}">{esc(r["ride"])}</a>{cells}')
         step = max(1, len(times) // 8)
         head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
-        qheat = (f'<details class="qheat"><summary>Queues through the day, ride by ride</summary>'
+        qheat = (f'<details class="qheat" open><summary>Queues through the day, ride by ride</summary>'
                  f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet. Longest average queue first.</div>'
                  f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(140px,220px) repeat({len(times)},minmax(8px,1fr))"><div></div>{head}{"".join(hrow)}</div></div></details>')
     rows = "".join(
