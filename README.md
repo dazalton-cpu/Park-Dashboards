@@ -37,5 +37,5 @@ If a named park isn't covered by Queue-Times, the run logs a warning and skips i
 
 - Nothing is recorded while a park is closed, so winter days for UK parks will show "closed / no data".
 - Posted waits are what the parks publish, and they're often padded. The site says this in its footer.
-- Data is stored as small CSV files in `data/`. A full season is a few tens of megabytes.
+- Data is stored in a SQLite database (`data/parks.db`), kept on the repository's **database** release rather than in the repo. Each run downloads it, adds the new readings and uploads it again; `parks-backup.db.gz` is a copy from the start of each day. To look at the data, download `parks.db.gz` from the Releases page, unzip it and open it in the free DB Browser for SQLite (the `queue_readings` and `weather_readings` views show one row per reading). `python db.py export <folder>` writes it back out as one CSV per day. See `db.py` for details.
 - Weather is cached for at least 30 minutes per park and honours MET Norway's `Expires` header, as their terms ask.

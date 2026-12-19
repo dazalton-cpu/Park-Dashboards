@@ -24,28 +24,36 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # The readings live in a SQLite database kept on the "database" release (see db.py), not in the repo.
+      - name: Download the database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python db.py pull
       - name: Collect queue times and weather
         run: python collect.py
       - name: Build dashboards
         run: python build.py
-      - name: Commit new data and pages
+      - name: Upload the database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python db.py push && python db.py stats
+      - name: Commit new pages
         run: |
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
-          git add data docs
+          git add docs
           if git diff --cached --quiet; then
             echo "Nothing new (parks closed)."
           else
-            git commit -m "Data $(date -u +'%Y-%m-%d %H:%M') UTC"
+            git commit -m "Pages $(date -u +'%Y-%m-%d %H:%M') UTC"
             # The site code may have changed while we were collecting. Pages in docs/ are generated,
-            # so on a clash keep the new data, take the latest code and rebuild the pages.
+            # so on a clash take the latest code and rebuild the pages from the database.
             for i in 1 2 3 4; do
               git fetch --depth 20 origin main
               if ! git rebase origin/main; then
-                git checkout --theirs data 2>/dev/null || true
                 git checkout --ours -- build.py config.json assets 2>/dev/null || true
                 python build.py
-                git add data docs
+                git add docs
                 GIT_EDITOR=true git rebase --continue
               fi
               if git push origin HEAD:main; then exit 0; fi

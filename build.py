@@ -7,6 +7,7 @@
 """
 import urllib.parse
 import csv
+import db  # the collected readings (data/parks.db)
 import glob
 import html
 import json
@@ -113,7 +114,7 @@ def advertised_hours():
     global _HOURS
     if _HOURS is None:
         _HOURS = {}
-        rows = read_csv(os.path.join(DATA, "hours.csv"))
+        rows = db.hours_rows()
         for slug, e in tpw().items():
             rows += [{"park": slug, **x} for x in e.get("schedule", []) if x.get("type") == "OPERATING"]
         for r in rows:
@@ -425,7 +426,7 @@ def enrich_rides(days, all_metrics, cfg):
 
 def analyse_day(day, cfg=None):
     """Return {park_slug: metrics} for one date. Shops and restaurants are left out."""
-    queues = read_csv(os.path.join(DATA, "queues", f"{day}.csv"))
+    queues = db.queue_rows(day)
     ov = {slug: {k: {n.lower() for n in v} for k, v in o.items()}
           for slug, o in ((cfg or {}).get("attraction_overrides", {}) or {}).items()}
     has_lands = defaultdict(bool)
@@ -435,7 +436,7 @@ def analyse_day(day, cfg=None):
     for slug, e in tpw().items():
         ov.setdefault(slug, {})["_types"] = {norm(c["name"]): c["type"] for c in e.get("catalogue", [])}
     queues = [r for r in queues if is_ride(has_lands[r["park"]], r["ride"], r["land"], ov.get(r["park"]))]
-    weather = read_csv(os.path.join(DATA, "weather", f"{day}.csv"))
+    weather = db.weather_rows(day)
     by_park = defaultdict(list)
     for r in queues:
         by_park[r["park"]].append(r)
@@ -3020,7 +3021,7 @@ def ride_page(cfg):
 def main():
     cfg = load_config()
     labels = park_labels()
-    days = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(DATA, "queues", "*.csv")))
+    days = db.days()
     os.makedirs(os.path.join(OUT, "days"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
 

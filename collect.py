@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Collect live queue times (Queue-Times.com) and weather (MET Norway) for each park.
 
-Run every 10-15 minutes. Appends rows to dated CSV files:
-  data/queues/YYYY-MM-DD.csv   one row per ride per sample
-  data/weather/YYYY-MM-DD.csv  one row per park per sample
-Dates are the park's local date. Only open parks are recorded.
+Run every 10-15 minutes. Adds one reading per ride and one weather reading per park to the
+SQLite database data/parks.db (see db.py), dated by the park's local date. Only open parks are recorded.
 Standard library only, so it runs anywhere with Python 3.9+.
 """
 import csv
+import db  # readings go into data/parks.db
 import json
 import os
 import re
@@ -27,7 +26,6 @@ QT_PARKS = "https://queue-times.com/parks.json"
 QT_QUEUE = "https://queue-times.com/parks/{id}/queue_times.json"
 TPW_URL = "https://api.themeparks.wiki/v1/entity/{id}/{what}"
 TPW_CACHE = os.path.join(DATA, "cache", "themeparks_wiki.json")
-HOURS_FILE = os.path.join(DATA, "hours.csv")
 MET_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat:.4f}&lon={lon:.4f}"
 
 COUNTRY_TZ = {
@@ -230,16 +228,6 @@ def fetch_weather(park, cfg, cache, now):
     return summary
 
 
-def append_rows(path, fields, rows):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    new = not os.path.exists(path)
-    with open(path, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        if new:
-            w.writeheader()
-        w.writerows(rows)
-
-
 def refresh_themeparks_wiki(cfg, parks, now):
     """ThemeParks.wiki: full ride catalogue (with type), advertised opening hours and live ride status.
 
@@ -256,10 +244,8 @@ def refresh_themeparks_wiki(cfg, parks, now):
         cache = {}
     today = now.date().isoformat()
     hours = {}
-    if os.path.exists(HOURS_FILE):
-        with open(HOURS_FILE, newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                hours[(r["park"], r["date"])] = r
+    for r in db.hours_rows():
+        hours[(r["park"], r["date"])] = r
     budget = [250]  # ride-detail lookups per run, across all parks
     for park in parks:
         tid = ids.get(park["slug"])
@@ -306,10 +292,7 @@ def refresh_themeparks_wiki(cfg, parks, now):
     os.makedirs(os.path.dirname(TPW_CACHE), exist_ok=True)
     with open(TPW_CACHE, "w", encoding="utf-8") as f:
         json.dump(cache, f, indent=1)
-    with open(HOURS_FILE, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["park", "date", "open", "close"])
-        w.writeheader()
-        w.writerows(v for _, v in sorted(hours.items()))
+    db.save_hours(v for _, v in sorted(hours.items()))
 
 
 def main():
@@ -339,12 +322,11 @@ def main():
             "land": land, "ride_id": r.get("id"), "ride": r.get("name", ""),
             "is_open": int(bool(r.get("is_open"))), "wait_minutes": r.get("wait_time") or 0,
         } for land, r in rides]
-        append_rows(os.path.join(DATA, "queues", f"{day}.csv"), QUEUE_FIELDS, rows)
+        db.add_queues(day, rows)
 
         try:
             w = fetch_weather(park, cfg, cache, now)
-            append_rows(os.path.join(DATA, "weather", f"{day}.csv"), WEATHER_FIELDS,
-                        [{"ts_utc": now.isoformat(), "local_time": hhmm, "park": park["slug"], **w}])
+            db.add_weather(day, [{"ts_utc": now.isoformat(), "local_time": hhmm, "park": park["slug"], **w}])
         except Exception as e:
             print(f"{park['label']}: weather fetch failed: {e}", file=sys.stderr)
         recorded += 1
