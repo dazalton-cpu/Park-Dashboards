@@ -816,6 +816,16 @@ def nice_date(d, long=True):
     return date.fromisoformat(d).strftime("%A %-d %B %Y" if long else "%a %-d %b")
 
 
+BUILD_ID = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+# Always show the latest build: on open, and whenever the app comes back to the screen, compare this
+# page's build with docs/version.json and reload if a newer one has been published.
+FRESH_JS = ("<script>(function(){var B='" + BUILD_ID + "';function chk(){"
+            "fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})"
+            ".then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;"
+            "if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}"
+            "chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk();});"
+            "addEventListener('pageshow',function(e){if(e.persisted)chk();});})();</script>")
+
 POP_CLOSE_JS = r'''<script>
 (function(){
   const TOUCH=matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches;
@@ -853,7 +863,7 @@ def page(title, hero, body, cfg, script="", body_class=""):
 <body class="{body_class}"><header class="hero"><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
-{script}{POP_CLOSE_JS}</body></html>"""
+{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
 
 
 # Shared chart helpers (plain JS, no Python formatting)
@@ -2468,7 +2478,7 @@ def index_page(days, all_metrics, labels, cfg):
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK and European theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
-<style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}{POP_CLOSE_JS}</body></html>"""
+<style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
 
 
 # ---------- ride drill-down ----------
@@ -2734,6 +2744,8 @@ def main():
                             m["rain_mm"], m["wind_max"]])
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     import shutil
+    with open(os.path.join(OUT, "version.json"), "w", encoding="utf-8") as f:
+        json.dump({"build": BUILD_ID}, f)
     with open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8") as f:
         json.dump(MANIFEST, f, indent=1)
     for n in ("icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"):
