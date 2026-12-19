@@ -866,8 +866,7 @@ def best_pick(m, kind):
     c = [r for r in m["now"] if r["state"] == "open" and r.get("kind") == kind]
     if not c:
         return None
-    worth = [r for r in c if r.get("typ", 0) >= 10] or c
-    return min(worth, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]), r["wait"]))
+    return min(c, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]), r["wait"]))
 
 
 def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom="", top_right="", group=False, top_extra=""):
@@ -1739,8 +1738,7 @@ function bestRide(rides,kind){
   // rides: [name, wait, kind, typical]. Best = shortest wait, small bonus when below usual.
   let c=rides.filter(r=>kind==='all'?r[2]!=='show':r[2]===kind);
   if(!c.length)return null;
-  const worth=c.filter(r=>r[3]>=10);
-  const pool=worth.length?worth:c;
+  const pool=c.slice();  /* every open ride of this type: the shortest queue wins */
   const sc=r=>r[1]-0.3*Math.max(0,r[3]-r[1]);pool.sort((a,b)=>sc(a)-sc(b)||a[1]-b[1]);
   return pool[0];
 }
