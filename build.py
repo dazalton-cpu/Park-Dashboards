@@ -1689,6 +1689,7 @@ body.dash{min-height:100vh}
 .sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
 .hist td,.hist th{padding:6px 8px}
 .best{font-size:12.5px;margin-top:3px;color:var(--ink);line-height:1.35}
+.best .rec-h{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:1px}.best .rec{display:block}.best .rec-i{display:inline-block;width:20px}
 .maptip .best{white-space:normal;margin:2px 0 4px;padding:6px 8px;border-radius:8px;background:var(--soft)}
 .dash footer{margin-top:14px;padding:10px 0 16px;font-size:12px}
 @media(min-width:1000px){
@@ -1749,8 +1750,9 @@ function bestHtml(p,kind){
   return `<div class="best">⭐ ${label}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;
 }
 function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k);if(!b)return '';
-    return `<div class="best">${ic} ${lab}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;};
-  return one('thrill','⚡','Thrill ride to queue for now')+one('family','👨‍👩‍👧','Family ride to queue for now');}
+    return `<span class="rec" title="${lab}"><span class="rec-i">${ic}</span><strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}</span>`;};
+  const h=one('thrill','⚡','Thrill ride')+one('family','👨‍👩‍👧','Family ride');
+  return h?`<div class="best"><span class="rec-h">Recommended rides</span>${h}</div>`:'';}
 let rideKind='all';
 let DRIVE={};
 function fmtDrive(sec){const m=Math.round(sec/60);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;}
@@ -2041,7 +2043,7 @@ def index_page(days, all_metrics, labels, cfg):
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
-<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"')}</div>
+<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
 <footer>{ATTRIBUTION}<p>Map: Natural Earth. {esc(title)} · updated {built}</p></footer></main>"""
