@@ -2267,7 +2267,9 @@ body.dash{min-height:100vh}
 .chipbtn:hover{border-color:var(--accent)}
 .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .mapbox{position:relative;flex:1;min-height:0}
-.mapbox svg{width:100%;height:100%;display:block}
+.mapbox svg{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.mapbox svg.drag{cursor:grabbing}
+.pframe{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:10 8}.pname{fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:6px;font-size:30px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}.mapctl button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .mapbox .land{fill:var(--line);stroke:var(--card);stroke-width:.8}
 .mapbox .has{fill:color-mix(in srgb,var(--accent) 28%,var(--soft));cursor:pointer;transition:fill .15s}
 .mapbox .has:hover{fill:color-mix(in srgb,var(--accent) 45%,var(--soft))}
@@ -2325,6 +2327,27 @@ DASH_JS = """
 const MAPC=getComputedStyle(document.documentElement);const cv=n=>MAPC.getPropertyValue(n).trim();
 let country='All', sortBy='near', here=null, tab='parks';
 const svg=document.getElementById('map');
+/* map pan and zoom: drag (or swipe sideways on a phone), pinch, mouse wheel and the +/− buttons all move the viewBox */
+function vb(){return svg.getAttribute('viewBox').split(' ').map(Number);}
+function zoomBy(k,px,py){const v=vb(),r=svg.getBoundingClientRect();const fx=px==null?.5:(px-r.left)/r.width,fy=py==null?.5:(py-r.top)/r.height;
+  const w=Math.min(5200,Math.max(120,v[2]*k)),h=v[3]*w/v[2];svg.setAttribute('viewBox',`${v[0]+(v[2]-w)*fx} ${v[1]+(v[3]-h)*fy} ${w} ${h}`);if(typeof touchDots==='function')touchDots();}
+let mapDragged=false;
+(function(){const pts=new Map();let start=null;
+  const unit=()=>{const r=svg.getBoundingClientRect(),v=vb();return Math.max(v[2]/r.width,v[3]/r.height);};
+  svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});mapDragged=false;start={v:vb(),u:unit(),x:e.clientX,y:e.clientY,d:null};
+    if(pts.size===2){const [a,b]=[...pts.values()];start.d=Math.hypot(a.x-b.x,a.y-b.y);}});
+  svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2&&start.d){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0){zoomBy(start.d/d,(a.x+b.x)/2,(a.y+b.y)/2);start.d=d;}mapDragged=true;return;}
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!mapDragged&&Math.hypot(dx,dy)<6)return;
+    mapDragged=true;svg.classList.add('drag');if(svg.hasPointerCapture&&!svg.hasPointerCapture(e.pointerId))try{svg.setPointerCapture(e.pointerId);}catch(_){}
+    const v=start.v;svg.setAttribute('viewBox',`${v[0]-dx*start.u} ${v[1]-dy*start.u} ${v[2]} ${v[3]}`);});
+  const end=e=>{pts.delete(e.pointerId);svg.classList.remove('drag');if(!pts.size)start=null;};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  svg.addEventListener('click',e=>{if(mapDragged){e.stopPropagation();e.preventDefault();mapDragged=false;}},true);
+  svg.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY);},{passive:false});
+  document.querySelectorAll('.mapctl button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();
+    if(b.dataset.z==='all')pick('All');else zoomBy(b.dataset.z==='in'?1/1.5:1.5);}));
+})();
 function setView(b){const pad=40;const w=Math.max(b[2]-b[0],160),h=Math.max(b[3]-b[1],140);
   const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;svg.setAttribute('viewBox',`${cx-w/2-pad} ${cy-h/2-pad} ${w+2*pad} ${h+2*pad}`);}
 function spark(v,col){if(!v||v.length<2)return '<svg></svg>';const mx=Math.max(...v,1);
@@ -2459,14 +2482,15 @@ mapbox.addEventListener('mouseleave',()=>{if(!TOUCH)hideTip();});
 function nearDots(x,y){const out=[];document.querySelectorAll('#map .dot').forEach(d=>{const b=d.getBoundingClientRect();if(!b.width)return;
   const dist=Math.hypot(b.left+b.width/2-x,b.top+b.height/2-y)+(d.style.opacity==='0.25'?12:0);if(dist<30)out.push([dist,d]);});
   return out.sort((a,b)=>a[0]-b[0]);}
-mapbox.addEventListener('click',e=>{if(!TOUCH||tip.contains(e.target))return;
+mapbox.addEventListener('click',e=>{if(!TOUCH||mapDragged||tip.contains(e.target))return;
   const near=nearDots(e.clientX,e.clientY);if(!near.length)return;
   e.stopPropagation();e.preventDefault();const d=near[0][1];
   /* several dots under one finger on the Europe view: zoom into that country first so they spread out */
   if(country==='All'&&near.length>1&&near[1][0]<near[0][0]+10&&COUNTRYBOX[d.dataset.c]){pick(d.dataset.c);return;}
   location.href='parks/'+d.dataset.slug+'.html';},true);
-function touchDots(){if(!TOUCH)return;const m=svg.getScreenCTM();if(!m)return;const k=Math.abs(m.a)||1;  /* at least 9px across on screen */
-  document.querySelectorAll('#map .dot').forEach(d=>{if(!d.classList.contains('hl'))d.setAttribute('r',Math.max(+d.getAttribute('r')||6,4.5/k));});}
+function touchDots(){const m=svg.getScreenCTM();if(!m)return;const k=Math.abs(m.a)||1;  /* at least 9px across on a phone, 7px with a mouse */
+  const base=document.querySelector('.chipbtn.on')?.dataset.c==='All'?6:5,px=TOUCH?4.5:3.5;
+  document.querySelectorAll('#map .dot').forEach(d=>{if(!d.classList.contains('hl'))d.setAttribute('r',Math.max(base,px/k));});}
 svg.addEventListener('touchstart',e=>{if(!(e.target.closest&&e.target.closest('.dot')))hideTip();},{passive:true});
 function renderMap(){
   document.querySelectorAll('#map .has').forEach(el=>el.classList.toggle('sel',el.dataset.c===country));
@@ -2672,18 +2696,26 @@ def index_page(days, all_metrics, labels, cfg):
                 if c == "France":  # skip Corsica-only stretch: frame mainland
                     bx[2] = min(bx[2], max(x for x, _ in pts) + 120)
                 boxes[c] = bx
-        eu = [r for r in parks if r["x"] <= mp["width"]] or parks  # "All" frames Europe; the USA and Middle East have their own chips
-        xs = [r["x"] for r in eu] or [300, 700]
-        ys = [r["y"] for r in eu] or [300, 700]
+        xs = [r["x"] for r in parks] or [300, 700]
+        ys = [r["y"] for r in parks] or [300, 700]
         view = [min(xs) - 60, min(ys) - 60, max(xs) + 60, max(ys) + 60]
+        # "All" shows every map panel that has an attraction on it, edge to edge
+        used = [pn for pn in mp.get("panels", []) if any(pn["ox"] <= x <= pn["ox"] + pn["w"] and pn["oy"] <= y <= pn["oy"] + pn["h"] for x, y in zip(xs, ys))]
+        if len(used) > 1:
+            view = [min(pn["ox"] for pn in used) + 30, min(pn["oy"] for pn in used) + 30,
+                    max(pn["ox"] + pn["w"] for pn in used) - 30, max(pn["oy"] + pn["h"] for pn in used) - 30]
         dots = "".join(
             f'<circle class="dot" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" cx="{r["x"]}" cy="{r["y"]}" r="6" '
             f'fill="var(--{r["lv"] if r["open"] else "none"})"></circle>'
             for r in parks if r["open"])  # parks closed today are hidden on the map
         lbls = "".join(f'<text class="lbl" data-c="{esc(r["country"])}" x="{r["x"] + 8}" y="{r["y"] + 4}" style="display:none">{esc(r["label"])}</text>'
                        for r in parks)
+        # the USA and Middle East are drawn as inset panels beside Europe: a light frame and a name for each
+        frames = "".join(f'<rect class="pframe" x="{pn["ox"]}" y="{pn["oy"]}" width="{pn["w"]}" height="{pn["h"]}" rx="24"/>'
+                         for pn in mp.get("panels", []))
+        names = "".join(f'<text class="pname" x="{pn["ox"] + 24}" y="{pn["oy"] + 48}">{esc(pn["name"])}</text>' for pn in mp.get("panels", []))
         map_svg = (f'<svg id="map" viewBox="0 0 {mp["width"]} {mp["height"]}" preserveAspectRatio="xMidYMid meet" role="img" '
-                   f'aria-label="Map of tracked visitor attractions">{"".join(paths)}{dots}<circle id="ring" class="ring" r="0"/></svg>')
+                   f'aria-label="Map of tracked visitor attractions">{frames}{"".join(paths)}{names}{dots}<circle id="ring" class="ring" r="0"/></svg>')
 
     # ---- 14-day history
     recent = days[-14:]
@@ -2706,7 +2738,7 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
 <div class="panes">
 <section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips onerow">{''.join(chips)}</div></div>
-<div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Pick a country to zoom in · tap or click a dot to open it</div></div></section>
+<div class="mapbox">{map_svg}<div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="all" aria-label="Show everywhere" style="font-size:15px">⤢</button></div><div class="maptip" id="maptip"></div><div class="maphint">Drag to move · pinch or +/− to zoom · tap a dot</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
