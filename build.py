@@ -1452,7 +1452,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 {tile("sec-trend" if len(week) > 1 else "sec-list", "📅", "Last 7 days", fmt(min(100, week_pct) if week_pct is not None else None, "%", 0), f"{len(week)} day{'s' if len(week) != 1 else ''} recorded · planned closures excluded", "tx-" + avail_level(week_pct))}
 {tile("sec-delays", "⏸️", "Rides with temporary delay", len(delays), f"{hrs(tot('down_h', [day]))} of ride time lost", "tx-vbusy" if delays else "")}
 {tile("sec-shut", "🚫", "Unplanned all-day closures", len(shut), "rides that usually run but stayed shut", "tx-busy" if shut else "")}
-{tile("sec-day", "⏱️", "Ride time lost", hrs(lost_h), "delays, closures, late openings and early closes", "")}
+{tile("sec-list", "⏱️", "Ride time lost", hrs(lost_h), "delays, closures, late openings and early closes", "")}
 {tile("av-" + worst, "⚠️", "Worst attraction, 7 days", f'<span style="font-size:18px">{esc(labels.get(worst, worst))}</span>', f"{fmt(p7[worst][0], '%', 0)} available")}
 {tile("av-" + best if len(tops) == 1 else "sec-list", "🏆", "Best attraction, 7 days", f'<span style="font-size:18px">{esc(labels.get(best, best)) if len(tops) == 1 else str(len(tops)) + " attractions"}</span>', f"{fmt(p7[best][0], '%', 0)} available{'' if len(tops) == 1 else ', all tied'}")}
 </div></section>
@@ -1485,6 +1485,28 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             f'{fmt(100 * r["open_min"] / r["possible_min"] if r["possible_min"] else None, "%", 0)}</span></td>'
             f'<td class="n"><span class="chip lv-{avail_level(r7.get(r["ride"]))}">{fmt(r7.get(r["ride"]), "%", 0)}</span></td></tr>'
             for r in rides)
+        times = [t["t"] for t in m["timeline"]]
+        rheat = ""
+        if len(times) > 1:
+            hrow = []
+            for r in rides:
+                sv = dict(r.get("series") or [])
+                opened = [i for i, t in enumerate(times) if sv.get(t) is not None]
+                first = opened[0] if opened else len(times)
+                cells = "".join(
+                    (f'<div class="hm-c bg-quiet" title="{esc(r["ride"])} · {t} · running"></div>' if sv.get(t) is not None else
+                     f'<div class="hm-c hm-down" title="{esc(r["ride"])} · {t} · temporary delay"></div>' if first < i else
+                     f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · not open yet"></div>') for i, t in enumerate(times))
+                hrow.append(f'<a class="hm-n" href="{esc("../ride.html?" + urllib.parse.urlencode({"p": p, "r": r["ride"]}))}">{esc(r["ride"])}</a>{cells}')
+            for x in a["unplanned"]:
+                hrow.append(f'<div class="hm-n">{esc(x["ride"])}</div>' + "".join(
+                    f'<div class="hm-c bg-busy" title="{esc(x["ride"])} · {t} · closed all day"></div>' for t in times))
+            step = max(1, len(times) // 8)
+            head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
+            rheat = (f'<details class="qheat"><summary>Rides running through the day</summary>'
+                     f'<div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="hm-down"></i>Temporary delay</span>'
+                     f'<span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-none" style="opacity:.3"></i>Not open yet</span></div>'
+                     f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(140px,220px) repeat({len(times)},minmax(8px,1fr))"><div></div>{head}{"".join(hrow)}</div></div></details>')
         learning = ("" if a.get("history_days", 0) >= 3 else
                     ' <em>Still learning this attraction, so rides that have not opened yet count as seasonal closures.</em>')
         rows.append(f"""<details class="avrow" id="av-{esc(p)}"><summary>
@@ -1496,6 +1518,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 <div class="av-body">
 <p class="sub">🚫 <strong>Unplanned all-day closures ({len(a['unplanned'])}):</strong> {names(a['unplanned'])}<br>
 🗓️ <strong>Seasonal closures ({len(a['scheduled'])}):</strong> not counted against the attraction. <a href="#" class="showlist">Show list</a><span class="list" hidden> {names(a['scheduled'])}</span>{learning}</p>
+{rheat}
 <div class="tablewrap"><table><thead><tr><th>Ride</th><th class="n">Running</th><th class="n">Temporary delay (min)</th><th class="n">Late / early (min)</th><th class="n">Today</th><th class="n">Last 7 days</th></tr></thead>
 <tbody>{rrows}</tbody></table></div>
 <p style="margin:8px 0 0"><a href="../parks/{esc(p)}.html">Go to the {esc(labels.get(p, p))} page ›</a></p></div></details>""")
@@ -1505,27 +1528,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 <div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="bg-vbusy"></i>Temporary delay</span><span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-moderate"></i>Opened late / closed early</span></div>
 <div class="avlist">{''.join(rows)}</div></section>""")
 
-    # through the day: heatmap, one row per attraction, one cell per 15-minute slot (local time)
-    def slot(t):
-        h, m_ = map(int, t.split(":"))
-        return h * 60 + (m_ // 15) * 15
-    lines = {p: {slot(t["t"]): t["pct"] for t in metrics[p]["timeline"]} for p in parks}
-    allslots = [x for v in lines.values() for x in v]
     labels_t, sets = [], []
-    if allslots:
-        cols = list(range(min(allslots), max(allslots) + 15, 15))
-        hc = lambda v: "none" if v is None else "quiet" if v >= 99.5 else "moderate" if v >= 90 else "busy" if v >= 75 else "vbusy"
-        head = "".join(f'<div class="hm-t">{c // 60:02d}:{c % 60:02d}</div>' if c % 60 == 0 else '<div class="hm-t"></div>' for c in cols)
-        hrows = []
-        for p in parks:
-            cells = "".join(
-                f'<div class="hm-c bg-{hc(lines[p].get(c))}" title="{esc(labels.get(p, p))} · {c // 60:02d}:{c % 60:02d} · '
-                f'{"no reading" if lines[p].get(c) is None else str(round(lines[p][c])) + "% of rides running"}"></div>' for c in cols)
-            hrows.append(f'<a class="hm-n go" href="#av-{esc(p)}">{esc(labels.get(p, p))}</a>{cells}')
-        body.append(f"""<section class="card" id="sec-day"><h2>Rides running through the day</h2>
-<div class="sub">Each row is an attraction, each square a 15-minute slot in its local time. Hover a square for the detail; click a name to see its rides.</div>
-<div class="av-key"><span><i class="bg-quiet"></i>All rides running</span><span><i class="bg-moderate"></i>90–99%</span><span><i class="bg-busy"></i>75–89%</span><span><i class="bg-vbusy"></i>Under 75%</span><span><i class="bg-none" style="opacity:.25"></i>No reading</span></div>
-<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(150px,220px) repeat({len(cols)},minmax(10px,1fr))"><div></div>{head}{''.join(hrows)}</div></div></section>""")
 
     # trend over the last 30 days
     recent = [d for d in days if d <= day][-30:]
