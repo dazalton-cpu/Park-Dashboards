@@ -529,6 +529,10 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
 
 CSS = """
+.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 58px;gap:4px 10px;align-items:center;min-width:640px;margin-top:8px}
+.hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
+.hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
+
 .hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
 .hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
 a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
@@ -1486,27 +1490,33 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             f'<td class="n"><span class="chip lv-{avail_level(r7.get(r["ride"]))}">{fmt(r7.get(r["ride"]), "%", 0)}</span></td></tr>'
             for r in rides)
         times = [t["t"] for t in m["timeline"]]
-        rheat = ""
-        if len(times) > 1:
-            hrow = []
-            for r in rides:
-                sv = dict(r.get("series") or [])
-                opened = [i for i, t in enumerate(times) if sv.get(t) is not None]
-                first = opened[0] if opened else len(times)
-                cells = "".join(
-                    (f'<div class="hm-c bg-quiet" title="{esc(r["ride"])} · {t} · running"></div>' if sv.get(t) is not None else
-                     f'<div class="hm-c hm-down" title="{esc(r["ride"])} · {t} · temporary delay"></div>' if first < i else
-                     f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · not open yet"></div>') for i, t in enumerate(times))
-                hrow.append(f'<a class="hm-n" href="{esc("../ride.html?" + urllib.parse.urlencode({"p": p, "r": r["ride"]}))}">{esc(r["ride"])}</a>{cells}')
-            for x in a["unplanned"]:
-                hrow.append(f'<div class="hm-n">{esc(x["ride"])}</div>' + "".join(
-                    f'<div class="hm-c bg-busy" title="{esc(x["ride"])} · {t} · closed all day"></div>' for t in times))
-            step = max(1, len(times) // 8)
-            head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
-            rheat = (f'<details class="qheat"><summary>Rides running through the day</summary>'
-                     f'<div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="hm-down"></i>Temporary delay</span>'
-                     f'<span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-none" style="opacity:.3"></i>Not open yet</span></div>'
-                     f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(140px,220px) repeat({len(times)},minmax(8px,1fr))"><div></div>{head}{"".join(hrow)}</div></div></details>')
+        # one combined view: a row per ride with its through-the-day squares and its availability figures
+        step = max(1, len(times) // 6)
+        pc = lambda v: f'<span class="chip lv-{avail_level(v)}">{fmt(v, "%", 0)}</span>'
+        hrow = []
+        for r in rides:
+            sv = dict(r.get("series") or [])
+            opened = [i for i, t in enumerate(times) if sv.get(t) is not None]
+            first = opened[0] if opened else len(times)
+            cells = "".join(
+                (f'<div class="hm-c bg-quiet" title="{esc(r["ride"])} · {t} · running"></div>' if sv.get(t) is not None else
+                 f'<div class="hm-c hm-down" title="{esc(r["ride"])} · {t} · temporary delay"></div>' if first < i else
+                 f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · not open yet"></div>') for i, t in enumerate(times))
+            today = 100 * r["open_min"] / r["possible_min"] if r["possible_min"] else None
+            hrow.append(f'<a class="hm-n" href="{esc("../ride.html?" + urllib.parse.urlencode({"p": p, "r": r["ride"]}))}">{esc(r["ride"])}</a>'
+                        f'<div class="hm-cells" style="grid-template-columns:repeat({len(times)},1fr)">{cells}</div>'
+                        f'<div class="hm-v">{r["open_min"] / 60:.1f} h</div><div class="hm-v tx-vbusy">{"down now" if opened and sv.get(times[-1]) is None else (str(r["down_min"]) + " min" if r["down_min"] else "")}</div>'
+                        f'<div class="hm-v">{pc(today)}</div><div class="hm-v">{pc(r7.get(r["ride"]))}</div>')
+        for x in a["unplanned"]:
+            hrow.append(f'<div class="hm-n">{esc(x["ride"])}</div><div class="hm-cells" style="grid-template-columns:repeat({len(times)},1fr)">' + "".join(
+                f'<div class="hm-c bg-busy" title="{esc(x["ride"])} · {t} · closed all day"></div>' for t in times) +
+                f'</div><div class="hm-v">0.0 h</div><div class="hm-v tx-busy">all day</div><div class="hm-v">{pc(0)}</div><div class="hm-v">{pc(r7.get(x["ride"]))}</div>')
+        head = (f'<div class="hm-h">Ride</div><div class="hm-cells hm-th" style="grid-template-columns:repeat({len(times)},1fr)">'
+                + "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
+                + '</div><div class="hm-h n">Running</div><div class="hm-h n">Delay</div><div class="hm-h n">Today</div><div class="hm-h n">7 days</div>')
+        rheat = (f'<div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="hm-down"></i>Temporary delay</span>'
+                 f'<span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-none" style="opacity:.3"></i>Not open yet</span></div>'
+                 f'<div class="hm-wrap"><div class="hm2">{head}{"".join(hrow)}</div></div>')
         learning = ("" if a.get("history_days", 0) >= 3 else
                     ' <em>Still learning this attraction, so rides that have not opened yet count as seasonal closures.</em>')
         rows.append(f"""<details class="avrow" id="av-{esc(p)}"><summary>
@@ -1519,8 +1529,6 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 <p class="sub">🚫 <strong>Unplanned all-day closures ({len(a['unplanned'])}):</strong> {names(a['unplanned'])}<br>
 🗓️ <strong>Seasonal closures ({len(a['scheduled'])}):</strong> not counted against the attraction. <a href="#" class="showlist">Show list</a><span class="list" hidden> {names(a['scheduled'])}</span>{learning}</p>
 {rheat}
-<div class="tablewrap"><table><thead><tr><th>Ride</th><th class="n">Running</th><th class="n">Temporary delay (min)</th><th class="n">Late / early (min)</th><th class="n">Today</th><th class="n">Last 7 days</th></tr></thead>
-<tbody>{rrows}</tbody></table></div>
 <p style="margin:8px 0 0"><a href="../parks/{esc(p)}.html">Go to the {esc(labels.get(p, p))} page ›</a></p></div></details>""")
     if parks:
         body.append(f"""<section class="card" id="sec-list"><h2>By Visitor Attraction</h2>
