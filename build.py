@@ -340,7 +340,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 tbody tr:hover{background:var(--soft)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.chip{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:700;color:#fff;font-size:13px}
+.chip{display:inline-block;white-space:nowrap;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:700;color:#fff;font-size:13px}
 details{margin-top:18px}
 details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}
 details summary::-webkit-details-marker{display:none}
@@ -918,7 +918,18 @@ body.dash{min-height:100vh}
 .topbar select option{color:#1b1736}
 .dash main.wrap{margin-top:0;max-width:1600px;padding-top:14px}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);min-width:0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);min-width:0;position:relative;cursor:default;transition:border-color .15s,transform .15s}
+.kpi:hover,.kpi:focus-within{border-color:var(--accent);transform:translateY(-1px);outline:none}
+.kpi .pop{display:none;position:absolute;top:calc(100% + 8px);left:0;width:min(400px,92vw);z-index:60;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(27,23,54,.25);max-height:min(62vh,520px);overflow:auto;cursor:auto}
+.kpi:hover .pop,.kpi:focus-within .pop{display:block}
+.kpi:nth-child(n+4) .pop{left:auto;right:0}
+.pop h4{margin:0 0 8px;font-size:15px;font-weight:700}
+.poplist{list-style:none;margin:0;padding:0}
+.poplist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.poplist li:last-child{border-bottom:0}
+.poplist .pl{font-weight:600;line-height:1.25}.poplist .pr{flex:none}
+.poplist .sub{font-size:12px}
 .kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .v{font-size:22px;font-weight:800;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .s{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -944,6 +955,11 @@ body.dash{min-height:100vh}
 @keyframes ring{0%{stroke-opacity:.9;stroke-width:4}100%{stroke-opacity:0;stroke-width:1}}
 .prow.hl{background:var(--soft);box-shadow:inset 4px 0 0 var(--accent)}
 .mapbox .lbl{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;pointer-events:none}
+.maptip{position:absolute;z-index:40;width:290px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;pointer-events:none;display:none}
+.maptip.on{display:block}
+.maptip h4{margin:0;font-size:15px;font-weight:700;line-height:1.2}
+.maptip .poplist li{padding:5px 0;font-size:13.5px}
 .maphint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute);background:var(--card);padding:4px 9px;border-radius:8px;border:1px solid var(--line)}
 .tabs{display:flex;gap:4px;background:var(--soft);padding:3px;border-radius:10px;border:1px solid var(--line)}
 .tabs button{font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--mute);padding:5px 10px;border-radius:8px;cursor:pointer}
@@ -990,8 +1006,8 @@ function renderList(){
   document.getElementById('plist').innerHTML=ps.map(p=>{
     const col=cv('--'+(p.open?p.lv:'none'));
     const km=sortBy==='near'&&here?` · ${Math.round(p.km*0.621371)} mi`:'';
-    const meta=p.open?`${p.flag} ${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
-      (p.day?`${p.flag} ${p.country}${km} · last open ${p.when}`:`${p.flag} ${p.country}${km} · no data yet`);
+    const meta=p.open?`${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
+      (p.day?`${p.country}${km} · last open ${p.when}`:`${p.country}${km} · no data yet`);
     const val=p.open?`<span class="tx-${p.lv}">${Math.round(p.now)}</span><small>min now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
     return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No parks tracked here yet.</p>';
@@ -1017,7 +1033,31 @@ function highlight(slug){
 document.getElementById('plist').addEventListener('mouseover',e=>{const r=e.target.closest('.prow');highlight(r&&r.dataset.slug);});
 document.getElementById('plist').addEventListener('mouseleave',()=>highlight(null));
 document.getElementById('plist').addEventListener('focusin',e=>{const r=e.target.closest('.prow');highlight(r&&r.dataset.slug);});
-document.querySelectorAll('#map .dot').forEach(el=>{el.addEventListener('mouseenter',()=>highlight(el.dataset.slug));el.addEventListener('mouseleave',()=>highlight(null));});
+const tip=document.getElementById('maptip');
+function showTip(el){
+  const p=PARKS.find(x=>x.slug===el.dataset.slug);if(!p)return;
+  const lvl={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'No data'}[p.lv];
+  const head=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:6px"><div><h4>${p.label}</h4>`+
+    `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}</div></div>`+
+    (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>';
+  let body;
+  if(p.open){
+    body=`<div class="sub" style="margin-bottom:4px">Average wait now <strong class="tx-${p.lv}">${Math.round(p.now)} min</strong>`+
+      (p.down?` · <span class="tx-vbusy">${p.down} broken down</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
+      (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
+  }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
+  tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px">Click to open the park page</div>';
+  const box=svg.parentNode.getBoundingClientRect(), r=el.getBoundingClientRect();
+  let x=r.left-box.left+r.width/2+14, y=r.top-box.top-20;
+  tip.classList.add('on');
+  if(x+tip.offsetWidth>box.width-8)x=r.left-box.left-tip.offsetWidth-14;
+  y=Math.max(8,Math.min(y,box.height-tip.offsetHeight-8));
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+const LVL=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
+document.querySelectorAll('#map .dot').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{highlight(el.dataset.slug);showTip(el);});
+  el.addEventListener('mouseleave',()=>{highlight(null);tip.classList.remove('on');});});
 function renderMap(){
   document.querySelectorAll('#map .has').forEach(el=>el.classList.toggle('sel',el.dataset.c===country));
   document.querySelectorAll('.chipbtn[data-c]').forEach(el=>el.classList.toggle('on',el.dataset.c===country));
@@ -1070,7 +1110,11 @@ def index_page(days, all_metrics, labels, cfg):
                "avg": m["avg_wait"] if m else None, "peak": m["peak_wait"] if m else None,
                "now": m["timeline"][-1]["avg"] if is_open else None,
                "lv": level(m["timeline"][-1]["avg"] if is_open else (m["avg_wait"] if m else None))[0],
-               "spark": [t["avg"] for t in m["timeline"]] if is_open else []}
+               "spark": [t["avg"] for t in m["timeline"]] if is_open else [],
+               "top": [[r["ride"], r["wait"]] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
+                                                             key=lambda r: -r["wait"])[:5]] if is_open else [],
+               "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
+               "asof": m["last"] if m else None}
         if mp:
             rec["x"], rec["y"] = project(mp, p["lat"], p["lon"])
         parks.append(rec)
@@ -1105,15 +1149,61 @@ def index_page(days, all_metrics, labels, cfg):
         ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
          f'<a href="availability/index.html">today, all parks →</a>' if latest else "no data yet"),
     ]
-    kpi_html = "".join(f'<div class="kpi"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div></div>'
-                       for k, v, s in kpis)
+    # ---- larger detail cards shown when hovering (or tapping) a summary tile
+    def li(left, right, sub=""):
+        return (f'<li><div><div class="pl">{left}</div>{f"<div class=sub>{sub}</div>" if sub else ""}</div>'
+                f'<div class="pr">{right}</div></li>')
+
+    def pop(title, items, empty, foot=""):
+        inner = f'<ul class="poplist">{"".join(items)}</ul>' if items else f'<p class="sub">{empty}</p>'
+        return f'<div class="pop" role="tooltip"><h4>{title}</h4>{inner}{foot}</div>'
+
+    def chip(v, lv, unit=""):
+        return f'<span class="chip lv-{lv}">{fmt(v, unit, 0)}</span>'
+
+    by_now = sorted(open_ms, key=lambda x: -x[1]["timeline"][-1]["avg"])
+    pops = []
+    pops.append(pop("All tracked parks", [
+        li(f'<a href="parks/{esc(r["slug"])}.html">{esc(r["label"])}</a>',
+           '<span class="badge lv-quiet" style="font-size:11px">Open</span>' if r["open"] else
+           '<span class="badge lv-none" style="font-size:11px">Park closed</span>',
+           esc(r["country"]) + (f' · last open {r["when"]}' if not r["open"] and r["day"] else ""))
+        for r in sorted(parks, key=lambda r: (-r["open"], r["label"].lower()))], "No parks tracked yet."))
+    pops.append(pop("Average posted wait right now", [
+        li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
+           f'{sum(1 for r in m["now"] if r["state"] == "open")} rides open · as of {m["last"]}')
+        for sl, m in by_now], "No parks are open right now."))
+    pops.append(pop("Busiest parks right now", [
+        li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
+           f'today: avg {fmt(m["avg_wait"], " min", 0)}, peak {fmt(m["peak_wait"], " min", 0)} at {m["peak_time"]}'
+           + (f' · busiest ride {esc(m["busiest_ride"])}' if m["busiest_ride"] else ""))
+        for i, (sl, m) in enumerate(by_now, 1)], "No parks are open right now."))
+    top_rides = sorted(((r["wait"], r["ride"], sl, r["land"]) for sl, m in open_ms for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
+                       reverse=True)[:12]
+    pops.append(pop("Longest queues right now", [
+        li(f'{i}. {esc(ride)}', chip(w, level(w)[0], " min"), f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>' + (f' · {esc(land)}' if land else ""))
+        for i, (w, ride, sl, land) in enumerate(top_rides, 1)], "No rides are open right now."))
+    downs = [(r["ride"], sl, r["state"]) for sl, m in open_ms for r in m["now"] if r["state"] in ("down", "allday")]
+    pops.append(pop("Rides not running right now", [
+        li(esc(ride), '<span class="chip lv-vbusy">Broken down</span>' if st == "down" else '<span class="chip lv-busy">Not opened today</span>',
+           f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>')
+        for ride, sl, st in sorted(downs, key=lambda x: (x[2] != "down", labels.get(x[1], x[1]), x[0]))],
+        "Every ride that should be running is running. Seasonal and refurbishment closures are not counted."))
+    av_rows = sorted(((sl, m) for sl, m in (all_metrics[latest].items() if latest else [])), key=lambda x: -(x[1]["avail"]["pct"] or 0))
+    pops.append(pop("Ride availability today", [
+        li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["avail"]["pct"], avail_level(m["avail"]["pct"]), "%"),
+           f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h breakdowns'
+           + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else ""))
+        for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
+    kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
+                       for (k, v, s), pp in zip(kpis, pops))
 
     # ---- map
     counts = defaultdict(int)
     for r in parks:
         counts[r["country"]] += 1
     chips = ['<button class="chipbtn on" data-c="All">All</button>'] + [
-        f'<button class="chipbtn" data-c="{esc(c)}">{FLAGS.get(c, "")} {esc(c)} <span class="sub">{n}</span></button>'
+        f'<button class="chipbtn" data-c="{esc(c)}">{esc(c)} <span class="sub">{n}</span></button>'
         for c, n in sorted(counts.items(), key=lambda x: (-x[1], x[0]))]
     map_svg, view, boxes = "<p class='sub' style='padding:16px'>Map unavailable.</p>", [0, 0, 1000, 900], {}
     if mp:
@@ -1136,8 +1226,7 @@ def index_page(days, all_metrics, labels, cfg):
         view = [min(xs) - 60, min(ys) - 60, max(xs) + 60, max(ys) + 60]
         dots = "".join(
             f'<circle class="dot" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" cx="{r["x"]}" cy="{r["y"]}" r="6" '
-            f'fill="var(--{r["lv"] if r["open"] else "none"})"><title>{esc(r["label"])}: '
-            f'{(fmt(r["now"], " min average wait now", 0)) if r["open"] else "Park closed"}</title></circle>'
+            f'fill="var(--{r["lv"] if r["open"] else "none"})"></circle>'
             for r in sorted(parks, key=lambda r: r["open"]))
         lbls = "".join(f'<text class="lbl" data-c="{esc(r["country"])}" x="{r["x"] + 8}" y="{r["y"] + 4}" style="display:none">{esc(r["label"])}</text>'
                        for r in parks)
@@ -1165,7 +1254,7 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="kpis">{kpi_html}</div>
 <div class="panes">
 <section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips">{''.join(chips)}</div></div>
-<div class="mapbox">{map_svg}<div class="maphint">Click a country to see its parks · click a dot to open a park</div></div></section>
+<div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Click a country to see its parks · click a dot to open a park</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Parks</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 <div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="busy">Busiest</button><button class="chipbtn" data-s="az">A–Z</button>
