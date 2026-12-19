@@ -28,7 +28,6 @@
     {"slug": "legoland-windsor", "tz": "Europe/London", "label": "LEGOLAND Windsor", "match": ["legoland windsor"], "tpw_id": "a4f71074-e616-4de4-9278-72fdecbdc995"},
     {"slug": "paultons-park", "tz": "Europe/London", "label": "Paultons Park", "match": ["paultons"], "tpw_id": "6535c36f-ea51-4156-824e-f304b27fb1f6"},
     {"slug": "emerald-park", "tz": "Europe/Dublin", "label": "Emerald Park", "match_any": ["emerald park", "tayto"]},
-    {"slug": "oakwood", "tz": "Europe/London", "label": "Oakwood Theme Park", "match": ["oakwood"]},
     {"slug": "greenwood", "tz": "Europe/London", "label": "GreenWood Family Park", "match": ["greenwood"]},
     {"slug": "folly-farm", "tz": "Europe/London", "label": "Folly Farm", "match": ["folly farm"]},
     {"slug": "m-and-ds", "tz": "Europe/London", "label": "M&D's Scotland's Theme Park", "match_any": ["m&d", "m & d", "m and d"]},
