@@ -552,6 +552,10 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 .tile.pick .v{font-size:17px;line-height:1.25}
 .park-body{display:grid;grid-template-columns:1fr;gap:20px}
 .park-main{min-width:0}
+.park-top{display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:6px}.park-topmain{min-width:0}
+.park-top>.minimap{background:var(--soft);border:1px solid var(--line);border-radius:14px;margin:0}
+.park-top>.minimap svg.mini{height:150px}.park-top .facts{padding:10px 14px!important}.park-top .facts h3{margin-bottom:4px!important}.park-top .facts dl{gap:2px 10px!important;font-size:13px!important}
+@media(min-width:1000px){.park-top.has-right{grid-template-columns:minmax(0,1fr) 320px}}
 .park-side .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .park-side h3{margin:0 0 8px;font-size:15px;font-weight:700}
 @media(min-width:1000px){
@@ -568,6 +572,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,176,123,.6)}70%{box-shadow:0 0 0 9px rgba(24,176,123,0)}100%{box-shadow:0 0 0 0 rgba(24,176,123,0)}}
 .now input{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:190px}
 .rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}
+.area-h{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line);font-weight:700;font-size:15px}.area-h:first-child{margin-top:0}.area-h span{font-weight:500;font-size:12.5px;color:var(--mute)}
 .ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .ride .rn{font-weight:600;font-size:14px;line-height:1.25}
 .ride .rn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
@@ -707,13 +712,28 @@ CLOSED_LABEL = {
 STATE_ORDER = {"open": 0, "down": 1, "allday": 2, "notyet": 3, "scheduled": 4}
 
 
-def now_html(park, m, is_latest):
+GENERIC_AREAS = {"", "family", "thrill", "thrills", "rides", "attractions", "other", "kids", "family rides", "thrill rides"}
+
+
+def now_html(park, m, is_latest, group=False):
     closed_now = is_latest and not m.get("open_now", True)
     is_latest = is_latest and not closed_now
     cells = []
-    for r in sorted(m["now"], key=lambda r: (STATE_ORDER.get(r["state"], 3), -r["wait"], r["ride"])):
+    order = sorted(m["now"], key=lambda r: (STATE_ORDER.get(r["state"], 3), -r["wait"], r["ride"]))
+    area = lambda r: r["land"] if r["land"].strip().lower() not in GENERIC_AREAS else ""
+    real = {area(r) for r in m["now"]} - {""}
+    group = group and len(real) >= 2
+    last_area = None
+    if group:  # areas A-Z (rides with no area last), keeping the open/wait order inside each area
+        order.sort(key=lambda r: (area(r) == "", area(r).lower()))
+    for r in order:
+        if group and area(r) != last_area:
+            last_area = area(r)
+            n_open = sum(1 for x in m["now"] if area(x) == last_area and x["state"] == "open")
+            cells.append(f'<div class="area-h">{esc(last_area or "Other rides")}<span>{n_open} running</span></div>')
         key = esc((r["ride"] + " " + r["land"]).lower())
-        name = f'<div class="rn">{esc(r["ride"])}<small>{esc(r["land"])}</small></div>'
+        sm = (r.get("kind", "").capitalize() if group else r["land"])
+        name = f'<div class="rn">{esc(r["ride"])}<small>{esc(sm)}</small></div>'
         if r["state"] == "open":
             lv = level(r["wait"])[0] if r["wait"] > 0 else "quiet"
             w = f'{r["wait"]}<small>min</small>' if r["wait"] > 0 else "Walk on"
@@ -746,6 +766,8 @@ NOW_JS = """
 document.querySelectorAll('input[data-filter]').forEach(inp=>inp.addEventListener('input',()=>{
   const q=inp.value.trim().toLowerCase();
   document.querySelectorAll('#now-'+inp.dataset.filter+' .ride').forEach(el=>{el.style.display=el.dataset.n.includes(q)?'':'none';});
+  document.querySelectorAll('#now-'+inp.dataset.filter+' .area-h').forEach(h=>{let e=h.nextElementSibling,any=false;
+    while(e&&!e.classList.contains('area-h')){if(e.style.display!=='none')any=true;e=e.nextElementSibling;}h.style.display=any?'':'none';});
 }));
 document.querySelectorAll('.live[data-ts]').forEach(dot=>{
   if(dot.classList.contains('stale'))return;
@@ -766,7 +788,7 @@ def best_pick(m, kind):
     return min(worth, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]), r["wait"]))
 
 
-def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom=""):
+def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom="", top_right="", group=False):
     lv, lvname = level(m["avg_wait"])
     temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
             if m["temp_min"] is not None else "–")
@@ -800,11 +822,12 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         f'<td class="n">{r["max"]}</td><td class="n">{r["down_min"] or ""}</td></tr>'
         for r in m["rides"])
     return f"""<section class="card" id="{esc(park)}">
+<div class="park-top{' has-right' if top_right else ''}"><div class="park-topmain">
 <div class="park-head"><div><h2>{title_html}</h2><div class="sub">Data from {m['first']} to {m['last']} local time{sub_extra}</div></div>
 <span class="badge lv-{lv}">{lvname}</span></div>
-<div class="tiles park-tiles">{tiles_html}</div>
+<div class="tiles park-tiles">{tiles_html}</div></div>{top_right}</div>
 <div class="park-body"><div class="park-main">
-{now_html(park, m, is_latest)}
+{now_html(park, m, is_latest, group)}
 <div class="chart"><canvas id="{cid}"></canvas></div>
 </div><aside class="park-side">{side_top}
 <div class="lbcard"><h3>🎢 Longest average queues today</h3>{ride_list(m['rides'], 'avg', ' min')}</div>
@@ -978,7 +1001,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         facts.append(("Last recorded", nice_date(have[-1], False)))
     map_card = (f'<div class="lbcard minimap">{mini_map(slug, info, labels)}<div class="facts"><h3>📍 Location</h3><dl>'
                 + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) +
-                f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a><br>'
+                f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a> '
                 f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></div></div>')
     fc_card = ""
     if fc:
@@ -1004,7 +1027,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                    '<div class="plan-body"></div></div>')
         body.append(park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
                                  f' · <a href="../days/{last}.html">all parks that day →</a>',
-                                 side_top=planner, side_bottom=map_card))
+                                 side_top=planner, top_right=map_card, group=True))
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
