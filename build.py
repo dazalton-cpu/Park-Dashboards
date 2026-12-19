@@ -566,6 +566,10 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 .tile[data-tip]{cursor:help}.tile[data-tip]:hover{border-color:var(--accent)}
 .tilepop{position:absolute;z-index:60;width:340px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
 .tilepop.on{display:block}.tilepop h4{margin:0;font-size:15px}.tilepop .tp-sub{font-size:12px;color:var(--mute);margin:2px 0 8px}.tilepop .tp-chart{height:180px}
+@media(max-width:640px){.park-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.park-tiles .tile{padding:10px 11px}
+  .park-tiles .tile .v{font-size:19px}.tile.pick .v{font-size:15px}.park-tiles .tile .k{font-size:10.5px;letter-spacing:.03em}
+  .now .rides{grid-template-columns:1fr;gap:6px}.rides .ride{padding:8px 9px;gap:6px;min-width:0}.rides .rn{font-size:13px;min-width:0;overflow-wrap:anywhere}.rides .w{flex:none}}
+@media(max-width:380px){.now .rides{grid-template-columns:1fr}}
 .tile.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--soft)),var(--soft))}
 .tile.pick .v{font-size:17px;line-height:1.25}
 .park-body{display:grid;grid-template-columns:1fr;gap:20px}
@@ -1078,8 +1082,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
     jump = "".join(f'<option value="{esc(s2)}.html">{esc(labels.get(s2, s2))}</option>' for s2 in others)
-    pills = ['<a class="pill" href="../index.html">← All parks</a>',
-             f'<select aria-label="Go to another park" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another park</option>{jump}</select>']
+    pills = ['<a class="pill" href="../index.html">← All attractions</a>',
+             f'<select aria-label="Go to another attraction" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another attraction</option>{jump}</select>']
     if have:
         last = have[-1]
         m = all_metrics[last][slug]
@@ -1090,7 +1094,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             lead = f"Park closed right now. Last open {when}: average posted wait {fmt(m['avg_wait'],' min',0)}."
     else:
         lead = "Park closed. Queue times will appear here when the park opens."
-    hero = (f'<span class="eyebrow">🎢 Park dashboard</span><h1>{esc(label)}</h1>'
+    hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)}</h1>'
             f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
     p = info.get(slug, {})
     status = ('<span class="badge lv-quiet" style="font-size:11px">Open now</span>' if have and have[-1] == days[-1]
@@ -1128,7 +1132,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                    '<div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div>'
                    '<div class="plan-body"></div></div>')
         body.append(park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
-                                 f' · <a href="../days/{last}.html">all parks that day →</a>',
+                                 f' · <a href="../days/{last}.html">all attractions that day →</a>',
                                  side_top=planner, top_right=map_card, group=True, top_extra=wk_card))
         rows = []
         for d in reversed(have):
@@ -1234,7 +1238,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             f'<div class="pills">{"".join(pills)}</div>')
     body = []
     if not parks:
-        body.append('<div class="card"><h2>No parks open</h2><p class="sub">No park recorded any data on this day.</p></div>')
+        body.append('<div class="card"><h2>No visitor attractions open</h2><p class="sub">No visitor attraction recorded any data on this day.</p></div>')
 
     # last 7 days (calendar days ending on this day), planned closures already excluded from "possible"
     start7 = (date.fromisoformat(day) - timedelta(days=6)).isoformat()
@@ -1264,8 +1268,8 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         body.append(f"""<section class="card"><div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
 <div class="tile"><div class="k"><span class="ic">✅</span>Availability {esc(day_word.lower() if day_word == "Today" else day_word)}</div><div class="v tx-{avail_level(today_pct)}">{fmt(min(100, today_pct) if today_pct is not None else None, "%", 0)}</div><div class="s">across {len(parks)} open park{"s" if len(parks) != 1 else ""}</div></div>
 <div class="tile"><div class="k"><span class="ic">📅</span>Last 7 days</div><div class="v tx-{avail_level(week_pct)}">{fmt(min(100, week_pct) if week_pct is not None else None, "%", 0)}</div><div class="s">{len(week)} day{"s" if len(week) != 1 else ""} recorded{" so far" if len(week) < 7 else ""} · planned closures left out</div></div>
-<div class="tile"><div class="k"><span class="ic">🏆</span>Best park, 7 days</div><div class="v" style="font-size:18px">{esc(labels.get(max(parks, key=lambda p: p7[p][0] or 0), ""))}</div><div class="s">{fmt(max(p7[p][0] or 0 for p in parks), "%", 0)} available</div></div>
-<div class="tile"><div class="k"><span class="ic">⚠️</span>Worst park, 7 days</div><div class="v" style="font-size:18px">{esc(labels.get(min(parks, key=lambda p: p7[p][0] if p7[p][0] is not None else 101), ""))}</div><div class="s">{fmt(min((p7[p][0] for p in parks if p7[p][0] is not None), default=None), "%", 0)} available</div></div>
+<div class="tile"><div class="k"><span class="ic">🏆</span>Best attraction, 7 days</div><div class="v" style="font-size:18px">{esc(labels.get(max(parks, key=lambda p: p7[p][0] or 0), ""))}</div><div class="s">{fmt(max(p7[p][0] or 0 for p in parks), "%", 0)} available</div></div>
+<div class="tile"><div class="k"><span class="ic">⚠️</span>Worst attraction, 7 days</div><div class="v" style="font-size:18px">{esc(labels.get(min(parks, key=lambda p: p7[p][0] if p7[p][0] is not None else 101), ""))}</div><div class="s">{fmt(min((p7[p][0] for p in parks if p7[p][0] is not None), default=None), "%", 0)} available</div></div>
 </div></section>""")
 
     cmp_data, rows = [], []
@@ -1283,10 +1287,10 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
                     f'<td class="n"><span class="chip lv-{avail_level(a["pct"])}">{fmt(a["pct"],"%",0)}</span></td>'
                     f'<td class="n"><span class="chip lv-{avail_level(p7[p][0])}">{fmt(p7[p][0],"%",0)}</span><div class="sub">{p7[p][1]} day{"s" if p7[p][1] != 1 else ""}</div></td></tr>')
     if parks:
-        body.append(f"""<section class="card"><h2>Park by park comparison</h2>
+        body.append(f"""<section class="card"><h2>Attraction by attraction comparison</h2>
 <div class="sub">Possible ride time is every ride that should have been running × the hours the park was open. Rides closed for the season or for scheduled maintenance are not counted against the park.</div>
 <div class="chart" style="height:{max(180, 64 * len(parks) + 70)}px;margin-top:14px"><canvas id="cmp"></canvas></div>
-<div class="tablewrap"><table><thead><tr><th>Park</th><th>Park hours</th><th class="n">Rides</th><th class="n">Possible ride-hours</th>
+<div class="tablewrap"><table><thead><tr><th>Attraction</th><th>Opening hours</th><th class="n">Rides</th><th class="n">Possible ride-hours</th>
 <th class="n">Actual ride-hours</th><th class="n">Lost: temporary delays</th><th class="n">Lost: closed all day</th><th class="n">Lost: late / early</th><th class="n">Today</th><th class="n">Last 7 days</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></section>""")
 
@@ -1486,6 +1490,7 @@ FORECAST_CSS = """
 .fc7-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14px;margin-bottom:8px}.fc7-h small{font-weight:500;color:var(--mute);font-size:12px}
 .fc7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .fc7-d{border-radius:10px;padding:6px 4px;text-align:center;color:#fff}
+@media(max-width:640px){.fc7{gap:4px}.fc7-l{display:none}.fc7-n{font-size:16px}.fc7-w{font-size:10px!important}.fc7-h{flex-wrap:wrap}.cal{gap:3px}.cal-d{min-height:56px;padding:4px}.cal-k{display:none}.cal-n .cal-o{display:none}.cal-w{font-size:12px}.cal-h{font-size:10px}}
 .fc7-w{font-size:11px;font-weight:700;text-transform:uppercase;opacity:.95}.fc7-n{font-size:18px;font-weight:800;line-height:1.1}.fc7-l{font-size:11px;opacity:.92}
 .fcpop{position:absolute;z-index:60;width:360px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
 .fcpop.on{display:block}.fcm-t{font-weight:700;font-size:15px;margin-bottom:8px}
@@ -1508,11 +1513,11 @@ def forecast_page(fcs, info, labels, cfg):
     hero = ('<span class="eyebrow">📅 Crowd forecast</span><h1>When is the best time to visit?</h1>'
             '<p class="lead">Predicted crowd levels for the next 30 days, based on the queues we record, the day of the week, '
             'school and public holidays, and each park\'s published opening days.</p>'
-            f'<div class="pills"><a class="pill" href="../index.html">← Home</a><select id="fcpark" aria-label="Choose a park">{opts}</select></div>')
+            f'<div class="pills"><a class="pill" href="../index.html">← Home</a><select id="fcpark" aria-label="Choose a visitor attraction">{opts}</select></div>')
     body = ('<div class="fc-grid"><section class="card"><div class="park-head"><div><h2 id="fctitle"></h2><div class="sub" id="fcsub"></div></div>'
             f'</div>{legend_html()}<div id="fccal"></div></section>'
             '<section class="card"><h2>⭐ Best days to go</h2><div class="sub">Quietest predicted open days in the next 30 days.</div><div id="fcbest"></div></section></div>'
-            '<section class="card"><h2>Every park: best day in the next 2 weeks</h2><div class="tablewrap"><table><thead><tr><th>Park</th><th>Best day</th>'
+            '<section class="card"><h2>Every attraction: best day in the next 2 weeks</h2><div class="tablewrap"><table><thead><tr><th>Attraction</th><th>Best day</th>'
             '<th class="n">Predicted wait</th><th>Next weekend</th></tr></thead><tbody id="fcall"></tbody></table></div></section>'
             '<div class="card"><h2>How the forecast works</h2><p class="sub">We don\'t have gate numbers, so the forecast predicts how busy each park feels, '
             'measured as the average posted queue across its rides. It starts from the waits we have recorded at that park, then adjusts for the day of the week, '
@@ -1541,7 +1546,7 @@ const h=location.hash.slice(1);show(FC[h]?h:sel.value);
 
 
 def day_page(day, metrics, labels, cfg, prev_day, next_day):
-    pills = ['<a class="pill" href="../index.html">← All parks</a>']
+    pills = ['<a class="pill" href="../index.html">← All attractions</a>']
     if prev_day:
         pills.append(f'<a class="pill" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>')
     if next_day:
@@ -1562,10 +1567,10 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day):
         charts[cid] = metrics[park]["timeline"]
         title = f'<a href="../parks/{esc(park)}.html" style="color:inherit">{esc(labels.get(park, park))}</a>'
         body.append(park_section(park, metrics[park], title, cid, next_day is None,
-                                 f' · <a href="../parks/{esc(park)}.html">park page →</a>'))
+                                 f' · <a href="../parks/{esc(park)}.html">attraction page →</a>'))
 
     if not metrics:
-        body.append('<div class="card"><p class="sub">No parks were open on this day.</p></div>')
+        body.append('<div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};'
               + CHART_HELPERS + DAY_CHART_JS + NOW_JS + TIP_JS + '</script>')
     return page(f"Queue dashboard {day}", hero, "".join(body), cfg, script)
@@ -1677,10 +1682,13 @@ body.dash{min-height:100vh}
 .prow .pv small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
 .prow.off .pn{color:var(--mute)}
 .prow svg{width:92px;height:30px;display:block}
+@media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr) minmax(56px,auto);padding:10px 12px}.prow svg{display:none}
+  .prow .pn,.prow .pm{white-space:normal}.kpi .v{white-space:normal;font-size:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .kpi .s{white-space:normal}}
 .sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
 .hist td,.hist th{padding:6px 8px}
 .best{font-size:12.5px;margin-top:3px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.maptip .best{white-space:normal;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:var(--soft)}
+.maptip .best{white-space:normal;margin:2px 0 4px;padding:6px 8px;border-radius:8px;background:var(--soft)}
 .dash footer{margin-top:14px;padding:10px 0 16px;font-size:12px}
 @media(min-width:1000px){
   body.dash{height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -1708,7 +1716,7 @@ function renderList(){
   let ps=visible().slice();
   if(here) ps.forEach(p=>{p.km=dist(here[0],here[1],p.lat,p.lon);p.drive=DRIVE[p.slug];});
   const near=(p)=>p.drive?p.drive.s:p.km*60;   // drive time when known, else straight-line distance
-  ps.sort((a,b)=>(b.open-a.open)||(sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):
+  ps.sort((a,b)=>(b.open-a.open)||(sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):sortBy==='quiet'?((a.now??999)-(b.now??999))||a.label.localeCompare(b.label):
     ((b.now??-1)-(a.now??-1))||a.label.localeCompare(b.label)));  /* closed parks always last */
   document.getElementById('plist').innerHTML=ps.map(p=>{
     const col=cv('--'+(p.open?p.lv:'none'));
@@ -1716,10 +1724,10 @@ function renderList(){
     const meta=p.open?`${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
       (p.day?`${p.country}${km} · last open ${p.when}`:`${p.country}${km} · no data yet`);
     const val=p.open?`<span class="tx-${p.lv}">${Math.round(p.now)}</span><small>min now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
-    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div>${p.open?bestHtml(p,rideKind):''}</div>`+
-      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No parks tracked here yet.</p>';
+    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div>${p.open?bestBoth(p):''}</div>`+
+      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
-  document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Park</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
+  document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Attraction</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
     ps2.map(p=>`<tr><td><a href="parks/${p.slug}.html"><strong>${p.label}</strong></a></td>`+HIST.rows[p.slug].map((v,i)=>v==null?'<td class="n sub">–</td>':
       `<td class="n"><a href="days/${days[i].d}.html#${p.slug}"><span class="chip lv-${v[1]}">${Math.round(v[0])}</span></a></td>`).join('')+'</tr>').join('')+
     '</tbody></table></div>':'<p class="sub" style="padding:16px">No history for these parks yet.</p>';
@@ -1739,7 +1747,10 @@ function bestHtml(p,kind){
   const label={all:'Best ride now',thrill:'Best thrill ride now',family:'Best family ride now'}[kind];
   return `<div class="best">⭐ ${label}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;
 }
-let rideKind=localStorage.getItem('qt_kind')||'all';
+function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k);if(!b)return '';
+    return `<div class="best">${ic} ${lab}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;};
+  return one('thrill','⚡','Thrill ride to queue for now')+one('family','👨‍👩‍👧','Family ride to queue for now');}
+let rideKind='all';
 let DRIVE={};
 function fmtDrive(sec){const m=Math.round(sec/60);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;}
 function loadDrive(){
@@ -1783,11 +1794,11 @@ function showTip(el){
       (p.down?` · <span class="tx-vbusy">${p.down} with temporary delay</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
       (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${r[2]||LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
   }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
-  if(p.open)body=bestHtml(p,rideKind)+body;
+  if(p.open)body=bestBoth(p)+body;
   const dr=DRIVE[p.slug];
   body+=`<div class="sub" style="margin-top:8px">${dr?`🚗 About ${fmtDrive(dr.s)} drive (${Math.round(dr.m/1609)} mi) · `:''}`+
     `<a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving" target="_blank" rel="noopener" onclick="event.stopPropagation()">Live traffic directions →</a></div>`;
-  tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px;color:var(--accent);font-weight:600">Click to open the park dashboard →</div>';
+  tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px;color:var(--accent);font-weight:600">Click to open the attraction dashboard →</div>';
   const box=svg.parentNode.getBoundingClientRect(), r=el.getBoundingClientRect();
   let x=r.left-box.left+r.width/2+2, y=r.top-box.top-20;
   tip.classList.add('on');
@@ -1817,12 +1828,12 @@ function renderMap(){
   const r=country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',r));
 }
 function pick(c){country=c;renderMap();renderList();
-  document.getElementById('listtitle').textContent=c==='All'?'Parks':`Parks in ${c}`;
+  document.getElementById('listtitle').textContent=c==='All'?'Visitor Attractions':`Visitor Attractions in ${c}`;
   history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
 document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  document.getElementById('plist').style.display=tab==='parks'?'':'none';document.getElementById('sortbar').style.display=tab==='parks'?'':'none';document.getElementById('kindbar').style.display=tab==='parks'?'':'none';
+  document.getElementById('plist').style.display=tab==='parks'?'':'none';document.getElementById('sortbar').style.display=tab==='parks'?'':'none';
   document.getElementById('hlist').style.display=tab==='hist'?'':'none';}));
 document.querySelectorAll('#sortbar .chipbtn').forEach(b=>b.addEventListener('click',()=>{
   const msg=document.getElementById('locmsg');
@@ -1889,12 +1900,7 @@ def index_page(days, all_metrics, labels, cfg):
     n_open = len(open_ms)
     now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
     busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
-    # quietest attraction: the open ride furthest below the worst queue we've seen on it
-    # (only rides that do get busy, so a carousel that is always walk-on doesn't win every time)
-    calm = sorted(((r["wait"] / r["ravg"], r["wait"], slug, r) for slug, m in open_ms for r in m["now"]
-                   if r["state"] == "open" and r.get("kind") != "show" and r.get("ravg", 0) >= 20),
-                  key=lambda x: (x[0], x[1]))
-    quietest = calm[0] if calm else None
+    quietest = min(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
     longest = None
     down = 0
     for slug, m in open_ms:
@@ -1908,19 +1914,18 @@ def index_page(days, all_metrics, labels, cfg):
     avail_pct = round(min(100.0, 100 * act / poss), 1) if poss else None
     avg_now = statistics.mean(now_avgs) if now_avgs else None
     kpis = [
-        ("Parks open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(info)}</span>",
+        ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(info)}</span>",
          "tracked across UK and Europe"),
-        ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>', "across open parks"),
-        ("Busiest park now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
-         f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no parks open"),
-        ("Quietest attraction now", esc(quietest[3]["ride"]) if quietest else "–",
-         (f'{"walk on" if not quietest[1] else str(quietest[1]) + " min"} (worst {quietest[3]["ravg"]} min), {esc(labels.get(quietest[2], quietest[2]))}')
-         if quietest else "no rides open"),
+        ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>', "across open attractions"),
+        ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
+         f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no attractions open"),
+        ("Quietest attraction now", esc(labels.get(quietest[0], quietest[0])) if quietest else "–",
+         f'{fmt(quietest[1]["timeline"][-1]["avg"], " min", 0)} average' if quietest else "no attractions open"),
         ("Longest queue now", f'{longest[2]} min' if longest else "–",
          f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
-        ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open parks"),
+        ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open attractions"),
         ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
-         f'<a href="availability/index.html">today, all parks →</a>' if latest else "no data yet"),
+         f'<a href="availability/index.html">today, all attractions →</a>' if latest else "no data yet"),
     ]
     # ---- larger detail cards shown when hovering (or tapping) a summary tile
     def li(left, right, sub=""):
@@ -1936,29 +1941,27 @@ def index_page(days, all_metrics, labels, cfg):
 
     by_now = sorted(open_ms, key=lambda x: -x[1]["timeline"][-1]["avg"])
     pops = []
-    pops.append(pop("All tracked parks", [
+    pops.append(pop("All tracked visitor attractions", [
         li(f'<a href="parks/{esc(r["slug"])}.html">{esc(r["label"])}</a>',
            '<span class="badge lv-quiet" style="font-size:11px">Open</span>' if r["open"] else
            '<span class="badge lv-none" style="font-size:11px">Park closed</span>',
            esc(r["country"]) + (f' · last open {r["when"]}' if not r["open"] and r["day"] else ""))
-        for r in sorted(parks, key=lambda r: (-r["open"], r["label"].lower()))], "No parks tracked yet."))
+        for r in sorted(parks, key=lambda r: (-r["open"], r["label"].lower()))], "No visitor attractions tracked yet."))
     pops.append(pop("Average posted wait right now", [
         li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
            f'{sum(1 for r in m["now"] if r["state"] == "open")} rides open · as of {m["last"]}')
-        for sl, m in by_now], "No parks are open right now."))
-    pops.append(pop("Busiest parks right now", [
+        for sl, m in by_now], "No visitor attractions are open right now."))
+    pops.append(pop("Busiest visitor attractions right now", [
         li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
            f'today: avg {fmt(m["avg_wait"], " min", 0)}, peak {fmt(m["peak_wait"], " min", 0)} at {m["peak_time"]}'
            + (f' · busiest ride {esc(m["busiest_ride"])}' if m["busiest_ride"] else ""))
-        for i, (sl, m) in enumerate(by_now, 1)], "No parks are open right now."))
+        for i, (sl, m) in enumerate(by_now, 1)], "No visitor attractions are open right now."))
     top_rides = sorted(((r["wait"], r["ride"], sl, r["land"]) for sl, m in open_ms for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                        reverse=True)[:12]
-    pops.append(pop("Quietest attractions right now", [
-        li(f'{i}. <a href="ride.html?{esc(urllib.parse.urlencode({"p": sl, "r": r["ride"]}))}">{esc(r["ride"])}</a>',
-           f'<span class="chip lv-{ride_level(w, r["ravg"])}">{"walk on" if not w else str(w) + " min"}</span>',
-           f'{esc(labels.get(sl, sl))} · worst seen {r["ravg"]} min')
-        for i, (_, w, sl, r) in enumerate(calm[:6], 1)], "No busy rides are open right now.",
-        '<p class="sub" style="margin:8px 0 0;font-size:12px">Rides that usually get busy, ranked by how far below their worst queue they are right now.</p>'))
+    pops.append(pop("Quietest visitor attractions right now", [
+        li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
+           f'{sum(1 for r in m["now"] if r["state"] == "open")} rides open · today avg {fmt(m["avg_wait"], " min", 0)}')
+        for i, (sl, m) in enumerate(reversed(by_now), 1)], "No visitor attractions are open right now."))
     pops.append(pop("Longest queues right now", [
         li(f'{i}. {esc(ride)}', chip(w, level(w)[0], " min"), f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>' + (f' · {esc(land)}' if land else ""))
         for i, (w, ride, sl, land) in enumerate(top_rides, 1)], "No rides are open right now."))
@@ -2010,7 +2013,7 @@ def index_page(days, all_metrics, labels, cfg):
         lbls = "".join(f'<text class="lbl" data-c="{esc(r["country"])}" x="{r["x"] + 8}" y="{r["y"] + 4}" style="display:none">{esc(r["label"])}</text>'
                        for r in parks)
         map_svg = (f'<svg id="map" viewBox="0 0 {mp["width"]} {mp["height"]}" preserveAspectRatio="xMidYMid meet" role="img" '
-                   f'aria-label="Map of tracked parks">{"".join(paths)}{dots}<circle id="ring" class="ring" r="0"/></svg>')
+                   f'aria-label="Map of tracked visitor attractions">{"".join(paths)}{dots}<circle id="ring" class="ring" r="0"/></svg>')
 
     # ---- 14-day history
     recent = days[-14:]
@@ -2033,11 +2036,11 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="kpis">{kpi_html}</div>
 <div class="panes">
 <section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips">{''.join(chips)}</div></div>
-<div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Click a country to see its parks · click a dot to open a park</div></div></section>
-<section class="pane"><div class="pane-head"><h2 id="listtitle">Parks</h2>
+<div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Click a country to see its visitor attractions · click a dot to open one</div></div></section>
+<section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
-<div class="sortbar" id="kindbar" style="border-bottom:0;padding-bottom:0">Rides: <button class="chipbtn" data-k="all">All rides</button><button class="chipbtn" data-k="thrill">🎢 Thrill</button><button class="chipbtn" data-k="family">👨‍👩‍👧 Family</button></div>
-<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"')}</div>
+
+<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
 <footer>{ATTRIBUTION}<p>Map: Natural Earth. {esc(title)} · updated {built}</p></footer></main>"""
@@ -2113,7 +2116,7 @@ RIDE_JS = r"""
 (function(){
   const q=new URLSearchParams(location.search),slug=q.get('p'),name=q.get('r');
   const $=id=>document.getElementById(id);
-  if(!slug||!name){$('rd').innerHTML='<p class="sub">Pick a ride from a park page.</p>';return;}
+  if(!slug||!name){$('rd').innerHTML='<p class="sub">Pick a ride from an attraction page.</p>';return;}
   fetch('rides/'+encodeURIComponent(slug)+'.json',{cache:'no-cache'}).then(r=>r.json()).then(D=>{
     const R=D.rides[name];
     document.title=name+' · '+D.label;
@@ -2196,7 +2199,7 @@ RIDE_JS = r"""
 
 def ride_page(cfg):
     hero = ('<span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p>'
-            '<div class="pills"><a class="pill" href="index.html">← All parks</a><a class="pill" id="rd-back" href="index.html">← Back to the park</a></div>')
+            '<div class="pills"><a class="pill" href="index.html">← All attractions</a><a class="pill" id="rd-back" href="index.html">← Back to the attraction</a></div>')
     body = f'<style>{RIDE_CSS}</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
     script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + RIDE_JS + '</script>'
     return page("Ride details", hero, body, cfg, script, body_class="wide")
