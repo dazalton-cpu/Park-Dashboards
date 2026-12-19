@@ -2185,7 +2185,6 @@ tip.addEventListener('click',e=>{if(TOUCH&&!tipWasOn)return;  /* the tap that op
 let preTip=null;  /* the card that was already showing before this tap (taps also fire mousemove) */
 mapbox.addEventListener('touchstart',e=>{const d=e.target.closest&&e.target.closest('.dot');preTip=d&&tipFor===d&&tip.classList.contains('on')?d:null;},{passive:true});
 mapbox.addEventListener('click',e=>{const dot=e.target.closest&&e.target.closest('.dot');if(!dot)return;
-  if(TOUCH&&preTip!==dot){preTip=dot;tipFor=dot;highlight(dot.dataset.slug);showTip(dot);return;}  // phones: first tap shows the card, tapping the card opens it
   location.href='parks/'+dot.dataset.slug+'.html';});
 mapbox.addEventListener('mouseleave',()=>{if(!TOUCH)hideTip();});
 svg.addEventListener('touchstart',e=>{if(!(e.target.closest&&e.target.closest('.dot')))hideTip();},{passive:true});
