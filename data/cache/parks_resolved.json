@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "config": "[[{\"country\": \"France\", \"exclude\": [\"studios\"], \"label\": \"Disneyland Park (Paris)\", \"match\": [\"disneyland park\"], \"slug\": \"disneyland-park-paris\"}, {\"country\": \"France\", \"label\": \"Disney Adventure World (Paris)\", \"match_any\": [\"studios\", \"adventure world\"], \"slug\": \"walt-disney-studios-paris\"}, {\"country\": \"Germany\", \"label\": \"Europa-Park\", \"match_any\": [\"europa park\", \"europa-park\", \"europapark\"], \"slug\": \"europa-park\"}, {\"country\": \"Germany\", \"label\": \"Heide Park\", \"match_any\": [\"heide park\", \"heide-park\", \"heidepark\"], \"slug\": \"heide-park\"}, {\"country\": \"Italy\", \"exclude\": [\"sea life\", \"water\"], \"label\": \"Gardaland\", \"match_any\": [\"gardaland\"], \"slug\": \"gardaland\"}, {\"label\": \"Alton Towers\", \"match\": [\"alton towers\"], \"slug\": \"alton-towers\"}, {\"label\": \"Thorpe Park\", \"match\": [\"thorpe park\"], \"slug\": \"thorpe-park\"}, {\"label\": \"Chessington World of Adventures\", \"match\": [\"chessington\"], \"slug\": \"chessington\"}, {\"label\": \"LEGOLAND Windsor\", \"match\": [\"legoland windsor\"], \"slug\": \"legoland-windsor\"}, {\"label\": \"Paultons Park\", \"match\": [\"paultons\"], \"slug\": \"paultons-park\"}, {\"label\": \"Pleasurewood Hills\", \"match\": [\"pleasurewood\"], \"slug\": \"pleasurewood-hills\"}, {\"label\": \"Drayton Manor\", \"match\": [\"drayton manor\"], \"slug\": \"drayton-manor\"}, {\"label\": \"Blackpool Pleasure Beach\", \"match\": [\"blackpool\"], \"slug\": \"blackpool-pleasure-beach\"}, {\"label\": \"Flamingo Land\", \"match\": [\"flamingo land\"], \"slug\": \"flamingo-land\"}], [\"United Kingdom\", \"England\", \"Scotland\", \"Wales\", \"Northern Ireland\"]]",
+ "config": "[[{\"country\": \"France\", \"entrance\": [48.8707, 2.7792], \"exclude\": [\"studios\"], \"label\": \"Disneyland Park (Paris)\", \"match\": [\"disneyland park\"], \"slug\": \"disneyland-park-paris\", \"tpw_id\": \"dae968d5-630d-4719-8b06-3d107e944401\"}, {\"country\": \"France\", \"label\": \"Disney Adventure World (Paris)\", \"match_any\": [\"studios\", \"adventure world\"], \"slug\": \"walt-disney-studios-paris\", \"tpw_id\": \"ca888437-ebb4-4d50-aed2-d227f7096968\"}, {\"country\": \"Germany\", \"label\": \"Europa-Park\", \"match_any\": [\"europa park\", \"europa-park\", \"europapark\"], \"slug\": \"europa-park\", \"tpw_id\": \"639738d3-9574-4f60-ab5b-4c392901320b\"}, {\"country\": \"Germany\", \"label\": \"Heide Park\", \"match_any\": [\"heide park\", \"heide-park\", \"heidepark\"], \"slug\": \"heide-park\", \"tpw_id\": \"66e12a41-3a09-40cd-8f55-8d335d9d7d93\"}, {\"country\": \"Italy\", \"exclude\": [\"sea life\", \"water\"], \"label\": \"Gardaland\", \"match_any\": [\"gardaland\"], \"slug\": \"gardaland\", \"tpw_id\": \"043211c0-76f2-4456-89f8-4001be01018d\"}, {\"label\": \"Alton Towers\", \"match\": [\"alton towers\"], \"slug\": \"alton-towers\", \"tpw_id\": \"0d8ea921-37b1-4a9a-b8ef-5b45afea847b\"}, {\"label\": \"Thorpe Park\", \"match\": [\"thorpe park\"], \"slug\": \"thorpe-park\", \"tpw_id\": \"b08d9272-d070-4580-9fcd-375270b191a7\"}, {\"label\": \"Chessington World of Adventures\", \"match\": [\"chessington\"], \"slug\": \"chessington\", \"tpw_id\": \"ae959d1f-9fcc-4aab-8063-71e641fa57f4\"}, {\"label\": \"LEGOLAND Windsor\", \"match\": [\"legoland windsor\"], \"slug\": \"legoland-windsor\", \"tpw_id\": \"a4f71074-e616-4de4-9278-72fdecbdc995\"}, {\"label\": \"Paultons Park\", \"match\": [\"paultons\"], \"slug\": \"paultons-park\", \"tpw_id\": \"6535c36f-ea51-4156-824e-f304b27fb1f6\"}, {\"label\": \"Pleasurewood Hills\", \"match\": [\"pleasurewood\"], \"slug\": \"pleasurewood-hills\"}, {\"label\": \"Drayton Manor\", \"match\": [\"drayton manor\"], \"slug\": \"drayton-manor\"}, {\"label\": \"Blackpool Pleasure Beach\", \"match\": [\"blackpool\"], \"slug\": \"blackpool-pleasure-beach\", \"tpw_id\": \"3782a489-b9ca-428f-8bb5-4de4fc38d815\"}, {\"label\": \"Flamingo Land\", \"match_any\": [\"flamingo\"], \"slug\": \"flamingo-land\", \"tpw_id\": \"2fa98365-3f69-4741-a1c5-1f7e3a322b23\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Efteling\", \"match_any\": [\"efteling\"], \"slug\": \"efteling\", \"tpw_id\": \"30713cf6-69a9-47c9-a505-52bb965f01be\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Toverland\", \"match_any\": [\"toverland\"], \"slug\": \"toverland\", \"tpw_id\": \"f4bd1a23-44f0-444b-a91c-8d24f6ec5b1f\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Holland\", \"match_any\": [\"walibi holland\"], \"slug\": \"walibi-holland\", \"tpw_id\": \"18635b3e-fa23-4284-89dd-9fcd0aaa9c9c\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Phantasialand\", \"match_any\": [\"phantasialand\"], \"slug\": \"phantasialand\", \"tpw_id\": \"abb67808-61e3-49ef-996c-1b97ed64fac6\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Movie Park Germany\", \"match_any\": [\"movie park\"], \"slug\": \"movie-park-germany\", \"tpw_id\": \"bb26f3ad-3cad-4565-81b1-1ced1ed802c4\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Hansa-Park\", \"match_any\": [\"hansa\"], \"slug\": \"hansa-park\", \"tpw_id\": \"5f28a518-dfb4-4650-a642-2d88c8e30d8e\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"LEGOLAND Deutschland\", \"match_any\": [\"legoland deutschland\", \"legoland germany\"], \"slug\": \"legoland-deutschland\", \"tpw_id\": \"e35cd439-ca3c-4234-ad92-d699995d0cba\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Belgium\", \"match_any\": [\"walibi belgium\"], \"slug\": \"walibi-belgium\", \"tpw_id\": \"21897ba2-cc63-460e-99b0-fcd4ca7c18ef\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Bobbejaanland\", \"match_any\": [\"bobbejaanland\"], \"slug\": \"bobbejaanland\", \"tpw_id\": \"b4c6ca41-1cf6-465b-9f65-aea736a308cb\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Plopsaland De Panne\", \"match_any\": [\"plopsaland\"], \"slug\": \"plopsaland-belgium\", \"tpw_id\": \"f0ea9b9c-1ccb-4860-bfe6-b5aea7e4db2b\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Bellewaerde\", \"match_any\": [\"bellewaerde\"], \"slug\": \"bellewaerde\", \"tpw_id\": \"164f3ee7-5fd7-47ac-addc-40b5e3e2b144\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Parc Ast\\u00e9rix\", \"match_any\": [\"asterix\", \"ast\\u00e9rix\"], \"slug\": \"parc-asterix\", \"tpw_id\": \"9e938687-fd99-46f3-986a-1878210378f8\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Futuroscope\", \"match_any\": [\"futuroscope\"], \"slug\": \"futuroscope\", \"tpw_id\": \"f111046c-f6e0-48f4-a1d2-bd9de612b980\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Rh\\u00f4ne-Alpes\", \"match_any\": [\"walibi rh\"], \"slug\": \"walibi-rhone-alpes\", \"tpw_id\": \"28aee1df-1d05-4f53-bbf5-08f7aabff3a1\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Nigloland\", \"match_any\": [\"nigloland\"], \"slug\": \"nigloland\", \"tpw_id\": \"8d45b0e0-834c-4bef-afa9-a07d92e9f8f3\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"PortAventura Park\", \"match_any\": [\"portaventura park\"], \"slug\": \"portaventura-park\", \"tpw_id\": \"32608bdc-b3fa-478e-a8c0-9dde197a4212\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Ferrari Land\", \"match_any\": [\"ferrari land\"], \"slug\": \"ferrari-land\", \"tpw_id\": \"d06d91b8-7702-42c3-a8af-7d0161d471bf\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Parque Warner Madrid\", \"match_any\": [\"warner madrid\", \"parque warner\"], \"slug\": \"parque-warner-madrid\", \"tpw_id\": \"5adbd2f7-3694-4d23-aaec-4037a056573f\"}, {\"country\": \"Italy\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Mirabilandia\", \"match_any\": [\"mirabilandia\"], \"slug\": \"mirabilandia\", \"tpw_id\": \"8bd6937c-71da-4c56-b780-600de69ba874\"}, {\"country\": \"Italy\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Movieland\", \"match_any\": [\"movieland\"], \"slug\": \"movieland\", \"tpw_id\": \"44bda1cf-c82f-4df8-8331-9e8494eeff01\"}, {\"country\": \"Sweden\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Liseberg\", \"match_any\": [\"liseberg\"], \"slug\": \"liseberg\", \"tpw_id\": \"93142d7e-024a-4877-9c72-f8e904a37c0c\"}, {\"country\": \"Denmark\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"LEGOLAND Billund\", \"match_any\": [\"legoland billund\"], \"slug\": \"legoland-billund\", \"tpw_id\": \"99e7087b-951a-4322-84a8-572f26bc324d\"}, {\"country\": \"Denmark\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Djurs Sommerland\", \"match_any\": [\"djurs\"], \"slug\": \"djurs-sommerland\", \"tpw_id\": \"90917f88-4774-46d9-8b5c-23e5b94e8ded\"}, {\"country\": \"Poland\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Energylandia\", \"match_any\": [\"energylandia\"], \"slug\": \"energylandia\", \"tpw_id\": \"d13baede-ab6d-419e-930a-ce7029a092e5\"}], [\"United Kingdom\", \"England\", \"Scotland\", \"Wales\", \"Northern Ireland\"]]",
  "parks": [
   {
    "id": 4,
@@ -119,8 +119,252 @@
    "lat": 54.2097,
    "lon": -0.8082,
    "tz": "Europe/London",
-   "slug": "flamingoland",
-   "label": "Flamingoland"
+   "slug": "flamingo-land",
+   "label": "Flamingo Land"
+  },
+  {
+   "id": 160,
+   "qt_name": "Efteling",
+   "country": "Netherlands",
+   "lat": 51.650278,
+   "lon": 5.048056,
+   "tz": "Europe/Berlin",
+   "slug": "efteling",
+   "label": "Efteling"
+  },
+  {
+   "id": 305,
+   "qt_name": "Toverland",
+   "country": "Netherlands",
+   "lat": 51.396,
+   "lon": 5.986,
+   "tz": "Europe/Amsterdam",
+   "slug": "toverland",
+   "label": "Toverland"
+  },
+  {
+   "id": 53,
+   "qt_name": "Walibi Holland",
+   "country": "Netherlands",
+   "lat": 52.44,
+   "lon": 5.7625,
+   "tz": "Europe/Amsterdam",
+   "slug": "walibi-holland",
+   "label": "Walibi Holland"
+  },
+  {
+   "id": 56,
+   "qt_name": "Phantasialand",
+   "country": "Germany",
+   "lat": 50.8,
+   "lon": 6.879444,
+   "tz": "Europe/Berlin",
+   "slug": "phantasialand",
+   "label": "Phantasialand"
+  },
+  {
+   "id": 310,
+   "qt_name": "Movie Park Germany",
+   "country": "Germany",
+   "lat": 51.6206067,
+   "lon": 6.97212649,
+   "tz": "Europe/Berlin",
+   "slug": "movie-park-germany",
+   "label": "Movie Park Germany"
+  },
+  {
+   "id": 286,
+   "qt_name": "Hansa Park",
+   "country": "Germany",
+   "lat": 54.0769,
+   "lon": 10.78,
+   "tz": "Europe/Berlin",
+   "slug": "hansa-park",
+   "label": "Hansa-Park"
+  },
+  {
+   "id": 278,
+   "qt_name": "Legoland Deutschland",
+   "country": "Germany",
+   "lat": 48.424444,
+   "lon": 10.299722,
+   "tz": "Europe/Berlin",
+   "slug": "legoland-deutschland",
+   "label": "LEGOLAND Deutschland"
+  },
+  {
+   "id": 14,
+   "qt_name": "Walibi Belgium",
+   "country": "Belgium",
+   "lat": 50.7018603,
+   "lon": 4.5940362,
+   "tz": "Europe/Brussels",
+   "slug": "walibi-belgium",
+   "label": "Walibi Belgium"
+  },
+  {
+   "id": 311,
+   "qt_name": "Bobbejaanland",
+   "country": "Belgium",
+   "lat": 51.201111,
+   "lon": 4.905,
+   "tz": "Europe/Brussels",
+   "slug": "bobbejaanland",
+   "label": "Bobbejaanland"
+  },
+  {
+   "id": 54,
+   "qt_name": "Plopsaland Belgium",
+   "country": "Belgium",
+   "lat": 51.079722,
+   "lon": 2.596944,
+   "tz": "Europe/Brussels",
+   "slug": "plopsaland-belgium",
+   "label": "Plopsaland De Panne"
+  },
+  {
+   "id": 276,
+   "qt_name": "Bellewaerde",
+   "country": "Belgium",
+   "lat": 50.846996,
+   "lon": 2.947948,
+   "tz": "Europe/Brussels",
+   "slug": "bellewaerde",
+   "label": "Bellewaerde"
+  },
+  {
+   "id": 9,
+   "qt_name": "Parc Ast\u00e9rix",
+   "country": "France",
+   "lat": 49.1341839,
+   "lon": 2.5712301,
+   "tz": "Europe/Paris",
+   "slug": "parc-asterix",
+   "label": "Parc Ast\u00e9rix"
+  },
+  {
+   "id": 291,
+   "qt_name": "Futuroscope",
+   "country": "France",
+   "lat": 46.669167,
+   "lon": 0.368889,
+   "tz": "Europe/Paris",
+   "slug": "futuroscope",
+   "label": "Futuroscope"
+  },
+  {
+   "id": 301,
+   "qt_name": "Walibi Rh\u00f4ne-Alpes",
+   "country": "France",
+   "lat": 45.621389,
+   "lon": 5.570278,
+   "tz": "Europe/Paris",
+   "slug": "walibi-rhone-alpes",
+   "label": "Walibi Rh\u00f4ne-Alpes"
+  },
+  {
+   "id": 336,
+   "qt_name": "Nigloland",
+   "country": "France",
+   "lat": 48.2633,
+   "lon": 4.607,
+   "tz": "Europe/Paris",
+   "slug": "nigloland",
+   "label": "Nigloland"
+  },
+  {
+   "id": 19,
+   "qt_name": "PortAventura Park",
+   "country": "Spain",
+   "lat": 41.0878286,
+   "lon": 1.1572475,
+   "tz": "Europe/Madrid",
+   "slug": "portaventura-park",
+   "label": "PortAventura Park"
+  },
+  {
+   "id": 277,
+   "qt_name": "Ferrari Land",
+   "country": "Spain",
+   "lat": 41.0878286,
+   "lon": 1.1572475,
+   "tz": "Europe/Madrid",
+   "slug": "ferrari-land",
+   "label": "Ferrari Land"
+  },
+  {
+   "id": 298,
+   "qt_name": "Parque Warner Madrid",
+   "country": "Spain",
+   "lat": 40.23,
+   "lon": -3.5937,
+   "tz": "Europe/Madrid",
+   "slug": "parque-warner-madrid",
+   "label": "Parque Warner Madrid"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "8bd6937c-71da-4c56-b780-600de69ba874",
+   "qt_name": "",
+   "country": "Italy",
+   "lat": 44.337805,
+   "lon": 12.263399,
+   "tz": "Europe/Rome",
+   "slug": "mirabilandia",
+   "label": "Mirabilandia"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "44bda1cf-c82f-4df8-8331-9e8494eeff01",
+   "qt_name": "",
+   "country": "Italy",
+   "lat": 45.4768,
+   "lon": 10.7262,
+   "tz": "Europe/Rome",
+   "slug": "movieland",
+   "label": "Movieland"
+  },
+  {
+   "id": 11,
+   "qt_name": "Liseberg",
+   "country": "Sweden",
+   "lat": 57.6952191,
+   "lon": 11.9924641,
+   "tz": "Europe/Stockholm",
+   "slug": "liseberg",
+   "label": "Liseberg"
+  },
+  {
+   "id": 52,
+   "qt_name": "Legoland Billund",
+   "country": "Denmark",
+   "lat": 55.735556,
+   "lon": 9.126111,
+   "tz": "Europe/Copenhagen",
+   "slug": "legoland-billund",
+   "label": "LEGOLAND Billund"
+  },
+  {
+   "id": 290,
+   "qt_name": "Djurs Sommerland",
+   "country": "Denmark",
+   "lat": 56.425933,
+   "lon": 10.550564,
+   "tz": "Europe/Copenhagen",
+   "slug": "djurs-sommerland",
+   "label": "Djurs Sommerland"
+  },
+  {
+   "id": 317,
+   "qt_name": "Energylandia",
+   "country": "Poland",
+   "lat": 50.000115,
+   "lon": 19.409078,
+   "tz": "Europe/Warsaw",
+   "slug": "energylandia",
+   "label": "Energylandia"
   }
  ]
 }
