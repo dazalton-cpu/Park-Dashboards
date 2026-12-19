@@ -529,6 +529,14 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
 
 CSS = """
+.mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
+.rk{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px;opacity:0;transition:opacity .15s}
+a.ride:hover .rk,a.ride.is-fav .rk,a.ride.is-ridden .rk{opacity:1}@media(hover:none){.rk{opacity:.85}}
+.rk i{font-style:normal;font-size:11px;line-height:1;width:18px;height:18px;display:grid;place-items:center;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--mute);cursor:pointer}
+.rk i:hover{color:var(--ink)}a.ride.is-fav .kf{background:#ffb02e;border-color:#ffb02e;color:#fff}a.ride.is-ridden .kr{background:var(--quiet);border-color:var(--quiet);color:#fff}
+a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
+
 .avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
 .avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
 
@@ -880,13 +888,13 @@ def now_html(park, m, is_latest, group=False):
         if r["state"] == "open":
             lv = ride_level(r["wait"], r.get("ravg"))
             w = f'{r["wait"]}<small>min</small>' if r["wait"] > 0 else "Walk on"
-            cells.append(f'<a class="ride" href="{href}" data-n="{key}">{name}<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span></a>')
+            cells.append(f'<a class="ride" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}">{name}<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span></a>')
         else:
             label, cls, tip = CLOSED_LABEL.get(r["state"], CLOSED_LABEL["notyet"])
             if r["state"] == "allday" and is_latest:
                 label = "Not opened"
             shut = " shut" if r["state"] in ("notyet", "scheduled") else ""
-            cells.append(f'<a class="ride{shut}" href="{href}" data-n="{key}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></a>')
+            cells.append(f'<a class="ride{shut}" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></a>')
     counts = defaultdict(int)
     for r in m["now"]:
         counts[r["state"]] += 1
@@ -1183,6 +1191,15 @@ MINI_CSS = """
 """
 
 
+PROFILE_JS = """
+const Prof={load(){try{return JSON.parse(localStorage.getItem('qt_profile')||'{}')}catch(e){return {}}},
+  save(o){try{localStorage.setItem('qt_profile',JSON.stringify(o));}catch(e){}},
+  list(p,k){const o=this.load();return (o[p]&&o[p][k])||[];},has(p,k,n){return this.list(p,k).includes(n);},
+  toggle(p,k,n){const o=this.load();o[p]=o[p]||{};const l=o[p][k]||[];const i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);o[p][k]=l;this.save(o);},
+  clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);}};
+const FAV_BONUS=10; /* a favourite is worth about 10 minutes of queue */
+"""
+
 PLAN_JS = """
 (function(){
   const box=document.getElementById('planner');if(!box)return;
@@ -1199,19 +1216,20 @@ PLAN_JS = """
     const t0=toMin(PLAN.now);let t=t0;
     let here=start==='me'&&me?me:start==='entrance'?PLAN.start:(R.find(r=>r.n===start)||{}).pos||PLAN.start;
     let from=start==='me'&&me?'you':start==='entrance'||!R.find(r=>r.n===start)?'the entrance':start;
-    const left=R.filter(r=>r.k===kind&&r.n!==start);const out=[];
+    const left=R.filter(r=>r.k===kind&&r.n!==start&&!Prof.has(PLAN.slug,'ridden',r.n));const out=[];
     while(out.length<5&&left.length){
       let best=null;
-      for(const r of left){const m=metres(here,r.pos);const walk=m==null?6:m/70;const wait=predict(r,t+walk,t0);
-        const cost=walk+wait-0.3*Math.max(0,r.typ-wait)-0.15*(r.pop||0); /* shortest walk + queue wins; bonus if below usual and for popular rides */if(!best||cost<best.cost)best={r,m,walk,wait,cost};}
+      const favs=left.filter(r=>Prof.has(PLAN.slug,'fav',r.n));  /* favourites go into the plan first, in the quickest order */
+      for(const r of (favs.length?favs:left)){const m=metres(here,r.pos);const walk=m==null?6:m/70;const wait=predict(r,t+walk,t0);
+        const cost=walk+wait-0.3*Math.max(0,r.typ-wait)-0.15*(r.pop||0)-(Prof.has(PLAN.slug,'fav',r.n)?FAV_BONUS:0); /* shortest walk + queue wins; bonus if below usual and for popular rides */if(!best||cost<best.cost)best={r,m,walk,wait,cost};}
       left.splice(left.indexOf(best.r),1);t+=best.walk;
       out.push({...best,at:t,from});t+=best.wait+5;if(best.r.pos[0]!=null){here=best.r.pos;from=best.r.n;}
     }
-    if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides are open right now.</p>`;return;}
+    if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides left to recommend right now${Prof.list(PLAN.slug,'ridden').length?' (rides you have ridden are skipped)':''}.</p>`;return;}
     const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy'; /* quarters of the ride's worst queue */
     const top=Math.max(...out.map(x=>Math.max(x.wait,x.r.typ)),5);
     box.querySelector('.plan-body').innerHTML='<ol class="lb">'+out.map((x,i)=>`<li><span class="rank">${i+1}</span><div>`+
-      `<div class="name">${x.r.n}<small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.typ>x.wait+4?` · usually ${Math.round(x.r.typ)} min`:''}</small></div>`+
+      `<div class="name">${Prof.has(PLAN.slug,'fav',x.r.n)?'★ ':''}${x.r.n}<small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.typ>x.wait+4?` · usually ${Math.round(x.r.typ)} min`:''}</small></div>`+
       `<div class="bar"><i style="width:${Math.max(4,Math.round(100*x.wait/top))}%;background:var(--${LV(x.wait,x.r.ra)})"></i></div></div>`+
       `<span class="val">${x.wait?'~'+x.wait+' min':'walk on'}</span></li>`).join('')+'</ol>'+
       `<p class="sub" style="margin:8px 0 0;font-size:12px">Done by about ${hm(t)}. Waits are predicted from today's queues and each ride's usual pattern; updates every 15 minutes.</p>`;
@@ -1221,6 +1239,7 @@ PLAN_JS = """
   const sel=box.querySelector('select');
   sel.innerHTML='<option value="entrance">the park entrance</option>'+R.filter(r=>r.pos[0]!=null).map(r=>`<option>${r.n}</option>`).join('');
   sel.addEventListener('change',()=>{start=sel.value;plan();});
+  window.replan=plan;
   plan();
   /* If the visitor is inside the park, start from where they are */
   function near(p){const pts=[PLAN.start,...R.map(r=>r.pos)].filter(q=>q&&q[0]!=null);return pts.some(q=>metres(p,q)<1200);}
@@ -1232,6 +1251,38 @@ PLAN_JS = """
 })();
 """
 
+
+MYRIDES_JS = """
+(function(){
+  if(typeof PLAN==='undefined'||!PLAN.slug)return;const P=PLAN.slug;
+  const cells=[...document.querySelectorAll('a.ride[data-r]')];if(!cells.length)return;
+  const now=document.querySelector('.now');
+  const bar=document.createElement('div');bar.className='mybar';now.parentNode.insertBefore(bar,now);
+  function paint(){
+    cells.forEach(a=>{const n=a.dataset.r;a.classList.toggle('is-fav',Prof.has(P,'fav',n));a.classList.toggle('is-ridden',Prof.has(P,'ridden',n));});
+    const f=Prof.list(P,'fav').length,r=Prof.list(P,'ridden').length;
+    bar.innerHTML=`<span class="sub"><strong>My rides:</strong> tap <b>★</b> to favourite a ride (your plan fits favourites in first) or <b>✓</b> once you've ridden it (it won't be recommended again). Saved on this device only.</span>`+
+      `<span class="mybtns">${f?`<button class="chipbtn" data-clr="fav">Clear favourites (${f})</button>`:''}${r?`<button class="chipbtn" data-clr="ridden">Clear ridden (${r})</button>`:''}</span>`;
+    bar.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{Prof.clear(P,b.dataset.clr);update();}));
+  }
+  function picks(){
+    for(const k of ['thrill','family']){const t=document.querySelector(`.tile[data-tip="${k}"]`);if(!t||!PLAN.open)continue;
+      const c=PLAN.rides.filter(r=>r.k===k&&!Prof.has(P,'ridden',r.n));
+      const sc=r=>r.w-0.3*Math.max(0,r.typ-r.w)-0.15*(r.pop||0)-(Prof.has(P,'fav',r.n)?FAV_BONUS:0);c.sort((a,b)=>sc(a)-sc(b)||a.w-b.w);
+      const b=c[0],v=t.querySelector('.v'),s=t.querySelector('.s');
+      if(!b){v.textContent='–';s.textContent=`no ${k} rides left to recommend`;continue;}
+      const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
+      v.textContent=(Prof.has(P,'fav',b.n)?'★ ':'')+b.n;
+      s.innerHTML=(b.w?`<span class="chip lv-${LV(b.w,b.ra)}">${b.w} min</span>`:'<span class="chip lv-quiet">walk on</span>')+(b.typ>b.w+4?` · usually ${Math.round(b.typ)} min`:'');}
+  }
+  function update(){paint();picks();if(window.replan)window.replan();}
+  cells.forEach(a=>{const k=document.createElement('span');k.className='rk';
+    k.innerHTML='<i class="kf" title="Favourite: give this ride priority">★</i><i class="kr" title="Ridden: stop recommending it">✓</i>';const rn=a.querySelector('.rn');const sm=rn&&rn.querySelector('small');if(sm)rn.insertBefore(k,sm);else(rn||a).appendChild(k);
+    k.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const w=e.target.closest('i');if(!w)return;
+      Prof.toggle(P,w.classList.contains('kf')?'fav':'ridden',a.dataset.r);update();});});
+  update();
+})();
+"""
 
 DRIVE_JS = """
 (function(){
@@ -1283,14 +1334,14 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     wk_card = ('<div class="fc7wrap" id="fc7wrap"><div class="fc7-h"><span>📅 Crowd forecast: next 7 days</span><small><a href="#forecast">Full calendar ↓</a></small></div>'
                '<div class="fc7" id="fc7"></div></div>') if fc else ""
     body, charts, hist = [], {}, []
-    plan_data = {"open": False, "now": "00:00", "start": [None, None], "rides": []}
+    plan_data = {"slug": slug, "open": False, "now": "00:00", "start": [None, None], "rides": []}
     if have:
         last = have[-1]
         charts["c0"] = all_metrics[last][slug]["timeline"]
         title = "Today" if last == date.today().isoformat() else esc(nice_date(last))
         lm = all_metrics[last][slug]
         live_now = last == days[-1] and lm.get("open_now")
-        plan_data = {"open": bool(live_now), "now": lm["last"], "start": p.get("entrance") or [p.get("lat"), p.get("lon")],
+        plan_data = {"slug": slug, "open": bool(live_now), "now": lm["last"], "start": p.get("entrance") or [p.get("lat"), p.get("lon")],
                      "rides": [{"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"],
                                 "typ": r.get("typ", 0), "ra": r.get("ravg", 0), "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
                                for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show" and not r.get("nopick")]}
@@ -1334,7 +1385,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
               f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
-              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + DRIVE_JS + PLAN_JS + FORECAST_JS +
+              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + DRIVE_JS + PROFILE_JS + PLAN_JS + MYRIDES_JS + FORECAST_JS +
               "if(FC1&&document.getElementById('fccal')){document.getElementById('fccal').innerHTML=cal(FC1);"
               "document.getElementById('fcbest').innerHTML=bestList(FC1,5);}" + '</script>')
     return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
@@ -1972,22 +2023,22 @@ function renderList(){
     '</tbody></table></div>':'<p class="sub" style="padding:16px">No history for these parks yet.</p>';
 }
 
-function bestRide(rides,kind){
+function bestRide(rides,kind,slug){
   // rides: [name, wait, kind, typical]. Best = shortest wait, small bonus when below usual.
   const NOPICK=/(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express)/i;
-  let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!r[4]&&!NOPICK.test(r[0]));
+  let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!r[4]&&!NOPICK.test(r[0])&&!(slug&&Prof.has(slug,'ridden',r[0])));
   if(!c.length)return null;
   const pool=c.slice();  /* every open ride of this type: the shortest queue wins */
-  const sc=r=>r[1]-0.3*Math.max(0,r[3]-r[1])-0.15*(r[5]||0);  /* short queue, below usual, popular */pool.sort((a,b)=>sc(a)-sc(b)||a[1]-b[1]);
+  const sc=r=>r[1]-0.3*Math.max(0,r[3]-r[1])-0.15*(r[5]||0)-(slug&&Prof.has(slug,'fav',r[0])?FAV_BONUS:0);  /* short queue, below usual, popular */pool.sort((a,b)=>sc(a)-sc(b)||a[1]-b[1]);
   return pool[0];
 }
 function bestHtml(p,kind){
-  const b=bestRide(p.rides||[],kind);if(!b)return '';
+  const b=bestRide(p.rides||[],kind,p.slug);if(!b)return '';
   const label={all:'Best ride now',thrill:'Best thrill ride now',family:'Best family ride now'}[kind];
   return `<div class="best">⭐ ${label}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;
 }
-function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k);if(!b)return `<span class="rec sub" title="${lab}"><span class="rec-i">${ic}</span>No ${k} rides open right now</span>`;
-    return `<span class="rec" title="${lab}"><span class="rec-i">${ic}</span><strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}</span>`;};
+function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k,p.slug);if(!b)return `<span class="rec sub" title="${lab}"><span class="rec-i">${ic}</span>No ${k} rides open right now</span>`;
+    return `<span class="rec" title="${lab}"><span class="rec-i">${ic}</span><strong>${Prof.has(p.slug,'fav',b[0])?'★ ':''}${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}</span>`;};
   const h=one('thrill','⚡','Thrill ride')+one('family','👨‍👩‍👧','Family ride');
   return h?`<div class="best"><span class="rec-h">Recommended rides</span>${h}</div>`:'';}
 let rideKind='all';
@@ -2295,7 +2346,7 @@ def index_page(days, all_metrics, labels, cfg):
 </div>
 <footer>{ATTRIBUTION}<p>Map: Natural Earth. {esc(title)} · updated {built}</p></footer></main>"""
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
-              f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};' + DASH_JS + '</script>')
+              f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}: UK and European theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
