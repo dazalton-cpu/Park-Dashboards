@@ -1638,9 +1638,9 @@ body.dash{min-height:100vh}
 .poplist li>span:first-child{min-width:0;overflow-wrap:anywhere}.poplist li>.chip,.poplist li>span:last-child{flex:none;white-space:nowrap}
 .poplist .pl{font-weight:600;line-height:1.25}.poplist .pr{flex:none}
 .poplist .sub{font-size:12px}
-.kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .v{font-size:22px;font-weight:800;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .s{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;line-height:1.3}
+.kpi .v{font-size:20px;font-weight:800;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
+.kpi .s{font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:2px}
 .panes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .pane{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -1687,7 +1687,7 @@ body.dash{min-height:100vh}
   .kpi .s{white-space:normal}}
 .sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
 .hist td,.hist th{padding:6px 8px}
-.best{font-size:12.5px;margin-top:3px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.best{font-size:12.5px;margin-top:3px;color:var(--ink);line-height:1.35}
 .maptip .best{white-space:normal;margin:2px 0 4px;padding:6px 8px;border-radius:8px;background:var(--soft)}
 .dash footer{margin-top:14px;padding:10px 0 16px;font-size:12px}
 @media(min-width:1000px){
