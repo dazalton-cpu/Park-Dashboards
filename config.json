@@ -1,0 +1,23 @@
+{
+  "site_title": "UK Theme Park Queue Dashboards",
+  "contact_for_met_norway": "CHANGE-ME@example.com",
+  "user_agent_app": "park-dashboards/1.0",
+
+  "include_all_parks_in_countries": ["United Kingdom"],
+
+  "parks": [
+    {"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "country": "France", "match": ["disneyland park"], "exclude": ["studios"]},
+    {"slug": "walt-disney-studios-paris", "label": "Walt Disney Studios Park (Paris)", "country": "France", "match": ["studios"]},
+    {"slug": "alton-towers", "label": "Alton Towers", "match": ["alton towers"]},
+    {"slug": "thorpe-park", "label": "Thorpe Park", "match": ["thorpe park"]},
+    {"slug": "chessington", "label": "Chessington World of Adventures", "match": ["chessington"]},
+    {"slug": "legoland-windsor", "label": "LEGOLAND Windsor", "match": ["legoland windsor"]},
+    {"slug": "paultons-park", "label": "Paultons Park", "match": ["paultons"]},
+    {"slug": "pleasurewood-hills", "label": "Pleasurewood Hills", "match": ["pleasurewood"]},
+    {"slug": "drayton-manor", "label": "Drayton Manor", "match": ["drayton manor"]},
+    {"slug": "blackpool-pleasure-beach", "label": "Blackpool Pleasure Beach", "match": ["blackpool"]},
+    {"slug": "flamingo-land", "label": "Flamingo Land", "match": ["flamingo land"]}
+  ],
+
+  "weather_min_refresh_minutes": 30
+}

@@ -1,0 +1,39 @@
+# UK Theme Park Queue Dashboards
+
+Free, automatic, day-stamped dashboards of theme park queue times and weather.
+
+- **Queue data:** Queue-Times.com (free, needs the "Powered by Queue-Times.com" credit, which is already on every page)
+- **Weather:** MET Norway (free including commercial use, CC BY 4.0, credited on every page)
+- **Runs on:** GitHub Actions (collects every 15 minutes) and GitHub Pages (hosts the site), both free
+
+## What you get
+
+- `docs/days/YYYY-MM-DD.html`: one dashboard per day. For each park: average and peak posted wait, quietest and busiest hour, busiest ride, breakdowns, and the weather, plus a chart of wait time against temperature and rain, and a ride-by-ride table.
+- `docs/index.html`: the home page. It has a "Parks near you" list that sorts parks by distance using the visitor's browser location (this stays on their device and is never sent or stored), plus a last-14-days table for each park.
+- `docs/data/daily_summary.csv`: one row per park per day. Open it in a spreadsheet when writing a video script.
+
+## One-time setup (about 15 minutes)
+
+1. Create a free GitHub account if you don't have one, then create a **new public repository** (for example `park-dashboards`).
+2. Upload everything in this folder to it, including the hidden `.github` folder.
+3. Edit `config.json` and set `contact_for_met_norway` to your email address. MET Norway's terms require a contact in every request.
+4. In the repository go to **Settings → Pages**: set Source to "Deploy from a branch", branch `main`, folder `/docs`, then Save.
+5. Go to **Actions**, enable workflows if asked, open "Collect and build dashboards" and click **Run workflow** once to test it.
+
+Your site will then be at `https://<your-username>.github.io/park-dashboards/`, and it updates itself every 15 minutes while parks are open.
+
+## Choosing parks
+
+Edit `config.json`:
+
+- `parks`: named parks with a friendly label (Paris, Alton Towers, Thorpe Park, Chessington, LEGOLAND Windsor, Paultons, Pleasurewood Hills, Drayton Manor, Blackpool Pleasure Beach, Flamingo Land).
+- `include_all_parks_in_countries`: automatically adds every other park Queue-Times covers in those countries (currently the whole UK).
+
+If a named park isn't covered by Queue-Times, the run logs a warning and skips it. To see exactly what is covered, run `python list_parks.py` on your own computer.
+
+## Notes
+
+- Nothing is recorded while a park is closed, so winter days for UK parks will show "closed / no data".
+- Posted waits are what the parks publish, and they're often padded. The site says this in its footer.
+- Data is stored as small CSV files in `data/`. A full season is a few tens of megabytes.
+- Weather is cached for at least 30 minutes per park and honours MET Norway's `Expires` header, as their terms ask.
