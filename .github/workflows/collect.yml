@@ -24,10 +24,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # The readings live in a SQLite database kept on the "database" release (see db.py), not in the repo.
+      # The readings live in a SQLite database (see db.py): a copy on the "database" release, and the master copy on
+      # Turso once the TURSO_DATABASE_URL and TURSO_AUTH_TOKEN repository secrets are set.
       - name: Download the database
         env:
           GH_TOKEN: ${{ github.token }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: python db.py pull
       - name: Collect queue times and weather
         run: python collect.py
@@ -36,6 +39,8 @@ jobs:
       - name: Upload the database
         env:
           GH_TOKEN: ${{ github.token }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: python db.py push && python db.py stats
       - name: Commit new pages
         run: |

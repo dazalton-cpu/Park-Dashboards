@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The collected data lives in one SQLite database, data/parks.db.
 
-The database file is kept on GitHub as an asset of the release tagged "database"
+When the TURSO_DATABASE_URL and TURSO_AUTH_TOKEN secrets are set, the master copy is on Turso (hosted SQLite,
+browsable in Turso's website) and each run sends its new rows there. A copy of the file is also kept on GitHub
+as an asset of the release tagged "database"
 (https://github.com/<owner>/<repo>/releases/tag/database), not in the repository itself.
 Each collector run downloads it, adds the new readings and uploads it again.
 To look at it yourself, download parks.db.gz from that page, unzip it and open it in the free
@@ -229,6 +231,132 @@ def export_csv(out_dir):
         w.writerows(hours_rows())
 
 
+# ---------- Turso (hosted copy of the same database) ----------
+# When the repository secrets TURSO_DATABASE_URL and TURSO_AUTH_TOKEN are set, Turso holds the master copy:
+# each run first copies down anything the local file is missing, then sends up the new rows.
+# Uses Turso's HTTP API (https://docs.turso.tech/sdk/http/reference), so no extra packages are needed.
+# Only one collector runs at a time (the workflow's concurrency group), so ids made locally never clash.
+
+SYNCED = [  # table, id column used to find new rows, columns
+    ("samples", "id", ["id", "ts_utc", "park", "day", "local_time"]),
+    ("rides", "id", ["id", "park", "land", "ride_id", "ride"]),
+    ("queues", "sample", ["sample", "pos", "ride", "is_open", "wait_minutes"]),
+    ("weather", "sample", ["sample", "temp_c", "precip_mm_next_1h", "wind_ms", "cloud_pct", "symbol"]),
+]
+_REMOTE_MAX = {}
+
+
+def turso_enabled():
+    return bool(os.environ.get("TURSO_DATABASE_URL") and os.environ.get("TURSO_AUTH_TOKEN"))
+
+
+def _arg(v):
+    if v is None:
+        return {"type": "null"}
+    if isinstance(v, bool) or isinstance(v, int):
+        return {"type": "integer", "value": str(int(v))}
+    if isinstance(v, float):
+        return {"type": "float", "value": v}
+    return {"type": "text", "value": str(v)}
+
+
+def _val(x):
+    t = x.get("type")
+    if t == "null":
+        return None
+    if t == "integer":
+        return int(x["value"])
+    if t == "float":
+        return float(x["value"])
+    return x.get("value")
+
+
+def turso(statements):
+    """Run [(sql, args), ...] on Turso in one request, inside one transaction. Returns each result's rows."""
+    import json
+    import time
+    import urllib.request
+    url = os.environ["TURSO_DATABASE_URL"].strip().replace("libsql://", "https://").rstrip("/") + "/v2/pipeline"
+    reqs = [{"type": "execute", "stmt": {"sql": "BEGIN"}}]
+    reqs += [{"type": "execute", "stmt": {"sql": q, "args": [_arg(a) for a in args]}} for q, args in statements]
+    reqs += [{"type": "execute", "stmt": {"sql": "COMMIT"}}, {"type": "close"}]
+    body = json.dumps({"requests": reqs}).encode()
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, data=body, method="POST", headers={
+                "Authorization": "Bearer " + os.environ["TURSO_AUTH_TOKEN"].strip(), "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                out = json.load(r)["results"]
+            break
+        except Exception as e:
+            if attempt == 3:
+                raise
+            print(f"Turso request failed ({e}), retrying", file=sys.stderr)
+            time.sleep(5 * (attempt + 1))
+    for res in out:
+        if res.get("type") == "error":
+            raise RuntimeError("Turso: " + res["error"].get("message", str(res["error"])))
+    return [[[_val(v) for v in row] for row in res["response"]["result"]["rows"]]
+            for res in out[1:-2]]
+
+
+def _remote_max():
+    rows = turso([(f"SELECT COALESCE(MAX({col}), 0) FROM {t}", []) for t, col, _ in SYNCED])
+    return {t: r[0][0] for (t, _, _), r in zip(SYNCED, rows)}
+
+
+def turso_catch_up():
+    """Create the tables on Turso if needed, then copy down any rows the local file doesn't have yet."""
+    if not turso_enabled():
+        return
+    turso([(q, []) for q in SCHEMA.split(";") if q.strip()])
+    remote = _remote_max()
+    c = conn()
+    got = 0
+    for t, col, cols in SYNCED:
+        local = c.execute(f"SELECT COALESCE(MAX({col}), 0) FROM {t}").fetchone()[0]
+        while local < remote[t]:
+            # a few thousand rows per request; samples carry many queue rows, so step by sample id
+            step = 200 if t in ("queues",) else 5000
+            hi = min(remote[t], local + step)
+            rows = turso([(f"SELECT {', '.join(cols)} FROM {t} WHERE {col} > ? AND {col} <= ?", [local, hi])])[0]
+            c.executemany(f"INSERT OR IGNORE INTO {t} ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", rows)
+            got += len(rows)
+            local = hi
+    hours = turso([("SELECT park, date, open, close FROM hours", [])])[0]
+    c.executemany("INSERT OR REPLACE INTO hours VALUES (?,?,?,?)", hours)
+    c.commit()
+    _REMOTE_MAX.update(_remote_max() if got else remote)
+    print(f"Turso: copied down {got} rows")
+
+
+def turso_push():
+    """Send rows newer than Turso's copy, plus recent opening hours."""
+    if not turso_enabled():
+        return
+    remote = _REMOTE_MAX or _remote_max()
+    c = conn()
+    sent = 0
+    for t, col, cols in SYNCED:
+        rows = c.execute(f"SELECT {', '.join(cols)} FROM {t} WHERE {col} > ? ORDER BY {col}", (remote[t],)).fetchall()
+        per = max(1, 2000 // len(cols))  # rows per INSERT statement
+        stmts = []
+        for i in range(0, len(rows), per):
+            chunk = rows[i:i + per]
+            ph = ", ".join("(" + ", ".join("?" * len(cols)) + ")" for _ in chunk)
+            stmts.append((f"INSERT OR IGNORE INTO {t} ({', '.join(cols)}) VALUES {ph}", [v for r in chunk for v in r]))
+        for i in range(0, len(stmts), 20):  # up to ~40,000 values per request
+            turso(stmts[i:i + 20])
+        sent += len(rows)
+    since = (datetime.now(timezone.utc).date().toordinal() - 7)
+    since = datetime.fromordinal(since).date().isoformat()
+    hrs = c.execute("SELECT park, date, open, close FROM hours WHERE date >= ?", (since,)).fetchall()
+    if hrs:
+        turso([("INSERT OR REPLACE INTO hours VALUES (?,?,?,?)", list(h)) for h in hrs])
+    print(f"Turso: sent {sent} rows")
+
+
+
 # ---------- keeping the file on the GitHub release ----------
 
 def _gh(*args, check=True):
@@ -263,14 +391,22 @@ def pull():
                 print(f"No {asset} on the release: {r.stderr.strip()}", file=sys.stderr)
         shutil.rmtree(tmp, ignore_errors=True)
         if not os.path.exists(DB_PATH):
-            print("Starting the database from the CSV files in data/")
+            if turso_enabled():
+                print("No copy on the release: rebuilding the local copy from Turso")
+            elif _gh("release", "view", RELEASE_TAG, check=False).returncode == 0:
+                # never start an empty database (and later upload it over the real one) because a download failed
+                sys.exit("The database release exists but could not be downloaded. Stopping so nothing is overwritten.")
+            else:
+                print("Starting a new database")
     conn()
-    if os.path.exists(os.path.join(DATA, "queues")):  # old-style files left in the repo or written by an older collector: fold them in (duplicates are ignored)
+    if os.path.exists(os.path.join(DATA, "queues")):  # old-style CSV files: fold them in (duplicates are ignored)
         print("Imported", import_csv(), "queue readings from CSV files")
+    turso_catch_up()
     restore_files()
 
 
 def push():
+    turso_push()
     store_files()
     c = conn()
     c.commit()
@@ -318,6 +454,9 @@ if __name__ == "__main__":
         print("Imported", import_csv(sys.argv[2] if len(sys.argv) > 2 else DATA), "queue readings")
     elif cmd == "export":
         export_csv(sys.argv[2])
+    elif cmd == "turso-push":  # send everything Turso is missing (first load)
+        turso_catch_up()
+        turso_push()
     elif cmd == "stats":
         stats()
     else:
