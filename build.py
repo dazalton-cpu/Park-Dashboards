@@ -464,8 +464,11 @@ def analyse_day(day, cfg=None):
         # every ride is closed right now, trust it: readings after the advertised close are dropped.
         e_tpw = tpw().get(park, {})
         live = e_tpw.get("live") or {}
-        tpw_shut = bool(live) and not any(v == "OPERATING" for v in live.values()) and e_tpw.get("live_ts") and \
-            (datetime.now(timezone.utc) - datetime.fromisoformat(e_tpw["live_ts"])).total_seconds() < 40 * 60
+        live_at = datetime.fromisoformat(e_tpw["live_ts"]) if e_tpw.get("live_ts") else None
+        # fresh, or simply taken after the advertised close (the park's feed can lag the queue feed)
+        tpw_shut = bool(live) and not any(v == "OPERATING" for v in live.values()) and live_at is not None and (
+            (datetime.now(timezone.utc) - live_at).total_seconds() < 40 * 60
+            or (close_at is not None and live_at > close_at + timedelta(minutes=15)))
         if tpw_shut and close_at is not None:
             while len(ts_sorted) > 1 and datetime.fromisoformat(ts_sorted[-1]) > close_at + timedelta(minutes=10):
                 samples.pop(ts_sorted.pop())
@@ -2488,12 +2491,14 @@ function loadDrive(){
   // except as the start point of this one routing request.
   if(!here)return;
   try{const c=JSON.parse(localStorage.getItem('qt_drive')||'null');
-    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02&&PARKS.every(p=>c.d[p.slug])){DRIVE=c.d;renderList();return;}}catch(e){}  /* refetch if an attraction was added since */
+    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02&&c.v===2){DRIVE=c.d;renderList();return;}}catch(e){}  /* refetch if an attraction was added since */
   const pts=[here].concat(PARKS.map(p=>[p.lat,p.lon]));
   const url='https://router.project-osrm.org/table/v1/driving/'+pts.map(q=>q[1].toFixed(5)+','+q[0].toFixed(5)).join(';')+'?sources=0&annotations=duration,distance';
   fetch(url).then(r=>r.json()).then(j=>{if(j.code!=='Ok')return;
-    PARKS.forEach((p,i)=>{const s=j.durations[0][i+1],m=j.distances[0][i+1];if(s!=null)DRIVE[p.slug]={s,m};});
-    try{localStorage.setItem('qt_drive',JSON.stringify({t:Date.now(),h:here,d:DRIVE}));}catch(e){}
+    PARKS.forEach((p,i)=>{const s=j.durations[0][i+1],m=j.distances[0][i+1];if(s==null||m==null)return;
+      /* the free router sometimes snaps an unreachable place (across the sea, another continent) to a nearby road: keep only routes at least as long as the straight line */
+      const km=dist(here[0],here[1],p.lat,p.lon);if(m/1000>=km*0.95&&m/1000<=km*4+5&&s>=60)DRIVE[p.slug]={s,m};});
+    try{localStorage.setItem('qt_drive',JSON.stringify({t:Date.now(),h:here,d:DRIVE,v:2}));}catch(e){}
     renderList();}).catch(()=>{});
 }
 let ringAnim=null;
@@ -3088,8 +3093,9 @@ def main():
         still_busy = m["timeline"] and m["timeline"][-1]["open"] >= 0.5 * peak  # most rides still running: open late today
         e_tpw = tpw().get(slug, {})
         live = e_tpw.get("live") or {}
-        tpw_shut = bool(live) and not any(v == "OPERATING" for v in live.values()) and e_tpw.get("live_ts") and \
-            (now - datetime.fromisoformat(e_tpw["live_ts"])).total_seconds() < 40 * 60
+        live_at = datetime.fromisoformat(e_tpw["live_ts"]) if e_tpw.get("live_ts") else None
+        tpw_shut = bool(live) and not any(v == "OPERATING" for v in live.values()) and live_at is not None and (
+            (now - live_at).total_seconds() < 40 * 60 or (adv and adv[4].tzinfo and live_at > adv[4] + timedelta(minutes=15)))
         if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20) and (not still_busy or tpw_shut):
             m["open_now"] = False  # past the advertised close with most rides shut: the park has closed
         if m["open_now"]:
