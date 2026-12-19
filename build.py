@@ -536,8 +536,8 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
 
 CSS = """
-@media (hover:none),(max-width:640px){
- .tilepop,.avpop,.fcpop{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
+@media (hover:none),(pointer:coarse),(max-width:640px){
+ .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
  .kpi .pop{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:72vh;overflow:auto;z-index:100}
  body.pop-off .kpi .pop{display:none!important}
 }
@@ -794,7 +794,8 @@ POP_CLOSE_JS = r'''<script>
 /* touch screens: tapping anywhere else closes any open card */
 document.addEventListener('click',e=>{
   if(e.target.closest('.kpi')){document.body.classList.remove('pop-off');return;}
-  if(e.target.closest('.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile'))return;
+  if(e.target.closest('.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot'))return;
+  if(typeof hideTip==='function')hideTip();
   document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
   document.body.classList.add('pop-off');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
 },true);
@@ -1760,7 +1761,14 @@ function cal(f,link){
     const kk=x.open===false?'':(x.fam!=null?`<div class="cal-k">👨‍👩‍👧 Family ~${x.fam} min</div>`:'')+(x.thr!=null?`<div class="cal-k">⚡ Thrill ~${x.thr} min</div>`:'');
     const st=x.open===false?`<div class="cal-w">${x.tbc?'Hours not announced':'Closed'}</div>`:kk?`<div class="cal-w">${LVN[x.lv]}</div>${kk}`:`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>`;
     h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.tbc?' · opening hours not announced yet':''}"><div class="cal-n"><span>${lbl}</span>${x.hours?`<span class="cal-o">${x.hours}</span>`:''}</div>${st}</div>`;}
-  return h+'</div>';
+  h+='</div><ul class="cal-list">';
+  for(const x of f.days){const dt=new Date(x.d+'T12:00:00');
+    if(x.tbc){h+=`<li class="cl-tbc"><div class="cl-d"><b>From ${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b></div><div class="cl-k"></div><span class="chip lv-none">Hours not announced yet</span></li>`;break;}
+    const st=x.open===false?'Closed':LVN[x.lv];
+    const kk=x.open===false?'':[x.fam!=null?`👨‍👩‍👧 ~${x.fam} min`:'',x.thr!=null?`⚡ ~${x.thr} min`:''].filter(Boolean).join(' · ');
+    h+=`<li><div class="cl-d"><b>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b>${x.hours?`<span>${x.hours}</span>`:''}</div>`+
+       `<div class="cl-k">${kk}</div><span class="chip lv-${x.open===false?'none':x.lv}">${st}</span></li>`;}
+  return h+'</ul>';
 }
 function monthCal(f,y,m){
   const by={};f.days.forEach(x=>by[x.d]=x);const today=f.days[0].d;
@@ -1795,6 +1803,12 @@ function bestList(f,n){return '<ol class="bestdays">'+bestDays(f,n).map(x=>{cons
 """
 
 FORECAST_CSS = """
+.cal-list{display:none;list-style:none;margin:0;padding:0}
+.cal-list li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.cal-list .cl-d b{display:block}.cal-list .cl-d span{font-size:12px;color:var(--mute)}.cal-list .cl-k{font-size:12.5px;color:var(--mute);text-align:right}
+.cal-list .chip{white-space:nowrap}.chip.lv-none{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+@media(max-width:640px){.cal:not(.cal-sm){display:none}.cal-list{display:block}}
+
 .fc7wrap{margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .fc7-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14px;margin-bottom:8px}.fc7-h small{font-weight:500;color:var(--mute);font-size:12px}
 .fc7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -2098,6 +2112,7 @@ document.getElementById('plist').addEventListener('mouseover',e=>{const r=e.targ
 document.getElementById('plist').addEventListener('mouseleave',()=>highlight(null));
 document.getElementById('plist').addEventListener('focusin',e=>{const r=e.target.closest('.prow');highlight(r&&r.dataset.slug);});
 const tip=document.getElementById('maptip');
+const TOUCH=matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches;
 function showTip(el){
   const p=PARKS.find(x=>x.slug===el.dataset.slug);if(!p)return;
   const lvl={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'No data'}[p.lv];
@@ -2114,7 +2129,7 @@ function showTip(el){
   const dr=DRIVE[p.slug];
   body+=`<div class="sub" style="margin-top:8px">${dr?`🚗 About ${fmtDrive(dr.s)} drive (${Math.round(dr.m/1609)} mi) · `:''}`+
     `<a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving" target="_blank" rel="noopener" onclick="event.stopPropagation()">Live traffic directions →</a></div>`;
-  tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px;color:var(--accent);font-weight:600">Click to open the attraction dashboard →</div>';
+  tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px;color:var(--accent);font-weight:600">'+(matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches?'Tap here':'Click')+' to open the attraction dashboard →</div>';
   const box=svg.parentNode.getBoundingClientRect(), r=el.getBoundingClientRect();
   let x=r.left-box.left+r.width/2+2, y=r.top-box.top-20;
   tip.classList.add('on');
@@ -2130,11 +2145,17 @@ mapbox.addEventListener('mousemove',e=>{
   if(tip.contains(e.target))return;                 // keep the card while the mouse is on it
   const dot=e.target.closest&&e.target.closest('.dot');
   if(dot){if(tipFor!==dot){tipFor=dot;highlight(dot.dataset.slug);showTip(dot);}}
-  else hideTip();
+  else if(!TOUCH)hideTip();
 });
-tip.addEventListener('click',()=>{if(tipFor)location.href='parks/'+tipFor.dataset.slug+'.html';});
-mapbox.addEventListener('click',e=>{const dot=e.target.closest&&e.target.closest('.dot');if(dot)location.href='parks/'+dot.dataset.slug+'.html';});
-mapbox.addEventListener('mouseleave',hideTip);
+let tipWasOn=false;document.addEventListener('touchstart',()=>{tipWasOn=tip.classList.contains('on');},{passive:true,capture:true});
+tip.addEventListener('click',e=>{if(TOUCH&&!tipWasOn)return;  /* the tap that opened the card mustn't also follow it */
+  if(e.target.closest('a'))return;if(tipFor)location.href='parks/'+tipFor.dataset.slug+'.html';});
+let preTip=null;  /* the card that was already showing before this tap (taps also fire mousemove) */
+mapbox.addEventListener('touchstart',e=>{const d=e.target.closest&&e.target.closest('.dot');preTip=d&&tipFor===d&&tip.classList.contains('on')?d:null;},{passive:true});
+mapbox.addEventListener('click',e=>{const dot=e.target.closest&&e.target.closest('.dot');if(!dot)return;
+  if(TOUCH&&preTip!==dot){preTip=dot;tipFor=dot;highlight(dot.dataset.slug);showTip(dot);return;}  // phones: first tap shows the card, tapping the card opens it
+  location.href='parks/'+dot.dataset.slug+'.html';});
+mapbox.addEventListener('mouseleave',()=>{if(!TOUCH)hideTip();});
 svg.addEventListener('touchstart',e=>{if(!(e.target.closest&&e.target.closest('.dot')))hideTip();},{passive:true});
 function renderMap(){
   document.querySelectorAll('#map .has').forEach(el=>el.classList.toggle('sel',el.dataset.c===country));
