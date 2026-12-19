@@ -530,7 +530,27 @@ def analyse_day(day, cfg=None):
 
 _ICON_SVG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "icon.svg"), encoding="utf-8").read().strip()
 ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + urllib.parse.quote(_ICON_SVG) + '">'
-              '<link rel="apple-touch-icon" href="/Park-Dashboards/icon-180.png">')
+              '<link rel="apple-touch-icon" href="/Park-Dashboards/icon-180.png">'
+              # Installable web app: opens full screen from the home screen
+              '<link rel="manifest" href="/Park-Dashboards/manifest.webmanifest">'
+              '<meta name="apple-mobile-web-app-capable" content="yes">'
+              '<meta name="mobile-web-app-capable" content="yes">'
+              '<meta name="apple-mobile-web-app-title" content="Park Ops">'
+              '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
+
+MANIFEST = {
+    "name": "Park Operations Dashboard", "short_name": "Park Ops",
+    "description": "Live queue times, ride availability and the best days to visit UK and European visitor attractions.",
+    "id": "/Park-Dashboards/", "start_url": "/Park-Dashboards/", "scope": "/Park-Dashboards/",
+    "display": "standalone", "orientation": "any", "lang": "en-GB",
+    "background_color": "#f4f2fb", "theme_color": "#6d3cf5",
+    "icons": [
+        {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+        {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+    ],
+}
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -609,6 +629,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .hero{position:relative;overflow:hidden;color:#fff;padding:34px 0 64px;
   background:radial-gradient(1200px 400px at 10% -20%,rgba(255,255,255,.18),transparent 60%),
              linear-gradient(120deg,#4b1fd1 0%,#8a2be2 38%,#ff4d8d 72%,#ffb02e 100%)}
+.hero>.wrap{padding-top:env(safe-area-inset-top,0px)}
 .hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
 .hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px)}
@@ -827,7 +848,7 @@ POP_CLOSE_JS = r'''<script>
 def page(title, hero, body, cfg, script="", body_class=""):
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     return f"""<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}<style>{CSS}</style></head>
 <body class="{body_class}"><header class="hero"><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
@@ -1971,6 +1992,7 @@ def path_bbox(d):
 DASH_CSS = """
 body.dash{min-height:100vh}
 .topbar{color:#fff;background:linear-gradient(120deg,#4b1fd1 0%,#8a2be2 38%,#ff4d8d 72%,#ffb02e 100%)}
+.topbar>.wrap{padding-top:env(safe-area-inset-top,0px)}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;max-width:1600px}
 .topbar h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .topbar h1 small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px}
@@ -2431,7 +2453,7 @@ def index_page(days, all_metrics, labels, cfg):
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
               f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK and European theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}{POP_CLOSE_JS}</body></html>"""
 
@@ -2699,7 +2721,9 @@ def main():
                             m["rain_mm"], m["wind_max"]])
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     import shutil
-    for n in ("icon.svg", "icon-180.png", "icon-512.png"):
+    with open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8") as f:
+        json.dump(MANIFEST, f, indent=1)
+    for n in ("icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"):
         shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", n),
                         os.path.join(OUT, "favicon.svg" if n == "icon.svg" else n))
     print(f"Built {len(days)} day page(s) into docs/")
