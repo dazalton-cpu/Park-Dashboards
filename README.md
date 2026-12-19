@@ -39,3 +39,11 @@ If a named park isn't covered by Queue-Times, the run logs a warning and skips i
 - Posted waits are what the parks publish, and they're often padded. The site says this in its footer.
 - Data is stored in a SQLite database (`data/parks.db`), kept on the repository's **database** release rather than in the repo. Each run downloads it, adds the new readings and uploads it again; `parks-backup.db.gz` is a copy from the start of each day. To look at the data, download `parks.db.gz` from the Releases page, unzip it and open it in the free DB Browser for SQLite (the `queue_readings` and `weather_readings` views show one row per reading). `python db.py export <folder>` writes it back out as one CSV per day. See `db.py` for details.
 - Weather is cached for at least 30 minutes per park and honours MET Norway's `Expires` header, as their terms ask.
+
+## Short videos (YouTube Shorts / Facebook Reels)
+
+`shorts.py` turns the database into vertical 1080 × 1920 chart videos for the "Inside the Attractions" channel, with a caption file beside each one. Needs matplotlib and ffmpeg. Example:
+
+    python db.py pull
+    python shorts.py ride --park disneyland-park-paris --ride "Peter Pan's Flight" \
+        --hook "This queue hit 90 minutes." --sub "The ride lasts about 3." --out shorts/peter-pan.mp4
