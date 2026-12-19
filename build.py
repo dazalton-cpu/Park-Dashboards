@@ -12,6 +12,7 @@ import glob
 import html
 import json
 import math
+from zoneinfo import ZoneInfo
 import os
 import re
 import statistics
@@ -1511,16 +1512,16 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         last = have[-1]
         m = all_metrics[last][slug]
         lv, lvname = level(m["avg_wait"])
-        when = "today" if last == date.today().isoformat() else f"on {nice_date(last, False)}"
+        when = "today" if last == park_now(slug, info.get(slug, {}).get("tz")).date().isoformat() else f"on {nice_date(last, False)}"
         lead = f"{lvname} {when}: average posted wait {fmt(m['avg_wait'],' min',0)}, peaking at {fmt(m['peak_wait'],' min',0)}."
-        if not (last == days[-1] and m.get("open_now")):
+        if not m.get("open_now"):
             lead = f"Park closed right now. Last open {when}: average posted wait {fmt(m['avg_wait'],' min',0)}."
     else:
         lead = "Park closed. Queue times will appear here when the park opens."
     hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)}</h1>'
             f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
     p = info.get(slug, {})
-    status = ('<span class="badge lv-quiet" style="font-size:11px">Open now</span>' if have and have[-1] == days[-1]
+    status = ('<span class="badge lv-quiet" style="font-size:11px">Open now</span>' if have
               and all_metrics[have[-1]][slug].get("open_now") else '<span class="badge lv-none" style="font-size:11px">Park closed</span>')
     facts = [("Status", status), ("Country", esc(country_of(p)) if p else "–"),
              ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
@@ -1569,9 +1570,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     if have:
         last = have[-1]
         charts["c0"] = all_metrics[last][slug]["timeline"]
-        title = "Today" if last == date.today().isoformat() else esc(nice_date(last))
+        title = "Today" if last == park_now(slug, info.get(slug, {}).get("tz")).date().isoformat() else esc(nice_date(last))
         lm = all_metrics[last][slug]
-        live_now = last == days[-1] and lm.get("open_now")
+        live_now = bool(lm.get("open_now"))
         plan_data = {"slug": slug, "open": bool(live_now), "now": lm["last"], "start": p.get("entrance") or [p.get("lat"), p.get("lon")],
                      "rides": [{"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"],
                                 "typ": r.get("typ", 0), "ra": r.get("ravg", 0), "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
@@ -2634,7 +2635,9 @@ function autoJump(h){
 
 
 def index_page(days, all_metrics, labels, cfg):
-    latest = days[-1] if days else None
+    # "Today in full" follows the UK date: Riyadh passes midnight hours before the rest, leaving a one-park day
+    uk_today = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+    latest = (uk_today if uk_today in days else days[-1]) if days else None
     title = cfg.get("site_title", "Theme Park Queue Tracker")
     info = park_info()
     mp = load_map()
@@ -2644,11 +2647,11 @@ def index_page(days, all_metrics, labels, cfg):
     for slug, p in info.items():
         last_day = next((d for d in reversed(days) if slug in all_metrics[d]), None)
         m = all_metrics[last_day][slug] if last_day else None
-        is_open = bool(m and last_day == latest and m.get("open_now"))
+        is_open = bool(m and m.get("open_now"))
         ctry = country_of(p)
         rec = {"slug": slug, "label": p["label"], "country": ctry, "flag": FLAGS.get(ctry, "📍"),
                "lat": p["lat"], "lon": p["lon"], "open": int(is_open), "day": last_day,
-               "when": ("today" if last_day == today_iso else nice_date(last_day, False)) if last_day else None,
+               "when": ("today" if last_day == park_now(slug, p.get("tz")).date().isoformat() else nice_date(last_day, False)) if last_day else None,
                "avg": m["avg_wait"] if m else None, "peak": m["peak_wait"] if m else None,
                "now": m["timeline"][-1]["avg"] if is_open else None,
                "lv": level(m["timeline"][-1]["avg"] if is_open else (m["avg_wait"] if m else None))[0],
@@ -3066,8 +3069,18 @@ def main():
     for d in days:
         for m in all_metrics[d].values():
             m["open_now"] = (now - datetime.fromisoformat(m["last_ts"])).total_seconds() < 40 * 60
-    for slug, m in all_metrics[days[-1]].items() if days else []:
-        adv = advertised_hours().get((slug, days[-1]))
+    # each park's own latest day: parks far apart in time zones can be on different dates (Riyadh passes midnight first)
+    own_last = {}
+    for d in days:
+        for slug in all_metrics[d]:
+            own_last[slug] = d
+    for d in days:
+        for slug, m in all_metrics[d].items():
+            if d != own_last[slug]:
+                m["open_now"] = False
+    for slug, d_last in own_last.items():
+        m = all_metrics[d_last][slug]
+        adv = advertised_hours().get((slug, d_last))
         peak = max((p["open"] for p in m["timeline"]), default=0)
         still_busy = m["timeline"] and m["timeline"][-1]["open"] >= 0.5 * peak  # most rides still running: open late today
         e_tpw = tpw().get(slug, {})
