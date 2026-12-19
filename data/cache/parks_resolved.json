@@ -1,5 +1,6 @@
 {
  "date": "2026-12-19",
+ "config": "[[{\"country\": \"France\", \"exclude\": [\"studios\"], \"label\": \"Disneyland Park (Paris)\", \"match\": [\"disneyland park\"], \"slug\": \"disneyland-park-paris\"}, {\"country\": \"France\", \"label\": \"Disney Adventure World (Paris)\", \"match_any\": [\"studios\", \"adventure world\"], \"slug\": \"walt-disney-studios-paris\"}, {\"country\": \"Germany\", \"label\": \"Europa-Park\", \"match_any\": [\"europa park\", \"europa-park\", \"europapark\"], \"slug\": \"europa-park\"}, {\"country\": \"Germany\", \"label\": \"Heide Park\", \"match_any\": [\"heide park\", \"heide-park\", \"heidepark\"], \"slug\": \"heide-park\"}, {\"country\": \"Italy\", \"exclude\": [\"sea life\", \"water\"], \"label\": \"Gardaland\", \"match_any\": [\"gardaland\"], \"slug\": \"gardaland\"}, {\"label\": \"Alton Towers\", \"match\": [\"alton towers\"], \"slug\": \"alton-towers\"}, {\"label\": \"Thorpe Park\", \"match\": [\"thorpe park\"], \"slug\": \"thorpe-park\"}, {\"label\": \"Chessington World of Adventures\", \"match\": [\"chessington\"], \"slug\": \"chessington\"}, {\"label\": \"LEGOLAND Windsor\", \"match\": [\"legoland windsor\"], \"slug\": \"legoland-windsor\"}, {\"label\": \"Paultons Park\", \"match\": [\"paultons\"], \"slug\": \"paultons-park\"}, {\"label\": \"Pleasurewood Hills\", \"match\": [\"pleasurewood\"], \"slug\": \"pleasurewood-hills\"}, {\"label\": \"Drayton Manor\", \"match\": [\"drayton manor\"], \"slug\": \"drayton-manor\"}, {\"label\": \"Blackpool Pleasure Beach\", \"match\": [\"blackpool\"], \"slug\": \"blackpool-pleasure-beach\"}, {\"label\": \"Flamingo Land\", \"match\": [\"flamingo land\"], \"slug\": \"flamingo-land\"}], [\"United Kingdom\", \"England\", \"Scotland\", \"Wales\", \"Northern Ireland\"]]",
  "parks": [
   {
    "id": 4,
@@ -10,6 +11,46 @@
    "tz": "Europe/Paris",
    "slug": "disneyland-park-paris",
    "label": "Disneyland Park (Paris)"
+  },
+  {
+   "id": 28,
+   "qt_name": "Disney Adventure World Paris",
+   "country": "France",
+   "lat": 48.8673,
+   "lon": 2.779008,
+   "tz": "Europe/Paris",
+   "slug": "walt-disney-studios-paris",
+   "label": "Disney Adventure World (Paris)"
+  },
+  {
+   "id": 51,
+   "qt_name": "Europa-Park",
+   "country": "Germany",
+   "lat": 48.268333,
+   "lon": 7.720833,
+   "tz": "Europe/Berlin",
+   "slug": "europa-park",
+   "label": "Europa-Park"
+  },
+  {
+   "id": 25,
+   "qt_name": "Heide Park",
+   "country": "Germany",
+   "lat": 53.0236683,
+   "lon": 9.8781907,
+   "tz": "Europe/Berlin",
+   "slug": "heide-park",
+   "label": "Heide Park"
+  },
+  {
+   "id": 12,
+   "qt_name": "Gardaland",
+   "country": "Italy",
+   "lat": 45.4550142,
+   "lon": 10.7137527,
+   "tz": "Europe/Rome",
+   "slug": "gardaland",
+   "label": "Gardaland"
   },
   {
    "id": 1,
@@ -70,6 +111,16 @@
    "tz": "Europe/London",
    "slug": "blackpool-pleasure-beach",
    "label": "Blackpool Pleasure Beach"
+  },
+  {
+   "id": 300,
+   "qt_name": "Flamingoland",
+   "country": "England",
+   "lat": 54.2097,
+   "lon": -0.8082,
+   "tz": "Europe/London",
+   "slug": "flamingoland",
+   "label": "Flamingoland"
   }
  ]
 }

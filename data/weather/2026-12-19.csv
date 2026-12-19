@@ -4,3 +4,12 @@ ts_utc,local_time,park,temp_c,precip_mm_next_1h,wind_ms,cloud_pct,symbol
 2026-12-19T10:05:50+00:00,10:05,chessington,7.7,0.0,5.7,25.8,fair_day
 2026-12-19T10:05:50+00:00,10:05,legoland-windsor,7.9,0.0,4.7,14.1,fair_day
 2026-12-19T10:05:50+00:00,10:05,paultons-park,7.6,0.2,7.3,75.8,lightrainshowers_day
+2026-12-19T10:25:51+00:00,11:25,disneyland-park-paris,10.3,0.0,7.0,89.1,cloudy
+2026-12-19T10:25:51+00:00,11:25,walt-disney-studios-paris,10.3,0.0,7.0,89.1,cloudy
+2026-12-19T10:25:51+00:00,11:25,europa-park,7.2,0.6,6.8,100.0,rain
+2026-12-19T10:25:51+00:00,11:25,gardaland,9.5,0.0,1.4,99.2,cloudy
+2026-12-19T10:25:51+00:00,10:25,alton-towers,5.5,0.0,4.1,51.6,partlycloudy_day
+2026-12-19T10:25:51+00:00,10:25,chessington,7.7,0.0,5.7,25.8,fair_day
+2026-12-19T10:25:51+00:00,10:25,legoland-windsor,7.9,0.0,4.7,14.1,fair_day
+2026-12-19T10:25:51+00:00,10:25,paultons-park,7.6,0.2,7.3,75.8,lightrainshowers_day
+2026-12-19T10:25:51+00:00,10:25,flamingoland,7.2,0.0,4.2,100.0,cloudy
