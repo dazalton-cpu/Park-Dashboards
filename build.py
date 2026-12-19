@@ -560,7 +560,7 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 
 .hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
 .hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
-a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
+a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
 .hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
 
 .tiles.dash{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:0}.tiles.dash .tile{padding:10px 11px}.tiles.dash .k{font-size:11px;white-space:nowrap}.tiles.dash .k .ic{margin-right:4px}.tiles.dash .v{font-size:24px}.tiles.dash .v span{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles.dash .s{font-size:12px}
@@ -1103,7 +1103,13 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
     if group and hr and len(m["timeline"]) > 1:
         times = [p["t"] for p in m["timeline"]]
         hrow = []
-        for r in sorted(hr, key=lambda r: (-r["avg"], r["ride"])):
+        amap = {x["ride"]: (x.get("area") or (x["land"] if x["land"].strip().lower() not in GENERIC_AREAS else "")) for x in m["now"]}
+        grouped = len({amap.get(r["ride"], "") for r in hr} - {""}) >= 2
+        last_a = None
+        for r in sorted(hr, key=lambda r: ((amap.get(r["ride"], "") == "", amap.get(r["ride"], "").lower()) if grouped else (False, ""), -r["avg"], r["ride"])):
+            if grouped and amap.get(r["ride"], "") != last_a:
+                last_a = amap.get(r["ride"], "")
+                hrow.append(f'<div class="hm-area">{esc(last_a or "Other rides")}</div>')
             sv = dict(r["series"])
             opened = [i for i, t in enumerate(times) if sv.get(t) is not None]
             first, last = (opened[0], opened[-1]) if opened else (len(times), -1)
@@ -1121,7 +1127,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         step = max(1, len(times) // 8)
         head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
         qheat = (f'<details class="qheat" open><summary>Queues through the day, ride by ride</summary>'
-                 f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet. Longest average queue first.</div>'
+                 f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet. Grouped by area, longest average queue first.</div>'
                  f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(140px,220px) repeat({len(times)},minmax(8px,1fr))"><div></div>{head}{"".join(hrow)}</div></div></details>')
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
