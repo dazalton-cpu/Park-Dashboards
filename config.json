@@ -54,8 +54,7 @@
     {"slug": "liseberg", "label": "Liseberg", "country": "Sweden", "match_any": ["liseberg"], "exclude": ["water", "aqua"], "tpw_id": "93142d7e-024a-4877-9c72-f8e904a37c0c"},
     {"slug": "legoland-billund", "label": "LEGOLAND Billund", "country": "Denmark", "match_any": ["legoland billund"], "exclude": ["water", "aqua"], "tpw_id": "99e7087b-951a-4322-84a8-572f26bc324d"},
     {"slug": "djurs-sommerland", "label": "Djurs Sommerland", "country": "Denmark", "match_any": ["djurs"], "exclude": ["water", "aqua"], "tpw_id": "90917f88-4774-46d9-8b5c-23e5b94e8ded"},
-    {"slug": "energylandia", "label": "Energylandia", "country": "Poland", "match_any": ["energylandia"], "exclude": ["water", "aqua"], "tpw_id": "d13baede-ab6d-419e-930a-ce7029a092e5"},
-    {"slug": "tusenfryd", "label": "TusenFryd", "country": "Norway", "match_any": ["tusenfryd"], "exclude": ["water", "aqua"]}
+    {"slug": "energylandia", "label": "Energylandia", "country": "Poland", "match_any": ["energylandia"], "exclude": ["water", "aqua"], "tpw_id": "d13baede-ab6d-419e-930a-ce7029a092e5"}
   ],
 
   "scheduled_closures": {},

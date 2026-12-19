@@ -10,6 +10,7 @@ Standard library only, so it runs anywhere with Python 3.9+.
 import csv
 import json
 import os
+import re
 import sys
 import urllib.request
 import urllib.error
@@ -90,6 +91,9 @@ def resolve_parks(cfg):
 
     for country in cfg.get("include_all_parks_in_countries", []):
         for p in all_parks:
+            sq = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+            if any(sq(c["label"]) == sq(p["name"]) or sq(c["slug"]) == sq(p["name"]) for c in chosen):
+                continue
             if p.get("country") == country and p["id"] not in seen:
                 seen.add(p["id"])
                 chosen.append({**_park_record(p), "slug": slugify(p["name"]), "label": p["name"]})
