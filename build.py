@@ -551,6 +551,9 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 /* park layout: summary tiles across the top; live queues (multi-column) and chart on the left; leaderboards on the right */
 .park-tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 @media(min-width:1100px){.park-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile[data-tip]{cursor:help}.tile[data-tip]:hover{border-color:var(--accent)}
+.tilepop{position:absolute;z-index:60;width:340px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
+.tilepop.on{display:block}.tilepop h4{margin:0;font-size:15px}.tilepop .tp-sub{font-size:12px;color:var(--mute);margin:2px 0 8px}.tilepop .tp-chart{height:180px}
 .tile.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--soft)),var(--soft))}
 .tile.pick .v{font-size:17px;line-height:1.25}
 .park-body{display:grid;grid-template-columns:1fr;gap:20px}
@@ -767,6 +770,52 @@ def now_html(park, m, is_latest, group=False):
 <div class="rides" id="now-{esc(park)}">{''.join(cells)}</div></div>"""
 
 
+TIP_JS = r"""
+(function(){
+  const TD={};document.querySelectorAll('script.tipdata').forEach(s=>{try{TD[s.dataset.sec]=JSON.parse(s.textContent);}catch(e){}});
+  const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div>';
+  document.body.appendChild(pop);let ch=null,hideT=null;
+  const LVc=w=>c('--'+(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'));
+  const acc=()=>hex(c('--accent'));
+  const base=(y)=>({maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(27,23,54,.92)'}},
+    scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,font:{size:10}}},y:{beginAtZero:true,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}},title:{display:!!y,text:y||''}}}});
+  const line=(lab,data,col,y)=>({type:'line',data:{labels:lab,datasets:[{data,borderColor:col,borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',fill:true,spanGaps:false,
+    backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,col):'transparent'}]},options:base(y)});
+  const hbar=(rows,unit)=>{const o=base(unit);o.indexAxis='y';o.scales.y.ticks={font:{size:10},callback:function(v){const l=this.getLabelForValue(v);return l.length>22?l.slice(0,21)+'…':l;}};o.scales.y.grid={display:false};o.scales.y.title={display:false};o.scales.x.title={display:true,text:unit,font:{size:10}};
+    o.scales.x.grid={color:c('--line')};return {type:'bar',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:rows.map(r=>unit==='min down'?c('--vbusy'):LVc(r[1])),borderRadius:4}]},options:o};};
+  function spec(k,d){
+    const lab=d.tl.map(p=>p[0]);
+    if(k==='avg')return ['Average wait through the day','Across every open ride, every 15 minutes',line(lab,d.tl.map(p=>p[1]),acc(),'min')];
+    if(k==='peak'){const cfg=line(lab,d.tl.map(p=>p[1]),acc(),'min');const i=lab.indexOf(d.peak[0]);
+      cfg.data.datasets[0].pointRadius=lab.map((_,j)=>j===i?6:0);cfg.data.datasets[0].pointBackgroundColor=c('--vbusy');
+      return ['Peak at '+d.peak[0],'Average wait across the park, with the peak marked',cfg];}
+    if(k==='quiet'){const h=Object.keys(d.hourly);const v=h.map(x=>d.hourly[x]);const mn=Math.min(...v.filter(x=>x>0));
+      return ['Average wait by hour','Green is the quietest hour',{type:'bar',data:{labels:h.map(x=>x+':00'),datasets:[{data:v,borderRadius:4,
+        backgroundColor:v.map(x=>x===mn?c('--quiet'):c('--accent')+'99')}]},options:base('min')}];}
+    if(k==='busy'){if(!d.top_avg.length)return null;return ['Busiest rides today','Average posted wait while running',hbar(d.top_avg,'min')];}
+    if(k==='down'){if(!d.down.length)return ['No breakdowns','Every ride that opened has stayed running today',null];
+      return ['Time broken down','Minutes each ride was down after opening',hbar(d.down,'min down')];}
+    if(k==='wx'){const t=d.tl.map(p=>p[2]),r=d.tl.map(p=>p[3]);if(!t.some(x=>x!=null))return null;
+      const o=base('°C');o.scales.y.beginAtZero=false;o.scales.y2={position:'right',beginAtZero:true,suggestedMax:3,grid:{display:false},ticks:{font:{size:10}},title:{display:true,text:'mm'}};
+      return ['Weather through the day','Temperature and rain forecast for the next hour',{data:{labels:lab,datasets:[
+        {type:'line',data:t,borderColor:c('--warm'),borderWidth:2.5,pointRadius:0,tension:.3,yAxisID:'y'},
+        {type:'bar',data:r,backgroundColor:c('--rain')+'aa',borderRadius:3,yAxisID:'y2'}]},options:o}];}
+    if(k==='thrill'||k==='family'){const n=d.picks[k];const r=n&&d.rides[n];if(!r)return null;
+      return [n,'Its posted wait today. Gaps are times it was not running',line(r.s.map(p=>p[0]),r.s.map(p=>p[1]),acc(),'min')];}
+    return null;}
+  function show(el){const d=TD[el.dataset.sec];if(!d)return;const sp=spec(el.dataset.tip,d);if(!sp)return;clearTimeout(hideT);
+    pop.querySelector('h4').textContent=sp[0];pop.querySelector('.tp-sub').textContent=sp[1];
+    const box=pop.querySelector('.tp-chart');box.style.display=sp[2]?'':'none';
+    pop.classList.add('on');const r=el.getBoundingClientRect(),w=pop.offsetWidth;
+    let left=r.left+window.scrollX+r.width/2-w/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-w-8));
+    pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';
+    if(ch){ch.destroy();ch=null;}if(sp[2])ch=new Chart(pop.querySelector('canvas'),sp[2]);}
+  function hide(){hideT=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},120);}
+  document.querySelectorAll('.tile[data-tip]').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);});
+})();
+"""
+
+
 NOW_JS = """
 document.querySelectorAll('input[data-filter]').forEach(inp=>inp.addEventListener('input',()=>{
   const q=inp.value.trim().toLowerCase();
@@ -818,9 +867,31 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         else:
             picks.append((icon, title, "–", "no rides open right now" if live else "shown while the park is open", True))
     tiles = [(ic, k, v, s_, False) for ic, k, v, s_ in tiles] + picks
+    keys = ["avg", "peak", "quiet", "busy", "down", "wx", "thrill", "family"]
     tiles_html = "".join(
-        f'<div class="tile{" pick" if pk else ""}"><div class="k"><span class="ic">{ic}</span>{k}</div><div class="v">{v}</div><div class="s">{s_}</div></div>'
-        for ic, k, v, s_, pk in tiles)
+        f'<div class="tile{" pick" if pk else ""}" data-tip="{key}" data-sec="{cid}"><div class="k"><span class="ic">{ic}</span>{k}</div><div class="v">{v}</div><div class="s">{s_}</div></div>'
+        for (ic, k, v, s_, pk), key in zip(tiles, keys))
+    by_name = {r["ride"]: r for r in m["rides"]}
+    pick_names = {}
+    for kind in ("thrill", "family"):
+        b = best_pick(m, kind) if live else None
+        if b and b["ride"] in by_name:
+            pick_names[kind] = b["ride"]
+    hourly = defaultdict(list)
+    for p in m["timeline"]:
+        hourly[p["t"][:2]].append(p["avg"])
+    tipdata = {
+        "tl": [[p["t"], p["avg"], p["temp"], p["rain"], p.get("pct")] for p in m["timeline"]],
+        "hourly": {h: round(statistics.mean(v), 1) for h, v in sorted(hourly.items())},
+        "peak": [m["peak_time"], m["peak_wait"]],
+        "top_max": [[r["ride"], r["max"]] for r in sorted(m["rides"], key=lambda r: -r["max"])[:6] if r["max"]],
+        "top_avg": [[r["ride"], r["avg"]] for r in m["rides"][:6] if r["avg"]],
+        "down": [[r["ride"], r["down_min"]] for r in sorted(m["rides"], key=lambda r: -r["down_min"]) if r["down_min"]][:8],
+        "rides": {n: {"s": by_name[n]["series"], "avg": by_name[n]["avg"]} for n in
+                  {*pick_names.values(), *([m["busiest_ride"]] if m["busiest_ride"] in by_name else [])}},
+        "picks": pick_names, "busiest": m["busiest_ride"],
+    }
+    tiles_html += f'<script type="application/json" class="tipdata" data-sec="{cid}">{json.dumps(tipdata).replace("</", "<\\/")}</script>'
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
         f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
@@ -1062,7 +1133,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
               f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
-              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + DRIVE_JS + PLAN_JS + FORECAST_JS +
+              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + DRIVE_JS + PLAN_JS + FORECAST_JS +
               "if(FC1&&document.getElementById('fccal')){document.getElementById('fccal').innerHTML=cal(FC1);"
               "document.getElementById('fcbest').innerHTML=bestList(FC1,5);}" + '</script>')
     return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
@@ -1379,7 +1450,7 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day):
     if not metrics:
         body.append('<div class="card"><p class="sub">No parks were open on this day.</p></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};'
-              + CHART_HELPERS + DAY_CHART_JS + NOW_JS + '</script>')
+              + CHART_HELPERS + DAY_CHART_JS + NOW_JS + TIP_JS + '</script>')
     return page(f"Queue dashboard {day}", hero, "".join(body), cfg, script)
 
 
