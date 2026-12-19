@@ -46,4 +46,4 @@ If a named park isn't covered by Queue-Times, the run logs a warning and skips i
 
     python db.py pull
     python shorts.py ride --park disneyland-park-paris --ride "Peter Pan's Flight" \
-        --hook "This queue hit 90 minutes." --sub "The ride lasts about 3." --out shorts/peter-pan.mp4
+        --ride-minutes 3 --out shorts/peter-pan.mp4
