@@ -541,7 +541,7 @@ CSS = """
  .kpi .pop{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:72vh;overflow:auto;z-index:100}
  body.pop-off .kpi .pop{display:none!important}
 }
-@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
+@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.qheat .hm-c{height:14px;border-radius:2px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
 
 .mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
 .mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
@@ -1124,11 +1124,11 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
             cells = "".join(cell(i, t) for i, t in enumerate(times))
             href = esc("../ride.html?" + urllib.parse.urlencode({"p": park, "r": r["ride"]}))
             hrow.append(f'<a class="hm-n" href="{href}">{esc(r["ride"])}</a>{cells}')
-        step = max(1, len(times) // 8)
+        step = max(1, -(-len(times) // 4))
         head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
         qheat = (f'<details class="qheat" open><summary>Queues through the day, ride by ride</summary>'
                  f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet. Grouped by area, longest average queue first.</div>'
-                 f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(140px,220px) repeat({len(times)},minmax(8px,1fr))"><div></div>{head}{"".join(hrow)}</div></div></details>')
+                 f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:var(--hmn,minmax(140px,220px)) repeat({len(times)},minmax(var(--hmc,8px),1fr))"><div></div>{head}{"".join(hrow)}</div></div></details>')
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
         f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
@@ -1664,7 +1664,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         body.append(f"""<section class="card" id="sec-trend"><h2>Availability over time</h2>
 <div class="sub">Each row is an attraction, each square a day (last 30 recorded), worst average first. Click a square to open that day.</div>
 <div class="av-key"><span><i class="bg-quiet"></i>Everything running</span><span><i class="bg-moderate"></i>90–99%</span><span><i class="bg-busy"></i>75–89%</span><span><i class="bg-vbusy"></i>Under 75%</span><span><i class="bg-none" style="opacity:.25"></i>Closed / no data</span></div>
-<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(150px,220px) repeat({len(recent)},minmax(10px,1fr))"><div></div>{head}{''.join(trows)}</div></div></section>""")
+<div class="hm-wrap"><div class="hm" style="grid-template-columns:var(--hmn,minmax(150px,220px)) repeat({len(recent)},minmax(var(--hmc,10px),1fr))"><div></div>{head}{''.join(trows)}</div></div></section>""")
 
     body.append('<details class="card"><summary><strong>How this is worked out</strong></summary><p class="sub">Queue-Times does not publish official opening hours, so a park counts as '
                 'open from its first to its last reading with at least one ride running. <strong>Scheduled closures</strong>: a ride that has not run on any of '
