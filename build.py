@@ -1626,8 +1626,8 @@ function renderList(){
   let ps=visible().slice();
   if(here) ps.forEach(p=>{p.km=dist(here[0],here[1],p.lat,p.lon);p.drive=DRIVE[p.slug];});
   const near=(p)=>p.drive?p.drive.s:p.km*60;   // drive time when known, else straight-line distance
-  ps.sort((a,b)=>sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):
-    (b.open-a.open)||((b.now??-1)-(a.now??-1))||a.label.localeCompare(b.label));
+  ps.sort((a,b)=>(b.open-a.open)||(sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):
+    ((b.now??-1)-(a.now??-1))||a.label.localeCompare(b.label)));  /* closed parks always last */
   document.getElementById('plist').innerHTML=ps.map(p=>{
     const col=cv('--'+(p.open?p.lv:'none'));
     const km=here?(p.drive?` · 🚗 ${fmtDrive(p.drive.s)} (${Math.round(p.drive.m/1609)} mi)`:` · ${Math.round(p.km*0.621371)} mi`):'';
