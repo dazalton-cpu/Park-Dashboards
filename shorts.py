@@ -7,6 +7,7 @@
 Each video comes with a .txt file beside it holding a suggested title, caption and hashtags.
 The video is silent: add music from the YouTube or Facebook audio library when posting.
 
+The site address shown in the video comes from SHORTS_URL when set.
 Needs matplotlib and ffmpeg. Reads data/parks.db (python db.py pull), or the file named by --db or PARKS_DB.
 """
 import argparse
@@ -26,7 +27,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHANNEL = "INSIDE THE ATTRACTIONS"
-SITE = "dazalton-cpu.github.io/Park-Dashboards"
+SITE = os.environ.get("SHORTS_URL", "dazalton-cpu.github.io/Park-Dashboards")
 W, H, FPS = 1080, 1920, 30
 
 # The site's dark theme and queue colours (build.py)
