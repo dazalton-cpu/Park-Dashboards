@@ -1317,7 +1317,9 @@ def mini_map(slug, info, labels):
     w, h = 130, 150
     vb = f"{x - w / 2:.1f} {y - h / 2:.1f} {w} {h}"
     ctry = country_of(p)
-    paths = "".join(f'<path class="land{" home" if name == ctry else ""}" d="{d}"/>' for name, d in mp["countries"].items())
+    win = (x - w, y - h, x + w, y + h)
+    paths = "".join(f'<path class="land{" home" if name == ctry else ""}" d="{d}"/>' for name, d in mp["countries"].items()
+                    if (lambda b: b[0] < win[2] and b[2] > win[0] and b[1] < win[3] and b[3] > win[1])(path_bbox(d)))
     near = []
     for s2, q in info.items():
         if s2 == slug:
@@ -2163,6 +2165,10 @@ def country_of(p):
     return "United Kingdom" if c in UK_NATIONS else c
 
 
+CHIP_NAME = {"United Kingdom": "UK", "United States": "USA"}
+FAR_COUNTRIES = {"United States", "Saudi Arabia"}  # drawn on their own map panels, listed after Europe
+
+
 def load_map():
     try:
         with open(os.path.join(ROOT, "assets", "europe_map.json"), encoding="utf-8") as f:
@@ -2171,16 +2177,21 @@ def load_map():
         return None
 
 
+def map_panel(lat, lon):
+    """Which panel of the map a place is drawn on: the Americas, the Middle East, or Europe."""
+    return "USA" if lon < -30 else "Middle East" if lon >= 34 and lat < 34 else "Europe"
+
+
 def project(mp, lat, lon):
-    """Same Lambert azimuthal equal-area projection used to draw assets/europe_map.json."""
+    """Same Lambert azimuthal equal-area projections used to draw assets/europe_map.json (one per panel)."""
     import math
-    pr = mp["proj"]
+    pr = next((p for p in mp.get("panels", []) if p["name"] == map_panel(lat, lon)), None) or mp["proj"]
     l0, p0 = math.radians(pr["lon0"]), math.radians(pr["lat0"])
     l, p = math.radians(lon), math.radians(lat)
     k = math.sqrt(2 / (1 + math.sin(p0) * math.sin(p) + math.cos(p0) * math.cos(p) * math.cos(l - l0)))
     x = k * math.cos(p) * math.sin(l - l0)
     y = k * (math.cos(p0) * math.sin(p) - math.sin(p0) * math.cos(p) * math.cos(l - l0))
-    return round(pr["cx"] + pr["scale"] * x, 1), round(pr["cy"] - pr["scale"] * y, 1)
+    return round(pr.get("ox", 0) + pr["cx"] + pr["scale"] * x, 1), round(pr.get("oy", 0) + pr["cy"] - pr["scale"] * y, 1)
 
 
 def path_bbox(d):
@@ -2605,8 +2616,8 @@ def index_page(days, all_metrics, labels, cfg):
     for r in parks:
         counts[r["country"]] += 1
     chips = ['<button class="chipbtn on" data-c="All">All</button>'] + [
-        f'<button class="chipbtn" data-c="{esc(c)}" title="{esc(c)}: {n} attraction{"s" if n != 1 else ""}">{"UK" if c == "United Kingdom" else esc(c)}</button>'
-        for c, n in sorted(counts.items(), key=lambda x: (-x[1], x[0]))]
+        f'<button class="chipbtn" data-c="{esc(c)}" title="{esc(c)}: {n} attraction{"s" if n != 1 else ""}">{CHIP_NAME.get(c, esc(c))}</button>'
+        for c, n in sorted(counts.items(), key=lambda x: (x[0] in FAR_COUNTRIES, -x[1], x[0]))]
     map_svg, view, boxes = "<p class='sub' style='padding:16px'>Map unavailable.</p>", [0, 0, 1000, 900], {}
     if mp:
         paths = []
@@ -2623,8 +2634,9 @@ def index_page(days, all_metrics, labels, cfg):
                 if c == "France":  # skip Corsica-only stretch: frame mainland
                     bx[2] = min(bx[2], max(x for x, _ in pts) + 120)
                 boxes[c] = bx
-        xs = [r["x"] for r in parks] or [300, 700]
-        ys = [r["y"] for r in parks] or [300, 700]
+        eu = [r for r in parks if r["x"] <= mp["width"]] or parks  # "All" frames Europe; the USA and Middle East have their own chips
+        xs = [r["x"] for r in eu] or [300, 700]
+        ys = [r["y"] for r in eu] or [300, 700]
         view = [min(xs) - 60, min(ys) - 60, max(xs) + 60, max(ys) + 60]
         dots = "".join(
             f'<circle class="dot" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" cx="{r["x"]}" cy="{r["y"]}" r="6" '
