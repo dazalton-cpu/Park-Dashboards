@@ -446,6 +446,10 @@ def analyse_day(day, cfg=None):
 
 # ---------- HTML ----------
 
+_ICON_SVG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "icon.svg"), encoding="utf-8").read().strip()
+ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + urllib.parse.quote(_ICON_SVG) + '">'
+              '<link rel="apple-touch-icon" href="/Park-Dashboards/icon-180.png">')
+
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
@@ -657,7 +661,7 @@ def page(title, hero, body, cfg, script="", body_class=""):
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)}</title><meta name="theme-color" content="#6d3cf5">{FONTS}<style>{CSS}</style></head>
+<title>{esc(title)}</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}<style>{CSS}</style></head>
 <body class="{body_class}"><header class="hero"><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
@@ -2026,7 +2030,7 @@ def index_page(days, all_metrics, labels, cfg):
               f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};' + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)}: UK and European theme park queue times</title><meta name="theme-color" content="#6d3cf5">{FONTS}
+<title>{esc(title)}: UK and European theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}</body></html>"""
 
 
@@ -2248,6 +2252,10 @@ def main():
                             m["rides_with_downtime"], m["total_downtime_min"], m["temp_min"], m["temp_max"],
                             m["rain_mm"], m["wind_max"]])
     open(os.path.join(OUT, ".nojekyll"), "w").close()
+    import shutil
+    for n in ("icon.svg", "icon-180.png", "icon-512.png"):
+        shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", n),
+                        os.path.join(OUT, "favicon.svg" if n == "icon.svg" else n))
     print(f"Built {len(days)} day page(s) into docs/")
 
 
