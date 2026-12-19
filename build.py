@@ -879,7 +879,7 @@ PLAN_JS = """
     while(out.length<5&&left.length){
       let best=null;
       for(const r of left){const m=metres(here,r.pos);const walk=m==null?6:m/70;const wait=predict(r,t+walk,t0);
-        const cost=walk+wait-0.5*r.typ+(r.typ<10?6:0);  // favour rides that usually have a queueif(!best||cost<best.cost)best={r,m,walk,wait,cost};}
+        const cost=walk+wait-0.5*r.typ+(r.typ<10?6:0); /* favour rides that usually have a queue */if(!best||cost<best.cost)best={r,m,walk,wait,cost};}
       left.splice(left.indexOf(best.r),1);t+=best.walk;
       out.push({...best,at:t});t+=best.wait+5;here=best.r.pos;
     }
@@ -914,7 +914,7 @@ DRIVE_JS = """
 """
 
 
-def park_page(slug, label, days, all_metrics, info, labels, cfg):
+def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
     jump = "".join(f'<option value="{esc(s2)}.html">{esc(labels.get(s2, s2))}</option>' for s2 in others)
@@ -943,6 +943,11 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
                 + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) +
                 f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a><br>'
                 f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></div></aside>')
+    fc_card = ""
+    if fc:
+        fc_card = ('<section class="card" id="forecast"><div class="park-head"><div><h2>📅 Best days to visit</h2>'
+                   '<div class="sub">Predicted crowds for the next 30 days. <a href="../forecast/index.html#' + esc(slug) + '">Full forecast →</a></div></div></div>'
+                   '<div class="fc-grid"><div id="fccal"></div><div><h3 style="margin:0 0 6px">⭐ Quietest open days</h3><div id="fcbest"></div></div></div></section>')
     body, charts, hist = [], {}, []
     plan_data = {"open": False, "now": "00:00", "start": [None, None], "rides": []}
     if have:
@@ -979,6 +984,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
             m = all_metrics[d][slug]
             hist.append({"d": d, "l": date.fromisoformat(d).strftime("%-d %b"), "avg": m["avg_wait"],
                          "peak": m["peak_wait"], "lv": level(m["avg_wait"])[0]})
+        body.append(fc_card)
         body.append(f"""<section class="card" id="history"><h2>Day by day</h2>
 <div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
 <div class="chart" style="height:240px"><canvas id="hist"></canvas></div>
@@ -986,13 +992,16 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
 <th>Busiest ride</th><th class="n">Breakdowns</th><th class="n">Rides available</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></section>""")
     else:
+        body.append(fc_card)
         body.append(f'<div class="park-wrap">{map_card}<div><div class="card"><h2>Park closed</h2><p class="sub">No queue times recorded yet. '
                     'Most UK parks close for winter, so this page will fill in once the park reopens.</p></div></div></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
-              f'const PLAN={json.dumps(plan_data)};'
-              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + DRIVE_JS + PLAN_JS + '</script>')
-    return page(f"{label} queue times", hero, f"<style>{MINI_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
+              f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
+              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + DRIVE_JS + PLAN_JS + FORECAST_JS +
+              "if(FC1&&document.getElementById('fccal')){document.getElementById('fccal').innerHTML=cal(FC1);"
+              "document.getElementById('fcbest').innerHTML=bestList(FC1,5);}" + '</script>')
+    return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
 
 
 PARK_COLOURS = ["#6d3cf5", "#ff4d8d", "#18b07b", "#f2762e", "#3ba7f0", "#e7b416", "#9b59b6", "#14b8a6", "#e5384f", "#64748b"]
@@ -1148,6 +1157,135 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
               f'const DAYLINES={json.dumps({"labels": labels_t, "sets": sets})};const TREND={json.dumps(trend)};'
               + CHART_HELPERS + AVAIL_JS + '</script>')
     return page(f"Ride availability {day}", hero, "".join(body), cfg, script)
+
+
+WEEKDAY_PRIOR = [0.85, 0.8, 0.8, 0.85, 0.95, 1.25, 1.15]  # Mon..Sun, typical theme park pattern
+
+
+def day_factor(d, country, cfg, weekday_f=None):
+    """Crowd multiplier for one date, with the reasons behind it."""
+    wf = weekday_f or WEEKDAY_PRIOR
+    f, why = wf[d.weekday()], []
+    if d.weekday() >= 5:
+        why.append(d.strftime("%A"))
+    iso = d.isoformat()
+    in_school = any(a <= iso <= b for a, b in cfg.get("school_holidays", {}).get(country, []))
+    if iso in cfg.get("public_holidays", {}).get(country, []):
+        f *= 1.35
+        why.append("Public holiday")
+    elif in_school:
+        f *= 1.25 if d.weekday() < 5 else 1.1
+        why.append("School holidays")
+    if d.month == 12 and d.day == 24:
+        f *= 0.85
+        why.append("Christmas Eve, usually quieter")
+    if d.month == 12 and d.day == 31:
+        f *= 0.9
+    return f, why
+
+
+def forecast_park(slug, country, days, all_metrics, cfg, horizon=30):
+    """Predicted crowd level for the next `horizon` days.
+
+    Starts from the park's own recorded average wait with holiday and weekday effects taken out, then applies
+    each future day's weekday, school-holiday and public-holiday effects. Once 14+ days are recorded, the
+    weekday pattern is learned from the park's own data. Closed days come from the advertised schedule.
+    """
+    hist = [(date.fromisoformat(d), all_metrics[d][slug]["avg_wait"]) for d in days if slug in all_metrics[d]]
+    wf = list(WEEKDAY_PRIOR)
+    if len(hist) >= 14:
+        by = defaultdict(list)
+        for d, w in hist:
+            by[d.weekday()].append(w)
+        mean_all = statistics.mean(w for _, w in hist) or 1
+        for wd, v in by.items():
+            if len(v) >= 2:
+                wf[wd] = 0.5 * WEEKDAY_PRIOR[wd] + 0.5 * statistics.mean(v) / mean_all * statistics.mean(WEEKDAY_PRIOR)
+    base = statistics.mean(w / day_factor(d, country, cfg, wf)[0] for d, w in hist) if hist else None
+    known = base is not None
+    base = base or 18.0
+    sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
+    has_sched = bool(sched)
+    out = []
+    start = date.today()
+    for i in range(horizon):
+        d = start + timedelta(days=i)
+        f, why = day_factor(d, country, cfg, wf)
+        x = sched.get(d.isoformat())
+        is_open = (x is not None) if has_sched else None
+        hours = None
+        if x:
+            hours = f'{datetime.fromisoformat(x["open"]).strftime("%H:%M")}–{datetime.fromisoformat(x["close"]).strftime("%H:%M")}'
+        w = round(base * f, 1)
+        out.append({"d": d.isoformat(), "open": is_open, "hours": hours, "wait": w if is_open is not False else None,
+                    "lv": level(w)[0] if is_open is not False else "none", "f": round(f, 2), "why": why})
+    return {"days": out, "learned": len(hist), "has_history": known, "has_schedule": has_sched}
+
+
+FORECAST_JS = """
+const LVN={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'Closed'};
+function cal(f,link){
+  const first=new Date(f.days[0].d+'T12:00:00');const pad=(first.getDay()+6)%7;
+  let h='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
+  for(const x of f.days){const dt=new Date(x.d+'T12:00:00');const lbl=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    const st=x.open===false?'<div class="cal-w">Closed</div>':`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>`;
+    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.open===null?' · opening hours not published':''}"><div class="cal-n">${lbl}</div>${st}${x.hours?`<div class="cal-o">${x.hours}</div>`:''}</div>`;}
+  return h+'</div>';
+}
+function bestDays(f,n){return f.days.filter(x=>x.open!==false).slice().sort((a,b)=>a.f-b.f||a.d.localeCompare(b.d)).slice(0,n);}
+function bestList(f,n){return '<ol class="bestdays">'+bestDays(f,n).map(x=>{const dt=new Date(x.d+'T12:00:00');
+  return `<li><strong>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</strong> <span class="chip lv-${x.lv}">~${Math.round(x.wait)} min</span>`+
+    `<span class="sub">${x.hours?' open '+x.hours:''}${x.why.length?' · '+x.why.join(', '):''}</span></li>`;}).join('')+'</ol>';}
+"""
+
+FORECAST_CSS = """
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-h{font-size:12px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.cal-d{border-radius:10px;padding:7px 8px;min-height:74px;color:#fff;cursor:default}
+.cal-n{font-size:12px;font-weight:700;opacity:.95}.cal-w{font-size:16px;font-weight:800;margin-top:2px}.cal-l,.cal-o{font-size:11px;opacity:.9}
+.lv-bg-quiet{background:var(--quiet)}.lv-bg-moderate{background:var(--moderate)}.lv-bg-busy{background:var(--busy)}.lv-bg-vbusy{background:var(--vbusy)}
+.lv-bg-none{background:var(--soft);color:var(--mute);border:1px dashed var(--line)}
+.bestdays{margin:0;padding-left:20px}.bestdays li{margin:6px 0;font-size:14.5px}.bestdays .chip{margin:0 6px}
+.fc-grid{display:grid;grid-template-columns:1fr;gap:18px}@media(min-width:1000px){.fc-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+"""
+
+
+def forecast_page(fcs, info, labels, cfg):
+    opts = "".join(f'<option value="{esc(sl)}">{esc(labels.get(sl, sl))} ({esc(country_of(info[sl]))})</option>'
+                   for sl in sorted(fcs, key=lambda x: (country_of(info[x]), labels.get(x, x).lower())))
+    hero = ('<span class="eyebrow">📅 Crowd forecast</span><h1>When is the best time to visit?</h1>'
+            '<p class="lead">Predicted crowd levels for the next 30 days, based on the queues we record, the day of the week, '
+            'school and public holidays, and each park\'s published opening days.</p>'
+            f'<div class="pills"><a class="pill" href="../index.html">← Home</a><select id="fcpark" aria-label="Choose a park">{opts}</select></div>')
+    body = ('<div class="fc-grid"><section class="card"><div class="park-head"><div><h2 id="fctitle"></h2><div class="sub" id="fcsub"></div></div>'
+            f'</div>{legend_html()}<div id="fccal"></div></section>'
+            '<section class="card"><h2>⭐ Best days to go</h2><div class="sub">Quietest predicted open days in the next 30 days.</div><div id="fcbest"></div></section></div>'
+            '<section class="card"><h2>Every park: best day in the next 2 weeks</h2><div class="tablewrap"><table><thead><tr><th>Park</th><th>Best day</th>'
+            '<th class="n">Predicted wait</th><th>Next weekend</th></tr></thead><tbody id="fcall"></tbody></table></div></section>'
+            '<div class="card"><h2>How the forecast works</h2><p class="sub">We don\'t have gate numbers, so the forecast predicts how busy each park feels, '
+            'measured as the average posted queue across its rides. It starts from the waits we have recorded at that park, then adjusts for the day of the week, '
+            'school holidays and public holidays in that country (editable in config.json). Closed days come from the park\'s published calendar. '
+            'With only a few days recorded the weekday pattern is a typical one; after two weeks it is learned from the park itself, and it keeps improving '
+            'as more days are recorded.</p></div>')
+    js = FORECAST_JS + """
+const sel=document.getElementById('fcpark');
+function show(sl){const f=FC[sl];if(!f)return;sel.value=sl;history.replaceState(null,'','#'+sl);
+  document.getElementById('fctitle').innerHTML=`<a href="../parks/${sl}.html" style="color:inherit">${f.label}</a>`;
+  document.getElementById('fcsub').textContent=(f.has_history?`Based on ${f.learned} day${f.learned==1?'':'s'} of recorded queues`:'No queues recorded here yet, so this uses a typical park')+
+    (f.has_schedule?'':' · opening days not published, so every day is shown');
+  document.getElementById('fccal').innerHTML=cal(f);document.getElementById('fcbest').innerHTML=bestList(f,5);}
+sel.addEventListener('change',()=>show(sel.value));
+document.getElementById('fcall').innerHTML=Object.entries(FC).sort((a,b)=>a[1].label.localeCompare(b[1].label)).map(([sl,f])=>{
+  const two={...f,days:f.days.slice(0,14)};const b=bestDays(two,1)[0];
+  const we=f.days.find(x=>new Date(x.d+'T12:00:00').getDay()===6);
+  const fmt=x=>new Date(x.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  return `<tr><td><a href="#${sl}" onclick="show('${sl}');window.scrollTo({top:0,behavior:'smooth'});return false">${f.label}</a></td>`+
+    `<td>${b?fmt(b):'Closed'}</td><td class="n">${b?`<span class="chip lv-${b.lv}">~${Math.round(b.wait)} min</span>`:'–'}</td>`+
+    `<td>${we?(we.open===false?'<span class="sub">Closed</span>':`<span class="chip lv-${we.lv}">${LVN[we.lv]}</span>`):'–'}</td></tr>`;}).join('');
+const h=location.hash.slice(1);show(FC[h]?h:sel.value);
+"""
+    script = f'<script>const FC={json.dumps(fcs)};' + js + '</script>'
+    return page("Crowd forecast", hero, f"<style>{FORECAST_CSS}{MINI_CSS}</style>" + body, cfg, script)
 
 
 def day_page(day, metrics, labels, cfg, prev_day, next_day):
@@ -1508,7 +1646,7 @@ def index_page(days, all_metrics, labels, cfg):
                 down += 1
     av = [m["avail"] for m in (all_metrics[latest].values() if latest else [])]
     poss, act = sum(a["possible_h"] for a in av), sum(a["actual_h"] for a in av)
-    avail_pct = round(100 * act / poss, 1) if poss else None
+    avail_pct = round(min(100.0, 100 * act / poss), 1) if poss else None
     avg_now = statistics.mean(now_avgs) if now_avgs else None
     kpis = [
         ("Parks open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(info)}</span>",
@@ -1622,6 +1760,7 @@ def index_page(days, all_metrics, labels, cfg):
     body = f"""<header class="topbar"><div class="wrap"><h1>🎢 {esc(title)} <small>UK &amp; Europe</small></h1>
 <div class="pills">{f'<a class="pill" href="days/{latest}.html">Today in full</a>' if latest else ''}
 <a class="pill" href="availability/index.html">🛠️ Ride availability</a>
+<a class="pill" href="forecast/index.html">📅 Crowd forecast</a>
 <select id="dayjump" aria-label="Open a past day"><option value="">📅 Past days</option>{options}</select></div></div></header>
 <main class="wrap">
 <div class="kpis">{kpi_html}</div>
@@ -1675,10 +1814,18 @@ def main():
             with open(os.path.join(OUT, "availability", "index.html"), "w", encoding="utf-8") as f:
                 f.write(html_out)
     info = park_info()
+    fcs = {}
+    for slug, p in info.items():
+        f = forecast_park(slug, country_of(p), days, all_metrics, cfg)
+        f["label"] = p["label"]
+        fcs[slug] = f
+    os.makedirs(os.path.join(OUT, "forecast"), exist_ok=True)
+    with open(os.path.join(OUT, "forecast", "index.html"), "w", encoding="utf-8") as f:
+        f.write(forecast_page(fcs, info, labels, cfg))
     os.makedirs(os.path.join(OUT, "parks"), exist_ok=True)
     for slug, p in info.items():
         with open(os.path.join(OUT, "parks", f"{slug}.html"), "w", encoding="utf-8") as f:
-            f.write(park_page(slug, p["label"], days, all_metrics, info, labels, cfg))
+            f.write(park_page(slug, p["label"], days, all_metrics, info, labels, cfg, fcs.get(slug)))
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_page(days, all_metrics, labels, cfg))
 
