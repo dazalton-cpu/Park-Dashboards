@@ -243,6 +243,7 @@ body.dash{min-height:100vh}
 .prow .pm{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow .pv{text-align:right;font-weight:800;font-size:22px;line-height:1}
 .prow .pv small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
+.prow .pv small.pv-k{margin:0 0 3px;white-space:nowrap;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
 .prow.off .pn{color:var(--mute)}
 .prow svg{width:92px;height:30px;display:block}
 .homelink{color:inherit;text-decoration:none}.homelink:hover{text-decoration:none;opacity:.9}
@@ -301,7 +302,7 @@ function renderList(){
     const km=here?(p.drive?` · 🚗 ${fmtDrive(p.drive.s)} (${Math.round(p.drive.m/1609)} mi)`:` · ${Math.round(p.km*0.621371)} mi`):'';
     const meta=p.open?`${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
       (p.day?`${p.country}${km} · last open ${p.when}`:`${p.country}${km} · no data yet`);
-    const val=p.open?`<span class="tx-${p.lv}">${Math.round(p.now)}</span><small>min now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
+    const val=p.open?`<small class="pv-k">Average queue time</small><span class="tx-${p.lv}">${Math.round(p.now)}</span><small>mins</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
     return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div>${p.open?bestBoth(p):''}</div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
