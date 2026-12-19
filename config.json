@@ -5,6 +5,17 @@
 
   "include_all_parks_in_countries": ["United Kingdom", "England", "Scotland", "Wales", "Northern Ireland"],
 
+  "areas": {
+    "alton-towers": {
+      "CBeebies Land": ["Bluey", "Go Jetters", "Justin's House", "Hey Duggee", "JoJo", "Peter Rabbit", "Andy's Adventures", "Big Fun Showtime", "CBeebies", "Night Garden", "Something Special", "Octonauts", "Get Set Go"],
+      "Mutiny Bay": ["Marauder", "Heave Ho", "Sharkbait", "Battle Galleons", "Black Pearl"],
+      "Forbidden Valley": ["Nemesis", "Galactica"],
+      "X-Sector": ["Oblivion", "Smiler"],
+      "Dark Forest": ["Th13teen", "Thirteen", "Wicker Man"],
+      "Katanga Canyon": ["Congo River", "Runaway Mine Train"],
+      "Gloomy Wood": ["Duel"]
+    }
+  },
   "parks": [
     {"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "entrance": [48.8707, 2.7792], "country": "France", "match": ["disneyland park"], "exclude": ["studios"], "tpw_id": "dae968d5-630d-4719-8b06-3d107e944401"},
     {"slug": "walt-disney-studios-paris", "label": "Disney Adventure World (Paris)", "country": "France", "match_any": ["studios", "adventure world"], "tpw_id": "ca888437-ebb4-4d50-aed2-d227f7096968"},

@@ -310,6 +310,18 @@ def enrich_rides(days, all_metrics, cfg):
                 r["pop"] = (pops[park].get(r["ride"]) or (0,))[0]
                 if i.get("transport") or NO_PICK.search(r["ride"]):
                     r["nopick"] = True
+            # areas: config names first, then the nearest ride with a known area (within 150 m)
+            amap = cfg.get("areas", {}).get(park)
+            if amap:
+                for r in m["now"]:
+                    r["area"] = next((a for a, keys in amap.items() if any(k.lower() in r["ride"].lower() for k in keys)), None)
+                known = [r for r in m["now"] if r.get("area") and r.get("lat") is not None]
+                for r in m["now"]:
+                    if r.get("area") or r.get("lat") is None or r.get("nopick") and "grotto" not in r["ride"].lower():
+                        continue
+                    near = min(known, key=lambda k: (k["lat"] - r["lat"]) ** 2 + ((k["lon"] - r["lon"]) * 0.62) ** 2, default=None)
+                    if near and ((near["lat"] - r["lat"]) ** 2 + ((near["lon"] - r["lon"]) * 0.62) ** 2) ** 0.5 * 111000 < 150:
+                        r["area"] = near["area"]
                 prof = {h: round(statistics.mean(v), 1) for h, v in profiles[park][k].items()}
                 r["prof"] = prof
                 r["typ"] = today_avg.get(k) or (round(statistics.mean(prof.values()), 1) if prof else 0)
@@ -759,7 +771,7 @@ CLOSED_LABEL = {
     "down": ("Temporary delay", "lv-vbusy", "Ran earlier today, closed now"),
     "allday": ("Closed today", "lv-busy", "Usually running, but has not opened today"),
     "notyet": ("Closed", "", "Not open at the moment"),
-    "scheduled": ("Seasonal / refurb", "", "Scheduled closure: closed for the season or for maintenance"),
+    "scheduled": ("Seasonal closure", "", "Scheduled closure: closed for the season or for maintenance"),
 }
 STATE_ORDER = {"open": 0, "down": 1, "allday": 2, "notyet": 3, "scheduled": 4}
 
@@ -772,7 +784,7 @@ def now_html(park, m, is_latest, group=False):
     is_latest = is_latest and not closed_now
     cells = []
     order = sorted(m["now"], key=lambda r: (STATE_ORDER.get(r["state"], 3), -r["wait"], r["ride"]))
-    area = lambda r: r["land"] if r["land"].strip().lower() not in GENERIC_AREAS else ""
+    area = lambda r: r.get("area") or (r["land"] if r["land"].strip().lower() not in GENERIC_AREAS else "")
     real = {area(r) for r in m["now"]} - {""}
     group = group and len(real) >= 2
     last_area = None
@@ -806,7 +818,7 @@ def now_html(park, m, is_latest, group=False):
     if counts["allday"]:
         bits.append(f'<span class="tx-busy">{counts["allday"]} not opened today</span>')
     if counts["scheduled"]:
-        bits.append(f'{counts["scheduled"]} seasonal / refurb')
+        bits.append(f'{counts["scheduled"]} seasonal closure{"s" if counts["scheduled"] != 1 else ""}')
     title = ("Current Queue Times" if is_latest else
              '<span class="badge lv-none">Park closed</span> Last reading today' if closed_now else "Last reading of the day")
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
@@ -1332,7 +1344,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
                          "allday": 100 * a["allday_h"] / poss, "allday_h": a["allday_h"]})
         rows.append(f'<tr><td><a href="../parks/{esc(p)}.html"><strong>{esc(labels.get(p, p))}</strong></a></td>'
                     f'<td>{m["first"]}–{m["last"]}<div class="sub">{a["park_hours"]:.1f} h open</div></td>'
-                    f'<td class="n">{a["rides"] + len(a["unplanned"])}<div class="sub">+{len(a["scheduled"])} seasonal / refurb</div></td>'
+                    f'<td class="n">{a["rides"] + len(a["unplanned"])}<div class="sub">+{len(a["scheduled"])} seasonal closures</div></td>'
                     f'<td class="n">{hrs(a["possible_h"])}</td><td class="n">{hrs(a["actual_h"])}</td>'
                     f'<td class="n tx-vbusy">{hrs(a["down_h"])}</td><td class="n tx-busy">{hrs(a["allday_h"])}</td><td class="n tx-moderate">{hrs(a["edge_h"])}</td>'
                     f'<td class="n"><span class="chip lv-{avail_level(a["pct"])}">{fmt(a["pct"],"%",0)}</span></td>'
