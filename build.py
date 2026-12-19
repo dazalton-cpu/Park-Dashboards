@@ -902,6 +902,8 @@ FRESH_JS = ("<script>(function(){var B='" + BUILD_ID + "';function chk(){"
             "addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script>")
 
 POP_CLOSE_JS = r'''<script>
+function tzNow(z){try{return new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textContent=tzNow(el.dataset.tz);}),20000);
 (function(){
   const TOUCH=matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches;
   if(TOUCH)document.documentElement.classList.add('touch');
@@ -1524,6 +1526,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         facts.append(("Last recorded", nice_date(have[-1], False)))
     # advertised opening hours (ThemeParks.wiki), in the park's local time
     ss = park_schedule_status(slug, p.get("tz"))
+    if p.get("tz"):
+        facts.insert(1, ("Local time", f'<span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>'))
     hours_html = ""
     if ss.get("known"):
         facts.insert(1, ("Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
@@ -2407,6 +2411,7 @@ function renderList(){
     /* one short line of facts, each kept whole: where, how far, today's hours (or when it next opens) */
     const bits=[`<span>${p.country==='United Kingdom'?'UK':p.country==='United States'?'USA':p.country}</span>`];
     if(here)bits.push(`<span>🚗 ${p.drive?fmtDrive(p.drive.s):Math.round(p.km*0.621371)+' mi'}</span>`);
+    if(p.tz)bits.push(`<span title="Local time at the attraction">Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></span>`);
     if(p.open&&p.hrs)bits.push(`<span>🕘 ${p.hrs}</span>`);
     else if(!p.open)bits.push(`<span>${p.nxt?'Opens '+p.nxt:p.day?'Last open '+p.when:'No data yet'}</span>`);
     const meta=bits.join('');
@@ -2437,6 +2442,7 @@ function bestHtml(p,kind){
   const label={all:'Best ride now',thrill:'Best thrill ride now',family:'Best family ride now'}[kind];
   return `<div class="best">⭐ ${label}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;
 }
+function tzNow(z){try{return new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
 function kindAvg(p,k){const w=(p.rides||[]).filter(r=>r[2]===k&&!r[4]).map(r=>r[1]);return w.length?Math.round(w.reduce((a,b)=>a+b,0)/w.length):null;}
 function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k,p.slug);
     if(!b)return `<span class="rec sub" title="${lab}"><span class="rec-i">${ic}</span>No ${k} rides open right now</span>`;
@@ -2622,7 +2628,7 @@ def index_page(days, all_metrics, labels, cfg):
                "rides": [[r["ride"], r["wait"], r.get("kind", "family"), r.get("typ", 0), int(bool(r.get("nopick"))), r.get("pop", 0)] for r in m["now"] if r["state"] == "open"] if is_open else [],
                "top": [[r["ride"], r["wait"], ride_level(r["wait"], r.get("ravg"))] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
-               "ka": today_kind_avgs(m) if is_open else {},
+               "ka": today_kind_avgs(m) if is_open else {}, "tz": p.get("tz"),
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
                "asof": m["last"] if m else None}
         ss = park_schedule_status(slug, p.get("tz"))
