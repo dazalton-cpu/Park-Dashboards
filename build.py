@@ -13,7 +13,7 @@ import os
 import re
 import statistics
 from collections import defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
@@ -38,6 +38,11 @@ def is_ride(park_has_lands, name, land, overrides):
     {"park-slug": {"include": ["Ride name"], "exclude": ["Shop name"]}}.
     """
     o = overrides or {}
+    kind = o.get("_types", {}).get(norm(name))
+    if kind == "RESTAURANT":
+        return False
+    if kind in ("ATTRACTION", "SHOW") and name.lower() not in o.get("exclude", set()):
+        return True
     if name.lower() in o.get("include", set()):
         return True
     if name.lower() in o.get("exclude", set()):
@@ -80,6 +85,73 @@ def fnum(v):
         return None
 
 
+def norm(name):
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
+
+_TPW = None
+
+
+def tpw():
+    """ThemeParks.wiki data saved by collect.py: ride catalogue, live status and schedules, per park."""
+    global _TPW
+    if _TPW is None:
+        try:
+            with open(os.path.join(DATA, "cache", "themeparks_wiki.json"), encoding="utf-8") as f:
+                _TPW = json.load(f)
+        except (OSError, ValueError):
+            _TPW = {}
+    return _TPW
+
+
+_HOURS = None
+
+
+def advertised_hours():
+    """{(park, date): (open_hhmm, close_hhmm, hours)} from data/hours.csv plus the cached future schedule."""
+    global _HOURS
+    if _HOURS is None:
+        _HOURS = {}
+        rows = read_csv(os.path.join(DATA, "hours.csv"))
+        for slug, e in tpw().items():
+            rows += [{"park": slug, **x} for x in e.get("schedule", []) if x.get("type") == "OPERATING"]
+        for r in rows:
+            try:
+                o, c = datetime.fromisoformat(r["open"]), datetime.fromisoformat(r["close"])
+            except (KeyError, ValueError):
+                continue
+            _HOURS[(r["park"], r["date"])] = (o.strftime("%H:%M"), c.strftime("%H:%M"), round((c - o).total_seconds() / 3600, 2), o, c)
+    return _HOURS
+
+
+def park_schedule_status(slug, tz):
+    """What the park advertises for today, in the park's own time zone."""
+    from zoneinfo import ZoneInfo
+    e = tpw().get(slug, {})
+    sched = [x for x in e.get("schedule", []) if x.get("type") == "OPERATING"]
+    if not sched:
+        return {"known": False}
+    try:
+        now = datetime.now(ZoneInfo(tz or "Europe/London"))
+    except Exception:
+        now = datetime.now(timezone.utc)
+    today = now.date().isoformat()
+    todays = [x for x in sched if x["date"] == today]
+    nxt = next((x for x in sorted(sched, key=lambda x: x["open"]) if datetime.fromisoformat(x["open"]) > now), None)
+    out = {"known": True, "next": None}
+    if nxt:
+        nd = date.fromisoformat(nxt["date"])
+        out["next"] = (("today" if nxt["date"] == today else "tomorrow" if (nd - now.date()).days == 1 else nd.strftime("%a %-d %b"))
+                       + " at " + datetime.fromisoformat(nxt["open"]).strftime("%H:%M"))
+    if not todays:
+        out["state"], out["hours"] = "closed_today", None
+        return out
+    o, c = datetime.fromisoformat(todays[0]["open"]), datetime.fromisoformat(todays[0]["close"])
+    out["hours"] = f'{o.strftime("%H:%M")}–{c.strftime("%H:%M")}'
+    out["state"] = "before" if now < o else "after" if now > c else "open"
+    return out
+
+
 LOOKBACK_DAYS = 7  # a ride that ran on any of the park's last 7 open days is expected to be running
 
 
@@ -105,11 +177,43 @@ def classify_closures(days, all_metrics, cfg):
                     sched.append(r)
                 else:
                     unpl.append(r)
+            # ThemeParks.wiki: refurbishments, and catalogue rides missing from Queue-Times today
+            e = tpw().get(park, {})
+            live = {norm(k): v for k, v in e.get("live", {}).items()}
+            for lst in (sched, unpl):
+                for r in lst:
+                    r["why"] = "Refurbishment" if live.get(norm(r["ride"])) == "REFURBISHMENT" else "Not operating today"
+            refurb = [r for r in unpl if r["why"] == "Refurbishment"]
+            unpl = [r for r in unpl if r["why"] != "Refurbishment"]
+            sched += refurb
+            seen = {norm(r["ride"]) for r in m["rides"]} | {norm(r["ride"]) for r in m["never"]}
+            for c in e.get("catalogue", []):
+                if c["type"] in ("ATTRACTION", "SHOW") and norm(c["name"]) not in seen:
+                    seen.add(norm(c["name"]))
+                    sched.append({"ride": c["name"], "land": "", "why": "Refurbishment" if live.get(norm(c["name"])) == "REFURBISHMENT"
+                                  else "Not operating today", "missing": True})
             a["scheduled"], a["unplanned"] = sched, unpl
             a["history_days"] = len(prev)
+            adv = advertised_hours().get((park, d))
+            if adv:
+                # compare with advertised hours, up to the latest reading on a day still in progress
+                step = a["park_hours"] * 60 / max(1, len(m["timeline"]))
+                first_ts = datetime.fromisoformat(m["first_ts"])
+                last_ts = datetime.fromisoformat(m["last_ts"])
+                # if the collector itself only started after opening time, don't count that gap as lost
+                # on the first day we recorded a park the collector itself may have started after opening time,
+                # so don't count that gap as rides being closed
+                start = max(adv[3], first_ts) if not prev else adv[3]
+                end = min(adv[4], last_ts + timedelta(minutes=step))
+                a["advertised"] = f"{adv[0]}–{adv[1]}"
+                a["advertised_h"] = adv[2]
+                a["park_hours"] = round(max(step / 60, (end - start).total_seconds() / 3600), 2)
+                a["possible_h"] = round(a["rides"] * a["park_hours"], 1)
             a["allday_h"] = round(len(unpl) * a["park_hours"], 1)
             a["possible_h"] = round(a["possible_h"] + a["allday_h"], 1)
-            a["pct"] = round(100 * a["actual_h"] / a["possible_h"], 1) if a["possible_h"] else None
+            if adv:
+                a["edge_h"] = round(max(0.0, a["possible_h"] - a["actual_h"] - a["down_h"] - a["allday_h"]), 1)
+            a["pct"] = round(min(100.0, 100 * a["actual_h"] / a["possible_h"]), 1) if a["possible_h"] else None
             sched_keys = {(x["ride"], x["land"]) for x in sched}
             unpl_keys = {(x["ride"], x["land"]) for x in unpl}
             for r in m["now"]:
@@ -130,6 +234,8 @@ def analyse_day(day, cfg=None):
     for r in queues:
         if r["land"]:
             has_lands[r["park"]] = True
+    for slug, e in tpw().items():
+        ov.setdefault(slug, {})["_types"] = {norm(c["name"]): c["type"] for c in e.get("catalogue", [])}
     queues = [r for r in queues if is_ride(has_lands[r["park"]], r["ride"], r["land"], ov.get(r["park"]))]
     weather = read_csv(os.path.join(DATA, "weather", f"{day}.csv"))
     by_park = defaultdict(list)
@@ -247,7 +353,7 @@ def analyse_day(day, cfg=None):
             "rain_mm": round(sum(rain_by_hour.values()), 1) if rain_by_hour else None,
             "wind_max": max(winds) if winds else None,
             "first": timeline[0]["t"], "last": timeline[-1]["t"],
-            "last_ts": ts_sorted[-1],
+            "last_ts": ts_sorted[-1], "first_ts": ts_sorted[0],
             "avail": avail,
             "never": [{"ride": n, "land": l} for n, l in never],
             "now": sorted(({"ride": r["ride"], "land": r["land"], "open": r["is_open"] == "1",
@@ -974,7 +1080,8 @@ body.dash{min-height:100vh}
 .topbar select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
 .topbar select option{color:#1b1736}
 .dash main.wrap{margin-top:0;max-width:1600px;padding-top:14px}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative;z-index:30}
+.kpi:hover,.kpi:focus-within{z-index:31}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);min-width:0;position:relative;cursor:default;transition:border-color .15s,transform .15s}
 .kpi:hover,.kpi:focus-within{border-color:var(--accent);transform:translateY(-1px);outline:none}
 .kpi .pop{display:none;position:absolute;top:calc(100% + 8px);left:0;width:min(400px,92vw);z-index:60;background:var(--card);border:1px solid var(--line);
@@ -1013,7 +1120,8 @@ body.dash{min-height:100vh}
 .prow.hl{background:var(--soft);box-shadow:inset 4px 0 0 var(--accent)}
 .mapbox .lbl{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;pointer-events:none}
 .maptip{position:absolute;z-index:40;width:290px;background:var(--card);border:1px solid var(--line);border-radius:14px;
-  box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;pointer-events:none;display:none}
+  box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;cursor:pointer}
+.maptip:hover{border-color:var(--accent)}
 .maptip.on{display:block}
 .maptip h4{margin:0;font-size:15px;font-weight:700;line-height:1.2}
 .maptip .poplist li{padding:5px 0;font-size:13.5px}
@@ -1102,11 +1210,11 @@ function showTip(el){
       (p.down?` · <span class="tx-vbusy">${p.down} broken down</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
       (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
   }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
-  tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px">Click to open the park page</div>';
+  tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px;color:var(--accent);font-weight:600">Click to open the park dashboard →</div>';
   const box=svg.parentNode.getBoundingClientRect(), r=el.getBoundingClientRect();
-  let x=r.left-box.left+r.width/2+14, y=r.top-box.top-20;
+  let x=r.left-box.left+r.width/2+2, y=r.top-box.top-20;
   tip.classList.add('on');
-  if(x+tip.offsetWidth>box.width-8)x=r.left-box.left-tip.offsetWidth-14;
+  if(x+tip.offsetWidth>box.width-8)x=r.left-box.left+r.width/2-tip.offsetWidth-2;
   y=Math.max(8,Math.min(y,box.height-tip.offsetHeight-8));
   tip.style.left=x+'px';tip.style.top=y+'px';
 }
@@ -1115,10 +1223,13 @@ let tipFor=null;
 function hideTip(){if(tipFor){tipFor=null;tip.classList.remove('on');highlight(null);}}
 const mapbox=svg.parentNode;
 mapbox.addEventListener('mousemove',e=>{
+  if(tip.contains(e.target))return;                 // keep the card while the mouse is on it
   const dot=e.target.closest&&e.target.closest('.dot');
   if(dot){if(tipFor!==dot){tipFor=dot;highlight(dot.dataset.slug);showTip(dot);}}
   else hideTip();
 });
+tip.addEventListener('click',()=>{if(tipFor)location.href='parks/'+tipFor.dataset.slug+'.html';});
+mapbox.addEventListener('click',e=>{const dot=e.target.closest&&e.target.closest('.dot');if(dot)location.href='parks/'+dot.dataset.slug+'.html';});
 mapbox.addEventListener('mouseleave',hideTip);
 svg.addEventListener('touchstart',e=>{if(!(e.target.closest&&e.target.closest('.dot')))hideTip();},{passive:true});
 function renderMap(){
@@ -1132,7 +1243,6 @@ function pick(c){country=c;renderMap();renderList();
   document.getElementById('listtitle').textContent=c==='All'?'Parks':`Parks in ${c}`;
   history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
 document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
-document.querySelectorAll('#map .dot').forEach(el=>el.addEventListener('click',()=>location.href='parks/'+el.dataset.slug+'.html'));
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.getElementById('plist').style.display=tab==='parks'?'':'none';document.getElementById('sortbar').style.display=tab==='parks'?'':'none';
@@ -1290,7 +1400,7 @@ def index_page(days, all_metrics, labels, cfg):
         dots = "".join(
             f'<circle class="dot" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" cx="{r["x"]}" cy="{r["y"]}" r="6" '
             f'fill="var(--{r["lv"] if r["open"] else "none"})"></circle>'
-            for r in sorted(parks, key=lambda r: r["open"]))
+            for r in parks if r["open"])  # parks closed today are hidden on the map
         lbls = "".join(f'<text class="lbl" data-c="{esc(r["country"])}" x="{r["x"] + 8}" y="{r["y"] + 4}" style="display:none">{esc(r["label"])}</text>'
                        for r in parks)
         map_svg = (f'<svg id="map" viewBox="0 0 {mp["width"]} {mp["height"]}" preserveAspectRatio="xMidYMid meet" role="img" '

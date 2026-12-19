@@ -34,7 +34,7 @@ COUNTRY_TZ = {
     "France": "Europe/Paris", "Netherlands": "Europe/Amsterdam",
     "Germany": "Europe/Berlin", "Belgium": "Europe/Brussels",
     "Denmark": "Europe/Copenhagen", "Spain": "Europe/Madrid", "Italy": "Europe/Rome",
-    "Scotland": "Europe/London", "Wales": "Europe/London", "Northern Ireland": "Europe/London",
+    "Sweden": "Europe/Stockholm", "Poland": "Europe/Warsaw", "Scotland": "Europe/London", "Wales": "Europe/London", "Northern Ireland": "Europe/London",
 }
 
 QUEUE_FIELDS = ["ts_utc", "local_time", "park", "land", "ride_id", "ride", "is_open", "wait_minutes"]
@@ -74,6 +74,11 @@ def resolve_parks(cfg):
                  and (not entry.get("match_any") or any(m in p["name"].lower() for m in entry["match_any"]))
                  and not any(x in p["name"].lower() for x in entry.get("exclude", []))]
         if not cands:
+            if entry.get("tpw_id"):
+                rec = _tpw_park_record(entry)
+                if rec:
+                    chosen.append(rec)
+                    continue
             print(f"WARNING: no Queue-Times park matches '{entry['label']}' - skipped. "
                   f"Run list_parks.py to see what is available.", file=sys.stderr)
             continue
@@ -89,6 +94,35 @@ def resolve_parks(cfg):
                 seen.add(p["id"])
                 chosen.append({**_park_record(p), "slug": slugify(p["name"]), "label": p["name"]})
     return chosen
+
+
+def _tpw_park_record(entry):
+    """A park Queue-Times doesn't cover: take its location from ThemeParks.wiki and its queues from there too."""
+    try:
+        e, _ = http_json(TPW_URL.format(id=entry["tpw_id"], what="").rstrip("/"))
+    except Exception as ex:
+        print(f"WARNING: ThemeParks.wiki lookup failed for {entry['label']}: {ex}", file=sys.stderr)
+        return None
+    loc = e.get("location") or {}
+    if loc.get("latitude") is None:
+        return None
+    return {"id": None, "source": "tpw", "tpw_id": entry["tpw_id"], "qt_name": "", "country": entry.get("country", ""),
+            "lat": float(loc["latitude"]), "lon": float(loc["longitude"]),
+            "tz": e.get("timezone") or COUNTRY_TZ.get(entry.get("country", ""), "Europe/London"),
+            "slug": entry["slug"], "label": entry["label"]}
+
+
+def fetch_tpw_rides(tpw_id):
+    """Live queue times from ThemeParks.wiki in the same shape as Queue-Times rides (no lands)."""
+    data, _ = http_json(TPW_URL.format(id=tpw_id, what="live"))
+    rides = []
+    for x in data.get("liveData", []):
+        if x.get("entityType") not in ("ATTRACTION", "SHOW"):
+            continue
+        wait = ((x.get("queue") or {}).get("STANDBY") or {}).get("waitTime")
+        rides.append(("", {"id": x.get("id"), "name": x.get("name", ""), "is_open": x.get("status") == "OPERATING",
+                           "wait_time": wait or 0}))
+    return rides
 
 
 def _park_record(p):
@@ -222,6 +256,7 @@ def refresh_themeparks_wiki(cfg, parks, now):
         with open(HOURS_FILE, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 hours[(r["park"], r["date"])] = r
+    budget = [80]  # ride-detail lookups per run, across all parks
     for park in parks:
         tid = ids.get(park["slug"])
         if not tid:
@@ -230,11 +265,29 @@ def refresh_themeparks_wiki(cfg, parks, now):
         try:
             if entry.get("catalogue_date") != today or entry.get("id") != tid:
                 kids, _ = http_json(TPW_URL.format(id=tid, what="children"))
-                entry["catalogue"] = [{"name": c["name"], "type": c.get("entityType", "")} for c in kids.get("children", [])]
+                entry["catalogue"] = [{"name": c["name"], "type": c.get("entityType", ""),
+                                       "lat": (c.get("location") or {}).get("latitude"),
+                                       "lon": (c.get("location") or {}).get("longitude")} for c in kids.get("children", [])]
+                entry["ids"] = {c["name"]: c["id"] for c in kids.get("children", []) if c.get("entityType") == "ATTRACTION"}
                 sched, _ = http_json(TPW_URL.format(id=tid, what="schedule"))
                 entry["schedule"] = [{"date": x["date"], "type": x.get("type", ""), "open": x.get("openingTime", ""),
                                       "close": x.get("closingTime", "")} for x in sched.get("schedule", [])]
                 entry["catalogue_date"], entry["id"] = today, tid
+            # ride details (minimum height, ride or show) for thrill / family filters: fetched once per ride,
+            # a few per run so the first fill is spread out
+            details = entry.setdefault("details", {})
+            kids_ids = entry.get("ids", {})
+            for name, eid in list(kids_ids.items()):
+                if budget[0] <= 0:
+                    break
+                if name in details:
+                    continue
+                try:
+                    dd, _ = http_json(f"https://api.themeparks.wiki/v1/entity/{eid}")
+                    details[name] = {"min_height": dd.get("minimumHeight"), "kind": dd.get("attractionType", "")}
+                except Exception:
+                    details[name] = {}
+                budget[0] -= 1
             live, _ = http_json(TPW_URL.format(id=tid, what="live"))
             entry["live"] = {x["name"]: x.get("status", "") for x in live.get("liveData", [])
                              if x.get("entityType") in ("ATTRACTION", "SHOW")}
@@ -267,7 +320,7 @@ def main():
 
     for park in parks:
         try:
-            rides = fetch_rides(park["id"])
+            rides = fetch_tpw_rides(park["tpw_id"]) if park.get("source") == "tpw" else fetch_rides(park["id"])
         except Exception as e:  # one park failing should not stop the rest
             print(f"{park['label']}: queue fetch failed: {e}", file=sys.stderr)
             continue
