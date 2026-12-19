@@ -160,7 +160,7 @@ footer p{margin:6px 0}
 .rd-tbl tr{cursor:pointer}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Theme Park Queue Tracker · updated 19 Dec 2026, 10:57 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Theme Park Queue Tracker · updated 19 Dec 2026, 10:58 UTC</p></footer></main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
 const css=getComputedStyle(document.documentElement);
 const c=n=>css.getPropertyValue(n).trim();
@@ -199,7 +199,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       if(!fresh&&!['today','yday'].includes(p[0]))continue;s.ds.forEach(d=>seen.add(d));shown.push([...p,s]);}
     const now=R.now;
     let nowTxt='No reading today';
-    if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Broken down',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet'}[now.state]||'Closed');}
+    if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet'}[now.state]||'Closed');}
     const tile=(ic,k,v,sub,cls='')=>`<div class="tile"><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
     const t0=shown[0][4];
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
@@ -207,12 +207,12 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
       ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
-      ${tile('🔧','Broken down',t0.down+' min',shown[0][1].toLowerCase())}
+      ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase())}
     </div></section>
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Days it was closed for planned maintenance or the season are left out. Click a period to see it day by day.</div>
-      <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Broken down</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
+      <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Temporary delay</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
       <div id="rd-trend" style="display:none"><h3 style="margin:18px 0 6px">Day by day</h3><div class="chart" style="height:240px"><canvas id="rd-days"></canvas></div></div></section>`;
     $('rd-rows').innerHTML=shown.map((p,i)=>{const s=p[4];return `<tr data-i="${i}"${i===0?' class="on"':''}><td>${p[1]}</td>`+
       `<td class="n">${s.avg?`<span class="chip lv-${LV(s.avg)}">${Math.round(s.avg)} min</span>`:'–'}</td><td class="n">${s.peak?s.peak+' min':'–'}</td>`+

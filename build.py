@@ -711,7 +711,7 @@ def ride_list(rides, key, unit, limit=5):
 
 
 CLOSED_LABEL = {
-    "down": ("Broken down", "lv-vbusy", "Ran earlier today, closed now"),
+    "down": ("Temporary delay", "lv-vbusy", "Ran earlier today, closed now"),
     "allday": ("Closed today", "lv-busy", "Usually running, but has not opened today"),
     "notyet": ("Closed", "", "Not open at the moment"),
     "scheduled": ("Seasonal / refurb", "", "Scheduled closure: closed for the season or for maintenance"),
@@ -757,7 +757,7 @@ def now_html(park, m, is_latest, group=False):
         counts[r["state"]] += 1
     bits = [f'{counts["open"]} running']
     if counts["down"]:
-        bits.append(f'<span class="tx-vbusy">{counts["down"]} broken down</span>')
+        bits.append(f'<span class="tx-vbusy">{counts["down"]} in temporary delay</span>')
     if counts["allday"]:
         bits.append(f'<span class="tx-busy">{counts["allday"]} not opened today</span>')
     if counts["scheduled"]:
@@ -793,8 +793,8 @@ TIP_JS = r"""
       return ['Average wait by hour','Green is the quietest hour',{type:'bar',data:{labels:h.map(x=>x+':00'),datasets:[{data:v,borderRadius:4,
         backgroundColor:v.map(x=>x===mn?c('--quiet'):c('--accent')+'99')}]},options:base('min')}];}
     if(k==='busy'){if(!d.top_avg.length)return null;return ['Busiest rides today','Average posted wait while running',hbar(d.top_avg,'min')];}
-    if(k==='down'){if(!d.down.length)return ['No breakdowns','Every ride that opened has stayed running today',null];
-      return ['Time broken down','Minutes each ride was down after opening',hbar(d.down,'min down')];}
+    if(k==='down'){if(!d.down.length)return ['No temporary delays','Every ride that opened has stayed running today',null];
+      return ['Time in temporary delay','Minutes each ride was down after opening',hbar(d.down,'min down')];}
     if(k==='wx'){const t=d.tl.map(p=>p[2]),r=d.tl.map(p=>p[3]);if(!t.some(x=>x!=null))return null;
       const o=base('°C');o.scales.y.beginAtZero=false;o.scales.y2={position:'right',beginAtZero:true,suggestedMax:3,grid:{display:false},ticks:{font:{size:10}},title:{display:true,text:'mm'}};
       return ['Weather through the day','Temperature and rain forecast for the next hour',{data:{labels:lab,datasets:[
@@ -852,7 +852,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         ("🌙", "Quietest hour", f"{m['quiet_hour']}:00" if m["quiet_hour"] else "–",
          f"busiest {m['busy_hour']}:00" if m["busy_hour"] else "needs a few hours of data"),
         ("🎢", "Busiest ride", f'<span style="font-size:17px">{esc(m["busiest_ride"] or "–")}</span>', ""),
-        ("🔧", "Breakdowns", str(m["rides_with_downtime"]), f"{m['total_downtime_min']} ride-minutes down"),
+        ("🔧", "Temporary delays", str(m["rides_with_downtime"]), f"{m['total_downtime_min']} ride-minutes down"),
         ("🌦️", "Weather", temp, f"rain {fmt(m['rain_mm'],' mm',1)} · wind {fmt(m['wind_max'],' m/s',0)}"),
     ]
     live = is_latest and m.get("open_now", True)
@@ -907,7 +907,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
 <div class="chart"><canvas id="{cid}"></canvas></div>
 </div><aside class="park-side">{side_top}
 <div class="lbcard"><h3>🎢 Longest average queues today</h3>{ride_list(m['rides'], 'avg', ' min')}</div>
-<div class="lbcard"><h3>🔧 Most time broken down</h3>{ride_list(m['rides'], 'down_min', ' min')}</div>
+<div class="lbcard"><h3>🔧 Most time in temporary delay</h3>{ride_list(m['rides'], 'down_min', ' min')}</div>
 {side_bottom}</aside></div>
 <details><summary>Every ride ({len(m['rides'])})</summary><div class="tablewrap">
 <table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead>
@@ -1124,7 +1124,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
 <div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
 <div class="chart" style="height:240px"><canvas id="hist"></canvas></div>
 <div class="tablewrap"><table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Quietest</th>
-<th>Busiest ride</th><th class="n">Breakdowns</th><th class="n">Rides available</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
+<th>Busiest ride</th><th class="n">Temporary delays</th><th class="n">Rides available</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></section>""")
     else:
         body.append(fc_card)
@@ -1159,7 +1159,7 @@ if(CMP.length){
   new Chart(document.getElementById('cmp'),{type:'bar',
     data:{labels:CMP.map(p=>p.label),datasets:[
       {label:'Running',data:CMP.map(p=>p.run),backgroundColor:c('--quiet'),borderRadius:4,h:CMP.map(p=>p.run_h)},
-      {label:'Broken down',data:CMP.map(p=>p.down),backgroundColor:c('--vbusy'),borderRadius:4,h:CMP.map(p=>p.down_h)},
+      {label:'Temporary delay',data:CMP.map(p=>p.down),backgroundColor:c('--vbusy'),borderRadius:4,h:CMP.map(p=>p.down_h)},
       {label:'Closed all day (unplanned)',data:CMP.map(p=>p.allday),backgroundColor:c('--busy'),borderRadius:4,h:CMP.map(p=>p.allday_h)},
       {label:'Opened late / closed early',data:CMP.map(p=>p.edge),backgroundColor:c('--moderate'),borderRadius:4,h:CMP.map(p=>p.edge_h)}]},
     options:{indexAxis:'y',maintainAspectRatio:false,
@@ -1202,11 +1202,43 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
     hero = ('<span class="eyebrow">🛠️ Ride availability</span>'
             f'<h1>Were the rides actually running?</h1>'
             f'<p class="lead">{esc(nice_date(day))}. The hours each park was open compared with the hours its rides were really running, '
-            'and how much was lost to breakdowns or rides opening late and closing early.</p>'
+            'and how much was lost to temporary delays or rides opening late and closing early.</p>'
             f'<div class="pills">{"".join(pills)}</div>')
     body = []
     if not parks:
         body.append('<div class="card"><h2>No parks open</h2><p class="sub">No park recorded any data on this day.</p></div>')
+
+    # last 7 days (calendar days ending on this day), planned closures already excluded from "possible"
+    start7 = (date.fromisoformat(day) - timedelta(days=6)).isoformat()
+    week = [d for d in days if start7 <= d <= day]
+    def park7(p):
+        act = sum(all_metrics[d][p]["avail"]["actual_h"] for d in week if p in all_metrics[d])
+        pos = sum(all_metrics[d][p]["avail"]["possible_h"] for d in week if p in all_metrics[d])
+        n = sum(1 for d in week if p in all_metrics[d])
+        return (min(100.0, 100 * act / pos) if pos else None), n
+    def ride7(p):
+        out = defaultdict(lambda: [0, 0])
+        for d in week:
+            if p not in all_metrics[d]:
+                continue
+            a_ = all_metrics[d][p]["avail"]
+            for r in all_metrics[d][p]["rides"]:
+                out[r["ride"]][0] += r["open_min"]; out[r["ride"]][1] += max(r["open_min"], r["possible_min"])
+            for r in a_.get("unplanned", []):
+                out[r["ride"]][1] += a_["park_hours"] * 60
+        return {k: min(100.0, 100 * o / pos) if pos else None for k, (o, pos) in out.items()}
+    p7 = {p: park7(p) for p in parks}
+    tot = lambda key, ds: sum(all_metrics[d][p]["avail"][key] for d in ds for p in all_metrics[d])
+    today_pct = 100 * tot("actual_h", [day]) / tot("possible_h", [day]) if parks and tot("possible_h", [day]) else None
+    week_pct = 100 * tot("actual_h", week) / tot("possible_h", week) if parks and tot("possible_h", week) else None
+    if parks:
+        day_word = "Today" if day == date.today().isoformat() else nice_date(day, False)
+        body.append(f"""<section class="card"><div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+<div class="tile"><div class="k"><span class="ic">✅</span>Availability {esc(day_word.lower() if day_word == "Today" else day_word)}</div><div class="v tx-{avail_level(today_pct)}">{fmt(min(100, today_pct) if today_pct is not None else None, "%", 0)}</div><div class="s">across {len(parks)} open park{"s" if len(parks) != 1 else ""}</div></div>
+<div class="tile"><div class="k"><span class="ic">📅</span>Last 7 days</div><div class="v tx-{avail_level(week_pct)}">{fmt(min(100, week_pct) if week_pct is not None else None, "%", 0)}</div><div class="s">{len(week)} day{"s" if len(week) != 1 else ""} recorded{" so far" if len(week) < 7 else ""} · planned closures left out</div></div>
+<div class="tile"><div class="k"><span class="ic">🏆</span>Best park, 7 days</div><div class="v" style="font-size:18px">{esc(labels.get(max(parks, key=lambda p: p7[p][0] or 0), ""))}</div><div class="s">{fmt(max(p7[p][0] or 0 for p in parks), "%", 0)} available</div></div>
+<div class="tile"><div class="k"><span class="ic">⚠️</span>Worst park, 7 days</div><div class="v" style="font-size:18px">{esc(labels.get(min(parks, key=lambda p: p7[p][0] if p7[p][0] is not None else 101), ""))}</div><div class="s">{fmt(min((p7[p][0] for p in parks if p7[p][0] is not None), default=None), "%", 0)} available</div></div>
+</div></section>""")
 
     cmp_data, rows = [], []
     for p in parks:
@@ -1220,13 +1252,14 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
                     f'<td class="n">{a["rides"] + len(a["unplanned"])}<div class="sub">+{len(a["scheduled"])} seasonal / refurb</div></td>'
                     f'<td class="n">{hrs(a["possible_h"])}</td><td class="n">{hrs(a["actual_h"])}</td>'
                     f'<td class="n tx-vbusy">{hrs(a["down_h"])}</td><td class="n tx-busy">{hrs(a["allday_h"])}</td><td class="n tx-moderate">{hrs(a["edge_h"])}</td>'
-                    f'<td class="n"><span class="chip lv-{avail_level(a["pct"])}">{fmt(a["pct"],"%",0)}</span></td></tr>')
+                    f'<td class="n"><span class="chip lv-{avail_level(a["pct"])}">{fmt(a["pct"],"%",0)}</span></td>'
+                    f'<td class="n"><span class="chip lv-{avail_level(p7[p][0])}">{fmt(p7[p][0],"%",0)}</span><div class="sub">{p7[p][1]} day{"s" if p7[p][1] != 1 else ""}</div></td></tr>')
     if parks:
         body.append(f"""<section class="card"><h2>Park by park comparison</h2>
 <div class="sub">Possible ride time is every ride that should have been running × the hours the park was open. Rides closed for the season or for scheduled maintenance are not counted against the park.</div>
 <div class="chart" style="height:{max(180, 64 * len(parks) + 70)}px;margin-top:14px"><canvas id="cmp"></canvas></div>
 <div class="tablewrap"><table><thead><tr><th>Park</th><th>Park hours</th><th class="n">Rides</th><th class="n">Possible ride-hours</th>
-<th class="n">Actual ride-hours</th><th class="n">Lost: breakdowns</th><th class="n">Lost: closed all day</th><th class="n">Lost: late / early</th><th class="n">Availability</th></tr></thead>
+<th class="n">Actual ride-hours</th><th class="n">Lost: temporary delays</th><th class="n">Lost: closed all day</th><th class="n">Lost: late / early</th><th class="n">Today</th><th class="n">Last 7 days</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></section>""")
 
     # through the day: % of rides running, one line per park (local clock times)
@@ -1237,7 +1270,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         sets.append({"label": labels.get(p, p), "col": colour[p], "data": [by_t.get(t) for t in labels_t]})
     if parks:
         body.append("""<section class="card"><h2>Rides running through the day</h2>
-<div class="sub">Percentage of each park's rides that were open at each reading, in each park's local time. Dips show breakdowns; slopes at the start and end show rides opening late or closing early.</div>
+<div class="sub">Percentage of each park's rides that were open at each reading, in each park's local time. Dips show temporary delays; slopes at the start and end show rides opening late or closing early.</div>
 <div class="chart" style="height:320px;margin-top:14px"><canvas id="dayline"></canvas></div></section>""")
 
     # trend over the last 30 days
@@ -1255,12 +1288,14 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
     # per-park ride detail
     for p in parks:
         m = metrics[p]
+        r7 = ride7(p)
         rides = sorted(m["rides"], key=lambda r: (r["open_min"] / r["possible_min"] if r["possible_min"] else 1, r["ride"]))
         rrows = "".join(
             f'<tr><td>{esc(r["ride"])}<div class="sub">{esc(r["land"])}</div></td>'
             f'<td class="n">{r["open_min"] / 60:.1f} h</td><td class="n">{r["down_min"] or ""}</td><td class="n">{r["edge_min"] or ""}</td>'
             f'<td class="n"><span class="chip lv-{avail_level(100 * r["open_min"] / r["possible_min"] if r["possible_min"] else None)}">'
-            f'{fmt(100 * r["open_min"] / r["possible_min"] if r["possible_min"] else None, "%", 0)}</span></td></tr>'
+            f'{fmt(100 * r["open_min"] / r["possible_min"] if r["possible_min"] else None, "%", 0)}</span></td>'
+            f'<td class="n"><span class="chip lv-{avail_level(r7.get(r["ride"]))}">{fmt(r7.get(r["ride"]), "%", 0)}</span></td></tr>'
             for r in rides)
         a = m["avail"]
         def names(lst):
@@ -1276,16 +1311,16 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
                     f'<p style="font-size:14px">{names(a["unplanned"])}</p></div></div>{learning}')
         body.append(f"""<section class="card"><div class="park-head"><div><h2>{esc(labels.get(p, p))}</h2>
 <div class="sub">Open {m['first']}–{m['last']} · {a['rides']} rides ran today</div></div>
-<span class="badge lv-{avail_level(m['avail']['pct'])}">{fmt(m['avail']['pct'],'% available',0)}</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge lv-{avail_level(m['avail']['pct'])}">Today {fmt(m['avail']['pct'],'%',0)}</span><span class="badge lv-{avail_level(p7[p][0])}">7 days {fmt(p7[p][0],'%',0)}</span></div></div>
 {closures}
 <details><summary>Ride by ride, least available first</summary><div class="tablewrap"><table><thead><tr><th>Ride</th>
-<th class="n">Running</th><th class="n">Broken down (min)</th><th class="n">Late / early (min)</th><th class="n">Availability</th></tr></thead>
+<th class="n">Running</th><th class="n">Temporary delay (min)</th><th class="n">Late / early (min)</th><th class="n">Today</th><th class="n">Last 7 days</th></tr></thead>
 <tbody>{rrows}</tbody></table></div></details></section>""")
 
     body.append('<div class="card"><h2>How this is worked out</h2><p class="sub">Queue-Times does not publish official opening hours, so a park counts as '
                 'open from its first to its last reading with at least one ride running. <strong>Scheduled closures</strong>: a ride that has not run on any of '
                 f'the park\'s last {LOOKBACK_DAYS} open days is treated as closed for the season or for maintenance, and is left out. Rides can also be marked '
-                'as scheduled closures by hand in config.json under "scheduled_closures". <strong>Breakdowns</strong>: time a ride was closed between its first '
+                'as scheduled closures by hand in config.json under "scheduled_closures". <strong>Temporary delays</strong>: time a ride was closed between its first '
                 'and last opening of the day. <strong>Closed all day</strong>: a ride that ran recently but did not open at all. <strong>Late / early</strong>: '
                 'time before a ride first opened or after it last closed. Readings are taken every 15 minutes, so short stoppages can be missed.</p></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const CMP={json.dumps(cmp_data)};'
@@ -1663,7 +1698,7 @@ function showTip(el){
   let body;
   if(p.open){
     body=`<div class="sub" style="margin-bottom:4px">Average wait now <strong class="tx-${p.lv}">${Math.round(p.now)} min</strong>`+
-      (p.down?` · <span class="tx-vbusy">${p.down} broken down</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
+      (p.down?` · <span class="tx-vbusy">${p.down} in temporary delay</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
       (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
   }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
   if(p.open)body=bestHtml(p,rideKind)+body;
@@ -1792,7 +1827,7 @@ def index_page(days, all_metrics, labels, cfg):
          f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no parks open"),
         ("Longest queue now", f'{longest[2]} min' if longest else "–",
          f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
-        ("Rides broken down", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open parks"),
+        ("Rides in temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open parks"),
         ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
          f'<a href="availability/index.html">today, all parks →</a>' if latest else "no data yet"),
     ]
@@ -1832,14 +1867,14 @@ def index_page(days, all_metrics, labels, cfg):
         for i, (w, ride, sl, land) in enumerate(top_rides, 1)], "No rides are open right now."))
     downs = [(r["ride"], sl, r["state"]) for sl, m in open_ms for r in m["now"] if r["state"] in ("down", "allday")]
     pops.append(pop("Rides not running right now", [
-        li(esc(ride), '<span class="chip lv-vbusy">Broken down</span>' if st == "down" else '<span class="chip lv-busy">Not opened today</span>',
+        li(esc(ride), '<span class="chip lv-vbusy">Temporary delay</span>' if st == "down" else '<span class="chip lv-busy">Not opened today</span>',
            f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>')
         for ride, sl, st in sorted(downs, key=lambda x: (x[2] != "down", labels.get(x[1], x[1]), x[0]))],
         "Every ride that should be running is running. Seasonal and refurbishment closures are not counted."))
     av_rows = sorted(((sl, m) for sl, m in (all_metrics[latest].items() if latest else [])), key=lambda x: -(x[1]["avail"]["pct"] or 0))
     pops.append(pop("Ride availability today", [
         li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["avail"]["pct"], avail_level(m["avail"]["pct"]), "%"),
-           f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h breakdowns'
+           f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h temporary delays'
            + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else ""))
         for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
     kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
@@ -2006,7 +2041,7 @@ RIDE_JS = r"""
       if(!fresh&&!['today','yday'].includes(p[0]))continue;s.ds.forEach(d=>seen.add(d));shown.push([...p,s]);}
     const now=R.now;
     let nowTxt='No reading today';
-    if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Broken down',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet'}[now.state]||'Closed');}
+    if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet'}[now.state]||'Closed');}
     const tile=(ic,k,v,sub,cls='')=>`<div class="tile"><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
     const t0=shown[0][4];
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
@@ -2014,12 +2049,12 @@ RIDE_JS = r"""
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
       ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
-      ${tile('🔧','Broken down',t0.down+' min',shown[0][1].toLowerCase())}
+      ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase())}
     </div></section>
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Days it was closed for planned maintenance or the season are left out. Click a period to see it day by day.</div>
-      <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Broken down</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
+      <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Temporary delay</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
       <div id="rd-trend" style="display:none"><h3 style="margin:18px 0 6px">Day by day</h3><div class="chart" style="height:240px"><canvas id="rd-days"></canvas></div></div></section>`;
     $('rd-rows').innerHTML=shown.map((p,i)=>{const s=p[4];return `<tr data-i="${i}"${i===0?' class="on"':''}><td>${p[1]}</td>`+
       `<td class="n">${s.avg?`<span class="chip lv-${LV(s.avg)}">${Math.round(s.avg)} min</span>`:'–'}</td><td class="n">${s.peak?s.peak+' min':'–'}</td>`+
