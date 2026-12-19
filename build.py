@@ -469,17 +469,25 @@ def analyse_day(day, cfg=None):
         loc = {t: p["t"] for t, p in zip(ts_sorted, timeline)}
         park_open_n = {t: sum(1 for r in samples[t] if r["is_open"] == "1") for t in ts_sorted}
         peak_open_n = max(park_open_n.values(), default=0) or 1
+        adv = advertised_hours().get((park, day))
+        close_at = adv[4] if adv and adv[4].tzinfo else None
         for (rid, name, land), obs in rides.items():
             open_idx = [i for i, o in enumerate(obs) if o[1]]
             if not open_idx:
                 continue  # never opened today (seasonal, refurbishment) - not a breakdown
             first, last = open_idx[0], open_idx[-1]
             down_samples = sum(1 for o in obs[first:last + 1] if not o[1])
-            # closed after its last opening while the rest of the park was still running: that's a delay too
-            # (otherwise a ride that is down right now wouldn't show until it reopened)
+            # closed after its last opening while the park was still in full swing: that's a delay too (otherwise a ride
+            # that is down right now wouldn't show until it reopened). Once the park starts winding down (fewer than 75% of
+            # its rides running, or within 45 minutes of the advertised close) it counts as closed for the day instead.
+            closed_from = None
             for o in obs[last + 1:]:
-                if park_open_n.get(o[0], 0) >= 0.5 * peak_open_n:
-                    down_samples += 1
+                winding = park_open_n.get(o[0], 0) < 0.75 * peak_open_n or (
+                    close_at is not None and datetime.fromisoformat(o[0]) >= close_at - timedelta(minutes=45))
+                if winding:
+                    closed_from = loc[o[0]]
+                    break
+                down_samples += 1
             waits = [o[2] for o in obs if o[1] and o[2] > 0]
             n_possible = len(ts_sorted)              # every sample while the park was operating
             n_open = len(open_idx)
@@ -494,9 +502,11 @@ def analyse_day(day, cfg=None):
                 "open_min": int(round(n_open * interval)),
                 "edge_min": int(round(max(0, n_possible - n_open - down_samples) * interval)),  # late open / early close
                 "series": [[loc[o[0]], o[2] if o[1] else None] for o in obs],
+                "closed_from": closed_from,  # local time it closed for the day (None: still counted as a delay, or open)
             })
         ride_stats.sort(key=lambda r: (-r["avg"], r["ride"]))
         opened_today = {(r["ride"], r["land"]) for r in ride_stats}
+        done_for_day = {(r["ride"], r["land"]): r["closed_from"] for r in ride_stats}
         never = sorted({(name, land) for (rid, name, land) in rides} - opened_today)
 
         # share of today's operating rides that were running at each sample
@@ -553,7 +563,8 @@ def analyse_day(day, cfg=None):
             "now": sorted(({"ride": r["ride"], "land": r["land"], "open": r["is_open"] == "1",
                             "wait": int(r["wait_minutes"]),
                             "state": "open" if r["is_open"] == "1" else
-                                     ("down" if (r["ride"], r["land"]) in opened_today else "notyet")}
+                                     (("done" if done_for_day.get((r["ride"], r["land"])) else "down")
+                                      if (r["ride"], r["land"]) in opened_today else "notyet")}
                            for r in samples[ts_sorted[-1]]),
                           key=lambda r: (not r["open"], -r["wait"], r["ride"])),
         }
@@ -970,9 +981,10 @@ CLOSED_LABEL = {
     "down": ("Temporary delay", "lv-vbusy", "Ran earlier today, closed now"),
     "allday": ("Closed today", "lv-busy", "Usually running, but has not opened today"),
     "notyet": ("Closed", "", "Not open at the moment"),
+    "done": ("Closed for the day", "", "Ran today and has closed for the day"),
     "scheduled": ("Seasonal closure", "", "Scheduled closure: closed for the season or for maintenance"),
 }
-STATE_ORDER = {"open": 0, "down": 1, "allday": 2, "notyet": 3, "scheduled": 4}
+STATE_ORDER = {"open": 0, "down": 1, "allday": 2, "done": 3, "notyet": 3, "scheduled": 4}
 
 
 GENERIC_AREAS = {"", "family", "thrill", "thrills", "rides", "attractions", "other", "kids", "family rides", "thrill rides"}
@@ -1028,7 +1040,7 @@ def now_html(park, m, is_latest, group=False):
             label, cls, tip = CLOSED_LABEL.get(r["state"], CLOSED_LABEL["notyet"])
             if r["state"] == "allday" and is_latest:
                 label = "Not opened"
-            shut = " shut" if r["state"] in ("notyet", "scheduled") else ""
+            shut = " shut" if r["state"] in ("notyet", "scheduled", "done") else ""
             cells.append(f'<a class="ride{shut}" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></a>')
     counts = defaultdict(int)
     for r in m["now"]:
@@ -1230,6 +1242,8 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
             def cell(i, t):
                 v = sv.get(t)
                 if v is None:
+                    if r.get("closed_from") and t >= r["closed_from"]:
+                        return f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · closed for the day"></div>'
                     gap = first < i  # closed after it had opened: a temporary delay
                     return (f'<div class="hm-c {"hm-down" if gap else "bg-none"}" title="{esc(r["ride"])} · {t} · '
                             f'{"temporary delay" if gap else "not open yet"}"></div>')
@@ -1245,7 +1259,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times)) + \
             '<div class="hm-t hm-vh">Avg</div><div class="hm-t hm-vh f">Fcst</div>'
         qheat = (f'<details class="qheat" open><summary>Queues through the day, ride by ride</summary>'
-                 f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet. Grouped by area, longest average queue first, with actual vs forecast average queue at the end of each row.</div>'
+                 f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet or closed for the day. Grouped by area, longest average queue first, with actual vs forecast average queue at the end of each row.</div>'
                  f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:var(--hmn,minmax(140px,220px)) repeat({len(times)},minmax(var(--hmc,8px),1fr)) 32px 40px"><div></div>{head}{"".join(hrow)}</div></div>'
                  f'<div class="sub" style="font-size:12px;margin-top:6px">Avg is the actual average queue (min); Fcst is what we forecast from earlier days, allowing for weekends and holidays. – means not enough history yet.</div></details>')
     rows = "".join(
@@ -1828,12 +1842,13 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             first = opened[0] if opened else len(times)
             cells = "".join(
                 (f'<div class="hm-c bg-quiet" title="{esc(r["ride"])} · {t} · running"></div>' if sv.get(t) is not None else
+                 f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · closed for the day"></div>' if r.get("closed_from") and t >= r["closed_from"] else
                  f'<div class="hm-c hm-down" title="{esc(r["ride"])} · {t} · temporary delay"></div>' if first < i else
                  f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · not open yet"></div>') for i, t in enumerate(times))
             today = 100 * r["open_min"] / r["possible_min"] if r["possible_min"] else None
             hrow.append(f'<a class="hm-n" href="{esc("../ride.html?" + urllib.parse.urlencode({"p": p, "r": r["ride"]}))}">{esc(r["ride"])}</a>'
                         f'<div class="hm-cells" style="grid-template-columns:repeat({len(times)},1fr)">{cells}</div>'
-                        f'<div class="hm-v">{r["open_min"] / 60:.1f} h</div><div class="hm-v tx-vbusy">{"down now" if opened and sv.get(times[-1]) is None else (str(r["down_min"]) + " min" if r["down_min"] else "")}</div>'
+                        f'<div class="hm-v">{r["open_min"] / 60:.1f} h</div><div class="hm-v tx-vbusy">{"down now" if opened and sv.get(times[-1]) is None and not r.get("closed_from") else (str(r["down_min"]) + " min" if r["down_min"] else "")}</div>'
                         f'<div class="hm-v">{pc(today)}</div><div class="hm-v">{pcf(rf.get(r["ride"]))}</div><div class="hm-v">{pc(r7.get(r["ride"]))}</div>')
         for x in a["unplanned"]:
             hrow.append(f'<div class="hm-n">{esc(x["ride"])}</div><div class="hm-cells" style="grid-template-columns:repeat({len(times)},1fr)">' + "".join(
@@ -1843,7 +1858,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
                 + "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
                 + '</div><div class="hm-h n">Running</div><div class="hm-h n">Delay</div><div class="hm-h n">Actual</div><div class="hm-h n">Forecast</div><div class="hm-h n">7 days</div>')
         rheat = (f'<div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="hm-down"></i>Temporary delay</span>'
-                 f'<span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-none" style="opacity:.3"></i>Not open yet</span></div>'
+                 f'<span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-none" style="opacity:.3"></i>Not open yet / closed for the day</span></div>'
                  f'<div class="hm-wrap"><div class="hm2">{head}{"".join(hrow)}</div></div>')
         learning = ("" if a.get("history_days", 0) >= 3 else
                     ' <em>Still learning this attraction, so rides that have not opened yet count as seasonal closures.</em>')
@@ -2779,7 +2794,7 @@ RIDE_JS = r"""
       if(!fresh&&!['today','yday'].includes(p[0]))continue;s.ds.forEach(d=>seen.add(d));shown.push([...p,s]);}
     const now=R.now;
     let nowTxt='No reading today';
-    if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet'}[now.state]||'Closed');}
+    if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet',done:'Closed for the day'}[now.state]||'Closed');}
     const tile=(ic,k,v,sub,cls='')=>`<div class="tile"><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
     const t0=shown[0][4];
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
