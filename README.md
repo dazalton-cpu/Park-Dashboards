@@ -1,4 +1,4 @@
-# Theme Park Queue Tracker (UK & Europe)
+# Park Operations Dashboard (UK & Europe)
 
 Free, automatic, day-stamped dashboards of theme park queue times and weather.
 
