@@ -883,9 +883,9 @@ BUILD_ID = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 FRESH_JS = ("<script>(function(){var B='" + BUILD_ID + "';function chk(){"
             "fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})"
             ".then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;"
-            "if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}"
-            "chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk();});"
-            "addEventListener('pageshow',function(e){if(e.persisted)chk();});})();</script>")
+            "if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);"
+            "chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});"
+            "addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script>")
 
 POP_CLOSE_JS = r'''<script>
 (function(){
@@ -2211,6 +2211,19 @@ def load_map():
         return None
 
 
+def today_kind_avgs(m):
+    """Today's average queue for thrill and for family rides: each ride's average posted wait so far today,
+    averaged over the rides of that kind that have run today (transport, play areas and the like left out)."""
+    info = {r["ride"]: r for r in m.get("now", [])}
+    out = {}
+    for k in ("thrill", "family"):
+        vals = [r["avg"] for r in m.get("rides", []) if r.get("open_min", 0) > 0
+                and (info.get(r["ride"]) or {}).get("kind", "family") == k and not (info.get(r["ride"]) or {}).get("nopick")
+                and r["ride"] in info]
+        out[k] = round(statistics.mean(vals)) if vals else None
+    return out
+
+
 def map_panel(lat, lon):
     """Which panel of the map a place is drawn on: the Americas, the Middle East, or Europe."""
     return "USA" if lon < -30 else "Middle East" if lon >= 34 and lat < 34 else "Europe"
@@ -2275,9 +2288,9 @@ body.dash{min-height:100vh}
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .chipbtn:hover{border-color:var(--accent)}
 .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.mapbox{position:relative;flex:1;min-height:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.mapbox{position:relative;flex:1;min-height:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:contain}
 .mapbox *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.mapbox svg{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}.mapbox svg.drag{cursor:grabbing}
+.mapbox svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.mapbox svg.drag{cursor:grabbing}
 .pframe{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:10 8}.pname{fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:6px;font-size:30px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}.mapctl button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .mapbox .land{fill:var(--line);stroke:var(--card);stroke-width:.8}
@@ -2307,7 +2320,7 @@ body.dash{min-height:100vh}
 .prow:hover{background:var(--soft);text-decoration:none}
 .prow .pn{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow .pm{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:2px}.prow .pm span{white-space:nowrap}
-.prow>.best{grid-column:1/-1;margin-top:-4px}.pv-2{display:flex;gap:14px;justify-content:flex-end}.pv-1{text-align:right}.prow .pv .pv-1 small.pv-k{margin:0 0 3px}.prow .pv small.pv-t{margin:4px 0 0;font-size:9.5px}.prow .pv small.pv-s{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}.best .rec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prow>.best .rec{display:flex;align-items:baseline;gap:0;white-space:normal;overflow:visible;margin:2px 0}.prow>.best .rec strong{flex:1;min-width:0}.prow>.best .rec-w,.prow>.best .rec-i{flex:none}.rec-a{margin-left:10px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}.rec-hk{text-transform:none;letter-spacing:0;font-weight:500}.best .rec-w{display:inline-block;min-width:54px;font-weight:700;font-size:12.5px;color:var(--mute)}
+.prow>.best{grid-column:1/-1;margin-top:-4px}.pv-2{display:flex;gap:14px;justify-content:flex-end}.pv-1{text-align:right}.prow .pv .pv-1 small.pv-k{margin:0 0 3px}.prow .pv small.pv-t{margin:0 0 6px;font-size:9.5px}.prow .pv small.pv-s{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}.best .rec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prow>.best .rec{display:flex;align-items:baseline;gap:0;white-space:normal;overflow:visible;margin:2px 0}.prow>.best .rec strong{flex:1;min-width:0}.prow>.best .rec-w,.prow>.best .rec-i{flex:none}.rec-a{margin-left:10px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}.rec-hk{text-transform:none;letter-spacing:0;font-weight:500}.best .rec-w{display:inline-block;min-width:54px;font-weight:700;font-size:12.5px;color:var(--mute)}
 .prow .pv{text-align:right;font-weight:800;font-size:22px;line-height:1}
 .prow .pv small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
 .prow .pv small.pv-k{margin:0 0 3px;white-space:nowrap;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
@@ -2353,10 +2366,8 @@ let mapDragged=false;
     const v=start.v;svg.setAttribute('viewBox',`${v[0]-dx*start.u} ${v[1]-dy*start.u} ${v[2]} ${v[3]}`);});
   const end=e=>{pts.delete(e.pointerId);svg.classList.remove('drag');if(!pts.size)start=null;};
   const box=svg.closest('.mapbox')||svg;['selectstart','contextmenu','dragstart'].forEach(ev=>box.addEventListener(ev,e=>e.preventDefault()));
-  let t0=null;svg.addEventListener('touchstart',e=>{const t=e.touches[0];t0=e.touches.length>1?null:{x:t.clientX,y:t.clientY,h:null};
-    if(e.touches.length>1)e.preventDefault();const sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount)sel.removeAllRanges();},{passive:false});
-  svg.addEventListener('touchmove',e=>{if(e.touches.length>1){e.preventDefault();return;}if(!t0)return;const t=e.touches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;
-    if(t0.h===null&&Math.hypot(dx,dy)>6)t0.h=Math.abs(dx)>Math.abs(dy);if(t0.h)e.preventDefault();},{passive:false});
+  svg.addEventListener('touchstart',e=>{const sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount)sel.removeAllRanges();},{passive:true});
+  svg.addEventListener('touchmove',e=>{e.preventDefault();},{passive:false});
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   svg.addEventListener('click',e=>{if(mapDragged){e.stopPropagation();e.preventDefault();mapDragged=false;}},true);
   svg.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY);},{passive:false});
@@ -2386,9 +2397,9 @@ function renderList(){
     else if(!p.open)bits.push(`<span>${p.nxt?'Opens '+p.nxt:p.day?'Last open '+p.when:'No data yet'}</span>`);
     const meta=bits.join('');
     const LVQ=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
-    const kv=(k,ic)=>{const a=kindAvg(p,k);return `<div class="pv-1" title="Average ${k} ride queue right now"><small class="pv-k">${ic} ${k==='thrill'?'Thrill':'Family'}</small>`+
+    const kv=(k,ic)=>{const a=(p.ka||{})[k]!==undefined?p.ka[k]:kindAvg(p,k);return `<div class="pv-1" title="Average ${k} ride queue so far today"><small class="pv-k">${ic} ${k==='thrill'?'Thrill':'Family'}</small>`+
       (a==null?'<span class="pv-n sub">–</span>':`<span class="pv-n tx-${LVQ(a)}">${a}</span><small>mins</small>`)+'</div>';};
-    const val=p.open?`<div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div><small class="pv-k pv-t">Average queue now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
+    const val=p.open?`<small class="pv-k pv-t">Average queues today</small><div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
     return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
@@ -2597,6 +2608,7 @@ def index_page(days, all_metrics, labels, cfg):
                "rides": [[r["ride"], r["wait"], r.get("kind", "family"), r.get("typ", 0), int(bool(r.get("nopick"))), r.get("pop", 0)] for r in m["now"] if r["state"] == "open"] if is_open else [],
                "top": [[r["ride"], r["wait"], ride_level(r["wait"], r.get("ravg"))] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
+               "ka": today_kind_avgs(m) if is_open else {},
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
                "asof": m["last"] if m else None}
         ss = park_schedule_status(slug, p.get("tz"))
