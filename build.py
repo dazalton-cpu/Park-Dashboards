@@ -279,6 +279,36 @@ def guess_kind(name, land):
     return "family"
 
 
+def auto_areas(rides):
+    """Parks with no published areas: cluster rides by position and name each zone after its best-known ride."""
+    pts = [r for r in rides if r.get("lat") is not None]
+    if len(pts) < 6:
+        return
+    k = max(2, min(6, round(len(pts) / 6)))
+    xy = lambda r: (r["lat"], r["lon"] * 0.62)
+    d2 = lambda a, b: (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+    srt = sorted(pts, key=lambda r: r["ride"])
+    cents = [xy(srt[0])]
+    while len(cents) < k:  # farthest-point start, so the result is the same every run
+        cents.append(xy(max(srt, key=lambda r: min(d2(xy(r), c) for c in cents))))
+    for _ in range(25):
+        groups = [[] for _ in cents]
+        for r in srt:
+            groups[min(range(len(cents)), key=lambda i: d2(xy(r), cents[i]))].append(r)
+        new = [(sum(xy(r)[0] for r in g) / len(g), sum(xy(r)[1] for r in g) / len(g)) if g else cents[i] for i, g in enumerate(groups)]
+        if new == cents:
+            break
+        cents = new
+    for g in groups:
+        if not g:
+            continue
+        cand = [r for r in g if not r.get("nopick")] or g
+        star = max(cand, key=lambda r: (r.get("kind") == "thrill", r.get("pop") or 0, r.get("ravg") or 0, -len(r["ride"])))
+        name = re.sub(r"\s*\(.*?\)|\s+single rider.*$", "", star["ride"], flags=re.I).replace("\u200b", "").strip()
+        for r in g:
+            r["area"] = f"Around {name}"
+
+
 def enrich_rides(days, all_metrics, cfg):
     """Add ride type, location and typical wait by hour (from every recorded day) to each day's live list."""
     overrides = cfg.get("ride_types", {})
@@ -310,7 +340,15 @@ def enrich_rides(days, all_metrics, cfg):
                 r["pop"] = (pops[park].get(r["ride"]) or (0,))[0]
                 if i.get("transport") or NO_PICK.search(r["ride"]):
                     r["nopick"] = True
+                prof = {h: round(statistics.mean(v), 1) for h, v in profiles[park][k].items()}
+                r["prof"] = prof
+                r["typ"] = today_avg.get(k) or (round(statistics.mean(prof.values()), 1) if prof else 0)
+                ra = ride_avgs[park].get(k)
+                r["ravg"] = max(ra) if ra else 0  # the worst queue we've seen on this ride
             # areas: config names first, then the nearest ride with a known area (within 150 m)
+            real_lands = {r["land"] for r in m["now"] if r["land"].strip().lower() not in GENERIC_AREAS}
+            if not cfg.get("areas", {}).get(park) and len(real_lands) < 2:
+                auto_areas(m["now"])
             amap = cfg.get("areas", {}).get(park)
             if amap:
                 for r in m["now"]:
@@ -322,11 +360,6 @@ def enrich_rides(days, all_metrics, cfg):
                     near = min(known, key=lambda k: (k["lat"] - r["lat"]) ** 2 + ((k["lon"] - r["lon"]) * 0.62) ** 2, default=None)
                     if near and ((near["lat"] - r["lat"]) ** 2 + ((near["lon"] - r["lon"]) * 0.62) ** 2) ** 0.5 * 111000 < 150:
                         r["area"] = near["area"]
-                prof = {h: round(statistics.mean(v), 1) for h, v in profiles[park][k].items()}
-                r["prof"] = prof
-                r["typ"] = today_avg.get(k) or (round(statistics.mean(prof.values()), 1) if prof else 0)
-                ra = ride_avgs[park].get(k)
-                r["ravg"] = max(ra) if ra else 0  # the worst queue we've seen on this ride
 
 
 def analyse_day(day, cfg=None):
@@ -1492,13 +1525,14 @@ def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
         d = start + timedelta(days=i)
         f, why = day_factor(d, country, cfg, wf)
         x = sched.get(d.isoformat())
-        # past the last published date the schedule says nothing, so don't call those days closed
-        is_open = (x is not None) if has_sched and d.isoformat() <= last_sched else None
+                # past the last published date: not announced yet, so no forecast (seasonal parks are usually shut then)
+        tbc = has_sched and d.isoformat() > last_sched
+        is_open = (x is not None) if has_sched and not tbc else (False if tbc else None)
         hours = None
         if x:
             hours = f'{datetime.fromisoformat(x["open"]).strftime("%H:%M")}–{datetime.fromisoformat(x["close"]).strftime("%H:%M")}'
         w = round(base * f, 1)
-        out.append({"d": d.isoformat(), "open": is_open, "hours": hours, "wait": w if is_open is not False else None,
+        out.append({"d": d.isoformat(), "open": is_open, "tbc": tbc, "hours": hours, "wait": w if is_open is not False else None,
                     "fam": round(w * kr["family"]) if is_open is not False and has_kind["family"] else None,
                     "thr": round(w * kr["thrill"]) if is_open is not False and has_kind["thrill"] else None,
                     "lv": level(w)[0] if is_open is not False else "none", "f": round(f, 2), "why": why})
@@ -1512,8 +1546,8 @@ function cal(f,link){
   let h='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
   for(const x of f.days){const dt=new Date(x.d+'T12:00:00');const lbl=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     const kk=x.open===false?'':(x.fam!=null?`<div class="cal-k">👨‍👩‍👧 Family ~${x.fam} min</div>`:'')+(x.thr!=null?`<div class="cal-k">⚡ Thrill ~${x.thr} min</div>`:'');
-    const st=x.open===false?'<div class="cal-w">Closed</div>':kk?`<div class="cal-w">${LVN[x.lv]}</div>${kk}`:`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>`;
-    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.open===null?' · opening hours not published':''}"><div class="cal-n"><span>${lbl}</span>${x.hours?`<span class="cal-o">${x.hours}</span>`:''}</div>${st}</div>`;}
+    const st=x.open===false?`<div class="cal-w">${x.tbc?'Hours not announced':'Closed'}</div>`:kk?`<div class="cal-w">${LVN[x.lv]}</div>${kk}`:`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>`;
+    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.tbc?' · opening hours not announced yet':''}"><div class="cal-n"><span>${lbl}</span>${x.hours?`<span class="cal-o">${x.hours}</span>`:''}</div>${st}</div>`;}
   return h+'</div>';
 }
 function monthCal(f,y,m){
@@ -1522,7 +1556,7 @@ function monthCal(f,y,m){
   let h=`<div class="fcm-t">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div><div class="cal cal-sm">`+['M','T','W','T','F','S','S'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
   for(let d=1;d<=n;d++){const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by[iso];
     if(!x){h+=`<div class="cal-d lv-bg-none cal-off"><div class="cal-n">${d}</div><div class="cal-l">${iso<today?'':'–'}</div></div>`;continue;}
-    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}${iso===today?' cal-today':''}"><div class="cal-n">${d}</div><div class="cal-l">${x.open===false?'Closed':'~'+Math.round(x.wait)+'m'}</div></div>`;}
+    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}${iso===today?' cal-today':''}"><div class="cal-n">${d}</div><div class="cal-l">${x.open===false?(x.tbc?'TBC':'Closed'):'~'+Math.round(x.wait)+'m'}</div></div>`;}
   return h+'</div><div class="fcm-k"><span class="chip lv-quiet">Quiet</span><span class="chip lv-moderate">Moderate</span><span class="chip lv-busy">Busy</span><span class="chip lv-vbusy">Very busy</span></div>';
 }
 (function(){
@@ -1531,7 +1565,7 @@ function monthCal(f,y,m){
   box.innerHTML=wk.map((x,i)=>{const dt=new Date(x.d+'T12:00:00');
     return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}">`+
       `<div class="fc7-w">${i===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="fc7-n">${dt.getDate()}</div>`+
-      `<div class="fc7-l">${x.open===false?'Closed':LVN[x.lv]}</div></div>`;}).join('');
+      `<div class="fc7-l">${x.open===false?(x.tbc?'TBC':'Closed'):LVN[x.lv]}</div></div>`;}).join('');
   return;
   const pop=document.createElement('div');pop.className='fcpop';document.body.appendChild(pop);let t=null;
   function show(el){clearTimeout(t);const d=new Date((el.dataset.d||wk[0].d)+'T12:00:00');pop.innerHTML=monthCal(FC1,d.getFullYear(),d.getMonth());
@@ -1601,7 +1635,7 @@ document.getElementById('fcall').innerHTML=Object.entries(FC).sort((a,b)=>a[1].l
   const fmt=x=>new Date(x.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   return `<tr><td><a href="#${sl}" onclick="show('${sl}');window.scrollTo({top:0,behavior:'smooth'});return false">${f.label}</a></td>`+
     `<td>${b?fmt(b):'Closed'}</td><td class="n">${b?`<span class="chip lv-${b.lv}">~${Math.round(b.wait)} min</span>`:'–'}</td>`+
-    `<td>${we?(we.open===false?'<span class="sub">Closed</span>':`<span class="chip lv-${we.lv}">${LVN[we.lv]}</span>`):'–'}</td></tr>`;}).join('');
+    `<td>${we?(we.open===false?`<span class="sub">${we.tbc?'TBC':'Closed'}</span>`:`<span class="chip lv-${we.lv}">${LVN[we.lv]}</span>`):'–'}</td></tr>`;}).join('');
 const h=location.hash.slice(1);show(FC[h]?h:sel.value);
 """
     script = f'<script>const FC={json.dumps(fcs)};' + js + '</script>'
