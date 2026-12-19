@@ -1414,6 +1414,7 @@ body.dash{min-height:100vh}
 .poplist{list-style:none;margin:0;padding:0}
 .poplist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .poplist li:last-child{border-bottom:0}
+.poplist li>span:first-child{min-width:0;overflow-wrap:anywhere}.poplist li>.chip,.poplist li>span:last-child{flex:none;white-space:nowrap}
 .poplist .pl{font-weight:600;line-height:1.25}.poplist .pr{flex:none}
 .poplist .sub{font-size:12px}
 .kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1441,7 +1442,7 @@ body.dash{min-height:100vh}
 @keyframes ring{0%{stroke-opacity:.9;stroke-width:4}100%{stroke-opacity:0;stroke-width:1}}
 .prow.hl{background:var(--soft);box-shadow:inset 4px 0 0 var(--accent)}
 .mapbox .lbl{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;pointer-events:none}
-.maptip{position:absolute;z-index:40;width:290px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+.maptip{position:absolute;z-index:40;width:290px;box-sizing:border-box;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;
   box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;cursor:pointer}
 .maptip:hover{border-color:var(--accent)}
 .maptip.on{display:block}
