@@ -911,7 +911,7 @@ def now_html(park, m, is_latest, group=False):
         href = esc("../ride.html?" + urllib.parse.urlencode({"p": park, "r": r["ride"]}))
         sm = (r.get("kind", "").capitalize() if group else r["land"])
         pop = round(r.get("pop") or 0)
-        popt = f' · <span class="popr" title="Popularity score: this ride\'s usual queue as a share of the busiest ride here (100 = most popular)">🔥 {pop}</span>' if pop else ""
+        popt = f' · <span class="popr" title="Popularity score: this ride\'s usual queue as a share of the busiest ride here (100 = most popular)">👥 {pop}</span>' if pop else ""
         name = f'<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
         if r["state"] == "open":
             lv = ride_level(r["wait"], r.get("ravg"))
@@ -936,7 +936,7 @@ def now_html(park, m, is_latest, group=False):
     title = ("Current Queue Times" if is_latest else
              '<span class="badge lv-none">Park closed</span> Last reading today' if closed_now else "Last reading of the day")
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
-<div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 🔥 is the popularity score (100 = the most popular ride here).</span></div></div>
+<div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 👥 is the popularity score (100 = the most popular ride here).</span></div></div>
 <input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="{esc(park)}"></div>
 <div class="rides" id="now-{esc(park)}">{''.join(cells)}</div></div>"""
 
@@ -2441,7 +2441,7 @@ def popularity_card(pop):
         f'<li><span class="rank">{p[1]}</span><div><div class="name">{esc(n)}</div>'
         f'<div class="bar"><i style="width:{max(4, p[0])}%;background:var(--accent)"></i></div></div><span class="val">{p[0]}</span></li>'
         for n, p in top)
-    return ('<div class="lbcard"><h3>🔥 Most popular rides</h3><ol class="lb">' + items + '</ol>'
+    return ('<div class="lbcard"><h3>👥 Most popular rides</h3><ol class="lb">' + items + '</ol>'
             '<p class="sub" style="margin:6px 0 0;font-size:12px">Score out of 100: how long each ride\'s queue is compared with the busiest ride, '
             'averaged over every day we have recorded.</p></div>')
 
@@ -2547,7 +2547,7 @@ RIDE_JS = r"""
       ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase())}
-      ${R.pop?tile('🔥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':'')):''}
+      ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':'')):''}
     </div></section>
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>
