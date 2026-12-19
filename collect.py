@@ -34,7 +34,7 @@ COUNTRY_TZ = {
     "France": "Europe/Paris", "Netherlands": "Europe/Amsterdam",
     "Germany": "Europe/Berlin", "Belgium": "Europe/Brussels",
     "Denmark": "Europe/Copenhagen", "Spain": "Europe/Madrid", "Italy": "Europe/Rome",
-    "Sweden": "Europe/Stockholm", "Poland": "Europe/Warsaw", "Scotland": "Europe/London", "Wales": "Europe/London", "Northern Ireland": "Europe/London",
+    "Sweden": "Europe/Stockholm", "Norway": "Europe/Oslo", "Poland": "Europe/Warsaw", "Scotland": "Europe/London", "Wales": "Europe/London", "Northern Ireland": "Europe/London",
 }
 
 QUEUE_FIELDS = ["ts_utc", "local_time", "park", "land", "ride_id", "ride", "is_open", "wait_minutes"]
