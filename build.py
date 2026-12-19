@@ -1630,6 +1630,7 @@ body.dash{min-height:100vh}
 .kpi .pop{display:none;position:absolute;top:calc(100% + 8px);left:0;width:min(400px,92vw);z-index:60;background:var(--card);border:1px solid var(--line);
   border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(27,23,54,.25);max-height:min(62vh,520px);overflow:auto;cursor:auto}
 .kpi:hover .pop,.kpi:focus-within .pop{display:block}
+.kpi:hover::after{content:'';position:absolute;left:0;right:0;top:100%;height:12px} /* bridge the gap so the card stays open while the mouse moves onto it */
 .kpi:nth-child(n+4) .pop{left:auto;right:0}
 .pop h4{margin:0 0 8px;font-size:15px;font-weight:700}
 .poplist{list-style:none;margin:0;padding:0}
