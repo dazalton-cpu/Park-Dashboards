@@ -24,11 +24,13 @@ CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"
 NON_RIDE_WORDS = re.compile(
     r"\b(shop|store|boutique|emporium|gifts?|kitchen|caf[eé]|coffee|diner|restaurant|bar|grill|pizz\w*|burgers?|"
     r"fish and chips|churros|doughnuts?|popcorn|treats|snacks?|sweets|ice cream|food|eatery|bakery|deli|pub|tavern|"
-    r"hot chocolate|bites|hut|kiosk|starbucks|shuttle|bus|toilets?|staff room|first aid|grotto|photo studio)\b", re.I)
+    r"hot chocolate|bites|hut|kiosk|starbucks|staff room)\b", re.I)
+# Grottos, shuttles, photo spots, meet-and-greets and shows stay in even when Queue-Times lists them without a land
+KEEP_WORDS = re.compile(r"\b(grotto|santa|shuttle|bus|train|railway|meet|greet|show|photo|ride|coaster|experience)\b", re.I)
 
 
 def is_ride(park_has_lands, name, land, overrides):
-    """Keep rides, shows and attractions; drop shops, food outlets and services.
+    """Keep rides, shows, attractions and services such as grottos and shuttles; drop shops and food outlets.
 
     Queue-Times puts rides inside a land and lists shops and restaurants without one, so for parks
     that use lands an entry with no land is treated as a shop or restaurant. Names are also checked
@@ -40,9 +42,11 @@ def is_ride(park_has_lands, name, land, overrides):
         return True
     if name.lower() in o.get("exclude", set()):
         return False
-    if park_has_lands and not land:
+    if NON_RIDE_WORDS.search(name):
         return False
-    return not NON_RIDE_WORDS.search(name)
+    if park_has_lands and not land:
+        return bool(KEEP_WORDS.search(name))
+    return True
 
 
 def load_config():
@@ -934,6 +938,11 @@ body.dash{min-height:100vh}
 .mapbox .has.sel{fill:color-mix(in srgb,var(--accent) 60%,var(--soft))}
 .mapbox .dot{stroke:#fff;stroke-width:2;cursor:pointer;transition:r .15s}
 .mapbox .dot:hover{stroke-width:3}
+.mapbox .dot.hl{stroke:var(--ink);stroke-width:3;filter:drop-shadow(0 0 6px rgba(0,0,0,.35))}
+.mapbox .ring{fill:none;stroke:var(--accent);stroke-width:3;pointer-events:none;opacity:0}
+.mapbox .ring.on{opacity:1;animation:ring 1.2s ease-out infinite}
+@keyframes ring{0%{stroke-opacity:.9;stroke-width:4}100%{stroke-opacity:0;stroke-width:1}}
+.prow.hl{background:var(--soft);box-shadow:inset 4px 0 0 var(--accent)}
 .mapbox .lbl{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;pointer-events:none}
 .maphint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute);background:var(--card);padding:4px 9px;border-radius:8px;border:1px solid var(--line)}
 .tabs{display:flex;gap:4px;background:var(--soft);padding:3px;border-radius:10px;border:1px solid var(--line)}
@@ -984,7 +993,7 @@ function renderList(){
     const meta=p.open?`${p.flag} ${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
       (p.day?`${p.flag} ${p.country}${km} · last open ${p.when}`:`${p.flag} ${p.country}${km} · no data yet`);
     const val=p.open?`<span class="tx-${p.lv}">${Math.round(p.now)}</span><small>min now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
-    return `<a class="prow${p.open?'':' off'}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
+    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No parks tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
   document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Park</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
@@ -992,6 +1001,23 @@ function renderList(){
       `<td class="n"><a href="days/${days[i].d}.html#${p.slug}"><span class="chip lv-${v[1]}">${Math.round(v[0])}</span></a></td>`).join('')+'</tr>').join('')+
     '</tbody></table></div>':'<p class="sub" style="padding:16px">No history for these parks yet.</p>';
 }
+let ringAnim=null;
+function highlight(slug){
+  const dot=slug&&svg.querySelector(`.dot[data-slug="${slug}"]`);
+  document.querySelectorAll('#map .dot.hl').forEach(d=>{d.classList.remove('hl');d.setAttribute('r',d.dataset.r||6);});
+  document.querySelectorAll('.prow.hl').forEach(r=>r.classList.remove('hl'));
+  const ring=document.getElementById('ring');
+  if(!dot){ring.classList.remove('on');return;}
+  dot.dataset.r=dot.getAttribute('r');dot.classList.add('hl');dot.setAttribute('r',+dot.dataset.r*1.9);
+  dot.parentNode.appendChild(dot);                       // bring to front
+  ring.setAttribute('cx',dot.getAttribute('cx'));ring.setAttribute('cy',dot.getAttribute('cy'));
+  ring.setAttribute('r',+dot.dataset.r*3.2);ring.classList.add('on');dot.parentNode.appendChild(ring);
+  const row=document.querySelector(`.prow[data-slug="${slug}"]`);if(row)row.classList.add('hl');
+}
+document.getElementById('plist').addEventListener('mouseover',e=>{const r=e.target.closest('.prow');highlight(r&&r.dataset.slug);});
+document.getElementById('plist').addEventListener('mouseleave',()=>highlight(null));
+document.getElementById('plist').addEventListener('focusin',e=>{const r=e.target.closest('.prow');highlight(r&&r.dataset.slug);});
+document.querySelectorAll('#map .dot').forEach(el=>{el.addEventListener('mouseenter',()=>highlight(el.dataset.slug));el.addEventListener('mouseleave',()=>highlight(null));});
 function renderMap(){
   document.querySelectorAll('#map .has').forEach(el=>el.classList.toggle('sel',el.dataset.c===country));
   document.querySelectorAll('.chipbtn[data-c]').forEach(el=>el.classList.toggle('on',el.dataset.c===country));
@@ -1116,7 +1142,7 @@ def index_page(days, all_metrics, labels, cfg):
         lbls = "".join(f'<text class="lbl" data-c="{esc(r["country"])}" x="{r["x"] + 8}" y="{r["y"] + 4}" style="display:none">{esc(r["label"])}</text>'
                        for r in parks)
         map_svg = (f'<svg id="map" viewBox="0 0 {mp["width"]} {mp["height"]}" preserveAspectRatio="xMidYMid meet" role="img" '
-                   f'aria-label="Map of tracked parks">{"".join(paths)}{dots}</svg>')
+                   f'aria-label="Map of tracked parks">{"".join(paths)}{dots}<circle id="ring" class="ring" r="0"/></svg>')
 
     # ---- 14-day history
     recent = days[-14:]
