@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "config": "[[{\"country\": \"France\", \"entrance\": [48.8707, 2.7792], \"exclude\": [\"studios\"], \"label\": \"Disneyland Park (Paris)\", \"match\": [\"disneyland park\"], \"slug\": \"disneyland-park-paris\", \"tpw_id\": \"dae968d5-630d-4719-8b06-3d107e944401\"}, {\"country\": \"France\", \"label\": \"Disney Adventure World (Paris)\", \"match_any\": [\"studios\", \"adventure world\"], \"slug\": \"walt-disney-studios-paris\", \"tpw_id\": \"ca888437-ebb4-4d50-aed2-d227f7096968\"}, {\"country\": \"Germany\", \"label\": \"Europa-Park\", \"match_any\": [\"europa park\", \"europa-park\", \"europapark\"], \"slug\": \"europa-park\", \"tpw_id\": \"639738d3-9574-4f60-ab5b-4c392901320b\"}, {\"country\": \"Germany\", \"label\": \"Heide Park\", \"match_any\": [\"heide park\", \"heide-park\", \"heidepark\"], \"slug\": \"heide-park\", \"tpw_id\": \"66e12a41-3a09-40cd-8f55-8d335d9d7d93\"}, {\"country\": \"Italy\", \"exclude\": [\"sea life\", \"water\"], \"label\": \"Gardaland\", \"match_any\": [\"gardaland\"], \"slug\": \"gardaland\", \"tpw_id\": \"043211c0-76f2-4456-89f8-4001be01018d\"}, {\"label\": \"Alton Towers\", \"match\": [\"alton towers\"], \"slug\": \"alton-towers\", \"tpw_id\": \"0d8ea921-37b1-4a9a-b8ef-5b45afea847b\"}, {\"label\": \"Thorpe Park\", \"match\": [\"thorpe park\"], \"slug\": \"thorpe-park\", \"tpw_id\": \"b08d9272-d070-4580-9fcd-375270b191a7\"}, {\"label\": \"Chessington World of Adventures\", \"match\": [\"chessington\"], \"slug\": \"chessington\", \"tpw_id\": \"ae959d1f-9fcc-4aab-8063-71e641fa57f4\"}, {\"label\": \"LEGOLAND Windsor\", \"match\": [\"legoland windsor\"], \"slug\": \"legoland-windsor\", \"tpw_id\": \"a4f71074-e616-4de4-9278-72fdecbdc995\"}, {\"label\": \"Paultons Park\", \"match\": [\"paultons\"], \"slug\": \"paultons-park\", \"tpw_id\": \"6535c36f-ea51-4156-824e-f304b27fb1f6\"}, {\"label\": \"Blackpool Pleasure Beach\", \"match\": [\"blackpool\"], \"slug\": \"blackpool-pleasure-beach\", \"tpw_id\": \"3782a489-b9ca-428f-8bb5-4de4fc38d815\"}, {\"label\": \"Flamingo Land\", \"match_any\": [\"flamingo\"], \"slug\": \"flamingo-land\", \"tpw_id\": \"2fa98365-3f69-4741-a1c5-1f7e3a322b23\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Efteling\", \"match_any\": [\"efteling\"], \"slug\": \"efteling\", \"tpw_id\": \"30713cf6-69a9-47c9-a505-52bb965f01be\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Toverland\", \"match_any\": [\"toverland\"], \"slug\": \"toverland\", \"tpw_id\": \"f4bd1a23-44f0-444b-a91c-8d24f6ec5b1f\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Holland\", \"match_any\": [\"walibi holland\"], \"slug\": \"walibi-holland\", \"tpw_id\": \"18635b3e-fa23-4284-89dd-9fcd0aaa9c9c\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Phantasialand\", \"match_any\": [\"phantasialand\"], \"slug\": \"phantasialand\", \"tpw_id\": \"abb67808-61e3-49ef-996c-1b97ed64fac6\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Movie Park Germany\", \"match_any\": [\"movie park\"], \"slug\": \"movie-park-germany\", \"tpw_id\": \"bb26f3ad-3cad-4565-81b1-1ced1ed802c4\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Hansa-Park\", \"match_any\": [\"hansa\"], \"slug\": \"hansa-park\", \"tpw_id\": \"5f28a518-dfb4-4650-a642-2d88c8e30d8e\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"LEGOLAND Deutschland\", \"match_any\": [\"legoland deutschland\", \"legoland germany\"], \"slug\": \"legoland-deutschland\", \"tpw_id\": \"e35cd439-ca3c-4234-ad92-d699995d0cba\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Belgium\", \"match_any\": [\"walibi belgium\"], \"slug\": \"walibi-belgium\", \"tpw_id\": \"21897ba2-cc63-460e-99b0-fcd4ca7c18ef\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Bobbejaanland\", \"match_any\": [\"bobbejaanland\"], \"slug\": \"bobbejaanland\", \"tpw_id\": \"b4c6ca41-1cf6-465b-9f65-aea736a308cb\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Plopsaland De Panne\", \"match_any\": [\"plopsaland\"], \"slug\": \"plopsaland-belgium\", \"tpw_id\": \"f0ea9b9c-1ccb-4860-bfe6-b5aea7e4db2b\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Bellewaerde\", \"match_any\": [\"bellewaerde\"], \"slug\": \"bellewaerde\", \"tpw_id\": \"164f3ee7-5fd7-47ac-addc-40b5e3e2b144\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Parc Ast\\u00e9rix\", \"match_any\": [\"asterix\", \"ast\\u00e9rix\"], \"slug\": \"parc-asterix\", \"tpw_id\": \"9e938687-fd99-46f3-986a-1878210378f8\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Futuroscope\", \"match_any\": [\"futuroscope\"], \"slug\": \"futuroscope\", \"tpw_id\": \"f111046c-f6e0-48f4-a1d2-bd9de612b980\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Rh\\u00f4ne-Alpes\", \"match_any\": [\"walibi rh\"], \"slug\": \"walibi-rhone-alpes\", \"tpw_id\": \"28aee1df-1d05-4f53-bbf5-08f7aabff3a1\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Nigloland\", \"match_any\": [\"nigloland\"], \"slug\": \"nigloland\", \"tpw_id\": \"8d45b0e0-834c-4bef-afa9-a07d92e9f8f3\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"PortAventura Park\", \"match_any\": [\"portaventura park\"], \"slug\": \"portaventura-park\", \"tpw_id\": \"32608bdc-b3fa-478e-a8c0-9dde197a4212\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Ferrari Land\", \"match_any\": [\"ferrari land\"], \"slug\": \"ferrari-land\", \"tpw_id\": \"d06d91b8-7702-42c3-a8af-7d0161d471bf\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Parque Warner Madrid\", \"match_any\": [\"warner madrid\", \"parque warner\"], \"slug\": \"parque-warner-madrid\", \"tpw_id\": \"5adbd2f7-3694-4d23-aaec-4037a056573f\"}, {\"country\": \"Italy\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Mirabilandia\", \"match_any\": [\"mirabilandia\"], \"slug\": \"mirabilandia\", \"tpw_id\": \"8bd6937c-71da-4c56-b780-600de69ba874\"}, {\"country\": \"Italy\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Movieland\", \"match_any\": [\"movieland\"], \"slug\": \"movieland\", \"tpw_id\": \"44bda1cf-c82f-4df8-8331-9e8494eeff01\"}, {\"country\": \"Sweden\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Liseberg\", \"match_any\": [\"liseberg\"], \"slug\": \"liseberg\", \"tpw_id\": \"93142d7e-024a-4877-9c72-f8e904a37c0c\"}, {\"country\": \"Denmark\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"LEGOLAND Billund\", \"match_any\": [\"legoland billund\"], \"slug\": \"legoland-billund\", \"tpw_id\": \"99e7087b-951a-4322-84a8-572f26bc324d\"}, {\"country\": \"Denmark\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Djurs Sommerland\", \"match_any\": [\"djurs\"], \"slug\": \"djurs-sommerland\", \"tpw_id\": \"90917f88-4774-46d9-8b5c-23e5b94e8ded\"}, {\"country\": \"Poland\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Energylandia\", \"match_any\": [\"energylandia\"], \"slug\": \"energylandia\", \"tpw_id\": \"d13baede-ab6d-419e-930a-ce7029a092e5\"}], [\"United Kingdom\", \"England\", \"Scotland\", \"Wales\", \"Northern Ireland\"]]",
+ "config": "[[{\"country\": \"France\", \"entrance\": [48.8707, 2.7792], \"exclude\": [\"studios\"], \"label\": \"Disneyland Park (Paris)\", \"match\": [\"disneyland park\"], \"slug\": \"disneyland-park-paris\", \"tpw_id\": \"dae968d5-630d-4719-8b06-3d107e944401\"}, {\"country\": \"France\", \"label\": \"Disney Adventure World (Paris)\", \"match_any\": [\"studios\", \"adventure world\"], \"slug\": \"walt-disney-studios-paris\", \"tpw_id\": \"ca888437-ebb4-4d50-aed2-d227f7096968\"}, {\"country\": \"Germany\", \"label\": \"Europa-Park\", \"match_any\": [\"europa park\", \"europa-park\", \"europapark\"], \"slug\": \"europa-park\", \"tpw_id\": \"639738d3-9574-4f60-ab5b-4c392901320b\"}, {\"country\": \"Germany\", \"label\": \"Heide Park\", \"match_any\": [\"heide park\", \"heide-park\", \"heidepark\"], \"slug\": \"heide-park\", \"tpw_id\": \"66e12a41-3a09-40cd-8f55-8d335d9d7d93\"}, {\"country\": \"Italy\", \"exclude\": [\"sea life\", \"water\"], \"label\": \"Gardaland\", \"match_any\": [\"gardaland\"], \"slug\": \"gardaland\", \"tpw_id\": \"043211c0-76f2-4456-89f8-4001be01018d\"}, {\"label\": \"Alton Towers\", \"match\": [\"alton towers\"], \"slug\": \"alton-towers\", \"tpw_id\": \"0d8ea921-37b1-4a9a-b8ef-5b45afea847b\"}, {\"label\": \"Thorpe Park\", \"match\": [\"thorpe park\"], \"slug\": \"thorpe-park\", \"tpw_id\": \"b08d9272-d070-4580-9fcd-375270b191a7\"}, {\"label\": \"Chessington World of Adventures\", \"match\": [\"chessington\"], \"slug\": \"chessington\", \"tpw_id\": \"ae959d1f-9fcc-4aab-8063-71e641fa57f4\"}, {\"label\": \"LEGOLAND Windsor\", \"match\": [\"legoland windsor\"], \"slug\": \"legoland-windsor\", \"tpw_id\": \"a4f71074-e616-4de4-9278-72fdecbdc995\"}, {\"label\": \"Paultons Park\", \"match\": [\"paultons\"], \"slug\": \"paultons-park\", \"tpw_id\": \"6535c36f-ea51-4156-824e-f304b27fb1f6\"}, {\"label\": \"Blackpool Pleasure Beach\", \"match\": [\"blackpool\"], \"slug\": \"blackpool-pleasure-beach\", \"tpw_id\": \"3782a489-b9ca-428f-8bb5-4de4fc38d815\"}, {\"label\": \"Flamingo Land\", \"match_any\": [\"flamingo\"], \"slug\": \"flamingo-land\", \"tpw_id\": \"2fa98365-3f69-4741-a1c5-1f7e3a322b23\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Efteling\", \"match_any\": [\"efteling\"], \"slug\": \"efteling\", \"tpw_id\": \"30713cf6-69a9-47c9-a505-52bb965f01be\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Toverland\", \"match_any\": [\"toverland\"], \"slug\": \"toverland\", \"tpw_id\": \"f4bd1a23-44f0-444b-a91c-8d24f6ec5b1f\"}, {\"country\": \"Netherlands\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Holland\", \"match_any\": [\"walibi holland\"], \"slug\": \"walibi-holland\", \"tpw_id\": \"18635b3e-fa23-4284-89dd-9fcd0aaa9c9c\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Phantasialand\", \"match_any\": [\"phantasialand\"], \"slug\": \"phantasialand\", \"tpw_id\": \"abb67808-61e3-49ef-996c-1b97ed64fac6\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Movie Park Germany\", \"match_any\": [\"movie park\"], \"slug\": \"movie-park-germany\", \"tpw_id\": \"bb26f3ad-3cad-4565-81b1-1ced1ed802c4\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Hansa-Park\", \"match_any\": [\"hansa\"], \"slug\": \"hansa-park\", \"tpw_id\": \"5f28a518-dfb4-4650-a642-2d88c8e30d8e\"}, {\"country\": \"Germany\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"LEGOLAND Deutschland\", \"match_any\": [\"legoland deutschland\", \"legoland germany\"], \"slug\": \"legoland-deutschland\", \"tpw_id\": \"e35cd439-ca3c-4234-ad92-d699995d0cba\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Belgium\", \"match_any\": [\"walibi belgium\"], \"slug\": \"walibi-belgium\", \"tpw_id\": \"21897ba2-cc63-460e-99b0-fcd4ca7c18ef\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Bobbejaanland\", \"match_any\": [\"bobbejaanland\"], \"slug\": \"bobbejaanland\", \"tpw_id\": \"b4c6ca41-1cf6-465b-9f65-aea736a308cb\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Plopsaland De Panne\", \"match_any\": [\"plopsaland\"], \"slug\": \"plopsaland-belgium\", \"tpw_id\": \"f0ea9b9c-1ccb-4860-bfe6-b5aea7e4db2b\"}, {\"country\": \"Belgium\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Bellewaerde\", \"match_any\": [\"bellewaerde\"], \"slug\": \"bellewaerde\", \"tpw_id\": \"164f3ee7-5fd7-47ac-addc-40b5e3e2b144\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Parc Ast\\u00e9rix\", \"match_any\": [\"asterix\", \"ast\\u00e9rix\"], \"slug\": \"parc-asterix\", \"tpw_id\": \"9e938687-fd99-46f3-986a-1878210378f8\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Futuroscope\", \"match_any\": [\"futuroscope\"], \"slug\": \"futuroscope\", \"tpw_id\": \"f111046c-f6e0-48f4-a1d2-bd9de612b980\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Walibi Rh\\u00f4ne-Alpes\", \"match_any\": [\"walibi rh\"], \"slug\": \"walibi-rhone-alpes\", \"tpw_id\": \"28aee1df-1d05-4f53-bbf5-08f7aabff3a1\"}, {\"country\": \"France\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Nigloland\", \"match_any\": [\"nigloland\"], \"slug\": \"nigloland\", \"tpw_id\": \"8d45b0e0-834c-4bef-afa9-a07d92e9f8f3\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"PortAventura Park\", \"match_any\": [\"portaventura park\"], \"slug\": \"portaventura-park\", \"tpw_id\": \"32608bdc-b3fa-478e-a8c0-9dde197a4212\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Ferrari Land\", \"match_any\": [\"ferrari land\"], \"slug\": \"ferrari-land\", \"tpw_id\": \"d06d91b8-7702-42c3-a8af-7d0161d471bf\"}, {\"country\": \"Spain\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Parque Warner Madrid\", \"match_any\": [\"warner madrid\", \"parque warner\"], \"slug\": \"parque-warner-madrid\", \"tpw_id\": \"5adbd2f7-3694-4d23-aaec-4037a056573f\"}, {\"country\": \"Italy\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Mirabilandia\", \"match_any\": [\"mirabilandia\"], \"slug\": \"mirabilandia\", \"tpw_id\": \"8bd6937c-71da-4c56-b780-600de69ba874\"}, {\"country\": \"Italy\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Movieland\", \"match_any\": [\"movieland\"], \"slug\": \"movieland\", \"tpw_id\": \"44bda1cf-c82f-4df8-8331-9e8494eeff01\"}, {\"country\": \"Sweden\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Liseberg\", \"match_any\": [\"liseberg\"], \"slug\": \"liseberg\", \"tpw_id\": \"93142d7e-024a-4877-9c72-f8e904a37c0c\"}, {\"country\": \"Denmark\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"LEGOLAND Billund\", \"match_any\": [\"legoland billund\"], \"slug\": \"legoland-billund\", \"tpw_id\": \"99e7087b-951a-4322-84a8-572f26bc324d\"}, {\"country\": \"Denmark\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Djurs Sommerland\", \"match_any\": [\"djurs\"], \"slug\": \"djurs-sommerland\", \"tpw_id\": \"90917f88-4774-46d9-8b5c-23e5b94e8ded\"}, {\"country\": \"Poland\", \"exclude\": [\"water\", \"aqua\"], \"label\": \"Energylandia\", \"match_any\": [\"energylandia\"], \"slug\": \"energylandia\", \"tpw_id\": \"d13baede-ab6d-419e-930a-ce7029a092e5\"}, {\"country\": \"United States\", \"label\": \"Busch Gardens Tampa Bay\", \"match\": [\"busch gardens tampa bay\"], \"slug\": \"busch-gardens-tampa-bay\", \"tpw_id\": \"fc40c99a-be0a-42f4-a483-1e939db275c2\"}, {\"country\": \"United States\", \"label\": \"Busch Gardens Williamsburg\", \"match\": [\"busch gardens williamsburg\"], \"slug\": \"busch-gardens-williamsburg\", \"tpw_id\": \"98f634cd-c388-439c-b309-960f9475b84d\"}, {\"country\": \"United States\", \"label\": \"Carowinds\", \"match\": [\"carowinds\"], \"slug\": \"carowinds\", \"tpw_id\": \"24cdcaa8-0500-4340-9725-992865eb18d6\"}, {\"country\": \"United States\", \"label\": \"Cedar Point\", \"match\": [\"cedar point\"], \"slug\": \"cedar-point\", \"tpw_id\": \"c8299e1a-0098-4677-8ead-dd0da204f8dc\"}, {\"country\": \"United States\", \"label\": \"Disney California Adventure\", \"match\": [\"disney california adventure\"], \"slug\": \"disney-california-adventure\", \"tpw_id\": \"832fcd51-ea19-4e77-85c7-75d5843b127c\"}, {\"country\": \"United States\", \"label\": \"Disneyland Park (California)\", \"match\": [\"disneyland park\"], \"slug\": \"disneyland-park-california\", \"tpw_id\": \"7340550b-c14d-4def-80bb-acdb51d49a66\"}, {\"country\": \"United States\", \"label\": \"Dollywood\", \"match\": [\"dollywood\"], \"slug\": \"dollywood\", \"tpw_id\": \"7502308a-de08-41a3-b997-961f8275ab3c\"}, {\"country\": \"United States\", \"label\": \"Dorney Park\", \"match\": [\"dorney park\"], \"slug\": \"dorney-park\", \"tpw_id\": \"19d7f29b-e2e7-4c95-bd12-2d4e37d14ccf\"}, {\"country\": \"United States\", \"label\": \"California's Great America\", \"match\": [\"california's great america\"], \"slug\": \"californias-great-america\", \"tpw_id\": \"bdf9b533-144c-4b78-aa2f-5173c5ce5e85\"}, {\"country\": \"United States\", \"label\": \"Hersheypark\", \"match\": [\"hersheypark\"], \"slug\": \"hersheypark\", \"tpw_id\": \"0f044655-cd94-4bb8-a8e3-c789f4eca787\"}, {\"country\": \"United States\", \"label\": \"Kennywood\", \"match\": [\"kennywood\"], \"slug\": \"kennywood\", \"tpw_id\": \"3dada5aa-0feb-4a3a-8c2d-685901f256be\"}, {\"country\": \"United States\", \"label\": \"Kentucky Kingdom\", \"match\": [\"kentucky kingdom\"], \"slug\": \"kentucky-kingdom\", \"tpw_id\": \"a18f8292-9c30-4361-851b-62b6c4fec177\"}, {\"country\": \"United States\", \"label\": \"Kings Dominion\", \"match\": [\"kings dominion\"], \"slug\": \"kings-dominion\", \"tpw_id\": \"95162318-b955-4b7e-b601-a99033aa0279\"}, {\"country\": \"United States\", \"label\": \"Kings Island\", \"match\": [\"kings island\"], \"slug\": \"kings-island\", \"tpw_id\": \"a0df8d87-7f72-4545-a58d-eb8aa76f914b\"}, {\"country\": \"United States\", \"label\": \"Knoebels\", \"match\": [\"knoebels\"], \"slug\": \"knoebels\", \"tpw_id\": \"fd747bb4-393f-4dff-afdd-9ee2533a1869\"}, {\"country\": \"United States\", \"label\": \"Knott's Berry Farm\", \"match\": [\"knott's berry farm\"], \"slug\": \"knotts-berry-farm\", \"tpw_id\": \"0a6123bb-1e8c-4b18-a2d3-2696cf2451f5\"}, {\"country\": \"United States\", \"label\": \"LEGOLAND California\", \"match\": [\"legoland california\"], \"slug\": \"legoland-california\", \"tpw_id\": \"722116aa-56be-4466-8c6f-a5acbac05da2\"}, {\"country\": \"United States\", \"label\": \"LEGOLAND Florida\", \"match\": [\"legoland florida\"], \"slug\": \"legoland-florida\", \"tpw_id\": \"bb285952-7e52-4a07-a312-d0a1ed91a9ac\"}, {\"country\": \"United States\", \"label\": \"LEGOLAND New York\", \"match\": [\"legoland new york\"], \"slug\": \"legoland-new-york\", \"tpw_id\": \"39c46e22-9031-41ff-84d6-fcd1d0a62867\"}, {\"country\": \"United States\", \"label\": \"Michigan's Adventure\", \"match\": [\"michigan's adventure\"], \"slug\": \"michigans-adventure\", \"tpw_id\": \"e9805d65-edad-4700-8942-946e6a2b4784\"}, {\"country\": \"United States\", \"label\": \"Peppa Pig Theme Park\", \"match\": [\"peppa pig theme park\"], \"slug\": \"peppa-pig-theme-park\", \"tpw_id\": \"90d49146-8ae8-4f74-b2e6-2c91f3be6067\"}, {\"country\": \"United States\", \"label\": \"SeaWorld Orlando\", \"match\": [\"seaworld orlando\"], \"slug\": \"seaworld-orlando\", \"tpw_id\": \"27d64dee-d85e-48dc-ad6d-8077445cd946\"}, {\"country\": \"United States\", \"label\": \"SeaWorld San Antonio\", \"match\": [\"seaworld san antonio\"], \"slug\": \"seaworld-san-antonio\", \"tpw_id\": \"dd0e159a-4e4b-48e5-8949-353794ef2ecb\"}, {\"country\": \"United States\", \"label\": \"SeaWorld San Diego\", \"match\": [\"seaworld san diego\"], \"slug\": \"seaworld-san-diego\", \"tpw_id\": \"75122979-ddea-414d-b633-6b09042a227c\"}, {\"country\": \"United States\", \"label\": \"Sesame Place Philadelphia\", \"match\": [\"sesame place philadelphia\"], \"slug\": \"sesame-place-philadelphia\", \"tpw_id\": \"f8afaec2-f022-4398-8f43-46022b91541b\"}, {\"country\": \"United States\", \"label\": \"Sesame Place San Diego\", \"match\": [\"sesame place san diego\"], \"slug\": \"sesame-place-san-diego\", \"tpw_id\": \"9b66f62d-d8cd-454f-8286-9322fd1dcc8d\"}, {\"country\": \"United States\", \"label\": \"Silver Dollar City\", \"match\": [\"silver dollar city\"], \"slug\": \"silver-dollar-city\", \"tpw_id\": \"d21fac4f-1099-4461-849c-0f8e0d6e85a6\"}, {\"country\": \"United States\", \"label\": \"Six Flags America\", \"match\": [\"six flags america\"], \"slug\": \"six-flags-america\", \"tpw_id\": \"d4c88416-3361-494d-8905-23a83e9cb091\"}, {\"country\": \"United States\", \"label\": \"Six Flags Darien Lake\", \"match\": [\"six flags darien lake\"], \"slug\": \"six-flags-darien-lake\", \"tpw_id\": \"ab49b801-9b07-4cbc-9b3e-9896e538872e\"}, {\"country\": \"United States\", \"label\": \"Six Flags Discovery Kingdom\", \"match\": [\"six flags discovery kingdom\"], \"slug\": \"six-flags-discovery-kingdom\", \"tpw_id\": \"3237a0c2-8e35-4a1c-9356-a319d5988e7c\"}, {\"country\": \"United States\", \"label\": \"Six Flags Fiesta Texas\", \"match\": [\"six flags fiesta texas\"], \"slug\": \"six-flags-fiesta-texas\", \"tpw_id\": \"8be1e984-1e5f-40d0-a750-ce8e4dc2e87c\"}, {\"country\": \"United States\", \"label\": \"Six Flags Frontier City\", \"match\": [\"six flags frontier city\"], \"slug\": \"six-flags-frontier-city\", \"tpw_id\": \"589627eb-fe16-4373-a2db-08d73805fb1f\"}, {\"country\": \"United States\", \"label\": \"Six Flags Great Adventure\", \"match\": [\"six flags great adventure\"], \"slug\": \"six-flags-great-adventure\", \"tpw_id\": \"556f0126-8082-4b66-aeee-1e3593fed188\"}, {\"country\": \"United States\", \"label\": \"Six Flags Great America\", \"match\": [\"six flags great america\"], \"slug\": \"six-flags-great-america\", \"tpw_id\": \"15805a4d-4023-4702-b9f2-3d3cab2e0c1e\"}, {\"country\": \"United States\", \"label\": \"Six Flags Great Escape\", \"match\": [\"six flags great escape\"], \"slug\": \"six-flags-great-escape\", \"tpw_id\": \"000c724a-cd0f-41a1-b355-f764902c2b55\"}, {\"country\": \"United States\", \"label\": \"Six Flags Magic Mountain\", \"match\": [\"six flags magic mountain\"], \"slug\": \"six-flags-magic-mountain\", \"tpw_id\": \"c6073ab0-83aa-4e25-8d60-12c8f25684bc\"}, {\"country\": \"United States\", \"label\": \"Six Flags New England\", \"match\": [\"six flags new england\"], \"slug\": \"six-flags-new-england\", \"tpw_id\": \"d553882d-5316-4fca-9530-cc898258aec0\"}, {\"country\": \"United States\", \"label\": \"Six Flags Over Georgia\", \"match\": [\"six flags over georgia\"], \"slug\": \"six-flags-over-georgia\", \"tpw_id\": \"0c7ab128-259a-4390-93b9-d2e0233dfc16\"}, {\"country\": \"United States\", \"label\": \"Six Flags Over Texas\", \"match\": [\"six flags over texas\"], \"slug\": \"six-flags-over-texas\", \"tpw_id\": \"4535960b-45fb-49fb-a38a-59cf602a0a9c\"}, {\"country\": \"United States\", \"label\": \"Universal Epic Universe\", \"match\": [\"universal epic universe\"], \"slug\": \"universal-epic-universe\", \"tpw_id\": \"12dbb85b-265f-44e6-bccf-f1faa17211fc\"}, {\"country\": \"United States\", \"label\": \"Universal Islands of Adventure\", \"match\": [\"universal islands of adventure\"], \"slug\": \"universal-islands-of-adventure\", \"tpw_id\": \"267615cc-8943-4c2a-ae2c-5da728ca591f\"}, {\"country\": \"United States\", \"label\": \"Universal Studios Florida\", \"match\": [\"universal studios florida\"], \"slug\": \"universal-studios-florida\", \"tpw_id\": \"eb3f4560-2383-4a36-9152-6b3e5ed6bc57\"}, {\"country\": \"United States\", \"label\": \"Universal Studios Hollywood\", \"match\": [\"universal studios hollywood\"], \"slug\": \"universal-studios-hollywood\", \"tpw_id\": \"bc4005c5-8c7e-41d7-b349-cdddf1796427\"}, {\"country\": \"United States\", \"label\": \"Valleyfair\", \"match\": [\"valleyfair\"], \"slug\": \"valleyfair\", \"tpw_id\": \"1989dca9-c8d3-43b8-b0dd-e5575f692b95\"}, {\"country\": \"United States\", \"label\": \"Disney's Animal Kingdom\", \"match\": [\"disney's animal kingdom\"], \"slug\": \"disneys-animal-kingdom\", \"tpw_id\": \"1c84a229-8862-4648-9c71-378ddd2c7693\"}, {\"country\": \"United States\", \"label\": \"Disney's Hollywood Studios\", \"match\": [\"disney's hollywood studios\"], \"slug\": \"disneys-hollywood-studios\", \"tpw_id\": \"288747d1-8b4f-4a64-867e-ea7c9b27bad8\"}, {\"country\": \"United States\", \"label\": \"EPCOT\", \"match\": [\"epcot\"], \"slug\": \"epcot\", \"tpw_id\": \"47f90d2c-e191-4239-a466-5892ef59a88b\"}, {\"country\": \"United States\", \"label\": \"Magic Kingdom\", \"match\": [\"magic kingdom\"], \"slug\": \"magic-kingdom\", \"tpw_id\": \"75ea578a-adc8-4116-a54d-dccb60765ef9\"}, {\"country\": \"United States\", \"label\": \"Worlds of Fun\", \"match\": [\"worlds of fun\"], \"slug\": \"worlds-of-fun\", \"tpw_id\": \"bb731eae-7bd3-4713-bd7b-89d79b031743\"}, {\"country\": \"Saudi Arabia\", \"label\": \"Six Flags Qiddiya City\", \"match\": [\"qiddiya\"], \"slug\": \"six-flags-qiddiya-city\", \"tpw_id\": \"324a4b89-e6c6-47d8-aeb4-aa8aea1fd578\"}], [\"United Kingdom\", \"England\", \"Scotland\", \"Wales\", \"Northern Ireland\"]]",
  "parks": [
   {
    "id": 4,
@@ -365,6 +365,532 @@
    "tz": "Europe/Warsaw",
    "slug": "energylandia",
    "label": "Energylandia"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "fc40c99a-be0a-42f4-a483-1e939db275c2",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 28.0374,
+   "lon": -82.42144,
+   "tz": "America/New_York",
+   "slug": "busch-gardens-tampa-bay",
+   "label": "Busch Gardens Tampa Bay"
+  },
+  {
+   "id": 23,
+   "qt_name": "Busch Gardens Williamsburg",
+   "country": "United States",
+   "lat": 37.235165,
+   "lon": -76.6465769,
+   "tz": "America/New_York",
+   "slug": "busch-gardens-williamsburg",
+   "label": "Busch Gardens Williamsburg"
+  },
+  {
+   "id": 59,
+   "qt_name": "Carowinds",
+   "country": "United States",
+   "lat": 35.1045,
+   "lon": -80.9394,
+   "tz": "America/New_York",
+   "slug": "carowinds",
+   "label": "Carowinds"
+  },
+  {
+   "id": 50,
+   "qt_name": "Cedar Point",
+   "country": "United States",
+   "lat": 41.4822,
+   "lon": -82.6835,
+   "tz": "America/New_York",
+   "slug": "cedar-point",
+   "label": "Cedar Point"
+  },
+  {
+   "id": 17,
+   "qt_name": "Disney California Adventure",
+   "country": "United States",
+   "lat": 33.8058755,
+   "lon": -117.9194899,
+   "tz": "America/Los_Angeles",
+   "slug": "disney-california-adventure",
+   "label": "Disney California Adventure"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "7340550b-c14d-4def-80bb-acdb51d49a66",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 33.8095545068,
+   "lon": -117.9189529669,
+   "tz": "America/Los_Angeles",
+   "slug": "disneyland-park-california",
+   "label": "Disneyland Park (California)"
+  },
+  {
+   "id": 55,
+   "qt_name": "Dollywood",
+   "country": "United States",
+   "lat": 35.805702,
+   "lon": -83.528838,
+   "tz": "America/New_York",
+   "slug": "dollywood",
+   "label": "Dollywood"
+  },
+  {
+   "id": 69,
+   "qt_name": "Dorney Park",
+   "country": "United States",
+   "lat": 40.577942,
+   "lon": -75.531528,
+   "tz": "America/New_York",
+   "slug": "dorney-park",
+   "label": "Dorney Park"
+  },
+  {
+   "id": 57,
+   "qt_name": "California's Great America",
+   "country": "United States",
+   "lat": 37.397799,
+   "lon": -121.974717,
+   "tz": "America/Los_Angeles",
+   "slug": "californias-great-america",
+   "label": "California's Great America"
+  },
+  {
+   "id": 15,
+   "qt_name": "Hersheypark",
+   "country": "United States",
+   "lat": 40.2887809,
+   "lon": -76.6547469,
+   "tz": "America/New_York",
+   "slug": "hersheypark",
+   "label": "Hersheypark"
+  },
+  {
+   "id": 312,
+   "qt_name": "Kennywood",
+   "country": "United States",
+   "lat": 40.38682123,
+   "lon": -79.86212422,
+   "tz": "America/New_York",
+   "slug": "kennywood",
+   "label": "Kennywood"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "a18f8292-9c30-4361-851b-62b6c4fec177",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 38.1955,
+   "lon": -85.7457,
+   "tz": "America/New_York",
+   "slug": "kentucky-kingdom",
+   "label": "Kentucky Kingdom"
+  },
+  {
+   "id": 62,
+   "qt_name": "Kings Dominion",
+   "country": "United States",
+   "lat": 37.84,
+   "lon": -77.445,
+   "tz": "America/New_York",
+   "slug": "kings-dominion",
+   "label": "Kings Dominion"
+  },
+  {
+   "id": 60,
+   "qt_name": "Kings Island",
+   "country": "United States",
+   "lat": 39.3447,
+   "lon": -84.2686,
+   "tz": "America/New_York",
+   "slug": "kings-island",
+   "label": "Kings Island"
+  },
+  {
+   "id": 314,
+   "qt_name": "Knoebels",
+   "country": "United States",
+   "lat": 40.879,
+   "lon": -76.505,
+   "tz": "America/New_York",
+   "slug": "knoebels",
+   "label": "Knoebels"
+  },
+  {
+   "id": 61,
+   "qt_name": "Knott's Berry Farm",
+   "country": "United States",
+   "lat": 33.8442,
+   "lon": -117.9986,
+   "tz": "America/Los_Angeles",
+   "slug": "knotts-berry-farm",
+   "label": "Knott's Berry Farm"
+  },
+  {
+   "id": 279,
+   "qt_name": "Legoland California",
+   "country": "United States",
+   "lat": 33.126667,
+   "lon": -117.311111,
+   "tz": "America/Los_Angeles",
+   "slug": "legoland-california",
+   "label": "LEGOLAND California"
+  },
+  {
+   "id": 280,
+   "qt_name": "Legoland Florida",
+   "country": "United States",
+   "lat": 27.989172,
+   "lon": -81.689936,
+   "tz": "America/New_York",
+   "slug": "legoland-florida",
+   "label": "LEGOLAND Florida"
+  },
+  {
+   "id": 299,
+   "qt_name": "Legoland New York",
+   "country": "United States",
+   "lat": 41.37855043,
+   "lon": -74.31297395,
+   "tz": "America/New_York",
+   "slug": "legoland-new-york",
+   "label": "LEGOLAND New York"
+  },
+  {
+   "id": 70,
+   "qt_name": "Michigan's Adventure",
+   "country": "United States",
+   "lat": 43.3474,
+   "lon": -86.2789,
+   "tz": "America/New_York",
+   "slug": "michigans-adventure",
+   "label": "Michigan's Adventure"
+  },
+  {
+   "id": 316,
+   "qt_name": "Peppa Pig Theme Park Florida",
+   "country": "United States",
+   "lat": 27.98688038,
+   "lon": -81.6883981,
+   "tz": "America/New_York",
+   "slug": "peppa-pig-theme-park",
+   "label": "Peppa Pig Theme Park"
+  },
+  {
+   "id": 21,
+   "qt_name": "Seaworld Orlando",
+   "country": "United States",
+   "lat": 28.4114555,
+   "lon": -81.4617047,
+   "tz": "America/New_York",
+   "slug": "seaworld-orlando",
+   "label": "SeaWorld Orlando"
+  },
+  {
+   "id": 22,
+   "qt_name": "Seaworld San Antonio",
+   "country": "United States",
+   "lat": 29.45836,
+   "lon": -98.700551,
+   "tz": "America/Denver",
+   "slug": "seaworld-san-antonio",
+   "label": "SeaWorld San Antonio"
+  },
+  {
+   "id": 20,
+   "qt_name": "Seaworld San Diego",
+   "country": "United States",
+   "lat": 32.7647903,
+   "lon": -117.2266083,
+   "tz": "America/Los_Angeles",
+   "slug": "seaworld-san-diego",
+   "label": "SeaWorld San Diego"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "f8afaec2-f022-4398-8f43-46022b91541b",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 40.18427,
+   "lon": -74.87213,
+   "tz": "America/New_York",
+   "slug": "sesame-place-philadelphia",
+   "label": "Sesame Place Philadelphia"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "9b66f62d-d8cd-454f-8286-9322fd1dcc8d",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 32.5876,
+   "lon": -117.01073,
+   "tz": "America/Los_Angeles",
+   "slug": "sesame-place-san-diego",
+   "label": "Sesame Place San Diego"
+  },
+  {
+   "id": 10,
+   "qt_name": "Silver Dollar City",
+   "country": "United States",
+   "lat": 36.6704749,
+   "lon": -93.3370854,
+   "tz": "America/Chicago",
+   "slug": "silver-dollar-city",
+   "label": "Silver Dollar City"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "d4c88416-3361-494d-8905-23a83e9cb091",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 38.9012,
+   "lon": -76.7714,
+   "tz": "America/New_York",
+   "slug": "six-flags-america",
+   "label": "Six Flags America"
+  },
+  {
+   "id": 281,
+   "qt_name": "Six Flags Darien Lake",
+   "country": "United States",
+   "lat": 42.92851,
+   "lon": -78.38488,
+   "tz": "America/New_York",
+   "slug": "six-flags-darien-lake",
+   "label": "Six Flags Darien Lake"
+  },
+  {
+   "id": 33,
+   "qt_name": "Six Flags Discovery Kingdom",
+   "country": "United States",
+   "lat": 38.1378,
+   "lon": -122.23,
+   "tz": "America/Los_Angeles",
+   "slug": "six-flags-discovery-kingdom",
+   "label": "Six Flags Discovery Kingdom"
+  },
+  {
+   "id": 39,
+   "qt_name": "Six Flags Fiesta Texas",
+   "country": "United States",
+   "lat": 29.5995,
+   "lon": -98.6094,
+   "tz": "America/Chicago",
+   "slug": "six-flags-fiesta-texas",
+   "label": "Six Flags Fiesta Texas"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "589627eb-fe16-4373-a2db-08d73805fb1f",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 35.58476892857143,
+   "lon": -97.44063714285717,
+   "tz": "America/Chicago",
+   "slug": "six-flags-frontier-city",
+   "label": "Six Flags Frontier City"
+  },
+  {
+   "id": 37,
+   "qt_name": "Six Flags Great Adventure",
+   "country": "United States",
+   "lat": 40.137697,
+   "lon": -74.440458,
+   "tz": "America/New_York",
+   "slug": "six-flags-great-adventure",
+   "label": "Six Flags Great Adventure"
+  },
+  {
+   "id": 38,
+   "qt_name": "Six Flags Great America",
+   "country": "United States",
+   "lat": 42.369997,
+   "lon": -87.935794,
+   "tz": "America/Chicago",
+   "slug": "six-flags-great-america",
+   "label": "Six Flags Great America"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "000c724a-cd0f-41a1-b355-f764902c2b55",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 43.350602183673466,
+   "lon": -73.68871436734693,
+   "tz": "America/New_York",
+   "slug": "six-flags-great-escape",
+   "label": "Six Flags Great Escape"
+  },
+  {
+   "id": 32,
+   "qt_name": "Six Flags Magic Mountain",
+   "country": "United States",
+   "lat": 34.4238,
+   "lon": -118.5971,
+   "tz": "America/Los_Angeles",
+   "slug": "six-flags-magic-mountain",
+   "label": "Six Flags Magic Mountain"
+  },
+  {
+   "id": 43,
+   "qt_name": "Six Flags New England",
+   "country": "United States",
+   "lat": 42.0377,
+   "lon": -72.6157,
+   "tz": "America/New_York",
+   "slug": "six-flags-new-england",
+   "label": "Six Flags New England"
+  },
+  {
+   "id": 35,
+   "qt_name": "Six Flags Over Georgia",
+   "country": "United States",
+   "lat": 33.76787,
+   "lon": -84.55065,
+   "tz": "America/New_York",
+   "slug": "six-flags-over-georgia",
+   "label": "Six Flags Over Georgia"
+  },
+  {
+   "id": 34,
+   "qt_name": "Six Flags Over Texas",
+   "country": "United States",
+   "lat": 32.7557,
+   "lon": -97.070222,
+   "tz": "America/Chicago",
+   "slug": "six-flags-over-texas",
+   "label": "Six Flags Over Texas"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "12dbb85b-265f-44e6-bccf-f1faa17211fc",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 28.4414454548964,
+   "lon": -81.4486740912188,
+   "tz": "America/New_York",
+   "slug": "universal-epic-universe",
+   "label": "Universal Epic Universe"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "267615cc-8943-4c2a-ae2c-5da728ca591f",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 28.471778,
+   "lon": -81.470832,
+   "tz": "America/New_York",
+   "slug": "universal-islands-of-adventure",
+   "label": "Universal Islands of Adventure"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "eb3f4560-2383-4a36-9152-6b3e5ed6bc57",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 28.477986,
+   "lon": -81.468386,
+   "tz": "America/New_York",
+   "slug": "universal-studios-florida",
+   "label": "Universal Studios Florida"
+  },
+  {
+   "id": 66,
+   "qt_name": "Universal Studios Hollywood",
+   "country": "United States",
+   "lat": 34.137261,
+   "lon": -118.355516,
+   "tz": "America/Los_Angeles",
+   "slug": "universal-studios-hollywood",
+   "label": "Universal Studios Hollywood"
+  },
+  {
+   "id": 68,
+   "qt_name": "Valleyfair",
+   "country": "United States",
+   "lat": 44.798742,
+   "lon": -93.453369,
+   "tz": "America/Chicago",
+   "slug": "valleyfair",
+   "label": "Valleyfair"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "1c84a229-8862-4648-9c71-378ddd2c7693",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 28.3553842507,
+   "lon": -81.5900898529,
+   "tz": "America/New_York",
+   "slug": "disneys-animal-kingdom",
+   "label": "Disney's Animal Kingdom"
+  },
+  {
+   "id": null,
+   "source": "tpw",
+   "tpw_id": "288747d1-8b4f-4a64-867e-ea7c9b27bad8",
+   "qt_name": "",
+   "country": "United States",
+   "lat": 28.3584111691,
+   "lon": -81.558689232,
+   "tz": "America/New_York",
+   "slug": "disneys-hollywood-studios",
+   "label": "Disney's Hollywood Studios"
+  },
+  {
+   "id": 5,
+   "qt_name": "Epcot",
+   "country": "United States",
+   "lat": 28.374694,
+   "lon": -81.549404,
+   "tz": "America/New_York",
+   "slug": "epcot",
+   "label": "EPCOT"
+  },
+  {
+   "id": 6,
+   "qt_name": "Disney Magic Kingdom",
+   "country": "United States",
+   "lat": 28.417663,
+   "lon": -81.581212,
+   "tz": "America/New_York",
+   "slug": "magic-kingdom",
+   "label": "Magic Kingdom"
+  },
+  {
+   "id": 63,
+   "qt_name": "Worlds of Fun",
+   "country": "United States",
+   "lat": 39.177333,
+   "lon": -94.489028,
+   "tz": "America/Chicago",
+   "slug": "worlds-of-fun",
+   "label": "Worlds of Fun"
+  },
+  {
+   "id": 335,
+   "qt_name": "Six Flags Qiddiya City",
+   "country": "Saudi Arabia",
+   "lat": 24.5876,
+   "lon": 46.3327,
+   "tz": "Asia/Riyadh",
+   "slug": "six-flags-qiddiya-city",
+   "label": "Six Flags Qiddiya City"
   }
  ]
 }
