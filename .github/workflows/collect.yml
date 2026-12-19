@@ -36,6 +36,19 @@ jobs:
             echo "Nothing new (parks closed)."
           else
             git commit -m "Data $(date -u +'%Y-%m-%d %H:%M') UTC"
-            git pull --rebase
-            git push
+            # The site code may have changed while we were collecting. Pages in docs/ are generated,
+            # so on a clash keep the new data, take the latest code and rebuild the pages.
+            for i in 1 2 3 4; do
+              git fetch --depth 20 origin main
+              if ! git rebase origin/main; then
+                git checkout --theirs data 2>/dev/null || true
+                git checkout --ours -- build.py config.json assets 2>/dev/null || true
+                python build.py
+                git add data docs
+                GIT_EDITOR=true git rebase --continue
+              fi
+              if git push origin HEAD:main; then exit 0; fi
+              sleep $((i * 5))
+            done
+            exit 1
           fi
