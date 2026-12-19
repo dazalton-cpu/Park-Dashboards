@@ -184,6 +184,18 @@ def classify_closures(days, all_metrics, cfg):
             for lst in (sched, unpl):
                 for r in lst:
                     r["why"] = "Refurbishment" if live.get(norm(r["ride"])) == "REFURBISHMENT" else "Not operating today"
+            # the official feed says DOWN right now: that's a breakdown, not a seasonal closure
+            fresh = d == date.today().isoformat() and e.get("live_ts") and \
+                (datetime.now(timezone.utc) - datetime.fromisoformat(e["live_ts"])).total_seconds() < 40 * 60
+            if fresh:
+                down_now = [r for r in sched if live.get(norm(r["ride"])) == "DOWN"]
+                sched = [r for r in sched if live.get(norm(r["ride"])) != "DOWN"]
+                for r in down_now:
+                    r["why"] = "Down (official status)"
+                unpl += down_now
+                for r in m["now"]:
+                    if r["state"] == "open" and live.get(norm(r["ride"])) == "DOWN":
+                        r["state"], r["open"] = "down", False
             refurb = [r for r in unpl if r["why"] == "Refurbishment"]
             unpl = [r for r in unpl if r["why"] != "Refurbishment"]
             sched += refurb
@@ -1783,6 +1795,8 @@ body.dash{min-height:100vh}
 .pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
 .pane-head h2{margin:0;font-size:17px;font-weight:700}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.onerow{min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}.chips.onerow::-webkit-scrollbar{display:none}
+.chips.onerow .chipbtn{padding:4px 9px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .chipbtn:hover{border-color:var(--accent)}
 .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -2135,7 +2149,7 @@ def index_page(days, all_metrics, labels, cfg):
     for r in parks:
         counts[r["country"]] += 1
     chips = ['<button class="chipbtn on" data-c="All">All</button>'] + [
-        f'<button class="chipbtn" data-c="{esc(c)}">{esc(c)} <span class="sub">{n}</span></button>'
+        f'<button class="chipbtn" data-c="{esc(c)}" title="{esc(c)}: {n} attraction{"s" if n != 1 else ""}">{"UK" if c == "United Kingdom" else esc(c)}</button>'
         for c, n in sorted(counts.items(), key=lambda x: (-x[1], x[0]))]
     map_svg, view, boxes = "<p class='sub' style='padding:16px'>Map unavailable.</p>", [0, 0, 1000, 900], {}
     if mp:
@@ -2185,7 +2199,7 @@ def index_page(days, all_metrics, labels, cfg):
 <main class="wrap">
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
 <div class="panes">
-<section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips">{''.join(chips)}</div></div>
+<section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips onerow">{''.join(chips)}</div></div>
 <div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Click a country to see its visitor attractions · click a dot to open one</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
