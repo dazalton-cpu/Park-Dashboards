@@ -1618,7 +1618,7 @@ body.dash{min-height:100vh}
 .topbar select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
 .topbar select option{color:#1b1736}
 .dash main.wrap{margin-top:0;max-width:1600px;padding-top:14px}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative;z-index:30}
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;position:relative;z-index:30}
 .kpi:hover,.kpi:focus-within{z-index:31}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);min-width:0;position:relative;cursor:default;transition:border-color .15s,transform .15s}
 .kpi:hover,.kpi:focus-within{border-color:var(--accent);transform:translateY(-1px);outline:none}
@@ -1889,6 +1889,12 @@ def index_page(days, all_metrics, labels, cfg):
     n_open = len(open_ms)
     now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
     busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
+    # quietest attraction: the open ride furthest below the worst queue we've seen on it
+    # (only rides that do get busy, so a carousel that is always walk-on doesn't win every time)
+    calm = sorted(((r["wait"] / r["ravg"], r["wait"], slug, r) for slug, m in open_ms for r in m["now"]
+                   if r["state"] == "open" and r.get("kind") != "show" and r.get("ravg", 0) >= 20),
+                  key=lambda x: (x[0], x[1]))
+    quietest = calm[0] if calm else None
     longest = None
     down = 0
     for slug, m in open_ms:
@@ -1907,6 +1913,9 @@ def index_page(days, all_metrics, labels, cfg):
         ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>', "across open parks"),
         ("Busiest park now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
          f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no parks open"),
+        ("Quietest attraction now", esc(quietest[3]["ride"]) if quietest else "–",
+         (f'{"walk on" if not quietest[1] else str(quietest[1]) + " min"} (worst {quietest[3]["ravg"]} min), {esc(labels.get(quietest[2], quietest[2]))}')
+         if quietest else "no rides open"),
         ("Longest queue now", f'{longest[2]} min' if longest else "–",
          f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
         ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open parks"),
@@ -1944,6 +1953,12 @@ def index_page(days, all_metrics, labels, cfg):
         for i, (sl, m) in enumerate(by_now, 1)], "No parks are open right now."))
     top_rides = sorted(((r["wait"], r["ride"], sl, r["land"]) for sl, m in open_ms for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                        reverse=True)[:12]
+    pops.append(pop("Quietest attractions right now", [
+        li(f'{i}. <a href="ride.html?{esc(urllib.parse.urlencode({"p": sl, "r": r["ride"]}))}">{esc(r["ride"])}</a>',
+           f'<span class="chip lv-{ride_level(w, r["ravg"])}">{"walk on" if not w else str(w) + " min"}</span>',
+           f'{esc(labels.get(sl, sl))} · worst seen {r["ravg"]} min')
+        for i, (_, w, sl, r) in enumerate(calm[:6], 1)], "No busy rides are open right now.",
+        '<p class="sub" style="margin:8px 0 0;font-size:12px">Rides that usually get busy, ranked by how far below their worst queue they are right now.</p>'))
     pops.append(pop("Longest queues right now", [
         li(f'{i}. {esc(ride)}', chip(w, level(w)[0], " min"), f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>' + (f' · {esc(land)}' if land else ""))
         for i, (w, ride, sl, land) in enumerate(top_rides, 1)], "No rides are open right now."))
