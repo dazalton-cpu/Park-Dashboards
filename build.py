@@ -529,6 +529,9 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
 
 CSS = """
+.avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
+.avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
+
 .hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 58px;gap:4px 10px;align-items:center;min-width:640px;margin-top:8px}
 .hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
 .hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
@@ -1351,7 +1354,19 @@ def hrs(h):
 
 
 AVAIL_JS = """
-function goTo(id){const el=document.getElementById(id);if(!el)return;if(el.tagName==='DETAILS')el.open=true;
+(function(){let t=null,cur=null;
+  const hide=()=>{t=setTimeout(()=>{document.querySelectorAll('.avpop.on').forEach(p=>p.classList.remove('on'));cur=null;},150);};
+  function show(tile,pop){clearTimeout(t);document.querySelectorAll('.avpop.on').forEach(p=>{if(p!==pop)p.classList.remove('on');});
+    if(pop.parentNode!==document.body)document.body.appendChild(pop);pop.classList.add('on');cur=pop;
+    const r=tile.getBoundingClientRect(),w=pop.offsetWidth;let left=r.left+window.scrollX;
+    left=Math.max(8,Math.min(left,document.documentElement.clientWidth-w-8));pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+6)+'px';}
+  document.querySelectorAll('a.dtile').forEach(tile=>{const pop=document.getElementById(tile.dataset.t);if(!pop||!pop.classList.contains('avpop'))return;
+    tile.addEventListener('mouseenter',()=>show(tile,pop));tile.addEventListener('mouseleave',hide);
+    pop.addEventListener('mouseenter',()=>clearTimeout(t));pop.addEventListener('mouseleave',hide);
+    tile.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(cur===pop&&pop.classList.contains('on')){pop.classList.remove('on');cur=null;}else show(tile,pop);},true);});
+  document.addEventListener('click',e=>{if(cur&&!e.target.closest('.avpop')&&!e.target.closest('a.dtile'))hide();});
+})();
+function goTo(id){const el=document.getElementById(id);if(!el||el.classList.contains('avpop'))return;if(el.tagName==='DETAILS')el.open=true;
   el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400);history.replaceState(null,'','#'+id);}
 document.querySelectorAll('a.dtile,a.go').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href').slice(1);if(document.getElementById(id)){e.preventDefault();goTo(id);}}));
 document.querySelectorAll('a.showlist').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const l=a.nextElementSibling;l.hidden=!l.hidden;a.textContent=l.hidden?'Show list':'Hide list';}));
@@ -1467,12 +1482,10 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 {tile("av-" + worst, "⚠️", "Worst, 7 days", f'<span style="font-size:18px">{esc(labels.get(worst, worst))}</span>', f"{fmt(p7[worst][0], '%', 0)} available")}
 {tile("av-" + best if len(tops) == 1 else "sec-list", "🏆", "Best, 7 days", f'<span style="font-size:18px">{esc(labels.get(best, best)) if len(tops) == 1 else str(len(tops)) + " attractions"}</span>', f"{fmt(p7[best][0], '%', 0)}{'' if len(tops) == 1 else ' · tied'}")}
 </div><div class="sub" style="margin:8px 2px 0">Planned closures excluded throughout. Click any card for the detail.</div></section>
-<div class="cols2">
-<section class="card dpanel" id="sec-delays"><h2>⏸️ Rides with temporary delay</h2><div class="sub">Time closed between first opening and last close, longest first.</div>
-<div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th><th class="n">Delay</th></tr></thead><tbody>{dl_rows}</tbody></table></div></section>
-<section class="card dpanel" id="sec-shut"><h2>🚫 Unplanned all-day closures</h2><div class="sub">Ran in the last {LOOKBACK_DAYS} open days but did not open today.</div>
-<div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th></tr></thead><tbody>{sh_rows}</tbody></table></div></section>
-</div>""")
+<div class="avpop" id="sec-delays"><h3>⏸️ Rides with temporary delay</h3><div class="sub">Time closed between first opening and last close, longest first.</div>
+<div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th><th class="n">Delay</th></tr></thead><tbody>{dl_rows}</tbody></table></div></div>
+<div class="avpop" id="sec-shut"><h3>🚫 Unplanned all-day closures</h3><div class="sub">Ran in the last {LOOKBACK_DAYS} open days but did not open today.</div>
+<div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th></tr></thead><tbody>{sh_rows}</tbody></table></div></div></div>""")
 
     # one row per attraction, worst first; each row opens to show its rides
     cmp_data, rows = [], []
