@@ -5,7 +5,7 @@
       --hook "This queue hit 90 minutes." --sub "The ride lasts about 3." --out shorts/peter-pan.mp4
 
 Each video comes with a .txt file beside it holding a suggested title, caption and hashtags.
-The video is silent: add music from the YouTube or Facebook audio library when posting.
+It comes with an original, royalty-free music score made in code (use --no-music for a silent video).
 
 The site address shown in the video comes from SHORTS_URL when set.
 Needs matplotlib and ffmpeg. Reads data/parks.db (python db.py pull), or the file named by --db or PARKS_DB.
@@ -17,7 +17,9 @@ import os
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import textwrap
+import wave
 from datetime import date
 
 import matplotlib
@@ -98,6 +100,216 @@ def ride_day(db, park, ride, day):
     return day, out
 
 
+SR = 44100
+
+
+def _lowpass(x, cutoff):
+    """Brick-wall low-pass through the FFT (numpy only)."""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    X[f > cutoff] *= np.exp(-((f[f > cutoff] - cutoff) / (cutoff * .5)) ** 2)
+    return np.fft.irfft(X, len(x))
+
+
+def _hz(note):
+    names = {"C": -9, "C#": -8, "D": -7, "Eb": -6, "E": -5, "F": -4, "F#": -3, "G": -2, "Ab": -1, "A": 0, "Bb": 1, "A#": 1,
+             "B": 2}
+    return 440 * 2 ** ((names[note[:-1]] + 12 * (int(note[-1]) - 4)) / 12)
+
+
+def score(total, hits, tick_from, tick_to, pulse_from, lift_at):
+    """An original, royalty-free dramatic cue, timed to the video's scene changes.
+    Minor-key strings and a pulsing bass build to the peak, boom hits land on each reveal,
+    a clock ticks while the question is asked, and it lifts to a major key for the 'plan your day' answer."""
+    n = int(total * SR)
+    t = np.arange(n) / SR
+    beat = .6  # 100 bpm
+    pad = np.zeros(n)
+    bass = np.zeros(n)
+    minor = [("D3", "F3", "A3", "D2"), ("Bb2", "D3", "F3", "Bb1"), ("F3", "A3", "C4", "F2"), ("A2", "C#3", "E3", "A1")]
+    major = [("D3", "F#3", "A3", "D2"), ("G2", "B2", "D3", "G1"), ("A2", "C#3", "E3", "A1"), ("D3", "F#3", "A3", "D2")]
+    bar = 4 * beat
+    k = 0
+    start = 0.0
+    while start < total:
+        lifted = start >= lift_at
+        if lifted and start - bar < lift_at:
+            start = lift_at
+        prog = major if lifted else minor
+        chord = prog[k % 4]
+        end = min(start + bar, total) if not (lifted and k % 4 == 3) else total
+        a, b = int(start * SR), int(end * SR)
+        seg = t[a:b] - start
+        env = np.minimum(1, seg / .35) * np.minimum(1, (end - start - seg) / .4 + .05)
+        for note in chord[:3]:
+            f = _hz(note)
+            for det in (-.004, 0, .005):
+                pad[a:b] += env * (2 * ((f * (1 + det) * seg) % 1) - 1) * .06
+        # bass ostinato: eighth notes on the root, only once the story starts
+        root = _hz(chord[3])
+        e = 0.0
+        while start + e < end:
+            if start + e >= pulse_from:
+                ea = int((start + e) * SR)
+                eb = min(n, ea + int(.28 * SR))
+                ss = (np.arange(eb - ea)) / SR
+                bass[ea:eb] += np.exp(-ss * 9) * (np.sin(2 * np.pi * root * ss) + .4 * np.sin(4 * np.pi * root * ss))
+            e += beat / 2
+        k += 1
+        start = end
+    pad = _lowpass(pad, 1600)
+    # bass builds from the question up to the final reveal
+    build = np.clip((t - pulse_from) / max(lift_at - pulse_from, 1), 0, 1)
+    bass *= .25 + .45 * build
+    mix = pad * (.55 + .45 * build) + bass
+
+    # clock ticks while the question is asked
+    tt = tick_from
+    while tt < tick_to:
+        a = int(tt * SR)
+        b = min(n, a + int(.05 * SR))
+        ss = np.arange(b - a) / SR
+        mix[a:b] += np.sin(2 * np.pi * (2400 if int((tt - tick_from) / beat) % 2 else 1800) * ss) * np.exp(-ss * 160) * .35
+        tt += beat
+
+    # riser into the peak
+    rng = np.random.default_rng(7)
+    peak = hits[-2] if len(hits) > 1 else hits[-1]
+    a, b = int(max(0, peak - 2.2) * SR), int(peak * SR)
+    noise = _lowpass(rng.standard_normal(b - a), 5000)
+    mix[a:b] += noise * np.linspace(0, 1, b - a) ** 3 * .25
+
+    # boom hits
+    for h in hits:
+        a = int(h * SR)
+        b = min(n, a + int(1.8 * SR))
+        ss = np.arange(b - a) / SR
+        freq = 45 + 75 * np.exp(-ss * 14)
+        phase = 2 * np.pi * np.cumsum(freq) / SR
+        boom = np.sin(phase) * np.exp(-ss * 2.6)
+        crack = _lowpass(rng.standard_normal(b - a), 1200) * np.exp(-ss * 18) * .8
+        mix[a:b] += (boom + crack) * .9
+
+    mix = np.tanh(mix * 1.3)
+    fade_in = np.minimum(1, t / .3)
+    fade_out = np.minimum(1, (total - t) / 1.8)
+    mix *= fade_in * fade_out
+    mix /= np.abs(mix).max() + 1e-9
+    return (mix * .89 * 32767).astype(np.int16)
+
+
+# Music style per park: fairy-tale parks get the magical waltz, the rest the dramatic score.
+MAGICAL_PARKS = ("disney", "magic-kingdom", "epcot", "hollywood-studios", "animal-kingdom", "efteling", "legoland",
+                 "toverland", "plopsaland", "puy-du-fou")
+
+
+def music_style(slug, choice):
+    if choice and choice != "auto":
+        return choice
+    return "magical" if any(k in slug for k in MAGICAL_PARKS) else "dramatic"
+
+
+def _bell(f, dur, decay=3.0):
+    ss = np.arange(int(dur * SR)) / SR
+    return (np.sin(2 * np.pi * f * ss) + .35 * np.sin(2 * np.pi * f * 4.01 * ss) * np.exp(-ss * 6)
+            + .15 * np.sin(2 * np.pi * f * 2.76 * ss)) * np.exp(-ss * decay)
+
+
+def _add(buf, at, x, gain=1.0):
+    a = int(at * SR)
+    if a >= len(buf):
+        return
+    b = min(len(buf), a + len(x))
+    buf[a:b] += x[:b - a] * gain
+
+
+def score_magical(total, hits, tick_from, tick_to, pulse_from, lift_at):
+    """An original fairy-tale waltz (3/4): celesta arpeggios, harp sweeps, soft strings and a ticking clock.
+    It turns wistful in a minor key while the queue builds, then lifts back to the major key for the answer."""
+    n = int(total * SR)
+    t = np.arange(n) / SR
+    beat = .42  # 3/4 at about 143 bpm, one bar = 1.26 s
+    bar = 3 * beat
+    pad = np.zeros(n)
+    low = np.zeros(n)
+    bells = np.zeros(n)
+    intro = [("D4", "F#4", "A4", "D3"), ("B3", "D4", "F#4", "B2"), ("G3", "B3", "D4", "G2"), ("A3", "C#4", "E4", "A2")]
+    tense = [("B3", "D4", "F#4", "B2"), ("G3", "B3", "D4", "G2"), ("E3", "G3", "B3", "E2"), ("F#3", "A#3", "C#4", "F#2")]
+    lift = [("D4", "F#4", "A4", "D3"), ("G3", "B3", "D4", "G2"), ("A3", "C#4", "E4", "A2"), ("D4", "F#4", "A4", "D3")]
+    k, start = 0, 0.0
+    while start < total:
+        if start < lift_at <= start + bar:
+            end = lift_at
+        else:
+            end = min(start + bar, total)
+        prog = lift if start >= lift_at else tense if start >= pulse_from else intro
+        chord = prog[(k // 2) % 4]  # two bars per chord
+        last = start >= lift_at and (k // 2) % 4 == 3
+        if last:
+            end = total
+        a, b = int(start * SR), int(end * SR)
+        seg = t[a:b] - start
+        env = np.minimum(1, seg / .25) * np.minimum(1, (end - start - seg) / .3 + .1)
+        for note in chord[:3]:
+            f = _hz(note)
+            pad[a:b] += env * (np.sin(2 * np.pi * f * seg) + .3 * np.sin(2 * np.pi * 2 * f * seg)
+                               + .2 * np.sin(2 * np.pi * 3.003 * f * seg)) * .05
+        # oom-pah-pah: bass on 1, light chord on 2 and 3
+        for j in range(3):
+            at = start + j * beat
+            if at >= end:
+                break
+            if j == 0:
+                _add(low, at, _bell(_hz(chord[3]), .9, 4.5), .5)
+            elif start >= pulse_from * .6:
+                for note in chord[:3]:
+                    _add(low, at, _bell(_hz(note), .3, 12), .12)
+        # celesta: arpeggio two octaves up, eighth notes
+        tones = [2 * _hz(x) for x in chord[:3]] + [4 * _hz(chord[0])]
+        pattern = [0, 1, 2, 3, 2, 1] if (k % 2 == 0) else [3, 2, 1, 2, 3, 1]
+        for j, idx in enumerate(pattern):
+            at = start + j * beat / 2
+            if at >= end:
+                break
+            _add(bells, at, _bell(tones[idx], 1.2, 3.5), .16 if start >= pulse_from else .11)
+        k += 1
+        start = end
+    pad = _lowpass(pad, 3000)
+    mix = pad + low + _lowpass(bells, 9000)
+
+    # ticking clock (a crocodile might be near...) while the question is asked
+    tt = tick_from
+    while tt < tick_to:
+        _add(mix, tt, _bell(2600 if int((tt - tick_from) / beat) % 2 else 2000, .06, 120), .3)
+        tt += beat
+
+    # harp sweeps and twinkles on each reveal
+    harp = [_hz(x) for x in ("D3", "F#3", "A3", "D4", "F#4", "A4", "D5", "F#5", "A5", "D6")]
+    for i, h in enumerate(hits):
+        for j, f in enumerate(harp):
+            _add(mix, h - .35 + j * .035, _bell(f, 1.6, 2.2), .11)
+        ss = np.arange(int(1.2 * SR)) / SR  # soft timpani under the sweep
+        freq = 70 + 40 * np.exp(-ss * 10)
+        _add(mix, h, np.sin(2 * np.pi * np.cumsum(freq) / SR) * np.exp(-ss * 3.5), .5 if i else .3)
+    # sparkle rising into the peak
+    peak = hits[-2] if len(hits) > 1 else hits[-1]
+    for j in range(16):
+        _add(mix, peak - 1.6 + j * .1, _bell(_hz("D5") * 2 ** (j / 12), .5, 6), .05 + .01 * j)
+
+    mix = np.tanh(mix * 1.2)
+    mix *= np.minimum(1, t / .3) * np.minimum(1, (total - t) / 1.8)
+    mix /= np.abs(mix).max() + 1e-9
+    return (mix * .89 * 32767).astype(np.int16)
+
+
+def write_wav(path, pcm):
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(np.repeat(pcm[:, None], 2, axis=1).tobytes())
+
+
 class Video:
     """Pipes matplotlib frames straight into ffmpeg."""
 
@@ -139,14 +351,14 @@ def header(fig, date_txt=None, alpha=1.0):
 def end_card(fig, a, date_txt):
     fig.patch.set_facecolor(BG)
     for i, c in enumerate([ACCENT, PINK, WARM]):
-        fig.patches.append(Rectangle((.2 + i * .2, .695), .2, .012, transform=fig.transFigure, color=c, alpha=a))
-    fig.text(.5, .6, "INSIDE THE\nATTRACTIONS", ha="center", va="center", color=INK, fontsize=78,
+        fig.patches.append(Rectangle((.2 + i * .2, .71), .2, .012, transform=fig.transFigure, color=c, alpha=a))
+    fig.text(.5, .615, "INSIDE THE\nATTRACTIONS", ha="center", va="center", color=INK, fontsize=78,
              fontweight="bold", alpha=a, linespacing=1.05)
     for i, (line, col) in enumerate([("Plan your visit", QUIET), ("Track ride performance", MODERATE),
-                                     ("Forecast ride availability", BUSY)]):
+                                     ("Forecast ride availability", BUSY), ("Maximise your day", VBUSY)]):
         b = ease((a - .2 - i * .15) / .5) if a < 1 else 1
-        fig.text(.2, .47 - i * .045, "●", ha="center", va="center", color=col, fontsize=30, alpha=b)
-        fig.text(.24, .47 - i * .045, line, ha="left", va="center", color=INK, fontsize=36, fontweight="bold",
+        fig.text(.2, .49 - i * .042, "●", ha="center", va="center", color=col, fontsize=30, alpha=b)
+        fig.text(.24, .49 - i * .042, line, ha="left", va="center", color=INK, fontsize=36, fontweight="bold",
                  alpha=b)
     fig.patches.append(FancyBboxPatch((.12, .28), .76, .06, boxstyle="round,pad=0,rounding_size=.025",
                                       transform=fig.transFigure, color=ACCENT, alpha=a))
@@ -418,10 +630,23 @@ def ride_video(args):
         print(f"Total {total:.1f}s")
         return
 
-    v = Video(args.out)
+    style = music_style(args.park, args.music)
+    silent = args.out if args.no_music else os.path.splitext(args.out)[0] + ".silent.mp4"
+    v = Video(silent)
     for f in range(int(total * FPS)):
         v.frame(draw, f / FPS)
     v.close()
+    if not args.no_music:
+        hits = [h for h in (s_clock - 2.5 if globe else None, s_clock + 3.1 if ride_min else None, s_grow, s_peak,
+                            s_best) if h is not None]
+        with tempfile.TemporaryDirectory() as tmp:
+            wav = os.path.join(tmp, "score.wav")
+            maker = score_magical if style == "magical" else score
+            write_wav(wav, maker(total, hits, s_clock, s_clock + T_CLOCK, s_clock, s_best))
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", wav, "-c:v", "copy",
+                            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", args.out],
+                           check=True)
+        os.remove(silent)
 
     tags = args.tags or "#ThemePark #QueueTimes #Shorts"
     with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:
@@ -429,7 +654,7 @@ def ride_video(args):
                 f"CAPTION\n{args.ride} at {park} hit a {worst}-minute posted wait at {peak_t} on {date_txt}. "
                 f"Would you wait that long?\nPlan your visit, track ride performance and forecast ride availability: {SITE}\n\n"
                 f"HASHTAGS\n{tags}\n")
-    print(f"Wrote {args.out} ({total:.0f}s, peak {worst} min at {peak_t}, {n} readings)")
+    print(f"Wrote {args.out} ({total:.0f}s, {'silent' if args.no_music else style + ' music'}, peak {worst} min at {peak_t}, {n} readings)")
 
 
 def main():
@@ -447,6 +672,9 @@ def main():
     r.add_argument("--ride-minutes", type=float, help="how long the ride lasts; adds a queue-vs-ride clock scene")
     r.add_argument("--latlon", help="park location 'lat,lon' for the opening globe (default: config entrance)")
     r.add_argument("--photo", help="your own photo of the ride (JPG/PNG), shown full screen behind the video")
+    r.add_argument("--music", default="auto", choices=["auto", "magical", "dramatic"],
+                   help="score style (auto: magical for fairy-tale parks such as Disney and Efteling, else dramatic)")
+    r.add_argument("--no-music", action="store_true", help="leave the video silent (default: add an original score)")
     r.add_argument("--stills", help="comma-separated times in seconds: save PNG frames instead of a video")
     r.add_argument("--db", help="path to parks.db")
     r.add_argument("--out", required=True, help="output .mp4 path")
