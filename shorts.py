@@ -443,7 +443,16 @@ def ride_video(args):
     worst = max(waits)
     peak_i = waits.index(worst)
     peak_t = rows[peak_i][0]
-    open_w = [(w, i) for i, (_, o, w) in enumerate(rows) if o]
+    # Best time to ride: daytime only (default 10:00-18:00), never in the last hour of the ride's day
+    last_open = max(i for i, (_, o, _) in enumerate(rows) if o)
+    last_min = int(rows[last_open][0][:2]) * 60 + int(rows[last_open][0][3:5]) - 60
+    lo, hi = [int(x[:2]) * 60 + int(x[3:5]) for x in args.daytime.split("-")]
+
+    def daytime(tm):
+        m = int(tm[:2]) * 60 + int(tm[3:5])
+        return lo <= m <= hi and m <= last_min
+    open_w = [(w, i) for i, (tm, o, w) in enumerate(rows) if o and daytime(tm)] or \
+        [(w, i) for i, (_, o, w) in enumerate(rows) if o]
     best, best_i = min(open_w)
     best_t = rows[best_i][0]
     n = len(rows)
@@ -553,7 +562,7 @@ def ride_video(args):
         if k >= 0:
             i_show = best_i if in_best else peak_i if in_peak else k
             tm, op, w = rows[i_show]
-            col = band(w, worst) if op else OFF
+            col = QUIET if in_best else band(w, worst) if op else OFF
             t_pop = s_best if in_best else s_peak
             pop = 1 + .12 * math.sin(min((t - t_pop) / .5, 1) * math.pi) if in_peak else 1
             fig.text(.5, .69, f"{w}" if op else "—", ha="center", va="center", color=col,
@@ -591,7 +600,7 @@ def ride_video(args):
                 ax.bar(i, top * .04, width=.8, color=OFF)
         if in_best:
             p = ease((t - s_best) / .5)
-            ax.annotate(f"Only {best} min at {best_t}", xy=(best_i, best), xytext=(best_i, best + top * .45),
+            ax.annotate(f"Only {best} min at {best_t}\n{worst - best} min less than the peak", xy=(best_i, best), xytext=(best_i, best + top * .45),
                         ha="right" if best_i > n * .6 else "left" if best_i < n * .4 else "center",
                         va="bottom", color=QUIET, fontsize=32, fontweight="bold", alpha=p, zorder=5,
                         path_effects=[pe.withStroke(linewidth=8, foreground=BG)],
@@ -666,6 +675,8 @@ def main():
     r.add_argument("--day", help="park's local date (default: latest day with readings)")
     r.add_argument("--hook", help="big opening line (default: 'This queue hit N minutes.')")
     r.add_argument("--answer", help="line over the day's chart (default: 'Those who were in the queue at HH:MM did.')")
+    r.add_argument("--daytime", default="10:00-18:00",
+                   help="window for the 'plan your day' shortest queue (default 10:00-18:00, never the last hour)")
     r.add_argument("--plan", help="line over the shortest queue (default: 'Maybe I can help you plan your day...')")
     r.add_argument("--sub", help="second line under the hook")
     r.add_argument("--tags", help="hashtags for the caption file")
