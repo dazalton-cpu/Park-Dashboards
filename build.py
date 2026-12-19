@@ -470,7 +470,7 @@ def analyse_day(day, cfg=None):
             (datetime.now(timezone.utc) - live_at).total_seconds() < 40 * 60
             or (close_at is not None and live_at > close_at + timedelta(minutes=15)))
         if close_at is not None:  # readings well after the advertised close are stale feeds, not a late night
-            while len(ts_sorted) > 1 and datetime.fromisoformat(ts_sorted[-1]) > close_at + (timedelta(minutes=10) if tpw_shut else timedelta(minutes=20)):
+            while len(ts_sorted) > 1 and datetime.fromisoformat(ts_sorted[-1]) > close_at + (timedelta(minutes=10) if tpw_shut else timedelta(minutes=5)):
                 samples.pop(ts_sorted.pop())
         while len(ts_sorted) > 1 and (n_open[ts_sorted[-1]] < 0.1 * peak_n or (
                 close_at is not None and datetime.fromisoformat(ts_sorted[-1]) > close_at and n_open[ts_sorted[-1]] < 0.25 * peak_n)):
@@ -1065,7 +1065,10 @@ def now_html(park, m, is_latest, group=False):
         popt = (f' · <span class="popr" title="Popularity: {ordn(rk)} most popular of {r.get("poptotal")} rides here (score {pop}/100, '
                 f'from how long its queues usually are)">👥 {ordn(rk)}</span>') if rk and pop else ""
         name = f'<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
-        if r["state"] == "open":
+        if r["state"] == "open" and closed_now:  # the park has closed: every ride is closed for the day
+            label, cls, tip = CLOSED_LABEL["done"]
+            cells.append(f'<a class="ride shut" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></a>')
+        elif r["state"] == "open":
             lv = ride_level(r["wait"], r.get("ravg"))
             w = f'{r["wait"]}<small>min</small>' if r["wait"] > 0 else "Walk on"
             nx = next_hour(r, m["last"]) if is_latest else None
@@ -1083,7 +1086,7 @@ def now_html(park, m, is_latest, group=False):
     counts = defaultdict(int)
     for r in m["now"]:
         counts[r["state"]] += 1
-    bits = [f'{counts["open"]} running']
+    bits = [f'{counts["open"]} running'] if not closed_now else [f'{counts["open"]} were running at the last reading']
     if counts["down"]:
         bits.append(f'<span class="tx-vbusy">{counts["down"]} with temporary delay</span>')
     if counts["allday"]:
@@ -1091,7 +1094,7 @@ def now_html(park, m, is_latest, group=False):
     if counts["scheduled"]:
         bits.append(f'{counts["scheduled"]} seasonal closure{"s" if counts["scheduled"] != 1 else ""}')
     title = ("Current Queue Times" if is_latest else
-             '<span class="badge lv-none">Park closed</span> Last reading today' if closed_now else "Last reading of the day")
+             '<span class="badge lv-none">Park closed</span> Closed for the day' if closed_now else "Last reading of the day")
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
 <div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 👥 is the popularity rank (1st = the most popular ride here).</span></div></div>
 <input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="{esc(park)}"></div>
@@ -1585,7 +1588,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                    '<button class="chipbtn" data-pk="thrill">⚡ Thrill</button></div>'
                    '<div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div>'
                    '<div class="plan-body"></div></div>')
-        body.append(park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
+        body.append(park_section(slug, all_metrics[last][slug], title, "c0", True,
                                  f' · <a href="../days/{last}.html">all attractions that day →</a>',
                                  side_top=planner, top_right=map_card, group=True, top_extra=wk_card,
                                  side_bottom=popularity_card(popularity(slug, days, all_metrics))))
