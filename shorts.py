@@ -231,12 +231,16 @@ def ride_video(args):
     worst = max(waits)
     peak_i = waits.index(worst)
     peak_t = rows[peak_i][0]
+    open_w = [(w, i) for i, (_, o, w) in enumerate(rows) if o]
+    best, best_i = min(open_w)
+    best_t = rows[best_i][0]
     n = len(rows)
     d = date.fromisoformat(day)
     date_txt = d.strftime("%A %-d %B %Y")
     ride_min = args.ride_minutes
     hook = args.hook or f"Would you wait {worst} minutes"
     sub = args.sub if args.sub is not None else (f"for a {ride_min:g}-minute ride?" if ride_min else "")
+    plan = args.plan or f"Maybe I can help you plan your day\nso you only queue for {best} minutes."
     answer = args.answer or f"Those who were in the queue\nat {peak_t} did."
     ride_txt = "\n".join(textwrap.wrap(args.ride, 24))
     photo = load_photo(args.photo) if args.photo else None
@@ -245,11 +249,12 @@ def ride_video(args):
     # Timeline (seconds): globe -> queue vs ride clocks -> the day's queue -> peak -> end card
     T_GLOBE = 6.5 if globe else 0
     T_CLOCK = 5.5 if ride_min else 0
-    T_GROW, T_PEAK, T_END = 6.5, 3.5, 5.0
+    T_GROW, T_PEAK, T_BEST, T_END = 6.5, 3.5, 4.0, 5.0
     s_clock = T_GLOBE
     s_grow = s_clock + T_CLOCK
     s_peak = s_grow + T_GROW
-    s_end = s_peak + T_PEAK
+    s_best = s_peak + T_PEAK
+    s_end = s_best + T_BEST
     total = s_end + T_END
 
     def title(fig, t, y0):
@@ -321,18 +326,24 @@ def ride_video(args):
 
     def scene_chart(fig, t):
         header(fig, date_txt)
-        fig.text(.5, .845, answer, ha="center", va="center", color=INK, fontsize=46, fontweight="bold",
-                 linespacing=1.2, alpha=ease((t - s_grow) / .5))
+        in_best = t >= s_best
+        if in_best:
+            fig.text(.5, .845, plan, ha="center", va="center", color=INK, fontsize=40, fontweight="bold",
+                     linespacing=1.2, alpha=ease((t - s_best) / .5))
+        else:
+            fig.text(.5, .845, answer, ha="center", va="center", color=INK, fontsize=46, fontweight="bold",
+                     linespacing=1.2, alpha=ease((t - s_grow) / .5))
         fig.text(.5, .78, f"{args.ride}  ·  {park}", ha="center", va="center", color=MUTE, fontsize=26)
         g = (t - s_grow) / T_GROW
         shown = n * min(g, 1) if g > 0 else 0
         k = min(int(shown), n - 1) if shown > 0 else -1
         in_peak = t >= s_peak
         if k >= 0:
-            i_show = peak_i if in_peak else k
+            i_show = best_i if in_best else peak_i if in_peak else k
             tm, op, w = rows[i_show]
             col = band(w, worst) if op else OFF
-            pop = 1 + .12 * math.sin(min((t - s_peak) / .5, 1) * math.pi) if in_peak else 1
+            t_pop = s_best if in_best else s_peak
+            pop = 1 + .12 * math.sin(min((t - t_pop) / .5, 1) * math.pi) if in_peak else 1
             fig.text(.5, .69, f"{w}" if op else "—", ha="center", va="center", color=col,
                      fontsize=170 * pop, fontweight="bold")
             fig.text(.5, .615, ("minute queue at " if op else "temporary delay at ") + tm, ha="center",
@@ -361,11 +372,19 @@ def ride_video(args):
             _, op, w = rows[i]
             frac = min(max(shown - i, 0), 1) if not in_peak else 1
             if op:
-                c = "#3a3558" if in_peak and i != peak_i else band(w, worst)
+                hi = best_i if in_best else peak_i
+                c = "#3a3558" if in_peak and i != hi else QUIET if in_best else band(w, worst)
                 ax.bar(i, w * ease(frac), width=.8, color=c)
             else:
                 ax.bar(i, top * .04, width=.8, color=OFF)
-        if in_peak:
+        if in_best:
+            p = ease((t - s_best) / .5)
+            ax.annotate(f"Only {best} min at {best_t}", xy=(best_i, best), xytext=(best_i, best + top * .45),
+                        ha="right" if best_i > n * .6 else "left" if best_i < n * .4 else "center",
+                        va="bottom", color=QUIET, fontsize=32, fontweight="bold", alpha=p, zorder=5,
+                        path_effects=[pe.withStroke(linewidth=8, foreground=BG)],
+                        arrowprops=dict(arrowstyle="-", color=QUIET, lw=2, alpha=p))
+        elif in_peak:
             p = ease((t - s_peak) / .5)
             ax.annotate(f"Peak {worst} min at {peak_t}", xy=(peak_i, worst), xytext=(peak_i, worst + top * .03),
                         ha="center", va="bottom", color=INK, fontsize=30, fontweight="bold", alpha=p)
@@ -422,6 +441,7 @@ def main():
     r.add_argument("--day", help="park's local date (default: latest day with readings)")
     r.add_argument("--hook", help="big opening line (default: 'This queue hit N minutes.')")
     r.add_argument("--answer", help="line over the day's chart (default: 'Those who were in the queue at HH:MM did.')")
+    r.add_argument("--plan", help="line over the shortest queue (default: 'Maybe I can help you plan your day...')")
     r.add_argument("--sub", help="second line under the hook")
     r.add_argument("--tags", help="hashtags for the caption file")
     r.add_argument("--ride-minutes", type=float, help="how long the ride lasts; adds a queue-vs-ride clock scene")
