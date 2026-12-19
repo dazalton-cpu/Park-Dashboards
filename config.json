@@ -23,6 +23,7 @@
   ],
 
   "scheduled_closures": {},
+  "attraction_overrides": {},
 
   "weather_min_refresh_minutes": 30
 }

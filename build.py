@@ -10,6 +10,7 @@ import glob
 import html
 import json
 import os
+import re
 import statistics
 from collections import defaultdict
 from datetime import date, datetime, timezone
@@ -18,6 +19,30 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "docs")
 CHART_JS = "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"
+
+
+NON_RIDE_WORDS = re.compile(
+    r"\b(shop|store|boutique|emporium|gifts?|kitchen|caf[eé]|coffee|diner|restaurant|bar|grill|pizz\w*|burgers?|"
+    r"fish and chips|churros|doughnuts?|popcorn|treats|snacks?|sweets|ice cream|food|eatery|bakery|deli|pub|tavern|"
+    r"hot chocolate|bites|hut|kiosk|starbucks|shuttle|bus|toilets?|staff room|first aid|grotto|photo studio)\b", re.I)
+
+
+def is_ride(park_has_lands, name, land, overrides):
+    """Keep rides, shows and attractions; drop shops, food outlets and services.
+
+    Queue-Times puts rides inside a land and lists shops and restaurants without one, so for parks
+    that use lands an entry with no land is treated as a shop or restaurant. Names are also checked
+    for words such as shop, kitchen or diner. config.json "attraction_overrides" can force either way:
+    {"park-slug": {"include": ["Ride name"], "exclude": ["Shop name"]}}.
+    """
+    o = overrides or {}
+    if name.lower() in o.get("include", set()):
+        return True
+    if name.lower() in o.get("exclude", set()):
+        return False
+    if park_has_lands and not land:
+        return False
+    return not NON_RIDE_WORDS.search(name)
 
 
 def load_config():
@@ -92,9 +117,16 @@ def classify_closures(days, all_metrics, cfg):
             history[park].append({(r["ride"], r["land"]) for r in m["rides"]})
 
 
-def analyse_day(day):
-    """Return {park_slug: metrics} for one date."""
+def analyse_day(day, cfg=None):
+    """Return {park_slug: metrics} for one date. Shops and restaurants are left out."""
     queues = read_csv(os.path.join(DATA, "queues", f"{day}.csv"))
+    ov = {slug: {k: {n.lower() for n in v} for k, v in o.items()}
+          for slug, o in ((cfg or {}).get("attraction_overrides", {}) or {}).items()}
+    has_lands = defaultdict(bool)
+    for r in queues:
+        if r["land"]:
+            has_lands[r["park"]] = True
+    queues = [r for r in queues if is_ride(has_lands[r["park"]], r["ride"], r["land"], ov.get(r["park"]))]
     weather = read_csv(os.path.join(DATA, "weather", f"{day}.csv"))
     by_park = defaultdict(list)
     for r in queues:
@@ -1130,7 +1162,7 @@ def main():
     os.makedirs(os.path.join(OUT, "days"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
 
-    all_metrics = {d: analyse_day(d) for d in days}
+    all_metrics = {d: analyse_day(d, cfg) for d in days}
     classify_closures(days, all_metrics, cfg)
     # A park with no rides running in the latest collection is closed right now (the collector
     # only records parks with at least one ride open). The build runs straight after collecting.

@@ -1,5 +1,5 @@
 date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride,rides_with_downtime,downtime_minutes,temp_min,temp_max,rain_mm,wind_max_ms
-2026-12-19,Saturday,Alton Towers,5.4,5.4,10:05,,,Bluey the Ride: Here Come The Grannies!,0,0,5.5,5.5,0.0,4.1
+2026-12-19,Saturday,Alton Towers,5.5,5.5,10:05,,,Bluey the Ride: Here Come The Grannies!,0,0,5.5,5.5,0.0,4.1
 2026-12-19,Saturday,Chessington World of Adventures,5,5,10:05,,,Adventure Tree Carousel,0,0,7.7,7.7,0.0,5.7
 2026-12-19,Saturday,Disneyland Park (Paris),20.9,20.9,11:05,,,Big Thunder Mountain,0,0,10.3,10.3,0.0,7.0
 2026-12-19,Saturday,LEGOLAND Windsor,5,5,10:05,,,Autumn's Riding Adventure,0,0,7.9,7.9,0.0,4.7
