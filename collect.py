@@ -11,6 +11,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.parse
 import urllib.request
 import urllib.error
 from datetime import datetime, timezone
@@ -21,6 +23,11 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
 CACHE_FILE = os.path.join(DATA, "cache", "met_cache.json")
 PARKS_CACHE = os.path.join(DATA, "cache", "parks_resolved.json")
+POLL_STATE = os.path.join(DATA, "cache", "poll_state.json")
+OPEN_MARGIN_MIN = 60    # start checking a park this long before its advertised opening...
+CLOSE_MARGIN_MIN = 60   # ...and keep going this long after its advertised closing,
+LATE_CLOSE_MIN = 120    # or up to this long after closing while it still has rides open
+NO_HOURS_CHECK_MIN = 115  # a park that publishes no hours at all is checked every 2 hours until it opens
 
 QT_PARKS = "https://queue-times.com/parks.json"
 QT_QUEUE = "https://queue-times.com/parks/{id}/queue_times.json"
@@ -45,10 +52,70 @@ def load_config():
         return json.load(f)
 
 
+_LIVE = {}  # ThemeParks.wiki live data is used twice per run (queues and ride status): fetch it once
+_LAST_CALL = {}
+PAUSE_SECONDS = 0.5  # gap between requests to the same website, to go easy on the free services
+
+
+_CALLS = [0]
+HOSTS = {}  # per website: {"day", "calls", "paused_until"}; saved in poll_state.json under "_hosts"
+DAILY_CAP = 8000  # safety net per website per day; a normal day is well under this
+
+
+class Backoff(Exception):
+    pass
+
+
+def polite_pause(url):
+    """Space out requests, and stay away from a website that has told us to slow down."""
+    host = urllib.parse.urlsplit(url).netloc
+    h = HOSTS.setdefault(host, {})
+    today = datetime.now(timezone.utc).date().isoformat()
+    if h.get("day") != today:
+        h["day"], h["calls"] = today, 0
+    if h.get("paused_until", 0) > time.time():
+        raise Backoff(f"{host} asked us to slow down; paused until "
+                      f"{datetime.fromtimestamp(h['paused_until'], timezone.utc):%H:%M} UTC")
+    if h["calls"] >= DAILY_CAP:
+        raise Backoff(f"{host}: daily cap of {DAILY_CAP} requests reached")
+    h["calls"] += 1
+    _CALLS[0] += 1
+    wait = _LAST_CALL.get(host, 0) + PAUSE_SECONDS - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _LAST_CALL[host] = time.monotonic()
+
+
+def note_refusal(url, e):
+    """429 (too many requests) or 503 (overloaded): leave that website alone for a while, as long as it
+    asks (Retry-After) or 30 minutes, doubling while it keeps refusing (up to 6 hours)."""
+    if e.code not in (429, 503):
+        return
+    h = HOSTS.setdefault(urllib.parse.urlsplit(url).netloc, {})
+    try:
+        asked = int(e.headers.get("Retry-After", ""))
+    except ValueError:
+        asked = 0
+    pause = min(6 * 3600, max(asked, 1800 * 2 ** h.get("strikes", 0)))
+    h["strikes"] = h.get("strikes", 0) + 1
+    h["paused_until"] = time.time() + pause
+    print(f"{urllib.parse.urlsplit(url).netloc} answered {e.code}: pausing it for {pause // 60} minutes", file=sys.stderr)
+
+
 def http_json(url, headers=None):
+    if url in _LIVE:
+        return _LIVE[url]
+    polite_pause(url)
     req = urllib.request.Request(url, headers=headers or {"User-Agent": "park-dashboards/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r), dict(r.headers)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            out = json.load(r), dict(r.headers)
+    except urllib.error.HTTPError as e:
+        note_refusal(url, e)
+        raise
+    if url.endswith("/live"):
+        _LIVE[url] = out
+    return out
 
 
 def slugify(name):
@@ -114,9 +181,39 @@ def _tpw_park_record(entry):
             "slug": entry["slug"], "label": entry["label"]}
 
 
+RESORTS = {}  # ThemeParks.wiki park id -> its resort's id, for resorts with several of our parks
+
+
+def load_resorts(state, ids):
+    """Disney World, Universal Orlando and the like: one call for the resort returns every park in it.
+    The list of resorts is refreshed once a day (one request)."""
+    today = datetime.now(timezone.utc).date().isoformat()
+    r = state.get("_resorts") or {}
+    if r.get("date") != today:
+        try:
+            dest, _ = http_json("https://api.themeparks.wiki/v1/destinations")
+            mine = set(ids)
+            r = {"date": today, "map": {p["id"]: d["id"] for d in dest.get("destinations", [])
+                                        if sum(p2["id"] in mine for p2 in d.get("parks", [])) > 1
+                                        for p in d.get("parks", []) if p["id"] in mine}}
+            state["_resorts"] = r
+        except Exception as e:
+            print(f"ThemeParks.wiki resort list failed: {e}", file=sys.stderr)
+    RESORTS.update(r.get("map", {}))
+
+
+def tpw_live(tpw_id):
+    """A park's live data from ThemeParks.wiki, fetched for the whole resort when it shares one with other parks."""
+    dest = RESORTS.get(tpw_id)
+    if not dest:
+        return http_json(TPW_URL.format(id=tpw_id, what="live"))[0]
+    data, _ = http_json(TPW_URL.format(id=dest, what="live"))
+    return {"liveData": [x for x in data.get("liveData", []) if x.get("parkId") == tpw_id]}
+
+
 def fetch_tpw_rides(tpw_id):
     """Live queue times from ThemeParks.wiki in the same shape as Queue-Times rides (no lands)."""
-    data, _ = http_json(TPW_URL.format(id=tpw_id, what="live"))
+    data = tpw_live(tpw_id)
     rides = []
     for x in data.get("liveData", []):
         if x.get("entityType") not in ("ATTRACTION", "SHOW"):
@@ -193,11 +290,13 @@ def fetch_weather(park, cfg, cache, now):
     if entry and entry.get("last_modified"):
         headers["If-Modified-Since"] = entry["last_modified"]
     req = urllib.request.Request(MET_URL.format(lat=park["lat"], lon=park["lon"]), headers=headers)
+    polite_pause(req.full_url)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             data = json.load(r)
             hdrs = r.headers
     except urllib.error.HTTPError as e:
+        note_refusal(req.full_url, e)
         if e.code == 304 and entry:
             entry["fetched"] = now.timestamp()
             exp = e.headers.get("Expires")
@@ -228,7 +327,7 @@ def fetch_weather(park, cfg, cache, now):
     return summary
 
 
-def refresh_themeparks_wiki(cfg, parks, now):
+def refresh_themeparks_wiki(cfg, parks, now, checked=None):
     """ThemeParks.wiki: full ride catalogue (with type), advertised opening hours and live ride status.
 
     Queue-Times only lists the rides that are part of today's operation, so closed coasters such as
@@ -246,7 +345,7 @@ def refresh_themeparks_wiki(cfg, parks, now):
     hours = {}
     for r in db.hours_rows():
         hours[(r["park"], r["date"])] = r
-    budget = [250]  # ride-detail lookups per run, across all parks
+    budget = [100]  # ride-detail lookups per run, across all parks (each ride is looked up once, ever)
     for park in parks:
         tid = ids.get(park["slug"])
         if not tid:
@@ -278,10 +377,11 @@ def refresh_themeparks_wiki(cfg, parks, now):
                 except Exception:
                     details[name] = {}
                 budget[0] -= 1
-            live, _ = http_json(TPW_URL.format(id=tid, what="live"))
-            entry["live"] = {x["name"]: x.get("status", "") for x in live.get("liveData", [])
-                             if x.get("entityType") in ("ATTRACTION", "SHOW")}
-            entry["live_ts"] = now.isoformat()
+            if checked is None or park["slug"] in checked:  # parks not checked this run (closed) keep their last status
+                live = tpw_live(tid)
+                entry["live"] = {x["name"]: x.get("status", "") for x in live.get("liveData", [])
+                                 if x.get("entityType") in ("ATTRACTION", "SHOW")}
+                entry["live_ts"] = now.isoformat()
         except Exception as e:
             print(f"{park['label']}: ThemeParks.wiki fetch failed: {e}", file=sys.stderr)
         # keep a permanent record of advertised hours, so past days can be compared with them
@@ -295,6 +395,54 @@ def refresh_themeparks_wiki(cfg, parks, now):
     db.save_hours(v for _, v in sorted(hours.items()))
 
 
+def due_parks(parks, now):
+    """Which parks to check this run, so we don't keep asking the services about parks that are shut.
+
+    - A park with published hours today is checked from an hour before opening to an hour after closing
+      (two hours if rides are still running). Outside that, and on days it's closed, it isn't checked at all.
+    - A park that publishes no hours is checked every run while open, otherwise every 2 hours.
+    """
+    try:
+        with open(TPW_CACHE, encoding="utf-8") as f:
+            tpw = json.load(f)
+    except (OSError, ValueError):
+        tpw = {}
+    try:
+        with open(POLL_STATE, encoding="utf-8") as f:
+            state = json.load(f)
+    except (OSError, ValueError):
+        state = {}
+    due = []
+    for park in parks:
+        st = state.get(park["slug"], {})
+        last = datetime.fromisoformat(st["checked"]) if st.get("checked") else None
+        sched = (tpw.get(park["slug"]) or {}).get("schedule") or []
+        if not sched:
+            if st.get("open") or last is None or (now - last).total_seconds() >= NO_HOURS_CHECK_MIN * 60:
+                due.append(park)
+            continue
+        today = now.astimezone(ZoneInfo(park["tz"])).date().isoformat()
+        t = now.timestamp()
+        for x in sched:
+            if x.get("date") != today or x.get("type") != "OPERATING":
+                continue
+            try:
+                o, c = datetime.fromisoformat(x["open"]).timestamp(), datetime.fromisoformat(x["close"]).timestamp()
+            except (KeyError, ValueError):
+                continue
+            late = LATE_CLOSE_MIN if st.get("open") else CLOSE_MARGIN_MIN
+            if o - OPEN_MARGIN_MIN * 60 <= t <= c + late * 60:
+                due.append(park)
+                break
+    return due, state
+
+
+def save_poll_state(state):
+    os.makedirs(os.path.dirname(POLL_STATE), exist_ok=True)
+    with open(POLL_STATE, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=1, sort_keys=True)
+
+
 def main():
     cfg = load_config()
     if "CHANGE-ME" in cfg.get("contact_for_met_norway", ""):
@@ -304,14 +452,19 @@ def main():
     parks = get_parks(cfg)
     cache = load_cache()
     recorded = 0
+    due, state = due_parks(parks, now)
+    HOSTS.update(state.get("_hosts", {}))
+    load_resorts(state, [e["tpw_id"] for e in cfg.get("parks", []) if e.get("tpw_id")])
 
-    for park in parks:
+    for park in due:
         try:
             rides = fetch_tpw_rides(park["tpw_id"]) if park.get("source") == "tpw" else fetch_rides(park["id"])
         except Exception as e:  # one park failing should not stop the rest
             print(f"{park['label']}: queue fetch failed: {e}", file=sys.stderr)
             continue
-        if not any(r.get("is_open") for _, r in rides):
+        is_open = any(r.get("is_open") for _, r in rides)
+        state[park["slug"]] = {"checked": now.isoformat(), "open": is_open}
+        if not is_open:
             continue  # park closed right now
 
         local = now.astimezone(ZoneInfo(park["tz"]))
@@ -332,8 +485,14 @@ def main():
         recorded += 1
 
     save_cache(cache)
-    refresh_themeparks_wiki(cfg, parks, now)
-    print(f"{now.isoformat()}: recorded {recorded} open park(s) of {len(parks)}")
+    refresh_themeparks_wiki(cfg, parks, now, {p["slug"] for p in due})
+    for h in HOSTS.values():  # a clean run clears earlier strikes
+        if h.get("paused_until", 0) < time.time() - 3600:
+            h.pop("strikes", None)
+    state["_hosts"] = HOSTS
+    save_poll_state(state)
+    print(f"{now.isoformat()}: checked {len(due)} of {len(parks)} park(s), recorded {recorded} open, "
+          f"{_CALLS[0]} web requests")
 
 
 if __name__ == "__main__":

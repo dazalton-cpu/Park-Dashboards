@@ -40,7 +40,8 @@ DB_PATH = os.environ.get("PARKS_DB", os.path.join(DATA, "parks.db"))
 RELEASE_TAG = "database"
 ASSET = "parks.db.gz"
 BACKUP_ASSET = "parks-backup.db.gz"  # the database as it was at the start of each UTC day
-CACHE_FILES = ["cache/met_cache.json", "cache/parks_resolved.json", "cache/themeparks_wiki.json"]
+CACHE_FILES = ["cache/met_cache.json", "cache/parks_resolved.json", "cache/themeparks_wiki.json",
+               "cache/poll_state.json"]
 
 QUEUE_FIELDS = ["ts_utc", "local_time", "park", "land", "ride_id", "ride", "is_open", "wait_minutes"]
 WEATHER_FIELDS = ["ts_utc", "local_time", "park", "temp_c", "precip_mm_next_1h", "wind_ms", "cloud_pct", "symbol"]
