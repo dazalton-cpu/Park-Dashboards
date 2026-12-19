@@ -149,15 +149,20 @@ def score(total, hits, tick_from, tick_to, pulse_from, lift_at, with_drums=True)
     minor = [("D3", "F3", "A3", "D2"), ("Bb2", "D3", "F3", "Bb1"), ("F3", "A3", "C4", "F2"), ("A2", "C#3", "E3", "A1")]
     major = [("D3", "F#3", "A3", "D2"), ("G2", "B2", "D3", "G1"), ("A2", "C#3", "E3", "A1"), ("D3", "F#3", "A3", "D2")]
     bar = 4 * beat
-    k = 0
+    k, k_lift = 0, None
     start = 0.0
     while start < total:
         lifted = start >= lift_at
-        if lifted and start - bar < lift_at:
-            start = lift_at
+        if lifted and k_lift is None:
+            k_lift = k
         prog = major if lifted else minor
-        chord = prog[k % 4]
-        end = min(start + bar, total) if not (lifted and k % 4 == 3) else total
+        chord = prog[(k - (k_lift or 0)) % 4]
+        if start < lift_at < start + bar:
+            end = lift_at  # cut the bar short so the key change lands on the reveal
+        elif lifted and (k - k_lift) % 4 == 3:
+            end = total
+        else:
+            end = min(start + bar, total)
         a, b = int(start * SR), int(end * SR)
         seg = t[a:b] - start
         env = np.minimum(1, seg / .35) * np.minimum(1, (end - start - seg) / .4 + .05)
@@ -211,7 +216,8 @@ def score(total, hits, tick_from, tick_to, pulse_from, lift_at, with_drums=True)
         mix[a:b] += (boom + crack) * .9
 
     if with_drums:
-        mix += drums(total, beat, 4, pulse_from, lift_at, peak, "dramatic") * .7
+        dr = drums(total, beat, 4, pulse_from, lift_at, peak, "dramatic")
+        mix = mix / (np.abs(mix).max() + 1e-9) * .7 + dr / (np.abs(dr).max() + 1e-9) * .6
     mix = np.tanh(mix * 1.3)
     fade_in = np.minimum(1, t / .3)
     fade_out = np.minimum(1, (total - t) / 1.8)
@@ -319,19 +325,24 @@ def score_magical(total, hits, tick_from, tick_to, pulse_from, lift_at, with_dru
         _add(mix, peak - 1.6 + j * .1, _bell(_hz("D5") * 2 ** (j / 12), .5, 6), .05 + .01 * j)
 
     if with_drums:
-        mix += drums(total, beat, 3, pulse_from, lift_at, peak, "magical") * .6
+        dr = drums(total, beat, 3, pulse_from, lift_at, peak, "magical")
+        mix = mix / (np.abs(mix).max() + 1e-9) * .7 + dr / (np.abs(dr).max() + 1e-9) * .6
     mix = np.tanh(mix * 1.2)
     mix *= np.minimum(1, t / .3) * np.minimum(1, (total - t) / 1.8)
     mix /= np.abs(mix).max() + 1e-9
     return (mix * .89 * 32767).astype(np.int16)
 
 
-def _kick():
-    ss = np.arange(int(.35 * SR)) / SR
-    return np.sin(2 * np.pi * np.cumsum(50 + 90 * np.exp(-ss * 30)) / SR) * np.exp(-ss * 9)
-
-
 _RNG = np.random.default_rng(11)
+
+
+def _kick():
+    """Punchy kick that still reads on phone speakers: a falling body plus a beater click and some drive."""
+    ss = np.arange(int(.3 * SR)) / SR
+    body = np.sin(2 * np.pi * np.cumsum(60 + 160 * np.exp(-ss * 35)) / SR) * np.exp(-ss * 11)
+    click = _RNG.standard_normal(len(ss)) * np.exp(-ss * 400) * .5
+    return np.tanh(2.5 * body) * .8 + click
+
 
 
 def _snare():
@@ -353,35 +364,37 @@ def drums(total, beat, meter, start, lift_at, peak, style):
     n = int(total * SR)
     out = np.zeros(n)
     kick, snare, hat, hat_o = _kick(), _snare(), _hat(), _hat(True)
-    t0 = start
-    i = 0
-    while t0 + i * beat / 2 < total - 1.0:
-        at = t0 + i * beat / 2
-        pos = i % (meter * 2)  # eighth-note position in the bar
-        level = .55 + .45 * min(1, max(0, (at - start) / max(peak - start, 1)))
-        if peak - 1.2 <= at < peak:  # fill into the peak
-            if i % 1 == 0:
-                ss = np.arange(int(.3 * SR)) / SR
-                f = 160 - 70 * (at - (peak - 1.2)) / 1.2
-                _add(out, at, np.sin(2 * np.pi * f * ss) * np.exp(-ss * 12), .7)
+    # Lock to the music's bar grid: bars run from 0, and restart at the key change (lift_at)
+    steps = []
+    for seg0, seg1 in ((0.0, lift_at), (lift_at, total)):
+        i = 0
+        while seg0 + i * beat / 2 < seg1:
+            steps.append((seg0 + i * beat / 2, i % (meter * 2)))
             i += 1
+    for at, pos in steps:
+        if at < start - 1e-6 or at >= total - 1.0:
             continue
-        if meter == 3:  # waltz: kick on 1, snare (soft) on 3, hats on the off-beats
+        level = .6 + .4 * min(1, max(0, (at - start) / max(peak - start, 1)))
+        if peak - 1.2 <= at < peak:  # tom fill into the peak, falling in pitch
+            ss = np.arange(int(.3 * SR)) / SR
+            f = 170 - 80 * (at - (peak - 1.2)) / 1.2
+            _add(out, at, np.sin(2 * np.pi * np.cumsum(f * (1 + .5 * np.exp(-ss * 25))) / SR) * np.exp(-ss * 10), .9)
+            continue
+        if meter == 3:  # waltz: strong kick on 1, snare on 3, hats on every off-beat
             if pos == 0:
-                _add(out, at, kick, .9 * level)
+                _add(out, at, kick, 1.0 * level)
             if pos == 4:
-                _add(out, at, snare, .35 * level)
-            if pos in (1, 3, 5):
-                _add(out, at, hat, .25 * level)
-            if pos in (2,):
-                _add(out, at, hat, .15 * level)
+                _add(out, at, snare, .55 * level)
+            if pos == 2:
+                _add(out, at, kick, .45 * level)
+            if pos % 2 == 1:
+                _add(out, at, hat, .35 * level)
         else:  # 4/4: kick on 1 and 3 (plus the "and" of 3 after the lift), snare on 2 and 4, eighth hats
             if pos in (0, 4) or (at >= lift_at and pos == 5):
                 _add(out, at, kick, level)
             if pos in (2, 6):
-                _add(out, at, snare, .6 * level)
-            _add(out, at, hat_o if pos == 7 else hat, (.3 if pos % 2 else .2) * level)
-        i += 1
+                _add(out, at, snare, .7 * level)
+            _add(out, at, hat_o if pos == 7 else hat, (.35 if pos % 2 else .25) * level)
     return out
 
 
