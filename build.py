@@ -842,7 +842,7 @@ def best_pick(m, kind):
     return min(worth, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]), r["wait"]))
 
 
-def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom="", top_right="", group=False):
+def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom="", top_right="", group=False, top_extra=""):
     lv, lvname = level(m["avg_wait"])
     temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
             if m["temp_min"] is not None else "–")
@@ -901,7 +901,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
 <div class="park-top{' has-right' if top_right else ''}"><div class="park-topmain">
 <div class="park-head"><div><h2>{title_html}</h2><div class="sub">Data from {m['first']} to {m['last']} local time{sub_extra}</div></div>
 <span class="badge lv-{lv}">{lvname}</span></div>
-<div class="tiles park-tiles">{tiles_html}</div></div>{top_right}</div>
+<div class="tiles park-tiles">{tiles_html}</div>{top_extra}</div>{top_right}</div>
 <div class="park-body"><div class="park-main">
 {now_html(park, m, is_latest, group)}
 <div class="chart"><canvas id="{cid}"></canvas></div>
@@ -1082,8 +1082,10 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     fc_card = ""
     if fc:
         fc_card = ('<section class="card" id="forecast"><div class="park-head"><div><h2>📅 Best days to visit</h2>'
-                   '<div class="sub">Predicted crowds for the next 30 days. <a href="../forecast/index.html#' + esc(slug) + '">Full forecast →</a></div></div></div>'
+                   '<div class="sub">Predicted crowds for the coming weeks, from the day of the week, school and public holidays, and this park\'s own history.</div></div></div>'
                    '<div class="fc-grid"><div id="fccal"></div><div><h3 style="margin:0 0 6px">⭐ Quietest open days</h3><div id="fcbest"></div></div></div></section>')
+    wk_card = ('<div class="fc7wrap" id="fc7wrap"><div class="fc7-h"><span>📅 Crowd forecast: next 7 days</span><small>Hover for the full month</small></div>'
+               '<div class="fc7" id="fc7"></div></div>') if fc else ""
     body, charts, hist = [], {}, []
     plan_data = {"open": False, "now": "00:00", "start": [None, None], "rides": []}
     if have:
@@ -1103,7 +1105,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                    '<div class="plan-body"></div></div>')
         body.append(park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
                                  f' · <a href="../days/{last}.html">all parks that day →</a>',
-                                 side_top=planner, top_right=map_card, group=True))
+                                 side_top=planner, top_right=map_card, group=True, top_extra=wk_card))
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
@@ -1127,6 +1129,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
 <th>Busiest ride</th><th class="n">Temporary delays</th><th class="n">Rides available</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div></section>""")
     else:
+        if wk_card:
+            body.append(f'<section class="card">{wk_card}</section>')
         body.append(fc_card)
         body.append(f'<div class="park-wrap"><div class="card" style="padding:0">{map_card}</div><div><div class="card"><h2>Park closed</h2><p class="sub">No queue times recorded yet. '
                     'Most UK parks close for winter, so this page will fill in once the park reopens.</p></div></div></div>')
@@ -1354,7 +1358,7 @@ def day_factor(d, country, cfg, weekday_f=None):
     return f, why
 
 
-def forecast_park(slug, country, days, all_metrics, cfg, horizon=30):
+def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
     """Predicted crowd level for the next `horizon` days.
 
     Starts from the park's own recorded average wait with holiday and weekday effects taken out, then applies
@@ -1402,6 +1406,30 @@ function cal(f,link){
     h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.open===null?' · opening hours not published':''}"><div class="cal-n">${lbl}</div>${st}${x.hours?`<div class="cal-o">${x.hours}</div>`:''}</div>`;}
   return h+'</div>';
 }
+function monthCal(f,y,m){
+  const by={};f.days.forEach(x=>by[x.d]=x);const today=f.days[0].d;
+  const first=new Date(y,m,1,12),n=new Date(y,m+1,0,12).getDate(),pad=(first.getDay()+6)%7;
+  let h=`<div class="fcm-t">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div><div class="cal cal-sm">`+['M','T','W','T','F','S','S'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
+  for(let d=1;d<=n;d++){const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by[iso];
+    if(!x){h+=`<div class="cal-d lv-bg-none cal-off"><div class="cal-n">${d}</div><div class="cal-l">${iso<today?'':'–'}</div></div>`;continue;}
+    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}${iso===today?' cal-today':''}"><div class="cal-n">${d}</div><div class="cal-l">${x.open===false?'Closed':'~'+Math.round(x.wait)+'m'}</div></div>`;}
+  return h+'</div><div class="fcm-k"><span class="chip lv-quiet">Quiet</span><span class="chip lv-moderate">Moderate</span><span class="chip lv-busy">Busy</span><span class="chip lv-vbusy">Very busy</span></div>';
+}
+(function(){
+  const box=document.getElementById('fc7');if(!box||typeof FC1==='undefined'||!FC1)return;
+  const wk=FC1.days.slice(0,7);
+  box.innerHTML=wk.map((x,i)=>{const dt=new Date(x.d+'T12:00:00');
+    return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}">`+
+      `<div class="fc7-w">${i===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="fc7-n">${dt.getDate()}</div>`+
+      `<div class="fc7-l">${x.open===false?'Closed':LVN[x.lv]}</div></div>`;}).join('');
+  const pop=document.createElement('div');pop.className='fcpop';document.body.appendChild(pop);let t=null;
+  function show(el){clearTimeout(t);const d=new Date((el.dataset.d||wk[0].d)+'T12:00:00');pop.innerHTML=monthCal(FC1,d.getFullYear(),d.getMonth());
+    pop.classList.add('on');const r=box.getBoundingClientRect(),w=pop.offsetWidth;
+    let left=r.left+window.scrollX;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-w-8));
+    pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';}
+  box.querySelectorAll('.fc7-d').forEach(el=>el.addEventListener('mouseenter',()=>show(el)));
+  box.addEventListener('mouseleave',()=>{t=setTimeout(()=>pop.classList.remove('on'),120);});
+})();
 function bestDays(f,n){return f.days.filter(x=>x.open!==false).slice().sort((a,b)=>a.f-b.f||a.d.localeCompare(b.d)).slice(0,n);}
 function bestList(f,n){return '<ol class="bestdays">'+bestDays(f,n).map(x=>{const dt=new Date(x.d+'T12:00:00');
   return `<li><strong>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</strong> <span class="chip lv-${x.lv}">~${Math.round(x.wait)} min</span>`+
@@ -1409,6 +1437,15 @@ function bestList(f,n){return '<ol class="bestdays">'+bestDays(f,n).map(x=>{cons
 """
 
 FORECAST_CSS = """
+.fc7wrap{margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.fc7-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14px;margin-bottom:8px}.fc7-h small{font-weight:500;color:var(--mute);font-size:12px}
+.fc7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.fc7-d{border-radius:10px;padding:6px 4px;text-align:center;color:#fff;cursor:help}
+.fc7-w{font-size:11px;font-weight:700;text-transform:uppercase;opacity:.95}.fc7-n{font-size:18px;font-weight:800;line-height:1.1}.fc7-l{font-size:11px;opacity:.92}
+.fcpop{position:absolute;z-index:60;width:360px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
+.fcpop.on{display:block}.fcm-t{font-weight:700;font-size:15px;margin-bottom:8px}
+.cal-sm{gap:4px}.cal-sm .cal-d{min-height:40px;padding:4px 5px;border-radius:7px}.cal-sm .cal-n{font-size:11px}.cal-sm .cal-l{font-size:10.5px;font-weight:700}
+.cal-off{opacity:.55}.cal-today{outline:2px solid var(--ink);outline-offset:1px}.fcm-k{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fcm-k .chip{font-size:11px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-h{font-size:12px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
 .cal-d{border-radius:10px;padding:7px 8px;min-height:74px;color:#fff;cursor:default}
@@ -1931,7 +1968,6 @@ def index_page(days, all_metrics, labels, cfg):
     body = f"""<header class="topbar"><div class="wrap"><h1>🎢 {esc(title)} <small>UK &amp; Europe</small></h1>
 <div class="pills">{f'<a class="pill" href="days/{latest}.html">Today in full</a>' if latest else ''}
 <a class="pill" href="availability/index.html">🛠️ Ride availability</a>
-<a class="pill" href="forecast/index.html">📅 Crowd forecast</a>
 <select id="dayjump" aria-label="Open a past day"><option value="">📅 Past days</option>{options}</select></div></div></header>
 <main class="wrap">
 <div class="kpis">{kpi_html}</div>
