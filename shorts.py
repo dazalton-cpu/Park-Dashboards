@@ -27,7 +27,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHANNEL = "INSIDE THE ATTRACTIONS"
-SITE = os.environ.get("SHORTS_URL", "dazalton-cpu.github.io/Park-Dashboards")
+SITE = os.environ.get("SHORTS_URL", "tinyurl.com/ParkDashboards")
 W, H, FPS = 1080, 1920, 30
 
 # The site's dark theme and queue colours (build.py)
