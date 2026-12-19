@@ -1768,7 +1768,7 @@ function bestHtml(p,kind){
   const label={all:'Best ride now',thrill:'Best thrill ride now',family:'Best family ride now'}[kind];
   return `<div class="best">⭐ ${label}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;
 }
-function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k);if(!b)return '';
+function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k);if(!b)return `<span class="rec sub" title="${lab}"><span class="rec-i">${ic}</span>No ${k} rides open right now</span>`;
     return `<span class="rec" title="${lab}"><span class="rec-i">${ic}</span><strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}</span>`;};
   const h=one('thrill','⚡','Thrill ride')+one('family','👨‍👩‍👧','Family ride');
   return h?`<div class="best"><span class="rec-h">Recommended rides</span>${h}</div>`:'';}
