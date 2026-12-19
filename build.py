@@ -1153,7 +1153,7 @@ body.dash{min-height:100vh}
 
 DASH_JS = """
 const MAPC=getComputedStyle(document.documentElement);const cv=n=>MAPC.getPropertyValue(n).trim();
-let country='All', sortBy='busy', here=null, tab='parks';
+let country='All', sortBy='near', here=null, tab='parks';
 const svg=document.getElementById('map');
 function setView(b){const pad=40;const w=Math.max(b[2]-b[0],160),h=Math.max(b[3]-b[1],140);
   const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;svg.setAttribute('viewBox',`${cx-w/2-pad} ${cy-h/2-pad} ${w+2*pad} ${h+2*pad}`);}
@@ -1261,6 +1261,16 @@ document.querySelectorAll('.sortbar .chipbtn').forEach(b=>b.addEventListener('cl
 document.getElementById('dayjump').addEventListener('change',e=>{if(e.target.value)location.href=e.target.value;});
 const start=decodeURIComponent(location.hash.slice(1));
 if(start&&PARKS.some(p=>p.country===start))pick(start);else{renderMap();renderList();}
+// Default order: nearest to furthest. Location stays in the browser; remembered for 30 minutes.
+(function locate(){
+  const msg=document.getElementById('locmsg');
+  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){here=c.p;renderList();return;}}catch(e){}
+  if(!navigator.geolocation){msg.textContent='Location unavailable, sorted by busiest.';sortBy='busy';renderList();return;}
+  navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];
+    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}renderList();},
+    ()=>{if(sortBy==='near'){sortBy='busy';document.querySelectorAll('.sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x.dataset.s==='busy'));
+      msg.textContent='Location not shared, so sorted by busiest.';renderList();}},{maximumAge:600000,timeout:10000});
+})();
 """
 
 
@@ -1430,8 +1440,7 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Click a country to see its parks · click a dot to open a park</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Parks</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
-<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="busy">Busiest</button><button class="chipbtn" data-s="az">A–Z</button>
-<button class="chipbtn" data-s="near">📍 Nearest</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"')}</div>
+<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
 <footer>{ATTRIBUTION}<p>Map: Natural Earth. {esc(title)} · updated {built}</p></footer></main>"""
