@@ -1775,7 +1775,7 @@ function loadDrive(){
   // except as the start point of this one routing request.
   if(!here)return;
   try{const c=JSON.parse(localStorage.getItem('qt_drive')||'null');
-    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02){DRIVE=c.d;renderList();return;}}catch(e){}
+    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02&&PARKS.every(p=>c.d[p.slug])){DRIVE=c.d;renderList();return;}}catch(e){}  /* refetch if an attraction was added since */
   const pts=[here].concat(PARKS.map(p=>[p.lat,p.lon]));
   const url='https://router.project-osrm.org/table/v1/driving/'+pts.map(q=>q[1].toFixed(5)+','+q[0].toFixed(5)).join(';')+'?sources=0&annotations=duration,distance';
   fetch(url).then(r=>r.json()).then(j=>{if(j.code!=='Ok')return;
@@ -2309,6 +2309,9 @@ def main():
     with open(os.path.join(OUT, "forecast", "index.html"), "w", encoding="utf-8") as f:
         f.write(forecast_page(fcs, info, labels, cfg))
     os.makedirs(os.path.join(OUT, "parks"), exist_ok=True)
+    for f in glob.glob(os.path.join(OUT, "parks", "*.html")):  # drop pages for attractions no longer tracked
+        if os.path.basename(f)[:-5] not in info:
+            os.remove(f)
     for slug, p in info.items():
         with open(os.path.join(OUT, "parks", f"{slug}.html"), "w", encoding="utf-8") as f:
             f.write(park_page(slug, p["label"], days, all_metrics, info, labels, cfg, fcs.get(slug)))
