@@ -1151,7 +1151,7 @@
    "Buzz Lightyear Laser Blast": "OPERATING",
    "Le Passage Enchant\u00e9 d'Aladdin": "OPERATING",
    "Pirates of the Caribbean": "OPERATING",
-   "Phantom Manor": "DOWN",
+   "Phantom Manor": "OPERATING",
    "Alice's Curious Labyrinth": "CLOSED",
    "Pirates' Beach": "OPERATING",
    "Thunder Mesa Riverboat Landing": "CLOSED",
@@ -1198,7 +1198,7 @@
    "Meet Goofy": "OPERATING",
    "Meet Stitch": "OPERATING"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "walt-disney-studios-paris": {
   "id": "ca888437-ebb4-4d50-aed2-d227f7096968",
@@ -1993,7 +1993,7 @@
    "Slinky\u00ae Dog Zigzag Spin": "OPERATING",
    "Avengers Assemble: Rise of Doom": "OPERATING",
    "Animation Academy": "OPERATING",
-   "Cars ROAD TRIP": "OPERATING",
+   "Cars ROAD TRIP": "CLOSED",
    "Frozen Ever After": "OPERATING",
    "Reserved Viewing Area : Disney Cascade of Lights": "OPERATING",
    "Meet Mickey": "OPERATING",
@@ -2016,7 +2016,7 @@
    "Ring in the Season with Elsa and Anna": "OPERATING",
    "Avengers Assemble: Flight Force": "OPERATING"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "europa-park": {
   "id": "639738d3-9574-4f60-ab5b-4c392901320b",
@@ -4328,7 +4328,7 @@
    "'Bellevue' Ferris Wheel": "CLOSED",
    "Atlantica SuperSplash": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "heide-park": {
   "id": "66e12a41-3a09-40cd-8f55-8d335d9d7d93",
@@ -5008,7 +5008,7 @@
    "PEPPAS HOUSE": "CLOSED",
    "TOXIC GARDEN": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "gardaland": {
   "id": "043211c0-76f2-4456-89f8-4001be01018d",
@@ -5800,7 +5800,7 @@
    "Peppa Pig Land - La Mongolfiera di Peppa Pig": "CLOSED",
    "Volaplano": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "alton-towers": {
   "id": "0d8ea921-37b1-4a9a-b8ef-5b45afea847b",
@@ -6867,7 +6867,7 @@
    "Wake Up It's Christmas": "CLOSED",
    "Marauder's Mayhem": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "thorpe-park": {
   "id": "b08d9272-d070-4580-9fcd-375270b191a7",
@@ -7518,7 +7518,7 @@
    "High Striker": "CLOSED",
    "Storm Surge": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "chessington": {
   "id": "ae959d1f-9fcc-4aab-8063-71e641fa57f4",
@@ -8199,7 +8199,7 @@
    "Chase's Mountain Mission": "CLOSED",
    "Dragon's Fury": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "legoland-windsor": {
   "id": "a4f71074-e616-4de4-9278-72fdecbdc995",
@@ -9003,7 +9003,7 @@
    "Spinning Spider": "CLOSED",
    "Miniland": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "paultons-park": {
   "id": "6535c36f-ea51-4156-824e-f304b27fb1f6",
@@ -9965,7 +9965,7 @@
    "Raging River Ride Log Flume": "CLOSED",
    "George's Dinosaur Adventure": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "blackpool-pleasure-beach": {
   "id": "3782a489-b9ca-428f-8bb5-4de4fc38d815",
@@ -10387,7 +10387,7 @@
    "Nickelodeon Streak": "CLOSED",
    "Blue Flyer": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "flamingo-land": {
   "id": "2fa98365-3f69-4741-a1c5-1f7e3a322b23",
@@ -10773,7 +10773,7 @@
    "Velocity": "REFURBISHMENT",
    "Pirates of Zanzibar": "REFURBISHMENT"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "efteling": {
   "id": "30713cf6-69a9-47c9-a505-52bb965f01be",
@@ -12015,7 +12015,7 @@
    "Sirocco": "CLOSED",
    "Raveleijn": "OPERATING"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "toverland": {
   "id": "f4bd1a23-44f0-444b-a91c-8d24f6ec5b1f",
@@ -12839,7 +12839,7 @@
    "Tolly Molly": "CLOSED",
    "Paarden van Ithaka": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "walibi-holland": {
   "id": "18635b3e-fa23-4284-89dd-9fcd0aaa9c9c",
@@ -13548,7 +13548,7 @@
    "Condor": "CLOSED",
    "Eat my Dust": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "phantasialand": {
   "id": "abb67808-61e3-49ef-996c-1b97ed64fac6",
@@ -14614,7 +14614,7 @@
    "Geister Rikscha": "CLOSED",
    "Pferdekarussell": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "movie-park-germany": {
   "id": "bb26f3ad-3cad-4565-81b1-1ced1ed802c4",
@@ -15157,7 +15157,7 @@
    "Fairy World Spin": "CLOSED",
    "Excalibur - Secrets of the Dark Forest": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "hansa-park": {
   "id": "5f28a518-dfb4-4650-a642-2d88c8e30d8e",
@@ -16179,7 +16179,7 @@
    "HANSA-PARK Express": "CLOSED",
    "Cog Ship Ride": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "legoland-deutschland": {
   "id": "e35cd439-ca3c-4234-ad92-d699995d0cba",
@@ -17286,7 +17286,7 @@
    "Desert X-cursion": "CLOSED",
    "Temple X-pedition": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "walibi-belgium": {
   "id": "21897ba2-cc63-460e-99b0-fcd4ca7c18ef",
@@ -18000,7 +18000,7 @@
    "TURBINE": "CLOSED",
    "FUN PILOT": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "bobbejaanland": {
   "id": "b4c6ca41-1cf6-465b-9f65-aea736a308cb",
@@ -18410,7 +18410,7 @@
    "Sledge Hammer": "CLOSED",
    "King Kong": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "plopsaland-belgium": {
   "id": "f0ea9b9c-1ccb-4860-bfe6-b5aea7e4db2b",
@@ -19538,7 +19538,7 @@
    "The Water Lilies": "CLOSED",
    "Bumba's World Trip": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "bellewaerde": {
   "id": "164f3ee7-5fd7-47ac-addc-40b5e3e2b144",
@@ -20197,7 +20197,7 @@
    "Minirad": "CLOSED",
    "Dawson Duel": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "parc-asterix": {
   "id": "9e938687-fd99-46f3-986a-1878210378f8",
@@ -21050,7 +21050,7 @@
    "The Asterix Adventure": "CLOSED",
    "The Monsters' Parade": "CLOSED",
    "Gaulish Parade": "CLOSED",
-   "By Toutatis!": "OPERATING",
+   "By Toutatis!": "CLOSED",
    "The Mini Train": "CLOSED",
    "The Roman Patrol": "CLOSED",
    "Fulliautomatix": "CLOSED",
@@ -21099,7 +21099,7 @@
    "Gaulish Christmas - The Gaulish Christmas Parade": "CLOSED",
    "The Flight of Ibis": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "futuroscope": {
   "id": "f111046c-f6e0-48f4-a1d2-bd9de612b980",
@@ -21834,7 +21834,7 @@
    "The Big Bath": "OPERATING",
    "Cosmic Collisions": "CLOSED",
    "Kraki's Tentacles": "OPERATING",
-   "Etincelle": "OPERATING",
+   "Etincelle": "CLOSED",
    "Matrix": "OPERATING",
    "The Silver pool": "OPERATING",
    "The Pendulum": "CLOSED",
@@ -21873,7 +21873,7 @@
    "Quick": "OPERATING",
    "Upside Down House": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "walibi-rhone-alpes": {
   "id": "28aee1df-1d05-4f53-bbf5-08f7aabff3a1",
@@ -22458,7 +22458,7 @@
    "La Coccinelle": "CLOSED",
    "Les P'tits Chaudrons": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "nigloland": {
   "id": "8d45b0e0-834c-4bef-afa9-a07d92e9f8f3",
@@ -23052,7 +23052,7 @@
    "La M\u00e9tamorphose du Loup Garou": "CLOSED",
    "Le Voyage en Montgolfi\u00e8res": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "portaventura-park": {
   "id": "32608bdc-b3fa-478e-a8c0-9dde197a4212",
@@ -23772,7 +23772,7 @@
    "Dragon Khan": "CLOSED",
    "El Diablo - Tren De La Mina": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "ferrari-land": {
   "id": "d06d91b8-7702-42c3-a8af-7d0161d471bf",
@@ -24061,14 +24061,14 @@
    "Maranello Grand Race": "OPERATING",
    "Flying Race": "OPERATING",
    "Red Force": "OPERATING",
-   "Junior Red Force": "CLOSED",
+   "Junior Red Force": "OPERATING",
    "Crazy Pistons": "OPERATING",
    "Kid's Tower": "OPERATING",
-   "Racing Legends": "CLOSED",
+   "Racing Legends": "OPERATING",
    "Flying Dreams": "OPERATING",
    "Junior Championship": "OPERATING"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "parque-warner-madrid": {
   "id": "5adbd2f7-3694-4d23-aaec-4037a056573f",
@@ -24720,42 +24720,42 @@
    }
   },
   "live": {
-   "Convoy de Camiones": "OPERATING",
-   "Cine Tour": "OPERATING",
-   "Pato Lucas Coches Locos": "OPERATING",
-   "Los Reyes Magos": "OPERATING",
-   "ACME Factory: Christmas Candies": "OPERATING",
-   "Shadows of Arkham": "OPERATING",
-   "Lex Luthor Invertraton": "OPERATING",
+   "Convoy de Camiones": "CLOSED",
+   "Cine Tour": "CLOSED",
+   "Pato Lucas Coches Locos": "CLOSED",
+   "Los Reyes Magos": "CLOSED",
+   "ACME Factory: Christmas Candies": "CLOSED",
+   "Shadows of Arkham": "CLOSED",
+   "Lex Luthor Invertraton": "CLOSED",
    "Stunt Fall": "CLOSED",
-   "Superman\u2122: Atracci\u00f3n de Acero": "OPERATING",
-   "Piol\u00edn y Silvestre Paseo en Autob\u00fas": "OPERATING",
-   "The Joker Coches de Choque": "OPERATING",
-   "Wile E. Coyote Zona de explosi\u00f3n": "OPERATING",
+   "Superman\u2122: Atracci\u00f3n de Acero": "CLOSED",
+   "Piol\u00edn y Silvestre Paseo en Autob\u00fas": "CLOSED",
+   "The Joker Coches de Choque": "CLOSED",
+   "Wile E. Coyote Zona de explosi\u00f3n": "CLOSED",
    "R\u00e1pidos ACME": "CLOSED",
-   "Batman Gotham City Escape": "OPERATING",
-   "Los Carros de la Mina": "OPERATING",
-   "Cartoon Carrousel": "OPERATING",
-   "Mr. Freeze F\u00e1brica de Hielo": "OPERATING",
-   "Looney Tunes Correo A\u00e9reo": "OPERATING",
-   "Academia de pilotos Baby Looney Tunes": "OPERATING",
-   "Emergencias Pato Lucas": "OPERATING",
-   "La Aventura de Scooby-Doo": "OPERATING",
+   "Batman Gotham City Escape": "CLOSED",
+   "Los Carros de la Mina": "CLOSED",
+   "Cartoon Carrousel": "CLOSED",
+   "Mr. Freeze F\u00e1brica de Hielo": "CLOSED",
+   "Looney Tunes Correo A\u00e9reo": "CLOSED",
+   "Academia de pilotos Baby Looney Tunes": "CLOSED",
+   "Emergencias Pato Lucas": "CLOSED",
+   "La Aventura de Scooby-Doo": "CLOSED",
    "Tom & Jerry Picnic en el Parque": "CLOSED",
-   "Hotel Embrujado": "OPERATING",
-   "He visto un lindo gatito": "OPERATING",
+   "Hotel Embrujado": "CLOSED",
+   "He visto un lindo gatito": "CLOSED",
    "Cataratas Salvajes": "CLOSED",
-   "\u00a1A Toda M\u00e1quina!": "OPERATING",
-   "La Captura de Gossamer": "OPERATING",
-   "Coaster Express": "OPERATING",
+   "\u00a1A Toda M\u00e1quina!": "CLOSED",
+   "La Captura de Gossamer": "CLOSED",
+   "Coaster Express": "CLOSED",
    "R\u00edo Bravo": "CLOSED",
-   "La Venganza del Enigma": "OPERATING",
-   "Marvin el Marciano Cohetes Espaciales": "OPERATING",
-   "El taller de Pap\u00e1 Noel": "OPERATING",
-   "Correcaminos Bip Bip": "OPERATING",
-   "Scooby Doo's Tea Party Mistery": "OPERATING"
+   "La Venganza del Enigma": "CLOSED",
+   "Marvin el Marciano Cohetes Espaciales": "CLOSED",
+   "El taller de Pap\u00e1 Noel": "CLOSED",
+   "Correcaminos Bip Bip": "CLOSED",
+   "Scooby Doo's Tea Party Mistery": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "mirabilandia": {
   "id": "8bd6937c-71da-4c56-b780-600de69ba874",
@@ -25340,7 +25340,7 @@
    "Bicisauro": "CLOSED",
    "Raptotana": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "movieland": {
   "id": "44bda1cf-c82f-4df8-8331-9e8494eeff01",
@@ -25866,7 +25866,7 @@
    "U.S. Army Stunt Show": "OPERATING",
    "Medusa - Epic Show": "OPERATING"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "liseberg": {
   "id": "93142d7e-024a-4877-9c72-f8e904a37c0c",
@@ -26534,7 +26534,7 @@
    "Blomsterkarusellen": "OPERATING",
    "Stormv\u00e5g": "OPERATING"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "legoland-billund": {
   "id": "99e7087b-951a-4322-84a8-572f26bc324d",
@@ -27704,7 +27704,7 @@
    "Pirate Boats": "OPERATING",
    "LEGO\u00ae Friends 4D - Alien Invasion": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "djurs-sommerland": {
   "id": "90917f88-4774-46d9-8b5c-23e5b94e8ded",
@@ -28847,7 +28847,7 @@
    "Water jet show": "CLOSED",
    "Vandland": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  },
  "energylandia": {
   "id": "d13baede-ab6d-419e-930a-ce7029a092e5",
@@ -30707,6 +30707,6 @@
    "Iglopark": "CLOSED",
    "Apocalypto": "CLOSED"
   },
-  "live_ts": "2026-12-19T19:30:24+00:00"
+  "live_ts": "2026-12-19T19:45:15+00:00"
  }
 }
