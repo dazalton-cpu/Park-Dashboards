@@ -1102,7 +1102,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     fc_card = ""
     if fc:
         fc_card = ('<section class="card" id="forecast"><div class="park-head"><div><h2>📅 Best days to visit</h2>'
-                   '<div class="sub">Predicted crowds for the coming weeks, from the day of the week, school and public holidays, and this park\'s own history.</div></div></div>'
+                   '<div class="sub">Predicted average Queue Times for Family and Thrill Rides on a day by day basis.</div></div></div>'
                    '<div class="fc-grid"><div id="fccal"></div><div><h3 style="margin:0 0 6px">⭐ Quietest open days</h3><div id="fcbest"></div></div></div></section>')
     wk_card = ('<div class="fc7wrap" id="fc7wrap"><div class="fc7-h"><span>📅 Crowd forecast: next 7 days</span><small><a href="#forecast">Full calendar ↓</a></small></div>'
                '<div class="fc7" id="fc7"></div></div>') if fc else ""
