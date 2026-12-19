@@ -1404,9 +1404,15 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
     if next_day:
         pills.append(f'<a class="pill" href="{next_day}.html">{nice_date(next_day, False)} ›</a>')
     pills.append(f'<a class="pill solid" href="../days/{day}.html">Queue times for this day</a>')
+    last_ts = max((metrics[p]["last_ts"] for p in metrics), default=None)
+    updated = ""
+    if last_ts:
+        from zoneinfo import ZoneInfo
+        lt = datetime.fromisoformat(last_ts).astimezone(ZoneInfo("Europe/London"))
+        updated = f'<strong>Last updated {lt.strftime("%H:%M")} UK time.</strong> '
     hero = ('<span class="eyebrow">🛠️ Ride availability</span>'
-            f'<h1>Were the rides actually running?</h1>'
-            f'<p class="lead">{esc(nice_date(day))}. The hours each park was open compared with the hours its rides were really running, '
+            f'<h1>Ride Availability on {date.fromisoformat(day).strftime("%a %-d %b %Y")}</h1>'
+            f'<p class="lead">{updated}The hours each attraction was open compared with the hours its rides were really running, '
             'and how much was lost to temporary delays or rides opening late and closing early.</p>'
             f'<div class="pills">{"".join(pills)}</div>')
     body = []
