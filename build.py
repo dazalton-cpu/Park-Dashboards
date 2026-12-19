@@ -601,7 +601,7 @@ ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' 
 
 MANIFEST = {
     "name": "Park Operations Dashboard", "short_name": "Park Ops",
-    "description": "Live queue times, ride availability and the best days to visit UK and European visitor attractions.",
+    "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe and USA.",
     "id": "/Park-Dashboards/", "start_url": "/Park-Dashboards/", "scope": "/Park-Dashboards/",
     "display": "standalone", "orientation": "any", "lang": "en-GB",
     "background_color": "#f4f2fb", "theme_color": "#6d3cf5",
@@ -2690,7 +2690,7 @@ def index_page(days, all_metrics, labels, cfg):
                            for (k, v, s), pp in zip(kpis, pops))
         return kpi_html
 
-    kpi_sets = {"All": build_kpis(open_ms, parks, "tracked across UK and Europe")}
+    kpi_sets = {"All": build_kpis(open_ms, parks, "tracked across UK, Europe and USA")}
     for ctry in sorted({r["country"] for r in parks}):
         sub_parks = [r for r in parks if r["country"] == ctry]
         sub_open = [(sl, m) for sl, m in open_ms if any(r["slug"] == sl for r in sub_parks)]
@@ -2754,7 +2754,7 @@ def index_page(days, all_metrics, labels, cfg):
 
     options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
-    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink">🎢 {esc(title)}</a> <small>UK &amp; Europe</small></h1>
+    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink">🎢 {esc(title)}</a> <small>UK, Europe &amp; USA</small></h1>
 <div class="pills">{f'<a class="pill" href="days/{latest}.html">Today in full</a>' if latest else ''}
 <a class="pill" href="availability/index.html">🛠️ Ride availability</a>
 <select id="dayjump" aria-label="Open a past day"><option value="">📅 Past days</option>{options}</select></div></div></header>
@@ -2774,7 +2774,7 @@ def index_page(days, all_metrics, labels, cfg):
               f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}: UK and European theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
+<title>{esc(title)}: UK, Europe and USA theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
 
 
