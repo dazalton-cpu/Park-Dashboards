@@ -125,6 +125,22 @@ def advertised_hours():
     return _HOURS
 
 
+def park_now(slug, tz=None):
+    """Now in the park's own time: its configured zone, else the UTC offset its published schedule uses."""
+    from zoneinfo import ZoneInfo
+    if tz:
+        try:
+            return datetime.now(ZoneInfo(tz))
+        except Exception:
+            pass
+    for x in tpw().get(slug, {}).get("schedule", []):
+        try:
+            return datetime.now(datetime.fromisoformat(x["open"]).tzinfo)
+        except Exception:
+            continue
+    return datetime.now(ZoneInfo("Europe/London"))
+
+
 def park_schedule_status(slug, tz):
     """What the park advertises for today, in the park's own time zone."""
     from zoneinfo import ZoneInfo
@@ -132,10 +148,7 @@ def park_schedule_status(slug, tz):
     sched = [x for x in e.get("schedule", []) if x.get("type") == "OPERATING"]
     if not sched:
         return {"known": False}
-    try:
-        now = datetime.now(ZoneInfo(tz or "Europe/London"))
-    except Exception:
-        now = datetime.now(timezone.utc)
+    now = park_now(slug, tz)
     today = now.date().isoformat()
     todays = [x for x in sched if x["date"] == today]
     nxt = next((x for x in sorted(sched, key=lambda x: x["open"]) if datetime.fromisoformat(x["open"]) > now), None)
@@ -268,7 +281,8 @@ def ride_info(park, cfg=None):
     """{normalised ride name: {"kind": "thrill"|"family"|"show", "lat", "lon"}} from ThemeParks.wiki and config."""
     e = tpw().get(park, {})
     det = {norm(k): v for k, v in e.get("details", {}).items()}
-    limit = ((cfg or {}).get("thrill_min_height_cm") or {}).get(park, 125)
+    pc = next((x for x in (cfg or {}).get("parks", []) if x.get("slug") == park), {})
+    limit = ((cfg or {}).get("thrill_min_height_cm") or {}).get(park, 120 if pc.get("country") == "United States" else 125)
     out = {}
     for c in e.get("catalogue", []):
         k = norm(c["name"])
@@ -1519,7 +1533,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         last_pub = max(sched) if sched else ""
         try:
             from zoneinfo import ZoneInfo
-            d0 = datetime.now(ZoneInfo(p.get("tz") or "Europe/London")).date()
+            d0 = park_now(slug, p.get("tz")).date()
         except Exception:
             d0 = date.today()
         rows_h = []
@@ -3028,6 +3042,13 @@ def main():
             (now - datetime.fromisoformat(e_tpw["live_ts"])).total_seconds() < 40 * 60
         if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20) and (not still_busy or tpw_shut):
             m["open_now"] = False  # past the advertised close with most rides shut: the park has closed
+        if m["open_now"]:
+            pc = next((x for x in cfg.get("parks", []) if x["slug"] == slug), {})
+            ss = park_schedule_status(slug, pc.get("tz"))
+            if ss.get("state") == "closed_today":
+                m["open_now"] = False  # the park says it is closed today: feeds left showing rides "open" are stale
+            elif not ss.get("known") and not m.get("peak_wait"):
+                m["open_now"] = False  # off season (no published hours) and not one queue all day: a stale feed
     for i, d in enumerate(days):
         prev_day = days[i - 1] if i > 0 else None
         next_day = days[i + 1] if i + 1 < len(days) else None

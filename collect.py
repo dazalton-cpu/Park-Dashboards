@@ -260,7 +260,7 @@ def refresh_themeparks_wiki(cfg, parks, now):
         with open(HOURS_FILE, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 hours[(r["park"], r["date"])] = r
-    budget = [80]  # ride-detail lookups per run, across all parks
+    budget = [250]  # ride-detail lookups per run, across all parks
     for park in parks:
         tid = ids.get(park["slug"])
         if not tid:
