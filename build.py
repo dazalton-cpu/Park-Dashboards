@@ -1145,7 +1145,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                    '<div class="plan-body"></div></div>')
         body.append(park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
                                  f' · <a href="../days/{last}.html">all attractions that day →</a>',
-                                 side_top=planner, top_right=map_card, group=True, top_extra=wk_card))
+                                 side_top=planner, top_right=map_card, group=True, top_extra=wk_card,
+                                 side_bottom=popularity_card(popularity(slug, days, all_metrics))))
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
@@ -2080,6 +2081,37 @@ def index_page(days, all_metrics, labels, cfg):
 
 # ---------- ride drill-down ----------
 
+def popularity(slug, days, all_metrics):
+    """Popularity rank from queues: each day, a ride's average wait as a share of the attraction's busiest ride
+    (0-100), averaged over every day it ran. Long queues day after day = popular. Returns {ride: (score, rank, total, days)}."""
+    sc = defaultdict(list)
+    for d in days:
+        m = all_metrics[d].get(slug)
+        if not m:
+            continue
+        top = max((r["avg"] for r in m["rides"]), default=0)
+        if top <= 0:
+            continue
+        for r in m["rides"]:
+            sc[r["ride"]].append(100 * r["avg"] / top)
+    avg = {k: statistics.mean(v) for k, v in sc.items()}
+    order = sorted(avg, key=lambda k: -avg[k])
+    return {k: (round(avg[k]), i + 1, len(order), len(sc[k])) for i, k in enumerate(order)}
+
+
+def popularity_card(pop):
+    if not pop:
+        return ""
+    top = sorted(pop.items(), key=lambda kv: kv[1][1])[:5]
+    items = "".join(
+        f'<li><span class="rank">{p[1]}</span><div><div class="name">{esc(n)}</div>'
+        f'<div class="bar"><i style="width:{max(4, p[0])}%;background:var(--accent)"></i></div></div><span class="val">{p[0]}</span></li>'
+        for n, p in top)
+    return ('<div class="lbcard"><h3>🔥 Most popular rides</h3><ol class="lb">' + items + '</ol>'
+            '<p class="sub" style="margin:6px 0 0;font-size:12px">Score out of 100: how long each ride\'s queue is compared with the busiest ride, '
+            'averaged over every day we have recorded.</p></div>')
+
+
 def ride_history(slug, days, all_metrics, cfg):
     """Per-ride daily history for one park, saved as docs/rides/<slug>.json and read by ride.html.
 
@@ -2122,6 +2154,10 @@ def ride_history(slug, days, all_metrics, cfg):
             for r in all_metrics[prev][slug]["rides"]:
                 if r["ride"] in rides:
                     rides[r["ride"]]["s1"] = {"day": prev, "pts": r["series"]}
+    pop = popularity(slug, days, all_metrics)
+    for name, r in rides.items():
+        if name in pop:
+            r["pop"] = list(pop[name])
     for r in rides.values():
         r["ravg"] = max((v[1] for v in r["days"].values() if v[5] == "ran"), default=0)  # worst queue seen
     return {"park": slug, "label": park_info()[slug]["label"], "days": have, "rides": rides}
@@ -2177,6 +2213,7 @@ RIDE_JS = r"""
       ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase())}
+      ${R.pop?tile('🔥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':'')):''}
     </div></section>
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>
