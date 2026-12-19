@@ -1,6 +1,2 @@
 __pycache__/
-data/parks.db
-data/parks.db.gz
-data/*.tmp
-data/_download/
-data/_backup/
+data/
