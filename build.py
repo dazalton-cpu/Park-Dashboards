@@ -1398,20 +1398,38 @@ def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
     base = statistics.mean(w / day_factor(d, country, cfg, wf)[0] for d, w in hist) if hist else None
     known = base is not None
     base = base or 18.0
+    # family / thrill split: how each type's average compares with the whole park on recorded days
+    ratio = {"family": [], "thrill": []}
+    for d in days:
+        m = all_metrics[d].get(slug)
+        if not m or not m["avg_wait"]:
+            continue
+        kinds = {r["ride"]: r.get("kind") for r in m["now"]}
+        for k in ratio:
+            v = [r["avg"] for r in m["rides"] if kinds.get(r["ride"]) == k and r["avg"] > 0]
+            if v:
+                ratio[k].append(statistics.mean(v) / m["avg_wait"])
+    kr = {"family": statistics.mean(ratio["family"]) if ratio["family"] else 0.8,
+          "thrill": statistics.mean(ratio["thrill"]) if ratio["thrill"] else 1.4}
+    has_kind = {k: bool(v) or not known for k, v in ratio.items()}
     sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
     has_sched = bool(sched)
+    last_sched = max(sched) if sched else ""
     out = []
     start = date.today()
     for i in range(horizon):
         d = start + timedelta(days=i)
         f, why = day_factor(d, country, cfg, wf)
         x = sched.get(d.isoformat())
-        is_open = (x is not None) if has_sched else None
+        # past the last published date the schedule says nothing, so don't call those days closed
+        is_open = (x is not None) if has_sched and d.isoformat() <= last_sched else None
         hours = None
         if x:
             hours = f'{datetime.fromisoformat(x["open"]).strftime("%H:%M")}–{datetime.fromisoformat(x["close"]).strftime("%H:%M")}'
         w = round(base * f, 1)
         out.append({"d": d.isoformat(), "open": is_open, "hours": hours, "wait": w if is_open is not False else None,
+                    "fam": round(w * kr["family"]) if is_open is not False and has_kind["family"] else None,
+                    "thr": round(w * kr["thrill"]) if is_open is not False and has_kind["thrill"] else None,
                     "lv": level(w)[0] if is_open is not False else "none", "f": round(f, 2), "why": why})
     return {"days": out, "learned": len(hist), "has_history": known, "has_schedule": has_sched}
 
@@ -1422,7 +1440,8 @@ function cal(f,link){
   const first=new Date(f.days[0].d+'T12:00:00');const pad=(first.getDay()+6)%7;
   let h='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
   for(const x of f.days){const dt=new Date(x.d+'T12:00:00');const lbl=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-    const st=x.open===false?'<div class="cal-w">Closed</div>':`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>`;
+    const kk=x.open===false?'':(x.fam!=null?`<div class="cal-k">👨‍👩‍👧 Family ~${x.fam} min</div>`:'')+(x.thr!=null?`<div class="cal-k">⚡ Thrill ~${x.thr} min</div>`:'');
+    const st=x.open===false?'<div class="cal-w">Closed</div>':`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>${kk}`;
     h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.open===null?' · opening hours not published':''}"><div class="cal-n">${lbl}</div>${st}${x.hours?`<div class="cal-o">${x.hours}</div>`:''}</div>`;}
   return h+'</div>';
 }
@@ -1439,7 +1458,7 @@ function monthCal(f,y,m){
   const box=document.getElementById('fc7');if(!box||typeof FC1==='undefined'||!FC1)return;
   const wk=FC1.days.slice(0,7);
   box.innerHTML=wk.map((x,i)=>{const dt=new Date(x.d+'T12:00:00');
-    return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}">`+
+    return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.fam!=null?' · Family rides ~'+x.fam+' min':''}${x.thr!=null?' · Thrill rides ~'+x.thr+' min':''}">`+
       `<div class="fc7-w">${i===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="fc7-n">${dt.getDate()}</div>`+
       `<div class="fc7-l">${x.open===false?'Closed':LVN[x.lv]}</div></div>`;}).join('');
   const pop=document.createElement('div');pop.className='fcpop';document.body.appendChild(pop);let t=null;
@@ -1453,6 +1472,7 @@ function monthCal(f,y,m){
 function bestDays(f,n){return f.days.filter(x=>x.open!==false).slice().sort((a,b)=>a.f-b.f||a.d.localeCompare(b.d)).slice(0,n);}
 function bestList(f,n){return '<ol class="bestdays">'+bestDays(f,n).map(x=>{const dt=new Date(x.d+'T12:00:00');
   return `<li><strong>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</strong> <span class="chip lv-${x.lv}">~${Math.round(x.wait)} min</span>`+
+    (x.fam!=null||x.thr!=null?`<div class="sub" style="margin:2px 0 0">${x.fam!=null?'Family rides ~'+x.fam+' min':''}${x.fam!=null&&x.thr!=null?' · ':''}${x.thr!=null?'Thrill rides ~'+x.thr+' min':''}</div>`:'')+
     `<span class="sub">${x.hours?' open '+x.hours:''}${x.why.length?' · '+x.why.join(', '):''}</span></li>`;}).join('')+'</ol>';}
 """
 
@@ -1469,7 +1489,7 @@ FORECAST_CSS = """
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-h{font-size:12px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
 .cal-d{border-radius:10px;padding:7px 8px;min-height:74px;color:#fff;cursor:default}
-.cal-n{font-size:12px;font-weight:700;opacity:.95}.cal-w{font-size:16px;font-weight:800;margin-top:2px}.cal-l,.cal-o{font-size:11px;opacity:.9}
+.cal-k{font-size:11px;font-weight:600;opacity:.95;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-sm .cal-k{display:none}.cal-n{font-size:12px;font-weight:700;opacity:.95}.cal-w{font-size:16px;font-weight:800;margin-top:2px}.cal-l,.cal-o{font-size:11px;opacity:.9}
 .lv-bg-quiet{background:var(--quiet)}.lv-bg-moderate{background:var(--moderate)}.lv-bg-busy{background:var(--busy)}.lv-bg-vbusy{background:var(--vbusy)}
 .lv-bg-none{background:var(--soft);color:var(--mute);border:1px dashed var(--line)}
 .bestdays{margin:0;padding-left:20px}.bestdays li{margin:6px 0;font-size:14.5px}.bestdays .chip{margin:0 6px}
