@@ -77,6 +77,26 @@ def load_photo(path):
     return img[::step, ::step]
 
 
+def best_window(db, park, day, daytime):
+    """Minutes-of-day window for the 'plan your day' tip, based on the park's advertised hours that day:
+    from 30 minutes after opening to an hour before closing. Parks that open in the morning stop at 19:00,
+    so a day park isn't told to queue at night, while an evening park (say 17:00-23:00) is judged on its own hours.
+    --daytime HH:MM-HH:MM overrides it."""
+    if daytime and daytime != "auto":
+        return [int(x[:2]) * 60 + int(x[3:5]) for x in daytime.split("-")]
+    row = sqlite3.connect(db).execute("SELECT open, close FROM hours WHERE park=? AND date=?", (park, day)).fetchone()
+    if not row or not row[0] or not row[1]:
+        return 10 * 60, 18 * 60
+    o = int(row[0][11:13]) * 60 + int(row[0][14:16])
+    c = int(row[1][11:13]) * 60 + int(row[1][14:16])
+    if c <= o:  # closes after midnight
+        c += 24 * 60
+    lo, hi = o + 30, c - 60
+    if o < 12 * 60:
+        hi = min(hi, 19 * 60)
+    return lo, max(hi, lo + 60)
+
+
 def ride_day(db, park, ride, day):
     con = sqlite3.connect(db)
     if not day:
@@ -117,7 +137,7 @@ def _hz(note):
     return 440 * 2 ** ((names[note[:-1]] + 12 * (int(note[-1]) - 4)) / 12)
 
 
-def score(total, hits, tick_from, tick_to, pulse_from, lift_at):
+def score(total, hits, tick_from, tick_to, pulse_from, lift_at, with_drums=True):
     """An original, royalty-free dramatic cue, timed to the video's scene changes.
     Minor-key strings and a pulsing bass build to the peak, boom hits land on each reveal,
     a clock ticks while the question is asked, and it lifts to a major key for the 'plan your day' answer."""
@@ -190,6 +210,8 @@ def score(total, hits, tick_from, tick_to, pulse_from, lift_at):
         crack = _lowpass(rng.standard_normal(b - a), 1200) * np.exp(-ss * 18) * .8
         mix[a:b] += (boom + crack) * .9
 
+    if with_drums:
+        mix += drums(total, beat, 4, pulse_from, lift_at, peak, "dramatic") * .7
     mix = np.tanh(mix * 1.3)
     fade_in = np.minimum(1, t / .3)
     fade_out = np.minimum(1, (total - t) / 1.8)
@@ -223,7 +245,7 @@ def _add(buf, at, x, gain=1.0):
     buf[a:b] += x[:b - a] * gain
 
 
-def score_magical(total, hits, tick_from, tick_to, pulse_from, lift_at):
+def score_magical(total, hits, tick_from, tick_to, pulse_from, lift_at, with_drums=True):
     """An original fairy-tale waltz (3/4): celesta arpeggios, harp sweeps, soft strings and a ticking clock.
     It turns wistful in a minor key while the queue builds, then lifts back to the major key for the answer."""
     n = int(total * SR)
@@ -296,10 +318,71 @@ def score_magical(total, hits, tick_from, tick_to, pulse_from, lift_at):
     for j in range(16):
         _add(mix, peak - 1.6 + j * .1, _bell(_hz("D5") * 2 ** (j / 12), .5, 6), .05 + .01 * j)
 
+    if with_drums:
+        mix += drums(total, beat, 3, pulse_from, lift_at, peak, "magical") * .6
     mix = np.tanh(mix * 1.2)
     mix *= np.minimum(1, t / .3) * np.minimum(1, (total - t) / 1.8)
     mix /= np.abs(mix).max() + 1e-9
     return (mix * .89 * 32767).astype(np.int16)
+
+
+def _kick():
+    ss = np.arange(int(.35 * SR)) / SR
+    return np.sin(2 * np.pi * np.cumsum(50 + 90 * np.exp(-ss * 30)) / SR) * np.exp(-ss * 9)
+
+
+_RNG = np.random.default_rng(11)
+
+
+def _snare():
+    ss = np.arange(int(.25 * SR)) / SR
+    noise = _RNG.standard_normal(len(ss))
+    body = _lowpass(noise, 7000) - _lowpass(noise, 900)
+    return (body * .9 + .5 * np.sin(2 * np.pi * 190 * ss)) * np.exp(-ss * 16)
+
+
+def _hat(open_=False):
+    ss = np.arange(int(.12 * SR)) / SR
+    noise = _RNG.standard_normal(len(ss))
+    return (noise - _lowpass(noise, 7000)) * np.exp(-ss * (25 if open_ else 70))
+
+
+def drums(total, beat, meter, start, lift_at, peak, style):
+    """A drum beat that comes in with the story and builds to the peak: kick, snare and hi-hats,
+    with a tom fill into the peak. Waltz time (3/4) for the magical score, 4/4 for the dramatic one."""
+    n = int(total * SR)
+    out = np.zeros(n)
+    kick, snare, hat, hat_o = _kick(), _snare(), _hat(), _hat(True)
+    t0 = start
+    i = 0
+    while t0 + i * beat / 2 < total - 1.0:
+        at = t0 + i * beat / 2
+        pos = i % (meter * 2)  # eighth-note position in the bar
+        level = .55 + .45 * min(1, max(0, (at - start) / max(peak - start, 1)))
+        if peak - 1.2 <= at < peak:  # fill into the peak
+            if i % 1 == 0:
+                ss = np.arange(int(.3 * SR)) / SR
+                f = 160 - 70 * (at - (peak - 1.2)) / 1.2
+                _add(out, at, np.sin(2 * np.pi * f * ss) * np.exp(-ss * 12), .7)
+            i += 1
+            continue
+        if meter == 3:  # waltz: kick on 1, snare (soft) on 3, hats on the off-beats
+            if pos == 0:
+                _add(out, at, kick, .9 * level)
+            if pos == 4:
+                _add(out, at, snare, .35 * level)
+            if pos in (1, 3, 5):
+                _add(out, at, hat, .25 * level)
+            if pos in (2,):
+                _add(out, at, hat, .15 * level)
+        else:  # 4/4: kick on 1 and 3 (plus the "and" of 3 after the lift), snare on 2 and 4, eighth hats
+            if pos in (0, 4) or (at >= lift_at and pos == 5):
+                _add(out, at, kick, level)
+            if pos in (2, 6):
+                _add(out, at, snare, .6 * level)
+            _add(out, at, hat_o if pos == 7 else hat, (.3 if pos % 2 else .2) * level)
+        i += 1
+    return out
 
 
 def write_wav(path, pcm):
@@ -446,7 +529,7 @@ def ride_video(args):
     # Best time to ride: daytime only (default 10:00-18:00), never in the last hour of the ride's day
     last_open = max(i for i, (_, o, _) in enumerate(rows) if o)
     last_min = int(rows[last_open][0][:2]) * 60 + int(rows[last_open][0][3:5]) - 60
-    lo, hi = [int(x[:2]) * 60 + int(x[3:5]) for x in args.daytime.split("-")]
+    lo, hi = best_window(db, args.park, day, args.daytime)
 
     def daytime(tm):
         m = int(tm[:2]) * 60 + int(tm[3:5])
@@ -468,9 +551,9 @@ def ride_video(args):
     globe = Globe() if loc else None
 
     # Timeline (seconds): globe -> queue vs ride clocks -> the day's queue -> peak -> end card
-    T_GLOBE = 6.5 if globe else 0
-    T_CLOCK = 5.5 if ride_min else 0
-    T_GROW, T_PEAK, T_BEST, T_END = 6.5, 3.5, 4.0, 5.0
+    T_GLOBE = 6.0 if globe else 0
+    T_CLOCK = 5.0 if ride_min else 0
+    T_GROW, T_PEAK, T_BEST, T_END = 6.0, 3.0, 4.0, 4.5  # 28.5 s: Shorts are kept under 30 s
     s_clock = T_GLOBE
     s_grow = s_clock + T_CLOCK
     s_peak = s_grow + T_GROW
@@ -487,7 +570,7 @@ def ride_video(args):
                      alpha=ease((t - .6) / .5), zorder=6, path_effects=[pe.withStroke(linewidth=8, foreground=BG)])
 
     def scene_globe(fig, t):
-        u = min(max((t - .5) / 3.4, 0), 1)
+        u = min(max((t - .4) / 3.1, 0), 1)
         u = u * u * (3 - 2 * u)  # spin the whole globe first, then glide in
         lat, lon = loc
         lon0 = -60 + (lon + 60) * u - 25 * (1 - u)
@@ -499,7 +582,7 @@ def ride_video(args):
         ax.set_ylim(0, H)
         ax.axis("off")
         globe.draw(ax, lon0, lat0, cx, cy, r)
-        pin_t = t - 3.9
+        pin_t = t - 3.5
         if pin_t > 0:
             drop = ease(pin_t / .35)
             py = cy + 40 + (1 - drop) * 300
@@ -535,15 +618,15 @@ def ride_video(args):
         ax.set_ylim(0, H)
         ax.axis("off")
         ax.patch.set_alpha(0)
-        u = ease((t - .6) / 2.4)
+        u = ease((t - .5) / 2.2)
         q = worst * u
         ring(ax, W * .27, H * .56, 175, q / worst, VBUSY, "QUEUING", f"{q:.0f}")
-        rr = min(ride_min, ride_min * ease((t - 3.1) / .6)) if t > 3.1 else 0
-        ring(ax, W * .73, H * .56, 175, rr / worst, QUIET, "RIDING", f"{rr:.0f}" if t > 3.1 else "0")
-        if t > 3.6:
+        rr = min(ride_min, ride_min * ease((t - 2.8) / .6)) if t > 2.8 else 0
+        ring(ax, W * .73, H * .56, 175, rr / worst, QUIET, "RIDING", f"{rr:.0f}" if t > 2.8 else "0")
+        if t > 3.3:
             x = worst / ride_min
             fig.text(.5, .335, f"{x:.0f}× longer in the queue\nthan on the ride", ha="center", va="center",
-                     color=INK, fontsize=46, fontweight="bold", alpha=ease((t - 3.6) / .5), linespacing=1.2)
+                     color=INK, fontsize=46, fontweight="bold", alpha=ease((t - 3.3) / .5), linespacing=1.2)
 
     def scene_chart(fig, t):
         header(fig, date_txt)
@@ -646,12 +729,13 @@ def ride_video(args):
         v.frame(draw, f / FPS)
     v.close()
     if not args.no_music:
-        hits = [h for h in (s_clock - 2.5 if globe else None, s_clock + 3.1 if ride_min else None, s_grow, s_peak,
+        hits = [h for h in (3.5 if globe else None, s_clock + 2.8 if ride_min else None, s_grow, s_peak,
                             s_best) if h is not None]
         with tempfile.TemporaryDirectory() as tmp:
             wav = os.path.join(tmp, "score.wav")
             maker = score_magical if style == "magical" else score
-            write_wav(wav, maker(total, hits, s_clock, s_clock + T_CLOCK, s_clock, s_best))
+            write_wav(wav, maker(total, hits, s_clock, s_clock + T_CLOCK, s_clock, s_best,
+                                     not args.no_drums))
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", wav, "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", args.out],
                            check=True)
@@ -675,8 +759,8 @@ def main():
     r.add_argument("--day", help="park's local date (default: latest day with readings)")
     r.add_argument("--hook", help="big opening line (default: 'This queue hit N minutes.')")
     r.add_argument("--answer", help="line over the day's chart (default: 'Those who were in the queue at HH:MM did.')")
-    r.add_argument("--daytime", default="10:00-18:00",
-                   help="window for the 'plan your day' shortest queue (default 10:00-18:00, never the last hour)")
+    r.add_argument("--daytime", default="auto",
+                   help="HH:MM-HH:MM window for the 'plan your day' shortest queue (default: from the park's hours)")
     r.add_argument("--plan", help="line over the shortest queue (default: 'Maybe I can help you plan your day...')")
     r.add_argument("--sub", help="second line under the hook")
     r.add_argument("--tags", help="hashtags for the caption file")
@@ -685,6 +769,7 @@ def main():
     r.add_argument("--photo", help="your own photo of the ride (JPG/PNG), shown full screen behind the video")
     r.add_argument("--music", default="auto", choices=["auto", "magical", "dramatic"],
                    help="score style (auto: magical for fairy-tale parks such as Disney and Efteling, else dramatic)")
+    r.add_argument("--no-drums", action="store_true", help="music without the drum beat")
     r.add_argument("--no-music", action="store_true", help="leave the video silent (default: add an original score)")
     r.add_argument("--stills", help="comma-separated times in seconds: save PNG frames instead of a video")
     r.add_argument("--db", help="path to parks.db")
