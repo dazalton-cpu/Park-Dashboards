@@ -1830,7 +1830,7 @@ function renderMap(){
   setView(country==='All'?MAPVIEW:COUNTRYBOX[country]||MAPVIEW);
   const r=country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',r));
 }
-function pick(c){country=c;renderMap();renderList();
+function pick(c){country=c;renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;}
   document.getElementById('listtitle').textContent=c==='All'?'Visitor Attractions':`Visitor Attractions in ${c}`;
   history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
 document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
@@ -1899,89 +1899,99 @@ def index_page(days, all_metrics, labels, cfg):
         if is_open:
             open_ms.append((slug, m))
 
-    # ---- summary tiles
-    n_open = len(open_ms)
-    now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
-    busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
-    quietest = min(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
-    longest = None
-    down = 0
-    for slug, m in open_ms:
-        for r in m["now"]:
-            if r["state"] == "open" and (longest is None or r["wait"] > longest[2]):
-                longest = (slug, r["ride"], r["wait"])
-            if r["state"] == "down":
-                down += 1
-    av = [m["avail"] for m in (all_metrics[latest].values() if latest else [])]
-    poss, act = sum(a["possible_h"] for a in av), sum(a["actual_h"] for a in av)
-    avail_pct = round(min(100.0, 100 * act / poss), 1) if poss else None
-    avg_now = statistics.mean(now_avgs) if now_avgs else None
-    kpis = [
-        ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(info)}</span>",
-         "tracked across UK and Europe"),
-        ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>', "across open attractions"),
-        ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
-         f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no attractions open"),
-        ("Quietest attraction now", esc(labels.get(quietest[0], quietest[0])) if quietest else "–",
-         f'{fmt(quietest[1]["timeline"][-1]["avg"], " min", 0)} average' if quietest else "no attractions open"),
-        ("Longest queue now", f'{longest[2]} min' if longest else "–",
-         f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
-        ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open attractions"),
-        ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
-         f'<a href="availability/index.html">today, all attractions →</a>' if latest else "no data yet"),
-    ]
-    # ---- larger detail cards shown when hovering (or tapping) a summary tile
-    def li(left, right, sub=""):
-        return (f'<li><div><div class="pl">{left}</div>{f"<div class=sub>{sub}</div>" if sub else ""}</div>'
-                f'<div class="pr">{right}</div></li>')
+    # ---- summary tiles: one set for all attractions, and one per country for when a country is picked on the map
+    def build_kpis(open_ms, parks, where):
+        scope = {r["slug"] for r in parks}
+        n_open = len(open_ms)
+        now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
+        busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
+        quietest = min(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
+        longest = None
+        down = 0
+        for slug, m in open_ms:
+            for r in m["now"]:
+                if r["state"] == "open" and (longest is None or r["wait"] > longest[2]):
+                    longest = (slug, r["ride"], r["wait"])
+                if r["state"] == "down":
+                    down += 1
+        av = [m["avail"] for m in (m for sl, m in (all_metrics[latest].items() if latest else []) if sl in scope)]
+        poss, act = sum(a["possible_h"] for a in av), sum(a["actual_h"] for a in av)
+        avail_pct = round(min(100.0, 100 * act / poss), 1) if poss else None
+        avg_now = statistics.mean(now_avgs) if now_avgs else None
+        kpis = [
+            ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(parks)}</span>",
+             where),
+            ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>', "across open attractions"),
+            ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
+             f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no attractions open"),
+            ("Quietest attraction now", esc(labels.get(quietest[0], quietest[0])) if quietest else "–",
+             f'{fmt(quietest[1]["timeline"][-1]["avg"], " min", 0)} average' if quietest else "no attractions open"),
+            ("Longest queue now", f'{longest[2]} min' if longest else "–",
+             f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
+            ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open attractions"),
+            ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
+             f'<a href="availability/index.html">today, all attractions →</a>' if latest else "no data yet"),
+        ]
+        # ---- larger detail cards shown when hovering (or tapping) a summary tile
+        def li(left, right, sub=""):
+            return (f'<li><div><div class="pl">{left}</div>{f"<div class=sub>{sub}</div>" if sub else ""}</div>'
+                    f'<div class="pr">{right}</div></li>')
 
-    def pop(title, items, empty, foot=""):
-        inner = f'<ul class="poplist">{"".join(items)}</ul>' if items else f'<p class="sub">{empty}</p>'
-        return f'<div class="pop" role="tooltip"><h4>{title}</h4>{inner}{foot}</div>'
+        def pop(title, items, empty, foot=""):
+            inner = f'<ul class="poplist">{"".join(items)}</ul>' if items else f'<p class="sub">{empty}</p>'
+            return f'<div class="pop" role="tooltip"><h4>{title}</h4>{inner}{foot}</div>'
 
-    def chip(v, lv, unit=""):
-        return f'<span class="chip lv-{lv}">{fmt(v, unit, 0)}</span>'
+        def chip(v, lv, unit=""):
+            return f'<span class="chip lv-{lv}">{fmt(v, unit, 0)}</span>'
 
-    by_now = sorted(open_ms, key=lambda x: -x[1]["timeline"][-1]["avg"])
-    pops = []
-    pops.append(pop("All tracked visitor attractions", [
-        li(f'<a href="parks/{esc(r["slug"])}.html">{esc(r["label"])}</a>',
-           '<span class="badge lv-quiet" style="font-size:11px">Open</span>' if r["open"] else
-           '<span class="badge lv-none" style="font-size:11px">Park closed</span>',
-           esc(r["country"]) + (f' · last open {r["when"]}' if not r["open"] and r["day"] else ""))
-        for r in sorted(parks, key=lambda r: (-r["open"], r["label"].lower()))], "No visitor attractions tracked yet."))
-    pops.append(pop("Average posted wait right now", [
-        li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
-           f'{sum(1 for r in m["now"] if r["state"] == "open")} rides open · as of {m["last"]}')
-        for sl, m in by_now], "No visitor attractions are open right now."))
-    pops.append(pop("Busiest visitor attractions right now", [
-        li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
-           f'today: avg {fmt(m["avg_wait"], " min", 0)}, peak {fmt(m["peak_wait"], " min", 0)} at {m["peak_time"]}'
-           + (f' · busiest ride {esc(m["busiest_ride"])}' if m["busiest_ride"] else ""))
-        for i, (sl, m) in enumerate(by_now, 1)], "No visitor attractions are open right now."))
-    top_rides = sorted(((r["wait"], r["ride"], sl, r["land"]) for sl, m in open_ms for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
-                       reverse=True)[:12]
-    pops.append(pop("Quietest visitor attractions right now", [
-        li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
-           f'{sum(1 for r in m["now"] if r["state"] == "open")} rides open · today avg {fmt(m["avg_wait"], " min", 0)}')
-        for i, (sl, m) in enumerate(reversed(by_now), 1)], "No visitor attractions are open right now."))
-    pops.append(pop("Longest queues right now", [
-        li(f'{i}. {esc(ride)}', chip(w, level(w)[0], " min"), f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>' + (f' · {esc(land)}' if land else ""))
-        for i, (w, ride, sl, land) in enumerate(top_rides, 1)], "No rides are open right now."))
-    downs = [(r["ride"], sl, r["state"]) for sl, m in open_ms for r in m["now"] if r["state"] in ("down", "allday")]
-    pops.append(pop("Rides not running right now", [
-        li(esc(ride), '<span class="chip lv-vbusy">Temporary delay</span>' if st == "down" else '<span class="chip lv-busy">Not opened today</span>',
-           f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>')
-        for ride, sl, st in sorted(downs, key=lambda x: (x[2] != "down", labels.get(x[1], x[1]), x[0]))],
-        "Every ride that should be running is running. Seasonal and refurbishment closures are not counted."))
-    av_rows = sorted(((sl, m) for sl, m in (all_metrics[latest].items() if latest else [])), key=lambda x: -(x[1]["avail"]["pct"] or 0))
-    pops.append(pop("Ride availability today", [
-        li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["avail"]["pct"], avail_level(m["avail"]["pct"]), "%"),
-           f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h temporary delays'
-           + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else ""))
-        for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
-    kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
-                       for (k, v, s), pp in zip(kpis, pops))
+        by_now = sorted(open_ms, key=lambda x: -x[1]["timeline"][-1]["avg"])
+        pops = []
+        pops.append(pop("All tracked visitor attractions", [
+            li(f'<a href="parks/{esc(r["slug"])}.html">{esc(r["label"])}</a>',
+               '<span class="badge lv-quiet" style="font-size:11px">Open</span>' if r["open"] else
+               '<span class="badge lv-none" style="font-size:11px">Park closed</span>',
+               esc(r["country"]) + (f' · last open {r["when"]}' if not r["open"] and r["day"] else ""))
+            for r in sorted(parks, key=lambda r: (-r["open"], r["label"].lower()))], "No visitor attractions tracked yet."))
+        pops.append(pop("Average posted wait right now", [
+            li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
+               f'{sum(1 for r in m["now"] if r["state"] == "open")} rides open · as of {m["last"]}')
+            for sl, m in by_now], "No visitor attractions are open right now."))
+        pops.append(pop("Busiest visitor attractions right now", [
+            li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
+               f'today: avg {fmt(m["avg_wait"], " min", 0)}, peak {fmt(m["peak_wait"], " min", 0)} at {m["peak_time"]}'
+               + (f' · busiest ride {esc(m["busiest_ride"])}' if m["busiest_ride"] else ""))
+            for i, (sl, m) in enumerate(by_now, 1)], "No visitor attractions are open right now."))
+        top_rides = sorted(((r["wait"], r["ride"], sl, r["land"]) for sl, m in open_ms for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
+                           reverse=True)[:12]
+        pops.append(pop("Quietest visitor attractions right now", [
+            li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["timeline"][-1]["avg"], level(m["timeline"][-1]["avg"])[0], " min"),
+               f'{sum(1 for r in m["now"] if r["state"] == "open")} rides open · today avg {fmt(m["avg_wait"], " min", 0)}')
+            for i, (sl, m) in enumerate(reversed(by_now), 1)], "No visitor attractions are open right now."))
+        pops.append(pop("Longest queues right now", [
+            li(f'{i}. {esc(ride)}', chip(w, level(w)[0], " min"), f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>' + (f' · {esc(land)}' if land else ""))
+            for i, (w, ride, sl, land) in enumerate(top_rides, 1)], "No rides are open right now."))
+        downs = [(r["ride"], sl, r["state"]) for sl, m in open_ms for r in m["now"] if r["state"] in ("down", "allday")]
+        pops.append(pop("Rides not running right now", [
+            li(esc(ride), '<span class="chip lv-vbusy">Temporary delay</span>' if st == "down" else '<span class="chip lv-busy">Not opened today</span>',
+               f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>')
+            for ride, sl, st in sorted(downs, key=lambda x: (x[2] != "down", labels.get(x[1], x[1]), x[0]))],
+            "Every ride that should be running is running. Seasonal and refurbishment closures are not counted."))
+        av_rows = sorted(((sl, m) for sl, m in (all_metrics[latest].items() if latest else []) if sl in scope), key=lambda x: -(x[1]["avail"]["pct"] or 0))
+        pops.append(pop("Ride availability today", [
+            li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["avail"]["pct"], avail_level(m["avail"]["pct"]), "%"),
+               f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h temporary delays'
+               + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else ""))
+            for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
+        kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
+                           for (k, v, s), pp in zip(kpis, pops))
+        return kpi_html
+
+    kpi_sets = {"All": build_kpis(open_ms, parks, "tracked across UK and Europe")}
+    for ctry in sorted({r["country"] for r in parks}):
+        sub_parks = [r for r in parks if r["country"] == ctry]
+        sub_open = [(sl, m) for sl, m in open_ms if any(r["slug"] == sl for r in sub_parks)]
+        kpi_sets[ctry] = build_kpis(sub_open, sub_parks, f"tracked in {esc(ctry)}")
+    kpi_html = kpi_sets["All"]
 
     # ---- map
     counts = defaultdict(int)
@@ -2036,7 +2046,7 @@ def index_page(days, all_metrics, labels, cfg):
 <a class="pill" href="availability/index.html">🛠️ Ride availability</a>
 <select id="dayjump" aria-label="Open a past day"><option value="">📅 Past days</option>{options}</select></div></div></header>
 <main class="wrap">
-<div class="kpis">{kpi_html}</div>
+<div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
 <div class="panes">
 <section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips">{''.join(chips)}</div></div>
 <div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Click a country to see its visitor attractions · click a dot to open one</div></div></section>
