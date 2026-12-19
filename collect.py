@@ -30,7 +30,8 @@ COUNTRY_TZ = {
     "United Kingdom": "Europe/London", "England": "Europe/London",
     "France": "Europe/Paris", "Netherlands": "Europe/Amsterdam",
     "Germany": "Europe/Berlin", "Belgium": "Europe/Brussels",
-    "Denmark": "Europe/Copenhagen", "Spain": "Europe/Madrid",
+    "Denmark": "Europe/Copenhagen", "Spain": "Europe/Madrid", "Italy": "Europe/Rome",
+    "Scotland": "Europe/London", "Wales": "Europe/London", "Northern Ireland": "Europe/London",
 }
 
 QUEUE_FIELDS = ["ts_utc", "local_time", "park", "land", "ride_id", "ride", "is_open", "wait_minutes"]
@@ -67,6 +68,7 @@ def resolve_parks(cfg):
             cands = [p for p in cands if p.get("country") == entry["country"]]
         cands = [p for p in cands
                  if all(m in p["name"].lower() for m in entry.get("match", []))
+                 and (not entry.get("match_any") or any(m in p["name"].lower() for m in entry["match_any"]))
                  and not any(x in p["name"].lower() for x in entry.get("exclude", []))]
         if not cands:
             print(f"WARNING: no Queue-Times park matches '{entry['label']}' - skipped. "
@@ -95,18 +97,20 @@ def _park_record(p):
 
 
 def get_parks(cfg):
-    """Resolve park IDs at most once a day; reuse the cached list otherwise."""
+    """Resolve park IDs at most once a day, or straight away when the park list in config.json changes."""
+    sig = json.dumps([cfg.get("parks", []), cfg.get("include_all_parks_in_countries", [])], sort_keys=True)
     try:
         with open(PARKS_CACHE, encoding="utf-8") as f:
             cached = json.load(f)
-        if cached.get("date") == datetime.now(timezone.utc).date().isoformat() and cached.get("parks"):
+        if (cached.get("date") == datetime.now(timezone.utc).date().isoformat() and cached.get("parks")
+                and cached.get("config") == sig):
             return cached["parks"]
     except (OSError, ValueError):
         pass
     parks = resolve_parks(cfg)
     os.makedirs(os.path.dirname(PARKS_CACHE), exist_ok=True)
     with open(PARKS_CACHE, "w", encoding="utf-8") as f:
-        json.dump({"date": datetime.now(timezone.utc).date().isoformat(), "parks": parks}, f, indent=1)
+        json.dump({"date": datetime.now(timezone.utc).date().isoformat(), "config": sig, "parks": parks}, f, indent=1)
     return parks
 
 

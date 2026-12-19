@@ -1,4 +1,4 @@
-# UK Theme Park Queue Dashboards
+# Theme Park Queue Tracker (UK & Europe)
 
 Free, automatic, day-stamped dashboards of theme park queue times and weather.
 
@@ -9,7 +9,9 @@ Free, automatic, day-stamped dashboards of theme park queue times and weather.
 ## What you get
 
 - `docs/days/YYYY-MM-DD.html`: one dashboard per day. For each park: average and peak posted wait, quietest and busiest hour, busiest ride, breakdowns, and the weather, plus a chart of wait time against temperature and rain, and a ride-by-ride table.
-- `docs/index.html`: the home page. It has a "Parks near you" list that sorts parks by distance using the visitor's browser location (this stays on their device and is never sent or stored), plus a last-14-days table for each park.
+- `docs/index.html`: a one-screen home dashboard: live summary tiles, a map of the UK and Europe (click a country to filter its parks), and a park list that can sort by busiest, A to Z or nearest (location stays in the visitor's browser), plus a last-14-days tab.
+- `docs/parks/<park>.html`: one page per park with live ride queue times and its day-by-day history.
+- `docs/availability/`: ride availability per day: park hours against the hours rides were actually running, split into breakdowns, unplanned all-day closures and late opening / early closing. Scheduled closures (winter, refurbishment) are left out. Add known closures by hand in `config.json` under `scheduled_closures`, for example `{"alton-towers": ["Nemesis Reborn"]}`.
 - `docs/data/daily_summary.csv`: one row per park per day. Open it in a spreadsheet when writing a video script.
 
 ## One-time setup (about 15 minutes)

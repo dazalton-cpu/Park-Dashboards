@@ -1,13 +1,16 @@
 {
-  "site_title": "UK Theme Park Queue Dashboards",
+  "site_title": "Theme Park Queue Tracker",
   "contact_for_met_norway": "dazalton@outlook.com",
   "user_agent_app": "park-dashboards/1.0",
 
-  "include_all_parks_in_countries": ["United Kingdom"],
+  "include_all_parks_in_countries": ["United Kingdom", "England", "Scotland", "Wales", "Northern Ireland"],
 
   "parks": [
     {"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "country": "France", "match": ["disneyland park"], "exclude": ["studios"]},
-    {"slug": "walt-disney-studios-paris", "label": "Walt Disney Studios Park (Paris)", "country": "France", "match": ["studios"]},
+    {"slug": "walt-disney-studios-paris", "label": "Disney Adventure World (Paris)", "country": "France", "match_any": ["studios", "adventure world"]},
+    {"slug": "europa-park", "label": "Europa-Park", "country": "Germany", "match_any": ["europa park", "europa-park", "europapark"]},
+    {"slug": "heide-park", "label": "Heide Park", "country": "Germany", "match_any": ["heide park", "heide-park", "heidepark"]},
+    {"slug": "gardaland", "label": "Gardaland", "country": "Italy", "match_any": ["gardaland"], "exclude": ["sea life", "water"]},
     {"slug": "alton-towers", "label": "Alton Towers", "match": ["alton towers"]},
     {"slug": "thorpe-park", "label": "Thorpe Park", "match": ["thorpe park"]},
     {"slug": "chessington", "label": "Chessington World of Adventures", "match": ["chessington"]},
@@ -18,6 +21,8 @@
     {"slug": "blackpool-pleasure-beach", "label": "Blackpool Pleasure Beach", "match": ["blackpool"]},
     {"slug": "flamingo-land", "label": "Flamingo Land", "match": ["flamingo land"]}
   ],
+
+  "scheduled_closures": {},
 
   "weather_min_refresh_minutes": 30
 }

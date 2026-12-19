@@ -834,120 +834,293 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day):
     return page(f"Queue dashboard {day}", hero, "".join(body), cfg, script)
 
 
+UK_NATIONS = {"England", "Scotland", "Wales", "Northern Ireland", "United Kingdom"}
+FLAGS = {"United Kingdom": "🇬🇧", "France": "🇫🇷", "Germany": "🇩🇪", "Italy": "🇮🇹", "Netherlands": "🇳🇱", "Belgium": "🇧🇪",
+         "Spain": "🇪🇸", "Denmark": "🇩🇰", "Sweden": "🇸🇪", "Poland": "🇵🇱", "Austria": "🇦🇹", "Switzerland": "🇨🇭"}
+
+
+def country_of(p):
+    c = p.get("country") or ""
+    return "United Kingdom" if c in UK_NATIONS else c
+
+
+def load_map():
+    try:
+        with open(os.path.join(ROOT, "assets", "europe_map.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def project(mp, lat, lon):
+    """Same Lambert azimuthal equal-area projection used to draw assets/europe_map.json."""
+    import math
+    pr = mp["proj"]
+    l0, p0 = math.radians(pr["lon0"]), math.radians(pr["lat0"])
+    l, p = math.radians(lon), math.radians(lat)
+    k = math.sqrt(2 / (1 + math.sin(p0) * math.sin(p) + math.cos(p0) * math.cos(p) * math.cos(l - l0)))
+    x = k * math.cos(p) * math.sin(l - l0)
+    y = k * (math.cos(p0) * math.sin(p) - math.sin(p0) * math.cos(p) * math.cos(l - l0))
+    return round(pr["cx"] + pr["scale"] * x, 1), round(pr["cy"] - pr["scale"] * y, 1)
+
+
+def path_bbox(d):
+    import re
+    nums = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", d)]
+    xs, ys = nums[0::2], nums[1::2]
+    return [min(xs), min(ys), max(xs), max(ys)]
+
+
+DASH_CSS = """
+body.dash{min-height:100vh}
+.topbar{color:#fff;background:linear-gradient(120deg,#4b1fd1 0%,#8a2be2 38%,#ff4d8d 72%,#ffb02e 100%)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;max-width:1600px}
+.topbar h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.topbar h1 small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px}
+.topbar .pills{margin:0}
+.topbar select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
+.topbar select option{color:#1b1736}
+.dash main.wrap{margin-top:0;max-width:1600px;padding-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);min-width:0}
+.kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font-size:22px;font-weight:800;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pane-head h2{margin:0;font-size:17px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.chipbtn:hover{border-color:var(--accent)}
+.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mapbox{position:relative;flex:1;min-height:0}
+.mapbox svg{width:100%;height:100%;display:block}
+.mapbox .land{fill:var(--line);stroke:var(--card);stroke-width:.8}
+.mapbox .has{fill:color-mix(in srgb,var(--accent) 28%,var(--soft));cursor:pointer;transition:fill .15s}
+.mapbox .has:hover{fill:color-mix(in srgb,var(--accent) 45%,var(--soft))}
+.mapbox .has.sel{fill:color-mix(in srgb,var(--accent) 60%,var(--soft))}
+.mapbox .dot{stroke:#fff;stroke-width:2;cursor:pointer;transition:r .15s}
+.mapbox .dot:hover{stroke-width:3}
+.mapbox .lbl{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;pointer-events:none}
+.maphint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute);background:var(--card);padding:4px 9px;border-radius:8px;border:1px solid var(--line)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.tabs button{font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--mute);padding:5px 10px;border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.list{flex:1;overflow-y:auto;min-height:0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(64px,auto);align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);color:inherit}
+.prow:hover{background:var(--soft);text-decoration:none}
+.prow .pn{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pm{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pv{text-align:right;font-weight:800;font-size:22px;line-height:1}
+.prow .pv small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
+.prow.off .pn{color:var(--mute)}
+.prow svg{width:92px;height:30px;display:block}
+.sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
+.hist td,.hist th{padding:6px 8px}
+.dash footer{margin-top:14px;padding:10px 0 16px;font-size:12px}
+@media(min-width:1000px){
+  body.dash{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  .dash main.wrap{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
+  .panes{flex:1;min-height:0}
+  .dash footer{margin-top:8px;padding:6px 0 8px;border-top:0}
+  .dash footer p{display:inline;margin:0 8px 0 0}
+}
+@media(max-width:999px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.panes{grid-template-columns:1fr}.mapbox{height:420px;flex:none}.list{max-height:none}}
+"""
+
+DASH_JS = """
+const MAPC=getComputedStyle(document.documentElement);const cv=n=>MAPC.getPropertyValue(n).trim();
+let country='All', sortBy='busy', here=null, tab='parks';
+const svg=document.getElementById('map');
+function setView(b){const pad=40;const w=Math.max(b[2]-b[0],160),h=Math.max(b[3]-b[1],140);
+  const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;svg.setAttribute('viewBox',`${cx-w/2-pad} ${cy-h/2-pad} ${w+2*pad} ${h+2*pad}`);}
+function spark(v,col){if(!v||v.length<2)return '<svg></svg>';const mx=Math.max(...v,1);
+  const pts=v.map((y,i)=>`${(i/(v.length-1)*90+1).toFixed(1)},${(28-y/mx*26).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 92 30"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;}
+function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function visible(){return PARKS.filter(p=>country==='All'||p.country===country);}
+function renderList(){
+  let ps=visible().slice();
+  if(sortBy==='near'&&here) ps.forEach(p=>p.km=dist(here[0],here[1],p.lat,p.lon));
+  ps.sort((a,b)=>sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?a.km-b.km:
+    (b.open-a.open)||((b.now??-1)-(a.now??-1))||a.label.localeCompare(b.label));
+  document.getElementById('plist').innerHTML=ps.map(p=>{
+    const col=cv('--'+(p.open?p.lv:'none'));
+    const km=sortBy==='near'&&here?` · ${Math.round(p.km*0.621371)} mi`:'';
+    const meta=p.open?`${p.flag} ${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
+      (p.day?`${p.flag} ${p.country}${km} · last open ${p.when}`:`${p.flag} ${p.country}${km} · no data yet`);
+    const val=p.open?`<span class="tx-${p.lv}">${Math.round(p.now)}</span><small>min now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
+    return `<a class="prow${p.open?'':' off'}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
+      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No parks tracked here yet.</p>';
+  const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
+  document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Park</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
+    ps2.map(p=>`<tr><td><a href="parks/${p.slug}.html"><strong>${p.label}</strong></a></td>`+HIST.rows[p.slug].map((v,i)=>v==null?'<td class="n sub">–</td>':
+      `<td class="n"><a href="days/${days[i].d}.html#${p.slug}"><span class="chip lv-${v[1]}">${Math.round(v[0])}</span></a></td>`).join('')+'</tr>').join('')+
+    '</tbody></table></div>':'<p class="sub" style="padding:16px">No history for these parks yet.</p>';
+}
+function renderMap(){
+  document.querySelectorAll('#map .has').forEach(el=>el.classList.toggle('sel',el.dataset.c===country));
+  document.querySelectorAll('.chipbtn[data-c]').forEach(el=>el.classList.toggle('on',el.dataset.c===country));
+  document.querySelectorAll('#map .dot').forEach(el=>{el.style.opacity=(country==='All'||el.dataset.c===country)?1:.25;});
+  setView(country==='All'?MAPVIEW:COUNTRYBOX[country]||MAPVIEW);
+  const r=country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',r));
+}
+function pick(c){country=c;renderMap();renderList();
+  document.getElementById('listtitle').textContent=c==='All'?'Parks':`Parks in ${c}`;
+  history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
+document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
+document.querySelectorAll('#map .dot').forEach(el=>el.addEventListener('click',()=>location.href='parks/'+el.dataset.slug+'.html'));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('plist').style.display=tab==='parks'?'':'none';document.getElementById('sortbar').style.display=tab==='parks'?'':'none';
+  document.getElementById('hlist').style.display=tab==='hist'?'':'none';}));
+document.querySelectorAll('.sortbar .chipbtn').forEach(b=>b.addEventListener('click',()=>{
+  const msg=document.getElementById('locmsg');
+  document.querySelectorAll('.sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x===b));
+  sortBy=b.dataset.s;
+  if(sortBy==='near'&&!here){
+    if(!navigator.geolocation){msg.textContent='Location not available in this browser.';return;}
+    msg.textContent='Finding you…';
+    navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];msg.textContent='Your location stays in your browser.';renderList();},
+      ()=>{msg.textContent='Location was not shared.';},{maximumAge:600000,timeout:10000});
+  }
+  renderList();}));
+document.getElementById('dayjump').addEventListener('change',e=>{if(e.target.value)location.href=e.target.value;});
+const start=decodeURIComponent(location.hash.slice(1));
+if(start&&PARKS.some(p=>p.country===start))pick(start);else{renderMap();renderList();}
+"""
+
+
 def index_page(days, all_metrics, labels, cfg):
     latest = days[-1] if days else None
-    title = cfg.get("site_title", "Queue dashboards")
-    pills = []
-    if latest:
-        pills.append(f'<a class="pill solid" href="days/{latest}.html">See {nice_date(latest, False)} in full →</a>')
-    pills.append('<a class="pill" href="availability/index.html">🛠️ Ride availability</a>')
-    pills.append('<a class="pill" href="#near">📍 Parks near me</a>')
-    pills.append('<a class="pill" href="#history">Last 14 days</a>')
-    hero = (f'<span class="eyebrow">🎢 Live queue tracker</span><h1>{esc(title)}</h1>'
-            '<p class="lead">How busy were the parks? Posted queue times, breakdowns and weather, '
-            'recorded every 15 minutes and saved day by day.</p>'
-            f'<div class="pills">{"".join(pills)}</div>')
-    body = []
-
-    # park grid for the latest day, plus every known park's most recent data
+    title = cfg.get("site_title", "Theme Park Queue Tracker")
     info = park_info()
-    near, cards, sparks = [], [], {}
+    mp = load_map()
+    today_iso = date.today().isoformat()
+
+    parks, open_ms = [], []
     for slug, p in info.items():
         last_day = next((d for d in reversed(days) if slug in all_metrics[d]), None)
         m = all_metrics[last_day][slug] if last_day else None
-        near.append({"slug": slug, "label": p["label"], "lat": p["lat"], "lon": p["lon"],
-                     "day": last_day, "avg": m["avg_wait"] if m else None, "quiet": m["quiet_hour"] if m else None})
-        cards.append((slug, p["label"], last_day, m))
-    cards.sort(key=lambda x: (not (x[3] and x[2] == latest and x[3].get("open_now")), x[3] is None,
-                              -(x[3]["avg_wait"] if x[3] else 0), x[1].lower()))
-    grid = []
-    for i, (slug, label, d, m) in enumerate(cards):
-        if not m:
-            grid.append(f'<a class="pcard off" href="parks/{esc(slug)}.html"><span class="stripe lv-none"></span><div class="name">{esc(label)}</div>'
-                        '<div class="big">Park closed</div><div class="meta">No queue times recorded yet. They will appear when the park opens.</div></a>')
-            continue
-        lv, lvname = level(m["avg_wait"])
-        is_closed = not (d == latest and m.get("open_now"))
-        sid = f"s{i}"
-        sparks[sid] = {"v": [t["avg"] for t in m["timeline"]], "lv": lv}
-        when = "Today" if d == date.today().isoformat() else nice_date(d, False)
-        quiet = f" · quietest {m['quiet_hour']}:00" if m["quiet_hour"] else ""
-        if is_closed:
-            grid.append(f'<a class="pcard off" href="parks/{esc(slug)}.html"><span class="stripe lv-none"></span>'
-                        f'<div style="display:flex;justify-content:space-between;gap:8px;align-items:start">'
-                        f'<div class="name">{esc(label)}</div><span class="badge lv-none">Park closed</span></div>'
-                        f'<div class="big">Park closed</div>'
-                        f'<div class="meta">Last open {when.lower() if when == "Today" else when}: {fmt(m["avg_wait"],"",0)} min average wait, '
-                        f'peak {fmt(m["peak_wait"],"",0)} min</div></a>')
-            continue
-        grid.append(f'<a class="pcard" href="parks/{esc(slug)}.html"><span class="stripe lv-{lv}"></span>'
-                    f'<div style="display:flex;justify-content:space-between;gap:8px;align-items:start">'
-                    f'<div class="name">{esc(label)}</div><span class="badge lv-{lv}">{lvname}</span></div>'
-                    f'<div class="big tx-{lv}">{fmt(m["avg_wait"],"",0)}<small>min avg</small></div>'
-                    f'<div class="meta">{when} · peak {fmt(m["peak_wait"],"",0)} min at {m["peak_time"]}{quiet}</div>'
-                    f'<div class="spark"><canvas id="{sid}"></canvas></div></a>')
-    body.append('<h2 class="section">The parks right now</h2>' + legend_html() + f'<div class="grid">{"".join(grid)}</div>')
+        is_open = bool(m and last_day == latest and m.get("open_now"))
+        ctry = country_of(p)
+        rec = {"slug": slug, "label": p["label"], "country": ctry, "flag": FLAGS.get(ctry, "📍"),
+               "lat": p["lat"], "lon": p["lon"], "open": int(is_open), "day": last_day,
+               "when": ("today" if last_day == today_iso else nice_date(last_day, False)) if last_day else None,
+               "avg": m["avg_wait"] if m else None, "peak": m["peak_wait"] if m else None,
+               "now": m["timeline"][-1]["avg"] if is_open else None,
+               "lv": level(m["timeline"][-1]["avg"] if is_open else (m["avg_wait"] if m else None))[0],
+               "spark": [t["avg"] for t in m["timeline"]] if is_open else []}
+        if mp:
+            rec["x"], rec["y"] = project(mp, p["lat"], p["lon"])
+        parks.append(rec)
+        if is_open:
+            open_ms.append((slug, m))
 
-    body.append(f"""<section class="card" id="near"><div class="park-head"><div><h2>📍 Parks near you</h2>
-<div class="sub">Your location stays in your browser and is only used to sort this list.</div></div>
-<div><button id="locate" class="btn">Show parks near me</button> <span id="locmsg" class="sub"></span></div></div>
-<div class="tablewrap"><table><thead><tr><th>Park</th><th class="n">Distance</th><th>Latest data</th><th class="n">Avg wait</th><th class="n">Quietest hour</th></tr></thead>
-<tbody id="neartbody"></tbody></table></div></section>""")
+    # ---- summary tiles
+    n_open = len(open_ms)
+    now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
+    busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
+    longest = None
+    down = 0
+    for slug, m in open_ms:
+        for r in m["now"]:
+            if r["state"] == "open" and (longest is None or r["wait"] > longest[2]):
+                longest = (slug, r["ride"], r["wait"])
+            if r["state"] == "down":
+                down += 1
+    av = [m["avail"] for m in (all_metrics[latest].values() if latest else [])]
+    poss, act = sum(a["possible_h"] for a in av), sum(a["actual_h"] for a in av)
+    avail_pct = round(100 * act / poss, 1) if poss else None
+    avg_now = statistics.mean(now_avgs) if now_avgs else None
+    kpis = [
+        ("Parks open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(info)}</span>",
+         "tracked across UK and Europe"),
+        ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>', "across open parks"),
+        ("Busiest park now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
+         f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no parks open"),
+        ("Longest queue now", f'{longest[2]} min' if longest else "–",
+         f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
+        ("Rides broken down", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open parks"),
+        ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
+         f'<a href="availability/index.html">today, all parks →</a>' if latest else "no data yet"),
+    ]
+    kpi_html = "".join(f'<div class="kpi"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div></div>'
+                       for k, v, s in kpis)
 
+    # ---- map
+    counts = defaultdict(int)
+    for r in parks:
+        counts[r["country"]] += 1
+    chips = ['<button class="chipbtn on" data-c="All">All</button>'] + [
+        f'<button class="chipbtn" data-c="{esc(c)}">{FLAGS.get(c, "")} {esc(c)} <span class="sub">{n}</span></button>'
+        for c, n in sorted(counts.items(), key=lambda x: (-x[1], x[0]))]
+    map_svg, view, boxes = "<p class='sub' style='padding:16px'>Map unavailable.</p>", [0, 0, 1000, 900], {}
+    if mp:
+        paths = []
+        for name, d in mp["countries"].items():
+            cls = "land has" if name in counts else "land"
+            attr = f' data-c="{esc(name)}"' if name in counts else ""
+            paths.append(f'<path class="{cls}"{attr} d="{d}"><title>{esc(name)}</title></path>')
+        for c in counts:
+            if c in mp["countries"]:
+                bx = path_bbox(mp["countries"][c])
+                pts = [(r["x"], r["y"]) for r in parks if r["country"] == c]
+                bx = [min([bx[0]] + [x for x, _ in pts]), min([bx[1]] + [y for _, y in pts]),
+                      max([bx[2]] + [x for x, _ in pts]), max([bx[3]] + [y for _, y in pts])]
+                if c == "France":  # skip Corsica-only stretch: frame mainland
+                    bx[2] = min(bx[2], max(x for x, _ in pts) + 120)
+                boxes[c] = bx
+        xs = [r["x"] for r in parks] or [300, 700]
+        ys = [r["y"] for r in parks] or [300, 700]
+        view = [min(xs) - 60, min(ys) - 60, max(xs) + 60, max(ys) + 60]
+        dots = "".join(
+            f'<circle class="dot" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" cx="{r["x"]}" cy="{r["y"]}" r="6" '
+            f'fill="var(--{r["lv"] if r["open"] else "none"})"><title>{esc(r["label"])}: '
+            f'{(fmt(r["now"], " min average wait now", 0)) if r["open"] else "Park closed"}</title></circle>'
+            for r in sorted(parks, key=lambda r: r["open"]))
+        lbls = "".join(f'<text class="lbl" data-c="{esc(r["country"])}" x="{r["x"] + 8}" y="{r["y"] + 4}" style="display:none">{esc(r["label"])}</text>'
+                       for r in parks)
+        map_svg = (f'<svg id="map" viewBox="0 0 {mp["width"]} {mp["height"]}" preserveAspectRatio="xMidYMid meet" role="img" '
+                   f'aria-label="Map of tracked parks">{"".join(paths)}{dots}</svg>')
+
+    # ---- 14-day history
     recent = days[-14:]
-    parks = sorted({p for d in recent for p in all_metrics[d]}, key=lambda p: labels.get(p, p).lower())
-    if parks:
-        head = "".join(f'<th class="n">{date.fromisoformat(d).strftime("%a<br>%-d %b")}</th>' for d in reversed(recent))
-        rows = []
-        for park in parks:
-            cells = []
-            for d in reversed(recent):
-                m = all_metrics[d].get(park)
-                if not m:
-                    cells.append('<td class="n sub">–</td>')
-                    continue
-                lv, lvname = level(m["avg_wait"])
-                cells.append(f'<td class="n"><a href="days/{d}.html#{esc(park)}" title="{lvname}: peak {fmt(m["peak_wait"],"",0)} min, '
-                             f'{m["rides_with_downtime"]} breakdowns, max {fmt(m["temp_max"],"°C",0)}">'
-                             f'<span class="chip lv-{lv}">{fmt(m["avg_wait"],"",0)}</span></a></td>')
-            rows.append(f'<tr><td><a href="parks/{esc(park)}.html"><strong>{esc(labels.get(park, park))}</strong></a></td>{"".join(cells)}</tr>')
-        body.append(f"""<section class="card" id="history"><h2>Last 14 days</h2>
-<div class="sub">Average posted wait in minutes. Click a number to open that day.</div>{legend_html()}
-<div class="tablewrap"><table><thead><tr><th>Park</th>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>""")
+    hist = {"days": [{"d": d, "l": date.fromisoformat(d).strftime("%-d %b")} for d in reversed(recent)], "rows": {}}
+    for r in parks:
+        vals = []
+        for d in reversed(recent):
+            m = all_metrics[d].get(r["slug"])
+            vals.append([m["avg_wait"], level(m["avg_wait"])[0]] if m else None)
+        if any(vals):
+            hist["rows"][r["slug"]] = vals
 
-    if days:
-        links = "".join(f'<a href="days/{d}.html">{nice_date(d, False)}</a>' for d in reversed(days))
-        body.append(f'<section class="card"><h2>Every day so far</h2><div class="daylinks" style="margin-top:12px">{links}</div></section>')
-    else:
-        body.append('<div class="card"><p class="sub">No data yet. The collector will fill this in once parks open.</p></div>')
-
-    near_js = """
-const TODAY=new Date().toLocaleDateString('en-CA');
-const LV=a=>a==null?'none':a<15?'quiet':a<25?'moderate':a<40?'busy':'vbusy';
-function row(p,km){
-  const when=p.day?(p.day===TODAY?'<strong>Today</strong>':new Date(p.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})):'<span class="sub">no data yet</span>';
-  const link=`<a href="parks/${p.slug}.html">${p.label}</a>`;
-  return `<tr><td>${link}</td><td class="n">${km==null?'':Math.round(km*0.621371)+' mi'}</td><td>${when}</td>`+
-    `<td class="n">${p.avg==null?'–':`<span class="chip lv-${LV(p.avg)}">${Math.round(p.avg)}</span>`}</td><td class="n">${p.quiet?p.quiet+':00':'–'}</td></tr>`;
-}
-function render(list){document.getElementById('neartbody').innerHTML=list.map(([p,km])=>row(p,km)).join('');}
-function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
-  const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
-render(PARKS.slice().sort((a,b)=>a.label.localeCompare(b.label)).map(p=>[p,null]));
-document.getElementById('locate').onclick=()=>{
-  const msg=document.getElementById('locmsg');
-  if(!navigator.geolocation){msg.textContent='Location is not available in this browser.';return;}
-  msg.textContent='Finding you…';
-  navigator.geolocation.getCurrentPosition(pos=>{
-    const {latitude:la,longitude:lo}=pos.coords;
-    render(PARKS.map(p=>[p,dist(la,lo,p.lat,p.lon)]).sort((a,b)=>a[1]-b[1]));
-    msg.textContent='Sorted by distance from you.';
-  },()=>{msg.textContent='Location was not shared, so the list stays A to Z.';},{maximumAge:600000,timeout:10000});
-};
-"""
-    script = (f'<script src="{CHART_JS}"></script><script>const PARKS={json.dumps(near)};const SPARKS={json.dumps(sparks)};'
-              + CHART_HELPERS + SPARK_JS + near_js + '</script>')
-    return page(title, hero, "".join(body), cfg, script)
+    options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
+    built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
+    body = f"""<header class="topbar"><div class="wrap"><h1>🎢 {esc(title)} <small>UK &amp; Europe</small></h1>
+<div class="pills">{f'<a class="pill" href="days/{latest}.html">Today in full</a>' if latest else ''}
+<a class="pill" href="availability/index.html">🛠️ Ride availability</a>
+<select id="dayjump" aria-label="Open a past day"><option value="">📅 Past days</option>{options}</select></div></div></header>
+<main class="wrap">
+<div class="kpis">{kpi_html}</div>
+<div class="panes">
+<section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips">{''.join(chips)}</div></div>
+<div class="mapbox">{map_svg}<div class="maphint">Click a country to see its parks · click a dot to open a park</div></div></section>
+<section class="pane"><div class="pane-head"><h2 id="listtitle">Parks</h2>
+<div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
+<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="busy">Busiest</button><button class="chipbtn" data-s="az">A–Z</button>
+<button class="chipbtn" data-s="near">📍 Nearest</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"')}</div>
+<div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
+</div>
+<footer>{ATTRIBUTION}<p>Map: Natural Earth. {esc(title)} · updated {built}</p></footer></main>"""
+    script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
+              f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};' + DASH_JS + '</script>')
+    return f"""<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}: UK and European theme park queue times</title><meta name="theme-color" content="#6d3cf5">{FONTS}
+<style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}</body></html>"""
 
 
 def main():
