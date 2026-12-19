@@ -1,0 +1,6 @@
+ts_utc,local_time,park,temp_c,precip_mm_next_1h,wind_ms,cloud_pct,symbol
+2026-12-19T10:05:50+00:00,11:05,disneyland-park-paris,10.3,0.0,7.0,89.1,cloudy
+2026-12-19T10:05:50+00:00,10:05,alton-towers,5.5,0.0,4.1,51.6,partlycloudy_day
+2026-12-19T10:05:50+00:00,10:05,chessington,7.7,0.0,5.7,25.8,fair_day
+2026-12-19T10:05:50+00:00,10:05,legoland-windsor,7.9,0.0,4.7,14.1,fair_day
+2026-12-19T10:05:50+00:00,10:05,paultons-park,7.6,0.2,7.3,75.8,lightrainshowers_day

@@ -1,0 +1,75 @@
+{
+ "date": "2026-12-19",
+ "parks": [
+  {
+   "id": 4,
+   "qt_name": "Disneyland Park Paris",
+   "country": "France",
+   "lat": 48.8722344,
+   "lon": 2.7758079,
+   "tz": "Europe/Paris",
+   "slug": "disneyland-park-paris",
+   "label": "Disneyland Park (Paris)"
+  },
+  {
+   "id": 1,
+   "qt_name": "Alton Towers",
+   "country": "England",
+   "lat": 52.9874651,
+   "lon": -1.8864769,
+   "tz": "Europe/London",
+   "slug": "alton-towers",
+   "label": "Alton Towers"
+  },
+  {
+   "id": 2,
+   "qt_name": "Thorpe Park",
+   "country": "England",
+   "lat": 51.4039456,
+   "lon": -0.5143332,
+   "tz": "Europe/London",
+   "slug": "thorpe-park",
+   "label": "Thorpe Park"
+  },
+  {
+   "id": 3,
+   "qt_name": "Chessington World of Adventures",
+   "country": "England",
+   "lat": 51.3478981,
+   "lon": -0.3173283,
+   "tz": "Europe/London",
+   "slug": "chessington",
+   "label": "Chessington World of Adventures"
+  },
+  {
+   "id": 27,
+   "qt_name": "Legoland Windsor",
+   "country": "England",
+   "lat": 51.4634423,
+   "lon": -0.649915,
+   "tz": "Europe/London",
+   "slug": "legoland-windsor",
+   "label": "LEGOLAND Windsor"
+  },
+  {
+   "id": 49,
+   "qt_name": "Paultons Park",
+   "country": "England",
+   "lat": 50.948542,
+   "lon": -1.552557,
+   "tz": "Europe/London",
+   "slug": "paultons-park",
+   "label": "Paultons Park"
+  },
+  {
+   "id": 273,
+   "qt_name": "Blackpool Pleasure Beach",
+   "country": "England",
+   "lat": 53.790278,
+   "lon": -3.055556,
+   "tz": "Europe/London",
+   "slug": "blackpool-pleasure-beach",
+   "label": "Blackpool Pleasure Beach"
+  }
+ ]
+}

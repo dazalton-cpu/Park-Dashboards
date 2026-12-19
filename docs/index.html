@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UK Theme Park Queue Dashboards</title><style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e4e0;--accent:#2f6fde;--rain:#5aa9e6;--warm:#e8833a}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1e1e21;--ink:#ececee;--mute:#9a9aa2;--line:#2e2e33;--accent:#6b9bff;--rain:#4b8fc4;--warm:#f0a05e}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header,main,footer{max-width:1100px;margin:0 auto;padding:16px 20px}
+header h1{font-size:22px;margin:8px 0 2px}header p{margin:0;color:var(--mute)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+nav.days{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.park{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}
+.park h2{margin:0 0 4px;font-size:19px}.park .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.tile .v{font-size:22px;font-weight:650;margin-top:2px}.tile .s{font-size:12px;color:var(--mute)}
+.chart{position:relative;height:280px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--accent);margin-top:10px}
+.closed{color:var(--mute)}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+</style></head>
+<body><header><h1>UK Theme Park Queue Dashboards</h1><p>Daily, date-stamped queue and weather dashboards.</p></header><main><p><strong>Latest:</strong> <a href="days/2026-12-19.html">Saturday 19 December 2026</a></p><section class="park" id="near"><h2>Parks near you</h2>
+<p class="sub">Your location is used only in your browser to sort this list. It is never sent or stored.</p>
+<button id="locate" style="font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--accent);color:#fff;cursor:pointer">Show parks near me</button>
+<span id="locmsg" class="sub" style="margin-left:8px"></span>
+<table><thead><tr><th>Park</th><th class="n">Distance</th><th>Latest data</th><th class="n">Avg wait</th><th class="n">Quietest hour</th></tr></thead>
+<tbody id="neartbody"></tbody></table></section>
+<script>
+const PARKS=[{"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "lat": 48.8722344, "lon": 2.7758079, "day": "2026-12-19", "avg": 20.9, "peak": 20.9, "quiet": null}, {"slug": "alton-towers", "label": "Alton Towers", "lat": 52.9874651, "lon": -1.8864769, "day": "2026-12-19", "avg": 5.4, "peak": 5.4, "quiet": null}, {"slug": "thorpe-park", "label": "Thorpe Park", "lat": 51.4039456, "lon": -0.5143332, "day": null, "avg": null, "peak": null, "quiet": null}, {"slug": "chessington", "label": "Chessington World of Adventures", "lat": 51.3478981, "lon": -0.3173283, "day": "2026-12-19", "avg": 5, "peak": 5, "quiet": null}, {"slug": "legoland-windsor", "label": "LEGOLAND Windsor", "lat": 51.4634423, "lon": -0.649915, "day": "2026-12-19", "avg": 5, "peak": 5, "quiet": null}, {"slug": "paultons-park", "label": "Paultons Park", "lat": 50.948542, "lon": -1.552557, "day": "2026-12-19", "avg": 5, "peak": 5, "quiet": null}, {"slug": "blackpool-pleasure-beach", "label": "Blackpool Pleasure Beach", "lat": 53.790278, "lon": -3.055556, "day": null, "avg": null, "peak": null, "quiet": null}];
+const TODAY=new Date().toLocaleDateString('en-CA');
+function row(p,km){
+  const when=p.day?(p.day===TODAY?'<strong>Today</strong>':new Date(p.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})):'no data yet';
+  const link=p.day?`<a href="days/${p.day}.html#${p.slug}">${p.label}</a>`:p.label;
+  return `<tr><td>${link}</td><td class="n">${km==null?'':Math.round(km*0.621371)+' mi'}</td><td>${when}</td>`+
+    `<td class="n">${p.avg==null?'–':Math.round(p.avg)+' min'}</td><td class="n">${p.quiet?p.quiet+':00':'–'}</td></tr>`;
+}
+function render(list){document.getElementById('neartbody').innerHTML=list.map(([p,km])=>row(p,km)).join('');}
+function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+render(PARKS.slice().sort((a,b)=>a.label.localeCompare(b.label)).map(p=>[p,null]));
+document.getElementById('locate').onclick=()=>{
+  const msg=document.getElementById('locmsg');
+  if(!navigator.geolocation){msg.textContent='Location is not available in this browser.';return;}
+  msg.textContent='Finding you…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude:la,longitude:lo}=pos.coords;
+    render(PARKS.map(p=>[p,dist(la,lo,p.lat,p.lon)]).sort((a,b)=>a[1]-b[1]));
+    msg.textContent='Sorted by distance from you.';
+  },()=>{msg.textContent='Location was not shared, so the list stays A to Z.';},{maximumAge:600000,timeout:10000});
+};
+</script><section class="park"><h2>Alton Towers</h2>
+<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
+<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#alton-towers">Sat 19 Dec</a></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">6°</td><td class="n">0.0</td></tr></tbody></table></section><section class="park"><h2>Chessington World of Adventures</h2>
+<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
+<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#chessington">Sat 19 Dec</a></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">8°</td><td class="n">0.0</td></tr></tbody></table></section><section class="park"><h2>Disneyland Park (Paris)</h2>
+<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
+<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#disneyland-park-paris">Sat 19 Dec</a></td><td class="n">21</td><td class="n">21</td><td class="n">0</td><td class="n">10°</td><td class="n">0.0</td></tr></tbody></table></section><section class="park"><h2>LEGOLAND Windsor</h2>
+<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
+<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#legoland-windsor">Sat 19 Dec</a></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">8°</td><td class="n">0.0</td></tr></tbody></table></section><section class="park"><h2>Paultons Park</h2>
+<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
+<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#paultons-park">Sat 19 Dec</a></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">8°</td><td class="n">0.2</td></tr></tbody></table></section><section class="park"><h2>All days</h2><nav class="days"><a href="days/2026-12-19.html">2026-12-19</a></nav></section></main><footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>UK Theme Park Queue Dashboards · built 2026-12-19</p></footer></body></html>
