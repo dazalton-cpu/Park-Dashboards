@@ -241,6 +241,16 @@ THRILL_WORDS = re.compile(r"(coaster|mountain|hyperspace|tower of terror|drop|fr
                           r"shambhala|dragon khan|red force|untamed|helix|valhalla|icon|big one|zadra|hyperion|blitz|euro-?mir|bob run|"
                           r"supersplash|vindjammer|voltron|eurosat|pegasus|f\.l\.y|black mamba|taron|raik|maus au chocolat)", re.I)
 
+# rides aimed at small children are family rides even when the name says "coaster" or "dragon"
+KIDDIE_WORDS = re.compile(r"(duplo|junior|\bkids?\b|\bmini\b|baby|little|tots|tiny|cbeebies|peppa|bluey|octonauts|"
+                          r"kiddie|children|toddler|\bjr\b|family coaster)", re.I)
+
+# open, but not something to "queue for" as a ride recommendation
+NO_PICK = re.compile(r"(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail)", re.I)
+
+def keyword_thrill(name, h=None):
+    return bool(THRILL_WORDS.search(name)) and not KIDDIE_WORDS.search(name) and not (h and h < 100)
+
 
 def ride_info(park, cfg=None):
     """{normalised ride name: {"kind": "thrill"|"family"|"show", "lat", "lon"}} from ThemeParks.wiki and config."""
@@ -257,13 +267,13 @@ def ride_info(park, cfg=None):
             h = dd.get("min_height")
             # some parks publish the unaccompanied height (often 120 cm even for trains), so use 125 cm and skip transport
             kind = ("family" if dd.get("kind") == "TRANSPORT" else
-                    "thrill" if (h and limit and h >= limit) or THRILL_WORDS.search(c["name"]) else "family")
+                    "thrill" if (h and limit and h >= limit) or keyword_thrill(c["name"], h) else "family")
         out[k] = {"kind": kind, "lat": c.get("lat"), "lon": c.get("lon")}
     return out
 
 
 def guess_kind(name, land):
-    if THRILL_WORDS.search(name) or "thrill" in (land or "").lower():
+    if keyword_thrill(name) or ("thrill" in (land or "").lower() and not KIDDIE_WORDS.search(name)):
         return "thrill"
     return "family"
 
@@ -863,7 +873,7 @@ document.querySelectorAll('.live[data-ts]').forEach(dot=>{
 
 def best_pick(m, kind):
     """Same rule as the home page: shortest wait, small bonus when below its usual wait."""
-    c = [r for r in m["now"] if r["state"] == "open" and r.get("kind") == kind]
+    c = [r for r in m["now"] if r["state"] == "open" and r.get("kind") == kind and not NO_PICK.search(r["ride"])]
     if not c:
         return None
     return min(c, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]), r["wait"]))
@@ -1736,7 +1746,8 @@ function renderList(){
 
 function bestRide(rides,kind){
   // rides: [name, wait, kind, typical]. Best = shortest wait, small bonus when below usual.
-  let c=rides.filter(r=>kind==='all'?r[2]!=='show':r[2]===kind);
+  const NOPICK=/(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail)/i;
+  let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!NOPICK.test(r[0]));
   if(!c.length)return null;
   const pool=c.slice();  /* every open ride of this type: the shortest queue wins */
   const sc=r=>r[1]-0.3*Math.max(0,r[3]-r[1]);pool.sort((a,b)=>sc(a)-sc(b)||a[1]-b[1]);
