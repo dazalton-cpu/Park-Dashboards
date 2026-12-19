@@ -1104,7 +1104,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         fc_card = ('<section class="card" id="forecast"><div class="park-head"><div><h2>📅 Best days to visit</h2>'
                    '<div class="sub">Predicted crowds for the coming weeks, from the day of the week, school and public holidays, and this park\'s own history.</div></div></div>'
                    '<div class="fc-grid"><div id="fccal"></div><div><h3 style="margin:0 0 6px">⭐ Quietest open days</h3><div id="fcbest"></div></div></div></section>')
-    wk_card = ('<div class="fc7wrap" id="fc7wrap"><div class="fc7-h"><span>📅 Crowd forecast: next 7 days</span><small>Hover for the full month</small></div>'
+    wk_card = ('<div class="fc7wrap" id="fc7wrap"><div class="fc7-h"><span>📅 Crowd forecast: next 7 days</span><small><a href="#forecast">Full calendar ↓</a></small></div>'
                '<div class="fc7" id="fc7"></div></div>') if fc else ""
     body, charts, hist = [], {}, []
     plan_data = {"open": False, "now": "00:00", "start": [None, None], "rides": []}
@@ -1458,9 +1458,10 @@ function monthCal(f,y,m){
   const box=document.getElementById('fc7');if(!box||typeof FC1==='undefined'||!FC1)return;
   const wk=FC1.days.slice(0,7);
   box.innerHTML=wk.map((x,i)=>{const dt=new Date(x.d+'T12:00:00');
-    return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.fam!=null?' · Family rides ~'+x.fam+' min':''}${x.thr!=null?' · Thrill rides ~'+x.thr+' min':''}">`+
+    return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}">`+
       `<div class="fc7-w">${i===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="fc7-n">${dt.getDate()}</div>`+
       `<div class="fc7-l">${x.open===false?'Closed':LVN[x.lv]}</div></div>`;}).join('');
+  return;
   const pop=document.createElement('div');pop.className='fcpop';document.body.appendChild(pop);let t=null;
   function show(el){clearTimeout(t);const d=new Date((el.dataset.d||wk[0].d)+'T12:00:00');pop.innerHTML=monthCal(FC1,d.getFullYear(),d.getMonth());
     pop.classList.add('on');const r=box.getBoundingClientRect(),w=pop.offsetWidth;
@@ -1480,7 +1481,7 @@ FORECAST_CSS = """
 .fc7wrap{margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .fc7-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14px;margin-bottom:8px}.fc7-h small{font-weight:500;color:var(--mute);font-size:12px}
 .fc7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.fc7-d{border-radius:10px;padding:6px 4px;text-align:center;color:#fff;cursor:help}
+.fc7-d{border-radius:10px;padding:6px 4px;text-align:center;color:#fff}
 .fc7-w{font-size:11px;font-weight:700;text-transform:uppercase;opacity:.95}.fc7-n{font-size:18px;font-weight:800;line-height:1.1}.fc7-l{font-size:11px;opacity:.92}
 .fcpop{position:absolute;z-index:60;width:360px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
 .fcpop.on{display:block}.fcm-t{font-weight:700;font-size:15px;margin-bottom:8px}
