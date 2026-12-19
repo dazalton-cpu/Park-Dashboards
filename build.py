@@ -432,12 +432,19 @@ def analyse_day(day, cfg=None):
                 rides[(r["ride_id"], r["ride"], r["land"])].append((t, r["is_open"] == "1", int(r["wait_minutes"])))
         ride_stats = []
         loc = {t: p["t"] for t, p in zip(ts_sorted, timeline)}
+        park_open_n = {t: sum(1 for r in samples[t] if r["is_open"] == "1") for t in ts_sorted}
+        peak_open_n = max(park_open_n.values(), default=0) or 1
         for (rid, name, land), obs in rides.items():
             open_idx = [i for i, o in enumerate(obs) if o[1]]
             if not open_idx:
                 continue  # never opened today (seasonal, refurbishment) - not a breakdown
             first, last = open_idx[0], open_idx[-1]
             down_samples = sum(1 for o in obs[first:last + 1] if not o[1])
+            # closed after its last opening while the rest of the park was still running: that's a delay too
+            # (otherwise a ride that is down right now wouldn't show until it reopened)
+            for o in obs[last + 1:]:
+                if park_open_n.get(o[0], 0) >= 0.5 * peak_open_n:
+                    down_samples += 1
             waits = [o[2] for o in obs if o[1] and o[2] > 0]
             n_possible = len(ts_sorted)              # every sample while the park was operating
             n_open = len(open_idx)
