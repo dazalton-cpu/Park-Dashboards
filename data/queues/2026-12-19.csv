@@ -31385,3 +31385,559 @@ ts_utc,local_time,park,land,ride_id,ride,is_open,wait_minutes
 2026-12-19T19:15:12+00:00,20:15,energylandia,Halloween,14137,Obsessive House,1,20
 2026-12-19T19:15:12+00:00,20:15,energylandia,Halloween,14135,Psychoteria,1,20
 2026-12-19T19:15:12+00:00,20:15,energylandia,Halloween,14136,Scary Loft,1,10
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Adventureland,2702,Adventure Isle,1,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Adventureland,7306,Indiana Jones and the Temple of Peril Single Rider,1,5
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Adventureland,2,Indiana Jones™ and the Temple of Peril,1,5
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Adventureland,1,La Cabane des Robinson,1,5
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Adventureland,2703,Le Passage Enchanté d'Aladdin,1,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Adventureland,2705,Pirate Galleon,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Adventureland,3,Pirates of the Caribbean,1,10
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Adventureland,2704,Pirates' Beach,1,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,4,"Autopia, presented by Avis",1,35
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,5,Buzz Lightyear Laser Blast,1,40
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,2706,Disneyland Railroad Discoveryland Station,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,6,Les Mystères du Nautilus,1,5
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,2707,Mickey’s PhilharMagic,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,7,Orbitron®,1,20
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,9,Star Tours: The Adventures Continue*,1,5
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,8,Star Wars Hyperspace Mountain,1,25
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,7278,Star Wars Hyperspace Mountain Single Rider,1,20
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Discoveryland,4573,Welcome to Starport: A Star Wars Encounter,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,19,"""it's a small world""",1,5
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,14,Alice's Curious Labyrinth,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,15,Blanche-Neige et les Sept Nains®,1,20
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,17,Casey Jr. – le Petit Train du Cirque,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,2711,Disneyland Railroad Fantasyland Station,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,11,Disneyland Railroad Main Street Station,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,18,Dumbo the Flying Elephant,1,25
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,2710,La Tanière du Dragon,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,16,Le Carrousel de Lancelot,1,15
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,21,"Le Pays des Contes de Fées, presented by Vittel",0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,23,Les Voyages de Pinocchio,1,25
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,20,Mad Hatter's Tea Cups,1,5
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,13,Meet Mickey Mouse,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,22,Peter Pan's Flight,1,40
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Fantasyland,24,Princess Pavilion,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Frontierland,25,Big Thunder Mountain,1,35
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Frontierland,2714,Disneyland Railroad Frontierland Depot,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Frontierland,2713,Frontierland Playground,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Frontierland,26,Phantom Manor,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Frontierland,27,River Rogue Keelboats,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Frontierland,2712,Rustler Roundup Shootin' Gallery,1,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Frontierland,28,Thunder Mesa Riverboat Landing,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Main Street U.S.A,2708,Disneyland Railroad Main Street Station,0,0
+2026-12-19T19:30:24+00:00,20:30,disneyland-park-paris,Main Street U.S.A,12,Main Street Vehicles,0,0
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Marvel Avengers Campus,10848,Avengers Assemble: Flight Force,1,5
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Marvel Avengers Campus,10849,Avengers Assemble: Flight Force Single Rider,1,5
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Marvel Avengers Campus,10845,Spider-Man W.E.B. Adventure,1,25
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Marvel Avengers Campus,10846,Spider-Man W.E.B. Adventure Single Rider,1,5
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Production Courtyard,266,Meet Spider Man,0,0
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Production Courtyard,40,The Twilight Zone Tower of Terror,1,15
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,30,Art of Disney Animation,0,0
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,31,Cars Quatre Roues Rallye,1,5
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,29,Cars ROAD TRIP,0,0
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,32,Crush's Coaster,0,0
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,7277,Crush's Coaster Single Rider,0,0
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,33,Les Tapis Volants - Flying Carpets Over Agrabah®,1,5
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,37,Ratatouille : L’Aventure Totalement Toquée de Rémy,1,30
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,7279,Ratatouille: The Adventure Single Rider,1,5
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,34,RC Racer,1,20
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,7280,RC Racer Single Rider,1,15
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,36,Slinky® Dog Zigzag Spin,1,5
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,35,Toy Soldiers Parachute Drop,1,35
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,Toon Studio,7281,Toy Soldiers Parachute Drop Single Rider,1,5
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,World of Frozen,15413,Frozen Ever After,1,35
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,World of Frozen,15422,Frozen Ever After Single Rider,1,10
+2026-12-19T19:30:24+00:00,20:30,walt-disney-studios-paris,World of Frozen,15415,Raiponce Tangled Spin,1,5
+2026-12-19T19:30:24+00:00,20:30,europa-park,Austria,5606,Alpine Express 'Enzian',0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Austria,5624,Josefina’s Magical Imperial Journey,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Austria,5609,Tirol Log Flume,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Austria,5629,Vienna Wave Swing - 'Glückspilz',0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Croatia,13349,Voltron Nevera powered by Rimac,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,England,5621,Arena of Football - Be Part of It!,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,France,5619,Euro-Tower,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,France,5737,Eurosat - CanCan Coaster,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,France,6280,Eurosat Coastiality,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,France,5738,Madame Freudenreich Curiosités,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,France,5604,Silver Star,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Germany,5631,Jim Button – Journey through Morrowland,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Germany,5630,Voletarium,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Greece,5615,Atlantis Adventure,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Greece,5608,Pegasus,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Greece,5611,Water rollercoaster Poseidon,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Iceland,5603,blue fire Megacoaster,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Iceland,5614,Whale Adventures - Northern Lights,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Iceland,5602,WODAN - Timburcoaster,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Ireland,5622,Ba-a-a Express,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Ireland,5623,Dancing Dingie,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Ireland,5626,Old Mac Donald's Tractor Fun,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Italy,5616,Castello dei Medici,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Italy,5620,Volo da Vinci,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Luxembourg,14534,GRAND PRIX EDventure,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Minimoys Kingdom,5618,ARTHUR,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Minimoys Kingdom,5627,Poppy Towers,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Netherlands,5617,Pirates in Batavia,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Portugal,12440,'Bellevue' Ferris Wheel,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Portugal,5610,Atlantica SuperSplash,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Russia,5605,Euro-Mir,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Scandinavia,5612,Fjord-Rafting,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Scandinavia,7301,Snorri Touren,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Scandinavia,5628,Vindjammer,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Spain,5625,Kolumbusjolle,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Switzerland,5607,Matterhorn-Blitz,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,Switzerland,5613,Swiss Bob Run,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,,13656,Cassandra's Curse,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,,13642,Danube Steamer,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,,13653,EP Express station 'Greece',1,6
+2026-12-19T19:30:24+00:00,20:30,europa-park,,18098,EP Express station 'Hotels',1,4
+2026-12-19T19:30:24+00:00,20:30,europa-park,,18099,EP Express station 'Spain',1,1
+2026-12-19T19:30:24+00:00,20:30,europa-park,,18097,EP-Express Station Alexanderplatz,1,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,,13650,Liechtenstein Balloon Ride,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,,13675,Lítill Island - hansgrohe water playground,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,,13684,Quipse Paddle Boats,0,0
+2026-12-19T19:30:24+00:00,20:30,europa-park,,13685,Tower Tow,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Adventure Point,4574,Adventure Tree Carousel,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Adventure Point,67,Elmer's Flying Jumbos,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Adventure Point,80,Tiny Truckers,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Forbidden Kingdom,85,Tomb Blaster,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Land of the Dragons,62,Canopy Capers,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Land of the Dragons,65,Dragon's Fury,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Land of the Dragons,66,Dragon's Playhouse - Soft Play,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Land of the Dragons,87,Griffin's Galleon,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Land of the Dragons,77,Sea Dragons,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Mexicana,74,Rattlesnake,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Shipwreck Coast,60,Blue Barnacle,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Shipwreck Coast,10890,Trawler Trouble,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,The Rainforest,7336,Jungle Rangers,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,The Rainforest,69,Treetop Hoppers,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Wild Woods,4535,The Gruffalo River Ride Adventure,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,World of Jumanji,11862,Mamba Strike,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,World of Jumanji,11814,Mandrill Mayhem,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,World of Jumanji,11861,Ostrich Stampede,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,World of PAW Patrol,16457,Chase's Mountain Mission,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,World of PAW Patrol,16459,Marshall's Firetruck Rescue,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,World of PAW Patrol,16466,Rubble & Rocky's Play Zone,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,World of PAW Patrol,16458,Skye's Helicopter Heroes,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,World of PAW Patrol,16460,Zuma's Hovercraft Adventure,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Zoo,59,AMAZU: Treetop Adventure,1,0
+2026-12-19T19:30:24+00:00,19:30,chessington,Zoo,6381,Room on the Broom - A Magical Journey,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,,17965,Holly Jolly Bites,0,0
+2026-12-19T19:30:24+00:00,19:30,chessington,,18094,Hot Chocolate Hut,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Anderrijk,14114,Danse Macabre,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Anderrijk,14163,Danse Macabre Single-rider,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Anderrijk,7308,Fabula,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Anderrijk,6188,Fata Morgana,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Anderrijk,7356,Max & Moritz,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Anderrijk,7357,Max & Moritz Single-rider,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Anderrijk,6185,Piraña,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Anton Pieckplein,15408,Vermolenmolen,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Efteling Village Bosrijk,8235,Badhuys indoor splash pool,1,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Fantasierijk,6189,Symbolica,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Fantasierijk,6190,Symbolica Single-rider,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6175,Anton Pieck Plein,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6158,Diorama,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6165,Droomvlucht,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6265,Droomvlucht VR,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6178,Efteling Museum,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6154,Fairytale Forest,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6172,Kindervreugd,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6174,Monorail,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6159,Stoomcarrousel,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6162,Stoomtrein Marerijk,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,7236,The Six Swans,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6169,Villa Volta,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Marerijk,6362,Volkvanlaaf,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Reizenrijk,10462,Archipel,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Reizenrijk,6173,Carnaval Festival,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Reizenrijk,6181,Gondoletta,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Reizenrijk,6180,Kleuterhof,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Reizenrijk,6182,Pagode,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Reizenrijk,10463,Sirocco,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Reizenrijk,6177,Vogel Rok,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6170,Baron 1898,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6157,De Oude Tufferbaan,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6166,De Vliegende Hollander,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6156,Halve Maen,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,16231,Hooghmoed,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6167,Joris en de Draak,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6168,Joris en de Draak Single-rider,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6155,Kinderspoor,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,8841,Nest!,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6163,Python,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6164,Python Single-rider,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,Ruigrijk,6161,Stoomtrein Ruigrijk,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,,17955,ravenring,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,,17957,rupsbaancirquepapillon,0,0
+2026-12-19T19:30:24+00:00,20:30,efteling,,17958,schaatsbaandegladdepiste,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,9352,Arthur’s Tournament Training,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,12028,Dragonwatch,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,9327,Fēnix,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,12029,Garden Tour,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,12030,Jumping Juna,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,12031,Little Dragons,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,9328,Merlin's Quest,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,12027,Pixarus,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,12032,Sparky's Splash Dock,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Avalon,12033,Waterdwarf Alley,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Ithaka,9336,Paarden van Ithaka,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Ithaka,9337,Scorpios,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Ithaka,9338,Troy,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9351,Djinn,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9344,Drakenslangen,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9353,Dwaalhof,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9350,Klokhuis,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,16248,Morrels Truckjes,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9358,Sim sa la Klim,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,12035,Speelkasteel,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9347,Theekopjes,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9345,Toos-Express,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,12034,Tovertuin,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9349,Villa Toverhoed,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Land van Toos,9348,Vliegend Tapijt,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Magische Vallei,9334,Booster Bike,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Magische Vallei,9331,Coco Bolo,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Magische Vallei,9333,Djengu River,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Magische Vallei,9329,Dwervelwind,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Magische Vallei,9354,Fort Boreas,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Magische Vallei,9332,Tolly Molly,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Magische Vallei,9330,Waku Waku,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Port Laguna,9335,Exploria Magica,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Port Laguna,9359,Magiezijn,1,10
+2026-12-19T19:30:24+00:00,20:30,toverland,Wunderwald,9340,Alpenrutsche,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Wunderwald,9339,Expedition Zork,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Wunderwald,9355,Karussell,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Wunderwald,9356,Kletterabenteuer,1,5
+2026-12-19T19:30:24+00:00,20:30,toverland,Wunderwald,9343,Villa Fiasko,0,0
+2026-12-19T19:30:24+00:00,20:30,toverland,Wunderwald,9341,Wirbelbaum,1,5
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Adventure Land,15035,Adventure Playground,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Adventure Land,6891,Safari Tour,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Imagination,6880,Kids Power Tower,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Imagination,6883,LEGO® City Police Station Maze,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Imagination,6869,Observation Tower,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® CITY,6874,Airport,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® CITY,6876,Harbour Cruise,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® CITY,15027,LEGOLAND® Driving School powered by Hyundai,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® CITY,6882,LEGOLAND® Express,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® CITY,6877,LEGOLAND® Junior Driving School powered by Hyundai,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® CITY,15032,Shipyard Playground,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® MYTHICA,11766,Fire & Ice Tower,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® MYTHICA,15043,LavaLand Playground,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® MYTHICA,11765,MAXIMUS - The Guardian’s Flight,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® NINJAGO® WORLD,15039,Cole’s Climbing Wall,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® NINJAGO® WORLD,15037,Kai's Balancers,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® NINJAGO® WORLD,6885,LEGO® NINJAGO® The Ride,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® NINJAGO® WORLD,15051,LEGO® NINJAGO® WORLD Toddler Area,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® NINJAGO® WORLD,7334,Lloyd’s Spinjitzu Spinner,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,17798,Formula 1® Race Car,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,15038,Gaming Zone powered by Nintendo,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,6884,LEGO® Factory,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,15052,LEGO® Fortnite®,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,6881,LEGOLAND® ATLANTIS by SEA LIFE,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,6887,Power Builder,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,15044,Rebuild the World - Planet LEGOLAND,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,6892,Techno Tea Cups,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGO® X-TREME,6870,The Great LEGO® Race,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15025,Allianz Arena,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15034,Berlin,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15021,Frankfurt,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15023,Hamburg Harbour,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15030,High Five,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15041,Neuschwanstein Castle,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15022,Swabian Village,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15028,Switzerland,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15031,The Netherlands,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,MINILAND,15033,Venice,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Pharaohs' Land,6896,Desert X-cursion,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Pharaohs' Land,6893,Temple X-pedition,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Pirate Land,15026,Pirate Playground,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Pirate Land,6886,Pirate School,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Seasonal,15045,CreaZone,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Seasonal,15054,Temple Building Fun,1,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Seasonal,17796,Tree of Creativity,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,Seasonal,15417,Winter Skating,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,LEGOLAND® HOLIDAY VILLAGE,15048,Pirate Golf in Holiday Village,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,,18021,Elves’ Workshop,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,,17963,Ice Stock Sport,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,,18033,Light in Motion,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,,18026,Postal Service,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,,18025,Santa's Hut,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,,18022,Sparkle Path,0,0
+2026-12-19T19:30:24+00:00,20:30,legoland-deutschland,,17982,Winter Village,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,Attractions for Little Gauls,8206,Enigmatix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,Family Attractions,16258,The Descent of the Nile,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,Family Attractions,16257,The Flight of Ibis,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17621,Ace Flying Squadron,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17609,Aerodynamix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17615,Beware Menhirs!,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17618,By Toutatis!,1,20
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17647,Caesar's Carousel,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17636,Caesar's Spies,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17632,Discobelix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17620,Ekonomikrisis Cruises,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17608,Fulliautomatix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17614,Getafix Play Area,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17634,Gyrotechnix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17642,Icarus's Flight,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17623,Inthamix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17617,Justforkix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17630,Laundromatix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17612,Little Oaks Play Area,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17648,Mini Dragon Ships,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17656,Obelix's Slide,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17640,Osiris Convolvulis,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17639,SOS Hieroglyphix,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17628,"The ""Hurrah"" Trail",0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17611,The Asterix Adventure,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17638,The Cauldrons,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17654,The Enchanting Gardens of Father Christmas,1,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17643,The Galley,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17613,The Golden Boar Playground,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17629,The Hydra of Lerna,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17626,The Mini Flying Chairs,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17610,The Mini Storm,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17625,The Mini Train,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17633,The Pegasus Express,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17641,The Tower of Edifis,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17637,The Trojan Horse,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17646,Thunder 2 Zeus,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17651,Viking Ice Rink,0,0
+2026-12-19T19:30:24+00:00,20:30,parc-asterix,,17635,Mini Bumper Chariots,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14901,Aces in the Sky,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14500,Alien,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7944,"Arthur, the 4D adventure",0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14490,Budding Drivers,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,11547,Cosmic Collisions,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7945,Dances with Robots,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7949,Destination Mars,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,11549,Dynamic Vienne,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7940,Dynamic!,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14908,Etincelle,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14497,Flash,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7948,Futuropolis,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,13073,Hydro Dynamo,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,11542,Journey into the Dark,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14881,Kiné’eau,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7956,KinéMAX,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14878,Kraki's Tentacles,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14493,Matrix,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14858,Mission Bermudes,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,16995,Pulse ! The Electric Odyssey,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14499,Quick,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14501,Reflex,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14496,Rocket,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14502,Spiral,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14498,Sprint,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,16992,T. Rex,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14883,The Aquadynamic,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14899,The Ascenso-rocket,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14880,The Big Bath,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14491,The Centrifuge,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14884,The Cove,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7953,The Eauculus,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7947,The Extraordinary Journey,1,11
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14895,The Gravity Tower,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,15423,The Greenhouse of Worlds,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14879,The Little Bath,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14886,The musical cave,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14896,The Pendulum,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7950,The River,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14887,The Silver pool,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,7939,The Time Machine,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14885,The Water Maze,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14888,The Wave,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14900,The Wings of Da Vinci,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,11533,Tornado Chasers,1,8
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14898,Turbo Splash,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,11756,Upside Down House,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14902,Vélodrôle,0,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,16980,ZerOGravity,1,0
+2026-12-19T19:30:24+00:00,20:30,futuroscope,,14893,Fledgling Firefighters,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16838,Africa Cruise,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16849,Air Meeting,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16848,Alpina Blitz,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16843,Apple Flight,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16855,Balade des Hérissons,1,5
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16844,Bumper Cars,1,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16851,Caravelles de Jacques Cartier,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16850,Carrousel Eden Palais,1,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16871,Chemin de Fer,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16834,Chevauchée Fantastique,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16833,Circuit de Nigloland,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16847,Descente en Schlitt',0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16846,Dinosaures Aventure,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16836,Donjon de l'Extrême,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16853,Ferme d'Antonin,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16858,Galion Pirate,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16866,GoldMine Train,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16857,Grande Roue,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16852,Grizzli,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16856,Hollywood Boulevard,1,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16854,Juke Box,1,5
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16842,King Of Mississippi,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16840,Krampus Expédition,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16845,L'Envol des Papillons,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16859,Le Voyage en Montgolfières,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16870,Maison de Niglo - Rencontre avec les personnages,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16837,Manoir Hanté,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16860,Noisette Express,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16861,Oil Company,1,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16863,P’tit Poucet,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16862,Rivière Canadienne,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16841,Rivière des Fées,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16835,Ronde des Canards,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16868,Route 66,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16869,Route de l'Essence,1,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16839,Spatiale Experience - Grand-Huit,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16865,Tacots 1900,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16864,Tour des Petits Fantômes,0,0
+2026-12-19T19:30:24+00:00,20:30,nigloland,,16867,Zabeilles,0,0
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6867,Champions Race,1,5
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6864,Crazy Pistons,1,0
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,12540,Ferrari Land Gallery,1,0
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,13393,Flying Dreams,1,20
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6868,Flying Race,1,0
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6860,Junior Championship,1,10
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6865,Junior Red Force,0,0
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,12164,Kid's Tower,1,15
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6857,Maranello Grand Race,1,30
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,13747,Pole Position Challenge,0,0
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6858,Racing Legends,0,0
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6854,Red Force,1,30
+2026-12-19T19:30:24+00:00,20:30,ferrari-land,,6856,Thrill Towers,1,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12460,A TODA MÁQUINA,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,8693,ACADEMIA DE PILOTOS BABY LOONEY TUNES,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,10129,CARTOON CAROUSEL,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12585,Convoy de Camiones,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,8696,CORRECAMINOS BIP BIP,1,15
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12583,Emergencias Pato Lucas,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12593,Escuela de Conducción Yabba-Dabba-Doo,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12586,He Visto un Lindo Gatito,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,8695,LA AVENTURA DE SCOOBY-DOO,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,10131,LA CAPTURA DE GOSSAMER,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12461,LOONEY TUNES CORREO AÉREO,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12584,Marvin el Marciano Cohetes Espaciales,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12582,Pato Lucas Coches Locos,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12581,Piolín y Silvestre Paseo en Autobús,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,8700,RÁPIDOS ACME,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12594,Scooby-Doo's Tea Party Mistery,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,8698,TOM & JERRY PICNIC EN EL PARQUE,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Cartoon Village,12580,Wile E. Coyote Zona de Explosión,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,DC Super Heroes World,8707,BATMAN GOTHAM CITY ESCAPE,1,10
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,DC Super Heroes World,8704,LA VENGANZA DEL ENIGMA,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,DC Super Heroes World,11867,LEX LUTHOR INVERTATRON,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,DC Super Heroes World,10133,MR. FREEZE FÁBRICA DE HIELO,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,DC Super Heroes World,8703,SHADOWS OF ARKHAM,1,10
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,DC Super Heroes World,8702,SUPERMAN LA ATRACCIÓN DE ACERO,1,20
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,DC Super Heroes World,10132,THE JOKER COCHES DE CHOQUE,1,15
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Movie World Studios,8694,CINE TOUR,1,15
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Movie World Studios,8697,HOTEL EMBRUJADO,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Movie World Studios,8834,OSO YOGUI,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Movie World Studios,8701,STUNT FALL,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Old West Territory,8699,CATARATAS SALVAJES,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Old West Territory,8844,COASTER EXPRESS,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Old West Territory,10130,LOS CARROS DE LA MINA,1,5
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Old West Territory,8705,RÍO BRAVO,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Halloween,17534,[HSN] THE HUNT CLUB,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Warner Beach,14851,CRIME ALLEY: NIGHT OF CHAOS,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Warner Beach,14392,EL TALLER DE PAPÁ NOEL,1,30
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Warner Beach,14853,EXPEDIENTES WARREN,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Warner Beach,14852,IT EXPERIENCE,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Warner Beach,14849,LA MONJA,0,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Warner Beach,14850,LOS REYES MAGOS,1,0
+2026-12-19T19:30:24+00:00,20:30,parque-warner-madrid,Warner Beach,14393,NEW 2027,0,0
+2026-12-19T19:30:24+00:00,20:30,movieland,,2dad5249-d9b1-4954-8b7a-1953bf8f733e,Overdrive Live Set,1,0
+2026-12-19T19:30:24+00:00,20:30,movieland,,4ceb209f-9d81-48fb-8a07-de8c84435ceb,U.S. Army Stunt Show,1,0
+2026-12-19T19:30:24+00:00,20:30,movieland,,f87d7ad7-5dfc-4978-b9cf-2bb0395f8d7a,Medusa - Epic Show,1,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,14096,7,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,3704,AeroSpin,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,471,AtmosFear,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,472,Balder,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,3703,Barnens paradis,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,3702,Blomsterkarusellen,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,423,Bushållplatsen,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,420,Cyklonen,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,407,Farfars Bil,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,475,Fisketuren,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,476,FlumeRide,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,419,Flygis,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,12987,Gasten,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,474,Hanghai,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,477,Helix,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,427,Hissningen,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,422,Högspänningen,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,421,Hoppalång,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,17947,Isbanan,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,409,JukeBox,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,410,Kaffekoppen,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,480,Kållerado,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,424,Kaninlandsbanan,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,14488,Kraftverket,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,413,Lilla Lots,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,481,Lisebergbanan,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,418,Lisebergshjulet,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,4539,Loke,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,10934,Luna,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,2075,Mechanica,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,11839,Morotsresan,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,415,Rabalder,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,14095,Sagoskogen,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,12986,Skepp o skoj,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,7135,Skogen,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,428,Slänggungan,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,426,Stampbanan,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,16240,Stormvåg,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,10512,Tempus,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,431,Tomtehuset,1,25
+2026-12-19T19:30:24+00:00,20:30,liseberg,,10513,Turbo,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,425,Tuta & Kör,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,7342,Underlandet,1,5
+2026-12-19T19:30:24+00:00,20:30,liseberg,,488,Uppswinget,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,5491,Valkyria,1,15
+2026-12-19T19:30:24+00:00,20:30,liseberg,,14098,Vinden,0,0
+2026-12-19T19:30:24+00:00,20:30,liseberg,,14099,Zombie,0,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Aqualantis,11281,Abyssus (184),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Aqualantis,11279,Grotto Expedition (181),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Aqualantis,11280,Light Explorers (182),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Aqualantis,11278,Tidal Wave Twister (179),1,10
+2026-12-19T19:30:24+00:00,20:30,energylandia,Bajkolandia,11243,Energuś (23),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Bajkolandia,11240,Farma Krasnali (24),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Bajkolandia,11247,Jeep Safari (32),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Bajkolandia,11249,Latające Huśtawki (33),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Bajkolandia,11269,Magic Fly (86),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Bajkolandia,11241,WRC Auto Zderzaki (28),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Smoczy Gród,11273,Dragon Adventure (153),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Smoczy Gród,11274,Draken (155),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Smoczy Gród,11275,Frida (157),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Smoczy Gród,11282,Wonder Wheel (208),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Smoczy Gród,11276,Zadra (154),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11257,Apocalypto (46),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11258,Aztec Swing (47),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11262,Formula (73),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11270,Hyperion (141),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11256,Mayan (43),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11238,Space Booster (49),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11253,Space Gun (48),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11266,Speed (80),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11260,Tsunami Drop (44),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa ekstremalna,11259,Viking (45),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11267,Anaconda (97),0,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11248,Atlantis (42),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11268,Boomerang (98),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11261,Dragon (34),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11272,Formuła Autodrom (35),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11242,Frutti Loop (39),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11265,Jungle Adventure (96),1,80
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11244,Kopalnia Zlota (40),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11246,Mars (37),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11255,Monster House (36),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11252,Pyramid Cinema 7D (56),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11239,Samoloty (38),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11245,Splash Battle (41),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11263,Swiss Water Cups (99),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Strefa familijna,11264,Viking Ride (95),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Sweet Valley,11451,Choco Chip Creek (215),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Sweet Valley,11979,Honey Harbor (224),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Sweet Valley,11900,Mini Track’ Tour Ride (220),1,0
+2026-12-19T19:30:24+00:00,20:30,energylandia,Halloween,14137,Obsessive House,1,20
+2026-12-19T19:30:24+00:00,20:30,energylandia,Halloween,14135,Psychoteria,1,20
+2026-12-19T19:30:24+00:00,20:30,energylandia,Halloween,14136,Scary Loft,1,10
