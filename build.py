@@ -1530,10 +1530,10 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     # advertised opening hours (ThemeParks.wiki), in the park's local time
     ss = park_schedule_status(slug, p.get("tz"))
     if p.get("tz"):
-        facts.insert(1, ("Local time", f'<span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>'))
+        facts.insert(1, ("🕘 Local time", f'<span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>'))
     hours_html = ""
     if ss.get("known"):
-        facts.insert(1, ("Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
+        facts.insert(1, ("📅 Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
         if ss.get("state") != "open" and ss.get("next"):
             facts.insert(2, ("Next opening", esc(ss["next"])))
         sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
@@ -2442,9 +2442,9 @@ function renderList(){
     /* one short line of facts, each kept whole: where, how far, today's hours (or when it next opens) */
     const bits=[`<span>${p.country==='United Kingdom'?'UK':p.country==='United States'?'USA':p.country}</span>`];
     if(here)bits.push(`<span>🚗 ${p.drive?fmtDrive(p.drive.s):Math.round(p.km*0.621371)+' mi'}</span>`);
-    if(p.tz)bits.push(`<span title="Local time at the attraction">Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></span>`);
-    if(p.open&&p.hrs)bits.push(`<span>🕘 ${p.hrs}</span>`);
-    else if(!p.open)bits.push(`<span>${p.nxt?'Opens '+p.nxt:p.day?'Last open '+p.when:'No data yet'}</span>`);
+    if(p.tz)bits.push(`<span title="Local time at the attraction">🕘 <b data-tz="${p.tz}">${tzNow(p.tz)}</b> local</span>`);
+    if(p.open&&p.hrs)bits.push(`<span title="Today's opening hours">📅 ${p.hrs}</span>`);
+    else if(!p.open)bits.push(`<span>${p.nxt?'📅 Opens '+p.nxt:p.day?'Last open '+p.when:'No data yet'}</span>`);
     const meta=bits.join('');
     const LVQ=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
     const kv=(k,ic)=>{const a=(p.ka||{})[k]!==undefined?p.ka[k]:kindAvg(p,k);return `<div class="pv-1" title="Average ${k} ride queue so far today"><small class="pv-k">${ic} ${k==='thrill'?'Thrill':'Family'}</small>`+
@@ -2518,7 +2518,8 @@ function showTip(el){
   const lvl={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'No data'}[p.lv];
   const head=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:6px"><div><h4>${p.label}</h4>`+
     `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}</div>`+
-    `<div class="sub">${p.tz?`<span style="white-space:nowrap">Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></span>`:''}${p.hrs?`${p.tz?' · ':''}<span style="white-space:nowrap">🕘 ${p.hrs}</span>`:p.open?`${p.tz?' · ':''}Hours not published`:''}${!p.open&&p.nxt?` · opens ${p.nxt}`:''}</div></div>`+
+    `${p.tz?`<div class="sub">🕘 Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></div>`:''}`+
+    `<div class="sub">📅 ${p.hrs?`Open ${p.hrs}`:p.open?'Hours not published':p.nxt?`Opens ${p.nxt}`:'Closed today'}</div></div>`+
     (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>';
   let body;
   if(p.open){
