@@ -538,7 +538,8 @@ CSS = """
 a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
 .hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
 
-.tiles.dash{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:0}
+.tiles.dash{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:0}.tiles.dash .tile{padding:10px 11px}.tiles.dash .k{font-size:11px;white-space:nowrap}.tiles.dash .k .ic{margin-right:4px}.tiles.dash .v{font-size:24px}.tiles.dash .v span{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles.dash .s{font-size:12px}
+@media(max-width:1100px){.tiles.dash{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.tiles.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
 a.dtile{color:inherit;text-decoration:none;position:relative;transition:transform .12s,box-shadow .12s}a.dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(27,23,54,.12)}
 a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols2>.card{margin:0 0 18px}@media(max-width:900px){.cols2{grid-template-columns:1fr}}
@@ -1452,14 +1453,14 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         tile = lambda tgt, ic, k, v, sub, cls="": (f'<a class="tile dtile" href="#{tgt}" data-t="{tgt}"><div class="k"><span class="ic">{ic}</span>{k}</div>'
                                                   f'<div class="v {cls}">{v}</div><div class="s">{sub}</div><div class="more">Details ›</div></a>')
         body.append(f"""<section class="card"><div class="tiles dash">
-{tile("sec-list", "✅", "Availability " + (day_word.lower() if day_word == "Today" else day_word), fmt(min(100, today_pct) if today_pct is not None else None, "%", 0), f"{len(parks)} attraction{'s' if len(parks) != 1 else ''} · planned closures excluded", "tx-" + avail_level(today_pct))}
-{tile("sec-trend" if len(week) > 1 else "sec-list", "📅", "Last 7 days", fmt(min(100, week_pct) if week_pct is not None else None, "%", 0), f"{len(week)} day{'s' if len(week) != 1 else ''} recorded · planned closures excluded", "tx-" + avail_level(week_pct))}
-{tile("sec-delays", "⏸️", "Rides with temporary delay", len(delays), f"{hrs(tot('down_h', [day]))} of ride time lost", "tx-vbusy" if delays else "")}
-{tile("sec-shut", "🚫", "Unplanned all-day closures", len(shut), "rides that usually run but stayed shut", "tx-busy" if shut else "")}
-{tile("sec-list", "⏱️", "Ride time lost", hrs(lost_h), "delays, closures, late openings and early closes", "")}
-{tile("av-" + worst, "⚠️", "Worst attraction, 7 days", f'<span style="font-size:18px">{esc(labels.get(worst, worst))}</span>', f"{fmt(p7[worst][0], '%', 0)} available")}
-{tile("av-" + best if len(tops) == 1 else "sec-list", "🏆", "Best attraction, 7 days", f'<span style="font-size:18px">{esc(labels.get(best, best)) if len(tops) == 1 else str(len(tops)) + " attractions"}</span>', f"{fmt(p7[best][0], '%', 0)} available{'' if len(tops) == 1 else ', all tied'}")}
-</div></section>
+{tile("sec-list", "✅", ("Today" if day_word == "Today" else day_word), fmt(min(100, today_pct) if today_pct is not None else None, "%", 0), f"{len(parks)} attraction{'s' if len(parks) != 1 else ''}", "tx-" + avail_level(today_pct))}
+{tile("sec-trend" if len(week) > 1 else "sec-list", "📅", "Last 7 days", fmt(min(100, week_pct) if week_pct is not None else None, "%", 0), f"{len(week)} day{'s' if len(week) != 1 else ''} recorded", "tx-" + avail_level(week_pct))}
+{tile("sec-delays", "⏸️", "Delays", len(delays), f"rides · {hrs(tot('down_h', [day]))} lost", "tx-vbusy" if delays else "")}
+{tile("sec-shut", "🚫", "Closed all day", len(shut), "rides that usually run", "tx-busy" if shut else "")}
+{tile("sec-list", "⏱️", "Time lost", hrs(lost_h), "all causes", "")}
+{tile("av-" + worst, "⚠️", "Worst, 7 days", f'<span style="font-size:18px">{esc(labels.get(worst, worst))}</span>', f"{fmt(p7[worst][0], '%', 0)} available")}
+{tile("av-" + best if len(tops) == 1 else "sec-list", "🏆", "Best, 7 days", f'<span style="font-size:18px">{esc(labels.get(best, best)) if len(tops) == 1 else str(len(tops)) + " attractions"}</span>', f"{fmt(p7[best][0], '%', 0)}{'' if len(tops) == 1 else ' · tied'}")}
+</div><div class="sub" style="margin:8px 2px 0">Planned closures excluded throughout. Click any card for the detail.</div></section>
 <div class="cols2">
 <section class="card dpanel" id="sec-delays"><h2>⏸️ Rides with temporary delay</h2><div class="sub">Time closed between first opening and last close, longest first.</div>
 <div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th><th class="n">Delay</th></tr></thead><tbody>{dl_rows}</tbody></table></div></section>
