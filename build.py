@@ -11,6 +11,7 @@ import db  # the collected readings (data/parks.db)
 import glob
 import html
 import json
+import math
 import os
 import re
 import statistics
@@ -686,13 +687,13 @@ details.card>summary{cursor:pointer}
 @media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
 
 :root{
-  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;
+  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;--sea1:#efecfd;--sea2:#d9d3f5;--gland:#ffffff;
   --accent:#6d3cf5;--accent2:#ff4d8d;--accent3:#ffb02e;--rain:#3ba7f0;--warm:#ff8a3d;
   --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
   --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;
+  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;--sea1:#26214a;--sea2:#110f22;--gland:#3a3466;
   --accent:#9b7bff;--accent2:#ff6fa3;--accent3:#ffc15e;--rain:#4fb4f5;--warm:#ff9d5c;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
 }}
@@ -2312,7 +2313,7 @@ body.dash{min-height:100vh}
 .mapbox svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.mapbox svg.drag{cursor:grabbing}
 .pframe{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:10 8}.pname{fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:6px;font-size:30px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}.mapctl button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.mapbox .land{fill:var(--line);stroke:var(--card);stroke-width:.8}
+.mapbox .land{fill:var(--gland);stroke:var(--sea2);stroke-width:.6;stroke-linejoin:round}.mapbox .grat{fill:none;stroke:var(--mute);stroke-opacity:.18;stroke-width:.6}.mapbox .rim{fill:none;stroke:var(--line);stroke-width:1.5;pointer-events:none}.mapbox .sea{filter:drop-shadow(0 6px 18px rgba(40,20,120,.18))}
 .mapbox .has{fill:color-mix(in srgb,var(--accent) 28%,var(--soft));cursor:pointer;transition:fill .15s}
 .mapbox .has:hover{fill:color-mix(in srgb,var(--accent) 45%,var(--soft))}
 .mapbox .has.sel{fill:color-mix(in srgb,var(--accent) 60%,var(--soft))}
@@ -2369,32 +2370,60 @@ DASH_JS = """
 const MAPC=getComputedStyle(document.documentElement);const cv=n=>MAPC.getPropertyValue(n).trim();
 let country='All', sortBy='near', here=null, tab='parks';
 const svg=document.getElementById('map');
-/* map pan and zoom: drag (or swipe sideways on a phone), pinch, mouse wheel and the +/− buttons all move the viewBox */
-function vb(){return svg.getAttribute('viewBox').split(' ').map(Number);}
-function zoomBy(k,px,py){const v=vb(),r=svg.getBoundingClientRect();const fx=px==null?.5:(px-r.left)/r.width,fy=py==null?.5:(py-r.top)/r.height;
-  const w=Math.min(5200,Math.max(120,v[2]*k)),h=v[3]*w/v[2];svg.setAttribute('viewBox',`${v[0]+(v[2]-w)*fx} ${v[1]+(v[3]-h)*fy} ${w} ${h}`);if(typeof touchDots==='function')touchDots();}
+/* The globe: d3-geo draws the countries in an orthographic projection. One finger (or the mouse) spins it,
+   pinch, the wheel and +/− zoom, and the map owns every touch on it so iOS never scrolls or selects mid-drag. */
+const NS='http://www.w3.org/2000/svg',PCS=new Set(PARKS.map(p=>p.country));
+const proj=d3.geoOrthographic().clipAngle(90).precision(.6),gpath=d3.geoPath(proj),GRAT=d3.geoGraticule10();
+const sea=svg.querySelector('.sea'),rim=svg.querySelector('.rim'),gratEl=svg.querySelector('.grat'),landsEl=document.getElementById('lands');
+const FEATS=Object.entries(GLOBE).map(([n,c])=>{const el=document.createElementNS(NS,'path');el.setAttribute('class',PCS.has(n)?'land has':'land');
+  if(PCS.has(n))el.dataset.c=n;const t=document.createElementNS(NS,'title');t.textContent=n;el.appendChild(t);landsEl.appendChild(el);
+  const g={type:'MultiPolygon',coordinates:c};return {el,g,b:d3.geoBounds(g)};});
+const DOTS=[...svg.querySelectorAll('.dot')];
+let GW=600,GH=420,GR=200,rot=[40,-40],zoom=1,raf=0;
+function gsize(){const r=svg.getBoundingClientRect();GW=r.width||600;GH=r.height||420;svg.setAttribute('viewBox',`0 0 ${GW} ${GH}`);GR=Math.min(GW,GH)/2*.92;}
+function draw(){raf=0;const R=GR*zoom;proj.translate([GW/2,GH/2]).scale(R).rotate(rot);
+  [sea,rim].forEach(c=>{c.setAttribute('cx',GW/2);c.setAttribute('cy',GH/2);c.setAttribute('r',R);});
+  gratEl.setAttribute('d',gpath(GRAT)||'');
+  const ctr=[-rot[0],-rot[1]],reach=Math.min(Math.PI/2,Math.asin(Math.min(1,Math.hypot(GW,GH)/2/R))+.2);
+  FEATS.forEach(f=>{const b=f.b,lon=(b[0][0]+b[1][0])/2,lat=(b[0][1]+b[1][1])/2,half=Math.max(Math.abs(b[1][0]-b[0][0]),Math.abs(b[1][1]-b[0][1]))*Math.PI/360;
+    const far=b[1][0]>=b[0][0]&&d3.geoDistance([lon,lat],ctr)-half>reach;f.el.setAttribute('d',far?'':(gpath(f.g)||''));});
+  DOTS.forEach(d=>{const ll=[+d.dataset.lon,+d.dataset.lat],vis=d3.geoDistance(ll,ctr)<Math.PI/2-.02;d.style.display=vis?'':'none';
+    if(vis){const q=proj(ll);d.setAttribute('cx',q[0].toFixed(1));d.setAttribute('cy',q[1].toFixed(1));}});
+  const hl=svg.querySelector('.dot.hl'),ring=document.getElementById('ring');
+  if(hl&&ring){ring.setAttribute('cx',hl.getAttribute('cx'));ring.setAttribute('cy',hl.getAttribute('cy'));ring.style.display=hl.style.display;}}
+function redraw(){if(!raf)raf=requestAnimationFrame(draw);}
+const ZMAX=60;
+function zoomBy(k){zoom=Math.min(ZMAX,Math.max(.9,zoom/k));redraw();}
+let anim=0;
+function setView(v){if(!v)return;gsize();
+  const want=[-v.lon,-v.lat],z=v.span>=150?1:Math.min(ZMAX,Math.max(1,1/Math.sin(Math.min(Math.PI/2,v.span*Math.PI/360))*.92));
+  const r0=rot.slice(),z0=zoom,dl=((want[0]-r0[0]+540)%360)-180,t0=performance.now(),T=650;cancelAnimationFrame(anim);
+  const step=t=>{const u=Math.min(1,(t-t0)/T),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    rot=[r0[0]+dl*e,r0[1]+(want[1]-r0[1])*e];zoom=Math.exp(Math.log(z0)+(Math.log(z)-Math.log(z0))*e);draw();if(u<1)anim=requestAnimationFrame(step);};
+  anim=requestAnimationFrame(step);}
 let mapDragged=false;
 (function(){const pts=new Map();let start=null;
-  const unit=()=>{const r=svg.getBoundingClientRect(),v=vb();return Math.max(v[2]/r.width,v[3]/r.height);};
-  svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});mapDragged=false;start={v:vb(),u:unit(),x:e.clientX,y:e.clientY,d:null};
+  svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});mapDragged=false;
+    start={r:rot.slice(),x:e.clientX,y:e.clientY,d:null};
     if(pts.size===2){const [a,b]=[...pts.values()];start.d=Math.hypot(a.x-b.x,a.y-b.y);}});
   svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===2&&start.d){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0){zoomBy(start.d/d,(a.x+b.x)/2,(a.y+b.y)/2);start.d=d;}mapDragged=true;return;}
+    if(pts.size===2&&start.d){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0){zoomBy(start.d/d);start.d=d;}mapDragged=true;return;}
     const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!mapDragged&&Math.hypot(dx,dy)<6)return;
     mapDragged=true;svg.classList.add('drag');if(svg.hasPointerCapture&&!svg.hasPointerCapture(e.pointerId))try{svg.setPointerCapture(e.pointerId);}catch(_){}
-    const v=start.v;svg.setAttribute('viewBox',`${v[0]-dx*start.u} ${v[1]-dy*start.u} ${v[2]} ${v[3]}`);});
-  const end=e=>{pts.delete(e.pointerId);svg.classList.remove('drag');if(!pts.size)start=null;};
+    const k=180/Math.PI/(GR*zoom);rot=[start.r[0]+dx*k,Math.max(-80,Math.min(80,start.r[1]-dy*k))];redraw();});
+  const end=e=>{pts.delete(e.pointerId);svg.classList.remove('drag');
+    if(pts.size===1){const p=[...pts.values()][0];start={r:rot.slice(),x:p.x,y:p.y,d:null};}else if(!pts.size)start=null;};
   const box=svg.closest('.mapbox')||svg;['selectstart','contextmenu','dragstart'].forEach(ev=>box.addEventListener(ev,e=>e.preventDefault()));
   svg.addEventListener('touchstart',e=>{const sel=window.getSelection&&window.getSelection();if(sel&&sel.rangeCount)sel.removeAllRanges();},{passive:true});
   svg.addEventListener('touchmove',e=>{e.preventDefault();},{passive:false});
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
   svg.addEventListener('click',e=>{if(mapDragged){e.stopPropagation();e.preventDefault();mapDragged=false;}},true);
-  svg.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY);},{passive:false});
-  document.querySelectorAll('.mapctl button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();
+  svg.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);zoomBy(e.deltaY>0?1.15:1/1.15);},{passive:false});
+  document.querySelectorAll('.mapctl button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();cancelAnimationFrame(anim);
     if(b.dataset.z==='all')pick('All');else zoomBy(b.dataset.z==='in'?1/1.5:1.5);}));
+  addEventListener('resize',()=>{gsize();redraw();});
 })();
-function setView(b){const pad=40;const w=Math.max(b[2]-b[0],160),h=Math.max(b[3]-b[1],140);
-  const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;svg.setAttribute('viewBox',`${cx-w/2-pad} ${cy-h/2-pad} ${w+2*pad} ${h+2*pad}`);}
+gsize();draw();
 function spark(v,col){if(!v||v.length<2)return '<svg></svg>';const mx=Math.max(...v,1);
   const pts=v.map((y,i)=>`${(i/(v.length-1)*90+1).toFixed(1)},${(28-y/mx*26).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 92 30"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;}
@@ -2535,16 +2564,14 @@ mapbox.addEventListener('click',e=>{if(!TOUCH||mapDragged||tip.contains(e.target
   /* several dots under one finger on the Europe view: zoom into that country first so they spread out */
   if(country==='All'&&near.length>1&&near[1][0]<near[0][0]+10&&COUNTRYBOX[d.dataset.c]){pick(d.dataset.c);return;}
   location.href='parks/'+d.dataset.slug+'.html';},true);
-function touchDots(){const m=svg.getScreenCTM();if(!m)return;const k=Math.abs(m.a)||1;  /* at least 9px across on a phone, 7px with a mouse */
-  const base=document.querySelector('.chipbtn.on')?.dataset.c==='All'?6:5,px=TOUCH?4.5:3.5;
-  document.querySelectorAll('#map .dot').forEach(d=>{if(!d.classList.contains('hl'))d.setAttribute('r',Math.max(base,px/k));});}
+function touchDots(){}  /* the globe draws dots in screen pixels, so they keep their size at any zoom */
 svg.addEventListener('touchstart',e=>{if(!(e.target.closest&&e.target.closest('.dot')))hideTip();},{passive:true});
 function renderMap(){
   document.querySelectorAll('#map .has').forEach(el=>el.classList.toggle('sel',el.dataset.c===country));
   document.querySelectorAll('.chipbtn[data-c]').forEach(el=>el.classList.toggle('on',el.dataset.c===country));
   document.querySelectorAll('#map .dot').forEach(el=>{el.style.opacity=(country==='All'||el.dataset.c===country)?1:.25;});
   setView(country==='All'?MAPVIEW:COUNTRYBOX[country]||MAPVIEW);
-  const r=country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',r));
+  const r=TOUCH?7:country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',r));
   touchDots();
 }
 function pick(c){country=c;renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;}
@@ -2743,42 +2770,42 @@ def index_page(days, all_metrics, labels, cfg):
     chips = ['<button class="chipbtn on" data-c="All">All</button>'] + [
         f'<button class="chipbtn" data-c="{esc(c)}" title="{esc(c)}: {n} attraction{"s" if n != 1 else ""}">{CHIP_NAME.get(c, esc(c))}</button>'
         for c, n in sorted(counts.items(), key=lambda x: (x[0] in FAR_COUNTRIES, -x[1], x[0]))]
-    map_svg, view, boxes = "<p class='sub' style='padding:16px'>Map unavailable.</p>", [0, 0, 1000, 900], {}
-    if mp:
-        paths = []
-        for name, d in mp["countries"].items():
-            cls = "land has" if name in counts else "land"
-            attr = f' data-c="{esc(name)}"' if name in counts else ""
-            paths.append(f'<path class="{cls}"{attr} d="{d}"><title>{esc(name)}</title></path>')
-        for c in counts:
-            if c in mp["countries"]:
-                bx = path_bbox(mp["countries"][c])
-                pts = [(r["x"], r["y"]) for r in parks if r["country"] == c]
-                bx = [min([bx[0]] + [x for x, _ in pts]), min([bx[1]] + [y for _, y in pts]),
-                      max([bx[2]] + [x for x, _ in pts]), max([bx[3]] + [y for _, y in pts])]
-                if c == "France":  # skip Corsica-only stretch: frame mainland
-                    bx[2] = min(bx[2], max(x for x, _ in pts) + 120)
-                boxes[c] = bx
-        xs = [r["x"] for r in parks] or [300, 700]
-        ys = [r["y"] for r in parks] or [300, 700]
-        view = [min(xs) - 60, min(ys) - 60, max(xs) + 60, max(ys) + 60]
-        # "All" shows every map panel that has an attraction on it, edge to edge
-        used = [pn for pn in mp.get("panels", []) if any(pn["ox"] <= x <= pn["ox"] + pn["w"] and pn["oy"] <= y <= pn["oy"] + pn["h"] for x, y in zip(xs, ys))]
-        if len(used) > 1:
-            view = [min(pn["ox"] for pn in used) + 30, min(pn["oy"] for pn in used) + 30,
-                    max(pn["ox"] + pn["w"] for pn in used) - 30, max(pn["oy"] + pn["h"] for pn in used) - 30]
-        dots = "".join(
-            f'<circle class="dot" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" cx="{r["x"]}" cy="{r["y"]}" r="6" '
-            f'fill="var(--{r["lv"] if r["open"] else "none"})"></circle>'
-            for r in parks if r["open"])  # parks closed today are hidden on the map
-        lbls = "".join(f'<text class="lbl" data-c="{esc(r["country"])}" x="{r["x"] + 8}" y="{r["y"] + 4}" style="display:none">{esc(r["label"])}</text>'
-                       for r in parks)
-        # the USA and Middle East are drawn as inset panels beside Europe: a light frame and a name for each
-        frames = "".join(f'<rect class="pframe" x="{pn["ox"]}" y="{pn["oy"]}" width="{pn["w"]}" height="{pn["h"]}" rx="24"/>'
-                         for pn in mp.get("panels", []))
-        names = "".join(f'<text class="pname" x="{pn["ox"] + 24}" y="{pn["oy"] + 48}">{esc(pn["name"])}</text>' for pn in mp.get("panels", []))
-        map_svg = (f'<svg id="map" viewBox="0 0 {mp["width"]} {mp["height"]}" preserveAspectRatio="xMidYMid meet" role="img" '
-                   f'aria-label="Map of tracked visitor attractions">{frames}{"".join(paths)}{names}{dots}<circle id="ring" class="ring" r="0"/></svg>')
+    # ---- the globe: country outlines in lon/lat (assets/globe.json) drawn in the browser by d3-geo
+    globe_js = ""
+    try:
+        with open(os.path.join(ROOT, "assets", "globe.json"), encoding="utf-8") as f:
+            globe_data = f.read()
+        with open(os.path.join(ROOT, "assets", "d3-geo-bundle.min.js"), encoding="utf-8") as f:
+            globe_js = f.read()
+    except OSError:
+        globe_data = "{}"
+
+    def globe_view(pts, min_span=10.0):
+        """Centre and angular size (degrees) that frames these [lat, lon] points."""
+        if not pts:
+            return {"lon": -25, "lat": 38, "span": 180}
+        lats = [a for a, _ in pts]
+        lons = [o for _, o in pts]
+        lat0 = (min(lats) + max(lats)) / 2
+        lon0 = (min(lons) + max(lons)) / 2
+        span = max(max(lats) - min(lats), (max(lons) - min(lons)) * math.cos(math.radians(lat0))) * 1.25
+        return {"lon": round(lon0, 2), "lat": round(lat0, 2), "span": round(max(span, min_span), 1)}
+
+    pts_by = defaultdict(list)
+    for r in parks:
+        if r.get("lat") is not None:
+            pts_by[r["country"]].append((r["lat"], r["lon"]))
+    boxes = {c: globe_view(v) for c, v in pts_by.items()}
+    view = {"lon": -40, "lat": 40, "span": 180}  # All: the whole globe, turned to sit between the USA and Europe
+    dots = "".join(
+        f'<circle class="dot" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" data-lon="{r["lon"]}" data-lat="{r["lat"]}" r="6" '
+        f'fill="var(--{r["lv"] if r["open"] else "none"})"></circle>'
+        for r in parks if r["open"] and r.get("lat") is not None)  # parks closed today are hidden on the map
+    map_svg = (f'<svg id="map" viewBox="0 0 600 420" role="img" aria-label="Globe of tracked visitor attractions">'
+               f'<defs><radialGradient id="seag" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="var(--sea1)"/>'
+               f'<stop offset="1" stop-color="var(--sea2)"/></radialGradient></defs>'
+               f'<circle class="sea" r="0" fill="url(#seag)"/><path class="grat"/><g id="lands"></g><g id="dots">{dots}</g>'
+               f'<circle id="ring" class="ring" r="0"/><circle class="rim" r="0"/></svg>')
 
     # ---- 14-day history
     recent = days[-14:]
@@ -2801,16 +2828,16 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
 <div class="panes">
 <section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips onerow">{''.join(chips)}</div></div>
-<div class="mapbox">{map_svg}<div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="all" aria-label="Show everywhere" style="font-size:15px">⤢</button></div><div class="maptip" id="maptip"></div><div class="maphint">Drag to move · pinch or +/− to zoom · tap a dot</div></div></section>
+<div class="mapbox">{map_svg}<div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="all" aria-label="Show everywhere" style="font-size:15px">⤢</button></div><div class="maptip" id="maptip"></div><div class="maphint">Drag to spin · pinch or +/− to zoom · tap a dot</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
 <div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
-<footer>{ATTRIBUTION}<p>Map: Natural Earth. {esc(title)} · updated {built}</p></footer></main>"""
+<footer>{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
-              f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};' + PROFILE_JS + DASH_JS + '</script>')
+              f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK, Europe and USA theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
