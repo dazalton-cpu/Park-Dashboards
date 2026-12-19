@@ -529,6 +529,11 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
 
 CSS = """
+.hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
+.hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
+a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
+.hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
+
 .tiles.dash{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:0}
 a.dtile{color:inherit;text-decoration:none;position:relative;transition:transform .12s,box-shadow .12s}a.dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(27,23,54,.12)}
 a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
@@ -1047,6 +1052,33 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
                             "down": r["down_min"], "avg": r["avg"], "max": r["max"]} for r in m["rides"]}
     tiles_html += f'<script type="application/json" class="ridetips" data-park="{esc(park)}">{json.dumps(ridetips).replace("</", "<\\/")}</script>'
     tiles_html += f'<script type="application/json" class="tipdata" data-sec="{cid}">{json.dumps(tipdata).replace("</", "<\\/")}</script>'
+    # ride-by-ride queue heatmap (park pages): one row per ride, one square per reading
+    qheat = ""
+    ravg = {r["ride"]: r.get("ravg") for r in m["now"]}
+    hr = [r for r in m["rides"] if r.get("series") and any(v is not None for _, v in r["series"])]
+    if group and hr and len(m["timeline"]) > 1:
+        times = [p["t"] for p in m["timeline"]]
+        hrow = []
+        for r in sorted(hr, key=lambda r: (-r["avg"], r["ride"])):
+            sv = dict(r["series"])
+            opened = [i for i, t in enumerate(times) if sv.get(t) is not None]
+            first, last = (opened[0], opened[-1]) if opened else (len(times), -1)
+            def cell(i, t):
+                v = sv.get(t)
+                if v is None:
+                    gap = first < i  # closed after it had opened: a temporary delay
+                    return (f'<div class="hm-c {"hm-down" if gap else "bg-none"}" title="{esc(r["ride"])} · {t} · '
+                            f'{"temporary delay" if gap else "not open yet"}"></div>')
+                return (f'<div class="hm-c bg-{ride_level(v, ravg.get(r["ride"]))}" title="{esc(r["ride"])} · {t} · '
+                        f'{"walk on" if not v else str(v) + " min"}"></div>')
+            cells = "".join(cell(i, t) for i, t in enumerate(times))
+            href = esc("../ride.html?" + urllib.parse.urlencode({"p": park, "r": r["ride"]}))
+            hrow.append(f'<a class="hm-n" href="{href}">{esc(r["ride"])}</a>{cells}')
+        step = max(1, len(times) // 8)
+        head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
+        qheat = (f'<details class="qheat"><summary>Queues through the day, ride by ride</summary>'
+                 f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet. Longest average queue first.</div>'
+                 f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(140px,220px) repeat({len(times)},minmax(8px,1fr))"><div></div>{head}{"".join(hrow)}</div></div></details>')
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
         f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
@@ -1060,6 +1092,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
 <div class="park-body"><div class="park-main">
 {now_html(park, m, is_latest, group)}
 <div class="chart"><canvas id="{cid}"></canvas></div>
+{qheat}
 </div><aside class="park-side">{side_top}
 <div class="lbcard"><h3>🎢 Longest average queues today</h3>{ride_list(m['rides'], 'avg', ' min')}</div>
 <div class="lbcard"><h3>🔧 Most time in temporary delay</h3>{ride_list(m['rides'], 'down_min', ' min')}</div>
@@ -1335,7 +1368,7 @@ if(CMP.length&&document.getElementById('cmp')){
       scales:{x:{stacked:true,max:100,ticks:{callback:v=>v+'%'},grid:{color:c('--line')},border:{display:false}},
         y:{stacked:true,grid:{display:false},ticks:{font:{weight:'600'}}}}}});
 }
-if(DAYLINES.sets.length){
+if(DAYLINES.sets.length&&document.getElementById('dayline')){
   new Chart(document.getElementById('dayline'),{type:'line',
     data:{labels:DAYLINES.labels,datasets:DAYLINES.sets.map(s=>({label:s.label,data:s.data,borderColor:s.col,backgroundColor:s.col,
       borderWidth:2.5,pointRadius:0,pointHoverRadius:4,tension:.3,spanGaps:true}))},
@@ -1344,7 +1377,7 @@ if(DAYLINES.sets.length){
       scales:{x:{ticks:{maxTicksLimit:14},grid:{display:false}},
         y:{min:0,max:100,ticks:{callback:v=>v+'%'},title:{display:true,text:'rides running'},grid:{color:c('--line')},border:{display:false}}}}});
 }
-if(TREND.sets.length&&TREND.labels.length>1){
+if(TREND.sets.length&&TREND.labels.length>1&&document.getElementById('trend')){
   new Chart(document.getElementById('trend'),{type:'line',
     data:{labels:TREND.labels,datasets:TREND.sets.map(s=>({label:s.label,data:s.data,borderColor:s.col,backgroundColor:s.col,
       borderWidth:2.5,pointRadius:3,tension:.3,spanGaps:true}))},
@@ -1467,22 +1500,32 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 <tbody>{rrows}</tbody></table></div>
 <p style="margin:8px 0 0"><a href="../parks/{esc(p)}.html">Go to the {esc(labels.get(p, p))} page ›</a></p></div></details>""")
     if parks:
-        body.append(f"""<section class="card" id="sec-list"><h2>Attractions, worst availability first</h2>
-<div class="sub">The share of possible ride time each attraction actually delivered. Planned closures excluded. Click an attraction to see each of its rides.</div>
+        body.append(f"""<section class="card" id="sec-list"><h2>By Visitor Attraction</h2>
+<div class="sub">The share of possible ride time each attraction actually delivered, worst first. Planned closures excluded. Click an attraction to see each of its rides.</div>
 <div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="bg-vbusy"></i>Temporary delay</span><span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-moderate"></i>Opened late / closed early</span></div>
 <div class="avlist">{''.join(rows)}</div></section>""")
 
-    # through the day: only attractions that lost ride time, so the chart stays readable
-    hit = [p for p in parks if (metrics[p]["avail"]["pct"] or 100) < 99.5][:8]
-    labels_t = sorted({t["t"] for p in hit for t in metrics[p]["timeline"]})
-    sets = []
-    for p in hit:
-        by_t = {t["t"]: t["pct"] for t in metrics[p]["timeline"]}
-        sets.append({"label": labels.get(p, p), "col": colour[p], "data": [by_t.get(t) for t in labels_t]})
-    if hit:
-        body.append("""<section class="card" id="sec-day"><h2>Rides running through the day</h2>
-<div class="sub">The attractions that lost ride time today: the share of their rides open at each reading, in local time. Dips are temporary delays; slopes at either end are rides opening late or closing early.</div>
-<div class="chart" style="height:300px;margin-top:14px"><canvas id="dayline"></canvas></div></section>""")
+    # through the day: heatmap, one row per attraction, one cell per 15-minute slot (local time)
+    def slot(t):
+        h, m_ = map(int, t.split(":"))
+        return h * 60 + (m_ // 15) * 15
+    lines = {p: {slot(t["t"]): t["pct"] for t in metrics[p]["timeline"]} for p in parks}
+    allslots = [x for v in lines.values() for x in v]
+    labels_t, sets = [], []
+    if allslots:
+        cols = list(range(min(allslots), max(allslots) + 15, 15))
+        hc = lambda v: "none" if v is None else "quiet" if v >= 99.5 else "moderate" if v >= 90 else "busy" if v >= 75 else "vbusy"
+        head = "".join(f'<div class="hm-t">{c // 60:02d}:{c % 60:02d}</div>' if c % 60 == 0 else '<div class="hm-t"></div>' for c in cols)
+        hrows = []
+        for p in parks:
+            cells = "".join(
+                f'<div class="hm-c bg-{hc(lines[p].get(c))}" title="{esc(labels.get(p, p))} · {c // 60:02d}:{c % 60:02d} · '
+                f'{"no reading" if lines[p].get(c) is None else str(round(lines[p][c])) + "% of rides running"}"></div>' for c in cols)
+            hrows.append(f'<a class="hm-n go" href="#av-{esc(p)}">{esc(labels.get(p, p))}</a>{cells}')
+        body.append(f"""<section class="card" id="sec-day"><h2>Rides running through the day</h2>
+<div class="sub">Each row is an attraction, each square a 15-minute slot in its local time. Hover a square for the detail; click a name to see its rides.</div>
+<div class="av-key"><span><i class="bg-quiet"></i>All rides running</span><span><i class="bg-moderate"></i>90–99%</span><span><i class="bg-busy"></i>75–89%</span><span><i class="bg-vbusy"></i>Under 75%</span><span><i class="bg-none" style="opacity:.25"></i>No reading</span></div>
+<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(150px,220px) repeat({len(cols)},minmax(10px,1fr))"><div></div>{head}{''.join(hrows)}</div></div></section>""")
 
     # trend over the last 30 days
     recent = [d for d in days if d <= day][-30:]
@@ -1492,9 +1535,20 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
                        "data": [all_metrics[d][p]["avail"]["pct"] if p in all_metrics[d] else None for d in recent]}
                       for p in trend_parks]}
     if len(recent) > 1:
-        body.append("""<section class="card" id="sec-trend"><h2>Availability over time</h2>
-<div class="sub">Daily ride availability for each attraction over the last 30 days we have recorded.</div>
-<div class="chart" style="height:300px;margin-top:14px"><canvas id="trend"></canvas></div></section>""")
+        hc = lambda v: "none" if v is None else "quiet" if v >= 99.5 else "moderate" if v >= 90 else "busy" if v >= 75 else "vbusy"
+        head = "".join(f'<div class="hm-t">{date.fromisoformat(d).strftime("%-d %b") if i % max(1, len(recent) // 8) == 0 else ""}</div>' for i, d in enumerate(recent))
+        trows = []
+        for p in sorted(trend_parks, key=lambda p: statistics.mean([all_metrics[d][p]["avail"]["pct"] for d in recent if p in all_metrics[d] and all_metrics[d][p]["avail"]["pct"] is not None] or [100])):
+            cells = ""
+            for d in recent:
+                v = all_metrics[d][p]["avail"]["pct"] if p in all_metrics[d] else None
+                cells += (f'<a class="hm-c bg-{hc(v)}" href="{d}.html#av-{esc(p)}" title="{esc(labels.get(p, p))} · {nice_date(d, False)} · '
+                          f'{"closed / no data" if v is None else str(round(v)) + "% available"}"></a>')
+            trows.append(f'<div class="hm-n">{esc(labels.get(p, p))}</div>{cells}')
+        body.append(f"""<section class="card" id="sec-trend"><h2>Availability over time</h2>
+<div class="sub">Each row is an attraction, each square a day (last 30 recorded), worst average first. Click a square to open that day.</div>
+<div class="av-key"><span><i class="bg-quiet"></i>Everything running</span><span><i class="bg-moderate"></i>90–99%</span><span><i class="bg-busy"></i>75–89%</span><span><i class="bg-vbusy"></i>Under 75%</span><span><i class="bg-none" style="opacity:.25"></i>Closed / no data</span></div>
+<div class="hm-wrap"><div class="hm" style="grid-template-columns:minmax(150px,220px) repeat({len(recent)},minmax(10px,1fr))"><div></div>{head}{''.join(trows)}</div></div></section>""")
 
     body.append('<details class="card"><summary><strong>How this is worked out</strong></summary><p class="sub">Queue-Times does not publish official opening hours, so a park counts as '
                 'open from its first to its last reading with at least one ride running. <strong>Scheduled closures</strong>: a ride that has not run on any of '
