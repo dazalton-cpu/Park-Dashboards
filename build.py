@@ -1499,8 +1499,33 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
              ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
     if have:
         facts.append(("Last recorded", nice_date(have[-1], False)))
+    # advertised opening hours (ThemeParks.wiki), in the park's local time
+    ss = park_schedule_status(slug, p.get("tz"))
+    hours_html = ""
+    if ss.get("known"):
+        facts.insert(1, ("Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
+        if ss.get("state") != "open" and ss.get("next"):
+            facts.insert(2, ("Next opening", esc(ss["next"])))
+        sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
+        last_pub = max(sched) if sched else ""
+        try:
+            from zoneinfo import ZoneInfo
+            d0 = datetime.now(ZoneInfo(p.get("tz") or "Europe/London")).date()
+        except Exception:
+            d0 = date.today()
+        rows_h = []
+        for i in range(7):
+            d = d0 + timedelta(days=i)
+            x = sched.get(d.isoformat())
+            if x:
+                v = f'{datetime.fromisoformat(x["open"]).strftime("%H:%M")}–{datetime.fromisoformat(x["close"]).strftime("%H:%M")}'
+            else:
+                v = '<span class="sub">Closed</span>' if d.isoformat() <= last_pub else '<span class="sub">Not announced</span>'
+            rows_h.append(f'<dt>{"Today" if i == 0 else d.strftime("%a %-d %b")}</dt><dd>{v}</dd>')
+        hours_html = ('<h3 style="margin-top:12px">🕘 Opening hours</h3><dl>' + "".join(rows_h) + '</dl>'
+                      '<p class="sub" style="margin:4px 0 0;font-size:12px">Advertised hours, local time. The calendar below has the rest of the season.</p>')
     map_card = (f'<div class="lbcard minimap">{mini_map(slug, info, labels)}<div class="facts"><h3>📍 Location</h3><dl>'
-                + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) +
+                + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) + '</dl>' + hours_html + '<dl>' +
                 f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a> '
                 f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></div></div>')
     fc_card = ""
@@ -2032,7 +2057,7 @@ function monthCal(f,y,m){
   let h=`<div class="fcm-t">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div><div class="cal cal-sm">`+['M','T','W','T','F','S','S'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
   for(let d=1;d<=n;d++){const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by[iso];
     if(!x){h+=`<div class="cal-d lv-bg-none cal-off"><div class="cal-n">${d}</div><div class="cal-l">${iso<today?'':'–'}</div></div>`;continue;}
-    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}${iso===today?' cal-today':''}"><div class="cal-n">${d}</div><div class="cal-l">${x.open===false?(x.tbc?'TBC':'Closed'):'~'+Math.round(x.wait)+'m'}</div></div>`;}
+    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}${iso===today?' cal-today':''}" title="${new Date(iso+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}${x.hours?' · open '+x.hours:x.open===false?(x.tbc?' · hours not announced':' · closed'):''}"><div class="cal-n">${d}</div><div class="cal-l">${x.open===false?(x.tbc?'TBC':'Closed'):'~'+Math.round(x.wait)+'m'}</div></div>`;}
   return h+'</div><div class="fcm-k"><span class="chip lv-quiet">Quiet</span><span class="chip lv-moderate">Moderate</span><span class="chip lv-busy">Busy</span><span class="chip lv-vbusy">Very busy</span></div>';
 }
 (function(){
@@ -2316,8 +2341,9 @@ function renderList(){
   document.getElementById('plist').innerHTML=ps.map(p=>{
     const col=cv('--'+(p.open?p.lv:'none'));
     const km=here?(p.drive?` · 🚗 ${fmtDrive(p.drive.s)} (${Math.round(p.drive.m/1609)} mi)`:` · ${Math.round(p.km*0.621371)} mi`):'';
-    const meta=p.open?`${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
-      (p.day?`${p.country}${km} · last open ${p.when}`:`${p.country}${km} · no data yet`);
+    const hrs=p.hrs?` · 🕘 ${p.hrs}`:'';
+    const meta=p.open?`${p.country}${km}${hrs} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
+      `${p.country}${km}${p.nxt?` · opens ${p.nxt}`:p.day?` · last open ${p.when}`:' · no data yet'}`;
     const val=p.open?`<small class="pv-k">Average queue time</small><span class="tx-${p.lv}">${Math.round(p.now)}</span><small>mins</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
     return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div>${p.open?bestBoth(p):''}</div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
@@ -2511,6 +2537,10 @@ def index_page(days, all_metrics, labels, cfg):
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
                "asof": m["last"] if m else None}
+        ss = park_schedule_status(slug, p.get("tz"))
+        if ss.get("known"):
+            rec["hrs"] = ss.get("hours") or ""
+            rec["nxt"] = ss.get("next") or ""
         if mp:
             rec["x"], rec["y"] = project(mp, p["lat"], p["lon"])
         parks.append(rec)
