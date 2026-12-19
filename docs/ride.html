@@ -220,12 +220,13 @@ footer p{margin:6px 0}
 .chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .rd-periods{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 .rd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.rd-tbl td.n,.rd-tbl th.n{text-align:right}
+.rd-tbl td.n,.rd-tbl th.n{text-align:right}.rd-tbl td,.rd-tbl th{white-space:nowrap}
+@media(max-width:640px){.rd-tbl th:nth-child(n+5),.rd-tbl td:nth-child(n+5){display:none}.rd-tbl td,.rd-tbl th{padding-left:6px;padding-right:6px}}
 .rd-tbl tr.on td{background:var(--soft);font-weight:700}
 .rd-tbl tr{cursor:pointer}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 17:00 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 17:05 UTC</p></footer></main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
 const css=getComputedStyle(document.documentElement);
 const c=n=>css.getPropertyValue(n).trim();
@@ -291,10 +292,18 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
     function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='Posted wait every 15 minutes on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'. Gaps are times it was not running.';
       document.querySelectorAll('#rd-daychips button').forEach((b,j)=>b.classList.toggle('on',j===i));
       if(dchart)dchart.destroy();
-      dchart=new Chart($('rd-day'),{type:'line',data:{labels:o[1].pts.map(p=>p[0]),datasets:[{label:'Posted wait (min)',data:o[1].pts.map(p=>p[1]),
-        borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}]},
-        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},
-          tooltip:{callbacks:{label:x=>x.raw==null?'Not running':x.raw+' min'}}},
+      /* forecast for the day (made from earlier days): one value per hour, drawn as a dashed line, carried on past the latest reading */
+      const fc=o[1].fc||null,labs=o[1].pts.map(p=>p[0]);
+      if(fc&&labs.length){const lastH=+labs[labs.length-1].slice(0,2);Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));}
+      const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
+      const sets=[{label:'Actual',data:act,
+        borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}];
+      if(fc)sets.push({label:'Forecast',data:labs.map(t=>fc[t.slice(0,2)]!=null?Math.round(fc[t.slice(0,2)]):null),borderColor:c('--busy'),borderDash:[6,4],borderWidth:2.5,
+        fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
+      $('rd-daysub').textContent+=fc?' The dashed line is the forecast we made from earlier days, allowing for weekends and holidays.':' A forecast line appears once there are earlier days to learn from.';
+      dchart=new Chart($('rd-day'),{type:'line',data:{labels:labs,datasets:sets},
+        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:!!fc,position:'bottom',labels:{usePointStyle:true,pointStyle:'line',boxWidth:18,padding:14}},
+          tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?(x.datasetIndex?'–':'not running'):x.raw+' min')}}},
           scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}}}});}
     if(dayOpts.length){$('rd-daychips').innerHTML=dayOpts.length>1?dayOpts.map((o,i)=>`<button class="chipbtn" type="button">${o[0]}</button>`).join(''):'';
       document.querySelectorAll('#rd-daychips button').forEach((b,i)=>b.addEventListener('click',()=>drawDay(i)));drawDay(0);}
@@ -343,4 +352,4 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   },true);
 })();
-</script><script>(function(){var B='20261219170056';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk();});addEventListener('pageshow',function(e){if(e.persisted)chk();});})();</script></body></html>
+</script><script>(function(){var B='20261219170459';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk();});addEventListener('pageshow',function(e){if(e.persisted)chk();});})();</script></body></html>
