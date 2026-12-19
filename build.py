@@ -2143,13 +2143,19 @@ document.querySelectorAll('#kindbar .chipbtn').forEach(b=>{b.classList.toggle('o
 document.getElementById('dayjump').addEventListener('change',e=>{if(e.target.value)location.href=e.target.value;});
 const start=decodeURIComponent(location.hash.slice(1));
 if(start&&PARKS.some(p=>p.country===start))pick(start);else{renderMap();renderList();}
+// First visit of a session while at (or right next to) an attraction: go straight to that attraction's page.
+function autoJump(h){
+  try{if(sessionStorage.getItem('qt_jumped')||location.hash)return;sessionStorage.setItem('qt_jumped','1');}catch(e){return;}
+  let best=null;PARKS.forEach(p=>{if(p.lat==null)return;const d=dist(h[0],h[1],p.lat,p.lon);if(!best||d<best.d)best={p,d};});
+  if(best&&best.d<2.5)location.href='parks/'+best.p.slug+'.html';
+}
 // Default order: nearest to furthest. Location stays in the browser; remembered for 30 minutes.
 (function locate(){
   const msg=document.getElementById('locmsg');
-  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){here=c.p;renderList();loadDrive();return;}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){here=c.p;autoJump(here);renderList();loadDrive();return;}}catch(e){}
   if(!navigator.geolocation){msg.textContent='Location unavailable, sorted by busiest.';sortBy='busy';renderList();return;}
   navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];
-    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}renderList();loadDrive();},
+    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}autoJump(here);renderList();loadDrive();},
     ()=>{if(sortBy==='near'){sortBy='busy';document.querySelectorAll('#sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x.dataset.s==='busy'));
       msg.textContent='Location not shared, so sorted by busiest.';renderList();}},{maximumAge:600000,timeout:10000});
 })();
