@@ -537,10 +537,14 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
 
 CSS = """
+.msheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(27,23,54,.35);padding:14px 16px;max-height:72vh;overflow:auto;display:none}
+.msheet.on{display:block}.msheet-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.msheet h4{margin:0 36px 8px 0}
+html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
+html.touch .tilepop .tp-x{display:block}
+
 @media (hover:none),(pointer:coarse),(max-width:640px){
  .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
- .kpi .pop{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:72vh;overflow:auto;z-index:100}
- body.pop-off .kpi .pop{display:none!important}
 }
 @media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.qheat .hm-c{height:14px;border-radius:2px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
 
@@ -792,14 +796,31 @@ def nice_date(d, long=True):
 
 
 POP_CLOSE_JS = r'''<script>
-/* touch screens: tapping anywhere else closes any open card */
-document.addEventListener('click',e=>{
-  if(e.target.closest('.kpi')){document.body.classList.remove('pop-off');return;}
-  if(e.target.closest('.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot'))return;
-  if(typeof hideTip==='function')hideTip();
-  document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
-  document.body.classList.add('pop-off');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-},true);
+(function(){
+  const TOUCH=matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches;
+  if(TOUCH)document.documentElement.classList.add('touch');
+  /* one bottom sheet for phones: the home tiles' detail cards and any "hover for detail" text */
+  let sheet=null;
+  function openSheet(html){
+    if(!sheet){sheet=document.createElement('div');sheet.className='msheet';document.body.appendChild(sheet);
+      sheet.addEventListener('click',e=>{if(e.target.closest('.msheet-x'))closeSheet();});}
+    sheet.innerHTML='<button class="msheet-x" aria-label="Close">✕</button>'+html;sheet.classList.add('on');}
+  function closeSheet(){if(sheet)sheet.classList.remove('on');}
+  window.closeSheet=closeSheet;
+  document.addEventListener('click',e=>{
+    if(TOUCH){
+      const k=e.target.closest('.kpi');
+      if(k&&!e.target.closest('a')){const p=k.querySelector('.pop');if(p){e.preventDefault();openSheet(p.innerHTML);return;}}
+      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip')&&e.target.closest('[title]');
+      if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
+    }
+    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot'))return;
+    closeSheet();
+    if(typeof hideTip==='function')hideTip();
+    document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  },true);
+})();
 </script>'''
 
 
