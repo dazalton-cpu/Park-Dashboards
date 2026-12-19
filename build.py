@@ -5,6 +5,7 @@
   docs/days/YYYY-MM-DD.html       one dashboard per day
   docs/data/daily_summary.csv     one row per park per day (handy for video scripts)
 """
+import urllib.parse
 import csv
 import glob
 import html
@@ -348,6 +349,7 @@ def analyse_day(day, cfg=None):
             for r in samples[t]:
                 rides[(r["ride_id"], r["ride"], r["land"])].append((t, r["is_open"] == "1", int(r["wait_minutes"])))
         ride_stats = []
+        loc = {t: p["t"] for t, p in zip(ts_sorted, timeline)}
         for (rid, name, land), obs in rides.items():
             open_idx = [i for i, o in enumerate(obs) if o[1]]
             if not open_idx:
@@ -367,6 +369,7 @@ def analyse_day(day, cfg=None):
                 "possible_min": int(round(n_possible * interval)),
                 "open_min": int(round(n_open * interval)),
                 "edge_min": int(round(max(0, n_possible - n_open - down_samples) * interval)),  # late open / early close
+                "series": [[loc[o[0]], o[2] if o[1] else None] for o in obs],
             })
         ride_stats.sort(key=lambda r: (-r["avg"], r["ride"]))
         opened_today = {(r["ride"], r["land"]) for r in ride_stats}
@@ -572,6 +575,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,176,123,.6)}70%{box-shadow:0 0 0 9px rgba(24,176,123,0)}100%{box-shadow:0 0 0 0 rgba(24,176,123,0)}}
 .now input{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:190px}
 .rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}
+a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent);text-decoration:none}
 .area-h{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line);font-weight:700;font-size:15px}.area-h:first-child{margin-top:0}.area-h span{font-weight:500;font-size:12.5px;color:var(--mute)}
 .ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .ride .rn{font-weight:600;font-size:14px;line-height:1.25}
@@ -732,18 +736,19 @@ def now_html(park, m, is_latest, group=False):
             n_open = sum(1 for x in m["now"] if area(x) == last_area and x["state"] == "open")
             cells.append(f'<div class="area-h">{esc(last_area or "Other rides")}<span>{n_open} running</span></div>')
         key = esc((r["ride"] + " " + r["land"]).lower())
+        href = esc("../ride.html?" + urllib.parse.urlencode({"p": park, "r": r["ride"]}))
         sm = (r.get("kind", "").capitalize() if group else r["land"])
         name = f'<div class="rn">{esc(r["ride"])}<small>{esc(sm)}</small></div>'
         if r["state"] == "open":
             lv = level(r["wait"])[0] if r["wait"] > 0 else "quiet"
             w = f'{r["wait"]}<small>min</small>' if r["wait"] > 0 else "Walk on"
-            cells.append(f'<div class="ride" data-n="{key}">{name}<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span></div>')
+            cells.append(f'<a class="ride" href="{href}" data-n="{key}">{name}<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span></a>')
         else:
             label, cls, tip = CLOSED_LABEL.get(r["state"], CLOSED_LABEL["notyet"])
             if r["state"] == "allday" and is_latest:
                 label = "Not opened"
             shut = " shut" if r["state"] in ("notyet", "scheduled") else ""
-            cells.append(f'<div class="ride{shut}" data-n="{key}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></div>')
+            cells.append(f'<a class="ride{shut}" href="{href}" data-n="{key}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></a>')
     counts = defaultdict(int)
     for r in m["now"]:
         counts[r["state"]] += 1
@@ -754,7 +759,7 @@ def now_html(park, m, is_latest, group=False):
         bits.append(f'<span class="tx-busy">{counts["allday"]} not opened today</span>')
     if counts["scheduled"]:
         bits.append(f'{counts["scheduled"]} seasonal / refurb')
-    title = ("Queue times right now" if is_latest else
+    title = ("Current Queue Times" if is_latest else
              '<span class="badge lv-none">Park closed</span> Last reading today' if closed_now else "Last reading of the day")
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
 <div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}</div></div>
@@ -1842,6 +1847,157 @@ def index_page(days, all_metrics, labels, cfg):
 <style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}</body></html>"""
 
 
+# ---------- ride drill-down ----------
+
+def ride_history(slug, days, all_metrics, cfg):
+    """Per-ride daily history for one park, saved as docs/rides/<slug>.json and read by ride.html.
+
+    Each day: [avg wait, peak wait, minutes running, minutes it should have run, minutes broken down, status]
+    status: "ran", "shut" (unplanned all-day closure, counts against availability) or "planned"
+    (scheduled maintenance / seasonal closure, left out of availability).
+    """
+    info = ride_info(slug, cfg)
+    rides = {}
+
+    def rec(name, land):
+        r = rides.setdefault(name, {"land": land, "kind": (info.get(norm(name)) or {}).get("kind") or guess_kind(name, land),
+                                    "days": {}})
+        if land and not r["land"]:
+            r["land"] = land
+        return r
+
+    have = [d for d in days if slug in all_metrics[d]]
+    for d in have:
+        m = all_metrics[d][slug]
+        a = m["avail"]
+        should = int(round(a["park_hours"] * 60))
+        for r in m["rides"]:
+            possible = max(r["open_min"], should if a.get("advertised") else r["possible_min"])
+            rec(r["ride"], r["land"])["days"][d] = [r["avg"], r["max"], min(r["open_min"], possible), possible, r["down_min"], "ran"]
+        for r in a.get("unplanned", []):
+            rec(r["ride"], r["land"])["days"][d] = [0, 0, 0, should, 0, "shut"]
+        for r in a.get("scheduled", []):
+            rec(r["ride"], r["land"])["days"][d] = [0, 0, 0, 0, 0, "planned"]
+    if have:
+        last, prev = have[-1], (have[-2] if len(have) > 1 else None)
+        m = all_metrics[last][slug]
+        series = {r["ride"]: r["series"] for r in m["rides"]}
+        for r in m["now"]:
+            if r["ride"] in rides:
+                rides[r["ride"]]["now"] = {"state": r["state"], "wait": r["wait"], "at": m["last"], "day": last}
+        for name, ser in series.items():
+            rides[name]["s0"] = {"day": last, "pts": ser}
+        if prev:
+            for r in all_metrics[prev][slug]["rides"]:
+                if r["ride"] in rides:
+                    rides[r["ride"]]["s1"] = {"day": prev, "pts": r["series"]}
+    return {"park": slug, "label": park_info()[slug]["label"], "days": have, "rides": rides}
+
+
+RIDE_CSS = """
+.chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rd-periods{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.rd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.rd-tbl td.n,.rd-tbl th.n{text-align:right}
+.rd-tbl tr.on td{background:var(--soft);font-weight:700}
+.rd-tbl tr{cursor:pointer}
+.rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
+"""
+
+RIDE_JS = r"""
+(function(){
+  const q=new URLSearchParams(location.search),slug=q.get('p'),name=q.get('r');
+  const $=id=>document.getElementById(id);
+  if(!slug||!name){$('rd').innerHTML='<p class="sub">Pick a ride from a park page.</p>';return;}
+  fetch('rides/'+encodeURIComponent(slug)+'.json',{cache:'no-cache'}).then(r=>r.json()).then(D=>{
+    const R=D.rides[name];
+    document.title=name+' · '+D.label;
+    $('rd-title').textContent=name;
+    $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
+    $('rd-back').href='parks/'+slug+'.html';
+    if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
+    const LV=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy', AV=p=>p>=95?'quiet':p>=85?'moderate':p>=70?'busy':'vbusy';
+    const iso=d=>d.toISOString().slice(0,10), last=D.days[D.days.length-1], T=new Date(last+'T12:00:00');
+    const add=(n)=>{const x=new Date(T);x.setDate(x.getDate()+n);return iso(x);};
+    const dow=(T.getDay()+6)%7, m0=last.slice(0,8)+'01';
+    const lm=new Date(T.getFullYear(),T.getMonth()-1,1,12), lmS=iso(lm).slice(0,8)+'01', lmE=iso(new Date(T.getFullYear(),T.getMonth(),0,12));
+    const P=[['today','Today',last,last],['yday','Yesterday',add(-1),add(-1)],['week','This week',add(-dow),last],
+      ['month','This month',m0,last],['lmonth','Last month',lmS,lmE],['3m','Last 3 months',add(-91),last],['year','Last 12 months',add(-364),last]];
+    const days=Object.keys(R.days).sort();
+    function stats(a,b){const ds=days.filter(d=>d>=a&&d<=b);let wsum=0,wmin=0,peak=0,open=0,poss=0,down=0,ran=0,shut=0,plan=0;
+      for(const d of ds){const [avg,mx,o,p,dn,st]=R.days[d];if(st==='planned'){plan++;continue;}
+        if(st==='shut')shut++;else ran++;open+=o;poss+=p;down+=dn;peak=Math.max(peak,mx);if(avg>0){wsum+=avg*o;wmin+=o;}}
+      return {ds,avg:wmin?wsum/wmin:0,peak,av:poss?Math.min(100,100*open/poss):null,down,ran,shut,plan};}
+    /* only offer periods that add days we haven't already covered */
+    let seen=new Set();const shown=[];
+    for(const p of P){const s=stats(p[2],p[3]);if(!s.ds.length)continue;const fresh=s.ds.some(d=>!seen.has(d));
+      if(!fresh&&!['today','yday'].includes(p[0]))continue;s.ds.forEach(d=>seen.add(d));shown.push([...p,s]);}
+    const now=R.now;
+    let nowTxt='No reading today';
+    if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Broken down',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet'}[now.state]||'Closed');}
+    const tile=(ic,k,v,sub,cls='')=>`<div class="tile"><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
+    const t0=shown[0][4];
+    $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
+      ${tile('⏱️','Right now',nowTxt,now?'as of '+now.at+(now.day!==last?'':' local time'):'',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
+      ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
+      ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
+      ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
+      ${tile('🔧','Broken down',t0.down+' min',shown[0][1].toLowerCase())}
+    </div></section>
+    <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
+      <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>
+    <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Days it was closed for planned maintenance or the season are left out. Click a period to see it day by day.</div>
+      <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Broken down</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
+      <div id="rd-trend" style="display:none"><h3 style="margin:18px 0 6px">Day by day</h3><div class="chart" style="height:240px"><canvas id="rd-days"></canvas></div></div></section>`;
+    $('rd-rows').innerHTML=shown.map((p,i)=>{const s=p[4];return `<tr data-i="${i}"${i===0?' class="on"':''}><td>${p[1]}</td>`+
+      `<td class="n">${s.avg?`<span class="chip lv-${LV(s.avg)}">${Math.round(s.avg)} min</span>`:'–'}</td><td class="n">${s.peak?s.peak+' min':'–'}</td>`+
+      `<td class="n">${s.av==null?'–':`<span class="chip lv-${AV(s.av)}">${Math.round(s.av)}%</span>`}</td><td class="n">${s.down} min</td>`+
+      `<td class="n">${s.ran}</td><td class="n">${s.shut||''}</td><td class="n">${s.plan||''}</td></tr>`;}).join('');
+    /* through-the-day chart: today and yesterday */
+    const acc=hex(c('--accent')),grey=c('--mute');
+    const dayOpts=[];if(R.s0)dayOpts.push(['Today',R.s0]);if(R.s1)dayOpts.push(['Yesterday',R.s1]);
+    let dchart=null;
+    function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='Posted wait every 15 minutes on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'. Gaps are times it was not running.';
+      document.querySelectorAll('#rd-daychips button').forEach((b,j)=>b.classList.toggle('on',j===i));
+      if(dchart)dchart.destroy();
+      dchart=new Chart($('rd-day'),{type:'line',data:{labels:o[1].pts.map(p=>p[0]),datasets:[{label:'Posted wait (min)',data:o[1].pts.map(p=>p[1]),
+        borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}]},
+        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:x=>x.raw==null?'Not running':x.raw+' min'}}},
+          scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}}}});}
+    if(dayOpts.length){$('rd-daychips').innerHTML=dayOpts.length>1?dayOpts.map((o,i)=>`<button class="chipbtn" type="button">${o[0]}</button>`).join(''):'';
+      document.querySelectorAll('#rd-daychips button').forEach((b,i)=>b.addEventListener('click',()=>drawDay(i)));drawDay(0);}
+    else{$('rd-day').parentElement.outerHTML='<p class="sub">It has not run today.</p>';}
+    /* day-by-day chart for the chosen period, once there is more than one day */
+    let tchart=null;
+    function drawTrend(i){const s=shown[i][4];document.querySelectorAll('#rd-rows tr').forEach((tr,j)=>tr.classList.toggle('on',j===i));
+      if(s.ds.length<2){$('rd-trend').style.display='none';return;}$('rd-trend').style.display='';
+      if(tchart)tchart.destroy();
+      const lab=s.ds.map(d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}));
+      tchart=new Chart($('rd-days'),{data:{labels:lab,datasets:[
+        {type:'bar',label:'Average wait (min)',data:s.ds.map(d=>R.days[d][5]==='ran'?R.days[d][0]:null),backgroundColor:s.ds.map(d=>c('--'+LV(R.days[d][0]))),borderRadius:5,yAxisID:'y'},
+        {type:'line',label:'Availability %',data:s.ds.map(d=>{const x=R.days[d];return x[5]==='planned'||!x[3]?null:Math.min(100,Math.round(100*x[2]/x[3]));}),
+         borderColor:acc,backgroundColor:acc,borderWidth:2,pointRadius:3,tension:.3,yAxisID:'y2',spanGaps:true}]},
+        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+          plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{afterBody:it=>{const x=R.days[s.ds[it[0].dataIndex]];return x[5]==='planned'?'Planned closure (not counted)':x[5]==='shut'?'Shut all day':'';}}}},
+          scales:{x:{grid:{display:false},ticks:{maxTicksLimit:14}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
+            y2:{position:'right',min:0,max:100,title:{display:true,text:'%'},grid:{display:false},border:{display:false}}}}});}
+    document.querySelectorAll('#rd-rows tr').forEach((tr,i)=>tr.addEventListener('click',()=>drawTrend(i)));
+    drawTrend(0);
+  }).catch(()=>{$('rd').innerHTML='<div class="card"><p class="sub">Could not load this ride\'s history. Try again in a minute.</p></div>';});
+})();
+"""
+
+
+def ride_page(cfg):
+    hero = ('<span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p>'
+            '<div class="pills"><a class="pill" href="index.html">← All parks</a><a class="pill" id="rd-back" href="index.html">← Back to the park</a></div>')
+    body = f'<style>{RIDE_CSS}</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
+    script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + RIDE_JS + '</script>'
+    return page("Ride details", hero, body, cfg, script, body_class="wide")
+
+
 def main():
     cfg = load_config()
     labels = park_labels()
@@ -1888,6 +2044,12 @@ def main():
             f.write(park_page(slug, p["label"], days, all_metrics, info, labels, cfg, fcs.get(slug)))
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_page(days, all_metrics, labels, cfg))
+    os.makedirs(os.path.join(OUT, "rides"), exist_ok=True)
+    for slug in info:
+        with open(os.path.join(OUT, "rides", f"{slug}.json"), "w", encoding="utf-8") as f:
+            json.dump(ride_history(slug, days, all_metrics, cfg), f, separators=(",", ":"))
+    with open(os.path.join(OUT, "ride.html"), "w", encoding="utf-8") as f:
+        f.write(ride_page(cfg))
 
     with open(os.path.join(OUT, "data", "daily_summary.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
