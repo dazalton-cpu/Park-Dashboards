@@ -1,41 +1,175 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UK Theme Park Queue Dashboards</title><style>
-:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e4e0;--accent:#2f6fde;--rain:#5aa9e6;--warm:#e8833a}
-@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1e1e21;--ink:#ececee;--mute:#9a9aa2;--line:#2e2e33;--accent:#6b9bff;--rain:#4b8fc4;--warm:#f0a05e}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header,main,footer{max-width:1100px;margin:0 auto;padding:16px 20px}
-header h1{font-size:22px;margin:8px 0 2px}header p{margin:0;color:var(--mute)}
+<title>UK Theme Park Queue Dashboards</title><meta name="theme-color" content="#6d3cf5"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{
+  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;
+  --accent:#6d3cf5;--accent2:#ff4d8d;--accent3:#ffb02e;--rain:#3ba7f0;--warm:#ff8a3d;
+  --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
+  --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;
+  --accent:#9b7bff;--accent2:#ff6fa3;--accent3:#ffc15e;--rain:#4fb4f5;--warm:#ff9d5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-nav.days{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:14px}
-.park{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}
-.park h2{margin:0 0 4px;font-size:19px}.park .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.tile .k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.tile .v{font-size:22px;font-weight:650;margin-top:2px}.tile .s{font-size:12px;color:var(--mute)}
-.chart{position:relative;height:280px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:34px 0 64px;
+  background:radial-gradient(1200px 400px at 10% -20%,rgba(255,255,255,.18),transparent 60%),
+             linear-gradient(120deg,#4b1fd1 0%,#8a2be2 38%,#ff4d8d 72%,#ffb02e 100%)}
+.hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:14px 0 8px;font-weight:800;letter-spacing:-.02em}
+.hero p.lead{margin:0;font-size:17px;opacity:.92;max-width:640px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.pill{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.pill:hover{background:rgba(255,255,255,.28);text-decoration:none}
+.pill.solid{background:#fff;color:#4b1fd1;border-color:#fff}
+
+main.wrap{position:relative;margin-top:-34px;z-index:2}
+h2.section{font-size:22px;font-weight:700;margin:34px 0 14px;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13.5px}
+.park-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+
+/* busyness badges */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#fff;white-space:nowrap}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9}
+.lv-quiet{background:var(--quiet)}.lv-moderate{background:var(--moderate)}.lv-busy{background:var(--busy)}.lv-vbusy{background:var(--vbusy)}.lv-none{background:var(--none)}
+.tx-quiet{color:var(--quiet)}.tx-moderate{color:var(--moderate)}.tx-busy{color:var(--busy)}.tx-vbusy{color:var(--vbusy)}.tx-none{color:var(--none)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.tile .k .ic{font-size:15px}
+.tile .v{font-size:24px;font-weight:700;margin-top:4px;line-height:1.15}
+.tile .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.chart{position:relative;height:300px}
+
+/* ride leaderboard */
+.cols{display:grid;grid-template-columns:1fr;gap:22px;margin-top:20px}
+@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+.cols h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.lb li:last-child{border-bottom:0}
+.lb .rank{font-weight:700;color:var(--mute);font-size:13px}
+.lb .name{font-weight:600;font-size:14px;line-height:1.25}
+.lb .name small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.lb .bar{height:6px;border-radius:6px;background:var(--line);margin-top:5px;overflow:hidden}
+.lb .bar i{display:block;height:100%;border-radius:6px}
+.lb .val{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tbody tr:hover{background:var(--soft)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-details summary{cursor:pointer;color:var(--accent);margin-top:10px}
-.closed{color:var(--mute)}
-footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:30px}
+.chip{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:700;color:#fff;font-size:13px}
+details{margin-top:18px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:"▸ ";}
+details[open] summary:before{content:"▾ ";}
+.tablewrap{overflow-x:auto}
+.closed td{color:var(--mute)}
+
+/* index: park grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;color:inherit;transition:transform .15s ease,box-shadow .15s ease;position:relative;overflow:hidden}
+a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 30px rgba(27,23,54,.12)}
+.pcard .stripe{position:absolute;left:0;top:0;right:0;height:4px}
+.pcard .name{font-weight:700;font-size:17px;line-height:1.2}
+.pcard .big{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.pcard .big small{font-size:15px;font-weight:600;color:var(--mute);margin-left:4px}
+.pcard .meta{font-size:13px;color:var(--mute)}
+.pcard .spark{height:46px;margin-top:4px}
+.pcard.off{opacity:.75;box-shadow:none}
+.pcard.off .big{color:var(--none);font-size:20px}
+
+.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;color:#fff;cursor:pointer;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(109,60,245,.3)}
+.btn:hover{filter:brightness(1.08)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.daylinks{display:flex;gap:8px;flex-wrap:wrap}
+.daylinks a{padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.daylinks a:hover{text-decoration:none;border-color:var(--accent)}
+
+/* park layout: stats and chart on the left, live ride list on the right */
+.park-body{display:grid;grid-template-columns:1fr;gap:20px}
+.park-main{min-width:0}
+@media(min-width:960px){
+  .park-body{grid-template-columns:minmax(0,1fr) 340px}
+  .park-side .now{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+  .park-side .rides{overflow-y:auto;flex:1;padding-right:4px}
+  .park-body .tiles{grid-template-columns:repeat(3,1fr)}
+  .park-body .cols{grid-template-columns:1fr 1fr}
+}
+/* right now */
+.now{margin:0;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.now-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.now-head h3{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.live{width:9px;height:9px;border-radius:50%;background:var(--quiet);box-shadow:0 0 0 0 var(--quiet);animation:pulse 2s infinite}
+.live.stale{background:var(--none);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,176,123,.6)}70%{box-shadow:0 0 0 9px rgba(24,176,123,0)}100%{box-shadow:0 0 0 0 rgba(24,176,123,0)}}
+.now input{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:190px}
+.rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+@media(min-width:960px){.park-side .rides{grid-template-columns:1fr}.park-side .now input{width:100%}}
+.ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.ride .rn{font-weight:600;font-size:14px;line-height:1.25}
+.ride .rn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.ride .w{font-weight:800;font-size:18px;min-width:56px;text-align:center;padding:4px 8px;border-radius:10px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ride .w small{font-size:11px;font-weight:600;margin-left:2px}
+.ride.shut{opacity:.6}.ride.shut .w{background:var(--none);font-size:12px;font-weight:700}
+
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
+footer p{margin:6px 0}
 </style></head>
-<body><header><h1>UK Theme Park Queue Dashboards</h1><p>Daily, date-stamped queue and weather dashboards.</p></header><main><p><strong>Latest:</strong> <a href="days/2026-12-19.html">Saturday 19 December 2026</a></p><section class="park" id="near"><h2>Parks near you</h2>
-<p class="sub">Your location is used only in your browser to sort this list. It is never sent or stored.</p>
-<button id="locate" style="font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--accent);color:#fff;cursor:pointer">Show parks near me</button>
-<span id="locmsg" class="sub" style="margin-left:8px"></span>
-<table><thead><tr><th>Park</th><th class="n">Distance</th><th>Latest data</th><th class="n">Avg wait</th><th class="n">Quietest hour</th></tr></thead>
-<tbody id="neartbody"></tbody></table></section>
-<script>
-const PARKS=[{"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "lat": 48.8722344, "lon": 2.7758079, "day": "2026-12-19", "avg": 20.9, "peak": 20.9, "quiet": null}, {"slug": "alton-towers", "label": "Alton Towers", "lat": 52.9874651, "lon": -1.8864769, "day": "2026-12-19", "avg": 5.4, "peak": 5.4, "quiet": null}, {"slug": "thorpe-park", "label": "Thorpe Park", "lat": 51.4039456, "lon": -0.5143332, "day": null, "avg": null, "peak": null, "quiet": null}, {"slug": "chessington", "label": "Chessington World of Adventures", "lat": 51.3478981, "lon": -0.3173283, "day": "2026-12-19", "avg": 5, "peak": 5, "quiet": null}, {"slug": "legoland-windsor", "label": "LEGOLAND Windsor", "lat": 51.4634423, "lon": -0.649915, "day": "2026-12-19", "avg": 5, "peak": 5, "quiet": null}, {"slug": "paultons-park", "label": "Paultons Park", "lat": 50.948542, "lon": -1.552557, "day": "2026-12-19", "avg": 5, "peak": 5, "quiet": null}, {"slug": "blackpool-pleasure-beach", "label": "Blackpool Pleasure Beach", "lat": 53.790278, "lon": -3.055556, "day": null, "avg": null, "peak": null, "quiet": null}];
+<body><header class="hero"><div class="wrap"><span class="eyebrow">🎢 Live queue tracker</span><h1>UK Theme Park Queue Dashboards</h1><p class="lead">How busy were the parks? Posted queue times, breakdowns and weather, recorded every 15 minutes and saved day by day.</p><div class="pills"><a class="pill solid" href="days/2026-12-19.html">See Sat 19 Dec in full →</a><a class="pill" href="#near">📍 Parks near me</a><a class="pill" href="#history">Last 14 days</a></div></div></header>
+<main class="wrap"><h2 class="section">Today at the parks</h2><div class="legend"><span><i class="lv-quiet"></i>Quiet</span><span><i class="lv-moderate"></i>Moderate</span><span><i class="lv-busy"></i>Busy</span><span><i class="lv-vbusy"></i>Very busy</span><span class="sub">based on average posted wait</span></div><div class="grid"><a class="pcard" href="days/2026-12-19.html#disneyland-park-paris"><span class="stripe lv-moderate"></span><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="name">Disneyland Park (Paris)</div><span class="badge lv-moderate">Moderate</span></div><div class="big tx-moderate">21<small>min avg</small></div><div class="meta">Today · peak 21 min at 11:05</div><div class="spark"><canvas id="s0"></canvas></div></a><a class="pcard" href="days/2026-12-19.html#alton-towers"><span class="stripe lv-quiet"></span><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="name">Alton Towers</div><span class="badge lv-quiet">Quiet</span></div><div class="big tx-quiet">5<small>min avg</small></div><div class="meta">Today · peak 5 min at 10:05</div><div class="spark"><canvas id="s1"></canvas></div></a><a class="pcard" href="days/2026-12-19.html#chessington"><span class="stripe lv-quiet"></span><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="name">Chessington World of Adventures</div><span class="badge lv-quiet">Quiet</span></div><div class="big tx-quiet">5<small>min avg</small></div><div class="meta">Today · peak 5 min at 10:05</div><div class="spark"><canvas id="s2"></canvas></div></a><a class="pcard" href="days/2026-12-19.html#legoland-windsor"><span class="stripe lv-quiet"></span><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="name">LEGOLAND Windsor</div><span class="badge lv-quiet">Quiet</span></div><div class="big tx-quiet">5<small>min avg</small></div><div class="meta">Today · peak 5 min at 10:05</div><div class="spark"><canvas id="s3"></canvas></div></a><a class="pcard" href="days/2026-12-19.html#paultons-park"><span class="stripe lv-quiet"></span><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="name">Paultons Park</div><span class="badge lv-quiet">Quiet</span></div><div class="big tx-quiet">5<small>min avg</small></div><div class="meta">Today · peak 5 min at 10:05</div><div class="spark"><canvas id="s4"></canvas></div></a><div class="pcard off"><span class="stripe lv-none"></span><div class="name">Blackpool Pleasure Beach</div><div class="big">Closed for now</div><div class="meta">No data yet. It will appear when the park opens.</div></div><div class="pcard off"><span class="stripe lv-none"></span><div class="name">Thorpe Park</div><div class="big">Closed for now</div><div class="meta">No data yet. It will appear when the park opens.</div></div></div><section class="card" id="near"><div class="park-head"><div><h2>📍 Parks near you</h2>
+<div class="sub">Your location stays in your browser and is only used to sort this list.</div></div>
+<div><button id="locate" class="btn">Show parks near me</button> <span id="locmsg" class="sub"></span></div></div>
+<div class="tablewrap"><table><thead><tr><th>Park</th><th class="n">Distance</th><th>Latest data</th><th class="n">Avg wait</th><th class="n">Quietest hour</th></tr></thead>
+<tbody id="neartbody"></tbody></table></div></section><section class="card" id="history"><h2>Last 14 days</h2>
+<div class="sub">Average posted wait in minutes. Click a number to open that day.</div><div class="legend"><span><i class="lv-quiet"></i>Quiet</span><span><i class="lv-moderate"></i>Moderate</span><span><i class="lv-busy"></i>Busy</span><span><i class="lv-vbusy"></i>Very busy</span><span class="sub">based on average posted wait</span></div>
+<div class="tablewrap"><table><thead><tr><th>Park</th><th class="n">Sat<br>19 Dec</th></tr></thead><tbody><tr><td><strong>Alton Towers</strong></td><td class="n"><a href="days/2026-12-19.html#alton-towers" title="Quiet: peak 5 min, 0 breakdowns, max 6°C"><span class="chip lv-quiet">5</span></a></td></tr><tr><td><strong>Chessington World of Adventures</strong></td><td class="n"><a href="days/2026-12-19.html#chessington" title="Quiet: peak 5 min, 0 breakdowns, max 8°C"><span class="chip lv-quiet">5</span></a></td></tr><tr><td><strong>Disneyland Park (Paris)</strong></td><td class="n"><a href="days/2026-12-19.html#disneyland-park-paris" title="Moderate: peak 21 min, 0 breakdowns, max 10°C"><span class="chip lv-moderate">21</span></a></td></tr><tr><td><strong>LEGOLAND Windsor</strong></td><td class="n"><a href="days/2026-12-19.html#legoland-windsor" title="Quiet: peak 5 min, 0 breakdowns, max 8°C"><span class="chip lv-quiet">5</span></a></td></tr><tr><td><strong>Paultons Park</strong></td><td class="n"><a href="days/2026-12-19.html#paultons-park" title="Quiet: peak 5 min, 0 breakdowns, max 8°C"><span class="chip lv-quiet">5</span></a></td></tr></tbody></table></div></section><section class="card"><h2>Every day so far</h2><div class="daylinks" style="margin-top:12px"><a href="days/2026-12-19.html">Sat 19 Dec</a></div></section>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>UK Theme Park Queue Dashboards · updated 19 Dec 2026, 10:14 UTC</p></footer></main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>const PARKS=[{"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "lat": 48.8722344, "lon": 2.7758079, "day": "2026-12-19", "avg": 20.9, "quiet": null}, {"slug": "alton-towers", "label": "Alton Towers", "lat": 52.9874651, "lon": -1.8864769, "day": "2026-12-19", "avg": 5.4, "quiet": null}, {"slug": "thorpe-park", "label": "Thorpe Park", "lat": 51.4039456, "lon": -0.5143332, "day": null, "avg": null, "quiet": null}, {"slug": "chessington", "label": "Chessington World of Adventures", "lat": 51.3478981, "lon": -0.3173283, "day": "2026-12-19", "avg": 5, "quiet": null}, {"slug": "legoland-windsor", "label": "LEGOLAND Windsor", "lat": 51.4634423, "lon": -0.649915, "day": "2026-12-19", "avg": 5, "quiet": null}, {"slug": "paultons-park", "label": "Paultons Park", "lat": 50.948542, "lon": -1.552557, "day": "2026-12-19", "avg": 5, "quiet": null}, {"slug": "blackpool-pleasure-beach", "label": "Blackpool Pleasure Beach", "lat": 53.790278, "lon": -3.055556, "day": null, "avg": null, "quiet": null}];const SPARKS={"s0": {"v": [20.9], "lv": "moderate"}, "s1": {"v": [5.4], "lv": "quiet"}, "s2": {"v": [5], "lv": "quiet"}, "s3": {"v": [5], "lv": "quiet"}, "s4": {"v": [5], "lv": "quiet"}};
+const css=getComputedStyle(document.documentElement);
+const c=n=>css.getPropertyValue(n).trim();
+Chart.defaults.font.family="Outfit, system-ui, sans-serif";
+Chart.defaults.color=c('--mute');
+function fade(ctx,area,col){const g=ctx.createLinearGradient(0,area.top,0,area.bottom);
+  g.addColorStop(0,col+'66');g.addColorStop(1,col+'00');return g;}
+function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice(1)].map(x=>x+x).join(''):col;return '#6d3cf5';}
+
+for(const [id,s] of Object.entries(SPARKS)){
+  const col=hex(c('--'+s.lv));
+  new Chart(document.getElementById(id),{type:'line',
+    data:{labels:s.v.map((_,i)=>i),datasets:[{data:s.v,borderColor:col,borderWidth:2,pointRadius:0,tension:.4,fill:true,
+      backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,col):'transparent'}]},
+    options:{maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{enabled:false}},
+      scales:{x:{display:false},y:{display:false,beginAtZero:true}}}});
+}
+
 const TODAY=new Date().toLocaleDateString('en-CA');
+const LV=a=>a==null?'none':a<15?'quiet':a<25?'moderate':a<40?'busy':'vbusy';
 function row(p,km){
-  const when=p.day?(p.day===TODAY?'<strong>Today</strong>':new Date(p.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})):'no data yet';
+  const when=p.day?(p.day===TODAY?'<strong>Today</strong>':new Date(p.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})):'<span class="sub">no data yet</span>';
   const link=p.day?`<a href="days/${p.day}.html#${p.slug}">${p.label}</a>`:p.label;
   return `<tr><td>${link}</td><td class="n">${km==null?'':Math.round(km*0.621371)+' mi'}</td><td>${when}</td>`+
-    `<td class="n">${p.avg==null?'–':Math.round(p.avg)+' min'}</td><td class="n">${p.quiet?p.quiet+':00':'–'}</td></tr>`;
+    `<td class="n">${p.avg==null?'–':`<span class="chip lv-${LV(p.avg)}">${Math.round(p.avg)}</span>`}</td><td class="n">${p.quiet?p.quiet+':00':'–'}</td></tr>`;
 }
 function render(list){document.getElementById('neartbody').innerHTML=list.map(([p,km])=>row(p,km)).join('');}
 function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
@@ -51,14 +185,4 @@ document.getElementById('locate').onclick=()=>{
     msg.textContent='Sorted by distance from you.';
   },()=>{msg.textContent='Location was not shared, so the list stays A to Z.';},{maximumAge:600000,timeout:10000});
 };
-</script><section class="park"><h2>Alton Towers</h2>
-<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
-<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#alton-towers">Sat 19 Dec</a></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">6°</td><td class="n">0.0</td></tr></tbody></table></section><section class="park"><h2>Chessington World of Adventures</h2>
-<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
-<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#chessington">Sat 19 Dec</a></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">8°</td><td class="n">0.0</td></tr></tbody></table></section><section class="park"><h2>Disneyland Park (Paris)</h2>
-<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
-<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#disneyland-park-paris">Sat 19 Dec</a></td><td class="n">21</td><td class="n">21</td><td class="n">0</td><td class="n">10°</td><td class="n">0.0</td></tr></tbody></table></section><section class="park"><h2>LEGOLAND Windsor</h2>
-<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
-<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#legoland-windsor">Sat 19 Dec</a></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">8°</td><td class="n">0.0</td></tr></tbody></table></section><section class="park"><h2>Paultons Park</h2>
-<table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Breakdowns</th>
-<th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead><tbody><tr><td><a href="days/2026-12-19.html#paultons-park">Sat 19 Dec</a></td><td class="n">5</td><td class="n">5</td><td class="n">0</td><td class="n">8°</td><td class="n">0.2</td></tr></tbody></table></section><section class="park"><h2>All days</h2><nav class="days"><a href="days/2026-12-19.html">2026-12-19</a></nav></section></main><footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>UK Theme Park Queue Dashboards · built 2026-12-19</p></footer></body></html>
+</script></body></html>
