@@ -2896,8 +2896,10 @@ def main():
             m["open_now"] = (now - datetime.fromisoformat(m["last_ts"])).total_seconds() < 40 * 60
     for slug, m in all_metrics[days[-1]].items() if days else []:
         adv = advertised_hours().get((slug, days[-1]))
-        if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20):
-            m["open_now"] = False  # past the advertised close: whatever a stale feed says, the park has shut
+        peak = max((p["open"] for p in m["timeline"]), default=0)
+        still_busy = m["timeline"] and m["timeline"][-1]["open"] >= 0.5 * peak  # most rides still running: open late today
+        if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20) and not still_busy:
+            m["open_now"] = False  # past the advertised close with most rides shut: the park has closed
     for i, d in enumerate(days):
         prev_day = days[i - 1] if i > 0 else None
         next_day = days[i + 1] if i + 1 < len(days) else None
