@@ -1441,8 +1441,8 @@ function cal(f,link){
   let h='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
   for(const x of f.days){const dt=new Date(x.d+'T12:00:00');const lbl=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     const kk=x.open===false?'':(x.fam!=null?`<div class="cal-k">👨‍👩‍👧 Family ~${x.fam} min</div>`:'')+(x.thr!=null?`<div class="cal-k">⚡ Thrill ~${x.thr} min</div>`:'');
-    const st=x.open===false?'<div class="cal-w">Closed</div>':`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>${kk}`;
-    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.open===null?' · opening hours not published':''}"><div class="cal-n">${lbl}</div>${st}${x.hours?`<div class="cal-o">${x.hours}</div>`:''}</div>`;}
+    const st=x.open===false?'<div class="cal-w">Closed</div>':kk?`<div class="cal-w">${LVN[x.lv]}</div>${kk}`:`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>`;
+    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.open===null?' · opening hours not published':''}"><div class="cal-n"><span>${lbl}</span>${x.hours?`<span class="cal-o">${x.hours}</span>`:''}</div>${st}</div>`;}
   return h+'</div>';
 }
 function monthCal(f,y,m){
@@ -1472,9 +1472,9 @@ function monthCal(f,y,m){
 })();
 function bestDays(f,n){return f.days.filter(x=>x.open!==false).slice().sort((a,b)=>a.f-b.f||a.d.localeCompare(b.d)).slice(0,n);}
 function bestList(f,n){return '<ol class="bestdays">'+bestDays(f,n).map(x=>{const dt=new Date(x.d+'T12:00:00');
-  return `<li><strong>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</strong> <span class="chip lv-${x.lv}">~${Math.round(x.wait)} min</span>`+
+  return `<li><strong>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</strong>${x.hours?` <span class="sub">${x.hours}</span>`:''} <span class="chip lv-${x.lv}">${x.fam!=null||x.thr!=null?LVN[x.lv]:'~'+Math.round(x.wait)+' min'}</span>`+
     (x.fam!=null||x.thr!=null?`<div class="sub" style="margin:2px 0 0">${x.fam!=null?'Family rides ~'+x.fam+' min':''}${x.fam!=null&&x.thr!=null?' · ':''}${x.thr!=null?'Thrill rides ~'+x.thr+' min':''}</div>`:'')+
-    `<span class="sub">${x.hours?' open '+x.hours:''}${x.why.length?' · '+x.why.join(', '):''}</span></li>`;}).join('')+'</ol>';}
+    `<span class="sub">${x.why.length?x.why.join(', '):''}</span></li>`;}).join('')+'</ol>';}
 """
 
 FORECAST_CSS = """
@@ -1490,7 +1490,7 @@ FORECAST_CSS = """
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-h{font-size:12px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
 .cal-d{border-radius:10px;padding:7px 8px;min-height:74px;color:#fff;cursor:default}
-.cal-k{font-size:11px;font-weight:600;opacity:.95;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-sm .cal-k{display:none}.cal-n{font-size:12px;font-weight:700;opacity:.95}.cal-w{font-size:16px;font-weight:800;margin-top:2px}.cal-l,.cal-o{font-size:11px;opacity:.9}
+.cal-k{font-size:11px;font-weight:600;opacity:.95;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-sm .cal-k{display:none}.cal-n{font-size:12px;font-weight:700;opacity:.95;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.cal-n .cal-o{font-weight:600;opacity:.9;font-size:10.5px;overflow:hidden;text-overflow:ellipsis}.cal-w{font-size:16px;font-weight:800;margin-top:2px}.cal-l,.cal-o{font-size:11px;opacity:.9}
 .lv-bg-quiet{background:var(--quiet)}.lv-bg-moderate{background:var(--moderate)}.lv-bg-busy{background:var(--busy)}.lv-bg-vbusy{background:var(--vbusy)}
 .lv-bg-none{background:var(--soft);color:var(--mute);border:1px dashed var(--line)}
 .bestdays{margin:0;padding-left:20px}.bestdays li{margin:6px 0;font-size:14.5px}.bestdays .chip{margin:0 6px}
