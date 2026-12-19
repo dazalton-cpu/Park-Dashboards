@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Queue dashboard 2026-12-20</title><meta name="theme-color" content="#6d3cf5"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236d3cf5%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23d43fd0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8a3d%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Cpath%20d%3D%22M6%2046%20C14%2046%2016%2020%2026%2020%20C34%2020%2032%2040%2040%2040%20C46%2040%2048%2030%2058%2030%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M10%2054%20V47%20M18%2054%20V36%20M26%2054%20V24%20M34%2054%20V36%20M42%2054%20V41%20M50%2054%20V34%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%3Ccircle%20cx%3D%2247%22%20cy%3D%2215%22%20r%3D%229%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M47%2010%20V15%20L50.5%2017%22%20fill%3D%22none%22%20stroke%3D%22%236d3cf5%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E"><link rel="apple-touch-icon" href="/Park-Dashboards/icon-180.png"><link rel="manifest" href="/Park-Dashboards/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Park Ops"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+.msheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(27,23,54,.35);padding:14px 16px;max-height:72vh;overflow:auto;display:none}
+.msheet.on{display:block}.msheet-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.msheet h4{margin:0 36px 8px 0}
+html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
+html.touch .tilepop .tp-x{display:block}
+
+@media (hover:none),(pointer:coarse),(max-width:640px){
+ .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
+}
+@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.qheat .hm-c{height:14px;border-radius:2px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
+
+.mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
+.rk{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px;opacity:0;transition:opacity .15s}
+a.ride:hover .rk,a.ride.is-fav .rk,a.ride.is-ridden .rk{opacity:1}@media(hover:none){.rk{opacity:.85}}
+.rk i{font-style:normal;font-size:11px;line-height:1;width:18px;height:18px;display:grid;place-items:center;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--mute);cursor:pointer}
+.rk i:hover{color:var(--ink)}a.ride.is-fav .kf{background:#ffb02e;border-color:#ffb02e;color:#fff}a.ride.is-ridden .kr{background:var(--quiet);border-color:var(--quiet);color:#fff}
+a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
+
+.avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
+.avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
+
+.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}
+.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#6d3cf5);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}
+.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}
+.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}
+.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}
+.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#1b1736;line-height:1.1;cursor:default}
+.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}
+.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}
+@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw .hm-n{font-size:11.5px}}
+.hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
+.hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
+
+.hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
+.hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
+a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
+.hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
+
+.tiles.dash{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:0}.tiles.dash .tile{padding:10px 11px}.tiles.dash .k{font-size:11px;white-space:nowrap}.tiles.dash .k .ic{margin-right:4px}.tiles.dash .v{font-size:24px}.tiles.dash .v span{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles.dash .s{font-size:12px}
+@media(max-width:1100px){.tiles.dash{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.tiles.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.dtile{color:inherit;text-decoration:none;position:relative;transition:transform .12s,box-shadow .12s}a.dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(27,23,54,.12)}
+a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols2>.card{margin:0 0 18px}@media(max-width:900px){.cols2{grid-template-columns:1fr}}
+.scrolly{max-height:320px;overflow-y:auto;margin-top:8px}
+.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
+
+.avlist{margin-top:10px;border-top:1px solid var(--line)}
+.avrow{border-bottom:1px solid var(--line)}
+.avrow>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(180px,1.3fr) 2fr 64px 64px 64px 60px;gap:14px;align-items:center;padding:12px 4px}
+.avrow>summary::-webkit-details-marker{display:none}.avrow>summary:before{content:none!important}.avrow>summary{color:inherit;font-weight:400}.avrow>summary:hover{background:var(--soft)}
+.av-name .sub,.av-bar .sub,.av-pct .sub{margin:2px 0 0;font-size:12px}.av-pct{text-align:center}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.stack i{display:block;height:100%}
+.av-more{font-size:13px;font-weight:700;color:var(--accent,#6d28d9);text-align:right}.avrow[open] .av-more{opacity:.5}
+.av-body{padding:4px 4px 16px}.av-key{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--mute)}
+.av-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bg-quiet{background:var(--quiet)}.bg-vbusy{background:var(--vbusy)}.bg-busy{background:var(--busy)}.bg-moderate{background:var(--moderate)}
+details.card>summary{cursor:pointer}
+@media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
+
+:root{
+  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;--sea1:#efecfd;--sea2:#d9d3f5;--gland:#ffffff;
+  --accent:#6d3cf5;--accent2:#ff4d8d;--accent3:#ffb02e;--rain:#3ba7f0;--warm:#ff8a3d;
+  --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
+  --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;--sea1:#26214a;--sea2:#110f22;--gland:#3a3466;
+  --accent:#9b7bff;--accent2:#ff6fa3;--accent3:#ffc15e;--rain:#4fb4f5;--warm:#ff9d5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:34px 0 64px;
+  background:radial-gradient(1200px 400px at 10% -20%,rgba(255,255,255,.18),transparent 60%),
+             linear-gradient(120deg,#4b1fd1 0%,#8a2be2 38%,#ff4d8d 72%,#ffb02e 100%)}
+.hero>.wrap{padding-top:env(safe-area-inset-top,0px)}
+.hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:14px 0 8px;font-weight:800;letter-spacing:-.02em}
+.hero p.lead{margin:0;font-size:17px;opacity:.92;max-width:640px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.pill{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.pill:hover{background:rgba(255,255,255,.28);text-decoration:none}
+.pill.solid{background:#fff;color:#4b1fd1;border-color:#fff}
+
+main.wrap{position:relative;margin-top:-34px;z-index:2}
+h2.section{font-size:22px;font-weight:700;margin:34px 0 14px;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13.5px}
+.park-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+
+/* busyness badges */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#fff;white-space:nowrap}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9}
+.lv-quiet{background:var(--quiet)}.lv-moderate{background:var(--moderate)}.lv-busy{background:var(--busy)}.lv-vbusy{background:var(--vbusy)}.lv-none{background:var(--none)}
+.tx-quiet{color:var(--quiet)}.tx-moderate{color:var(--moderate)}.tx-busy{color:var(--busy)}.tx-vbusy{color:var(--vbusy)}.tx-none{color:var(--none)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.tile .k .ic{font-size:15px}
+.tile .v{font-size:24px;font-weight:700;margin-top:4px;line-height:1.15}
+.tile .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.chart{position:relative;height:300px}
+
+/* ride leaderboard */
+.cols{display:grid;grid-template-columns:1fr;gap:22px;margin-top:20px}
+@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+.cols h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.lb li:last-child{border-bottom:0}
+.lb .rank{font-weight:700;color:var(--mute);font-size:13px}
+.lb .name{font-weight:600;font-size:14px;line-height:1.25}
+.lb .name small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.lb .bar{height:6px;border-radius:6px;background:var(--line);margin-top:5px;overflow:hidden}
+.lb .bar i{display:block;height:100%;border-radius:6px}
+.lb .val{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tbody tr:hover{background:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;white-space:nowrap;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:700;color:#fff;font-size:13px}
+details{margin-top:18px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:"▸ ";}
+details[open] summary:before{content:"▾ ";}
+.tablewrap{overflow-x:auto}
+.closed td{color:var(--mute)}
+
+/* index: park grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;color:inherit;transition:transform .15s ease,box-shadow .15s ease;position:relative;overflow:hidden}
+a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 30px rgba(27,23,54,.12)}
+.pcard .stripe{position:absolute;left:0;top:0;right:0;height:4px}
+.pcard .name{font-weight:700;font-size:17px;line-height:1.2}
+.pcard .big{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.pcard .big small{font-size:15px;font-weight:600;color:var(--mute);margin-left:4px}
+.pcard .meta{font-size:13px;color:var(--mute)}
+.pcard .spark{height:46px;margin-top:4px}
+.pcard.off{opacity:.75;box-shadow:none}
+.pcard.off .big{color:var(--none);font-size:20px}
+
+.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;color:#fff;cursor:pointer;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(109,60,245,.3)}
+.btn:hover{filter:brightness(1.08)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.daylinks{display:flex;gap:8px;flex-wrap:wrap}
+.daylinks a{padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.daylinks a:hover{text-decoration:none;border-color:var(--accent)}
+
+/* park layout: summary tiles across the top; live queues (multi-column) and chart on the left; leaderboards on the right */
+.park-tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(min-width:1100px){.park-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile[data-tip]{cursor:help}.tile[data-tip]:hover{border-color:var(--accent)}
+.tilepop{position:absolute;z-index:60;width:340px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
+.tilepop.on{display:block}.tilepop .tp-foot{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin-top:8px}.tilepop .tp-foot b{color:var(--ink)}.tilepop h4{margin:0;font-size:15px}.tilepop .tp-sub{font-size:12px;color:var(--mute);margin:2px 0 8px}.tilepop .tp-chart{height:180px}
+@media(max-width:640px){.park-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.park-tiles .tile{padding:10px 11px}
+  .park-tiles .tile .v{font-size:19px}.tile.pick .v{font-size:15px}.park-tiles .tile .k{font-size:10.5px;letter-spacing:.03em}
+  .now .rides{grid-template-columns:1fr;gap:6px}.rides .ride{padding:8px 9px;gap:6px;min-width:0}.rides .rn{font-size:13px;min-width:0;overflow-wrap:anywhere}.rides .w{flex:none}}
+@media(max-width:380px){.now .rides{grid-template-columns:1fr}}
+.tile.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--soft)),var(--soft))}
+.tile.pick .v{font-size:17px;line-height:1.25}
+.park-body{display:grid;grid-template-columns:1fr;gap:20px}
+.park-main{min-width:0}
+.park-top{display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:6px}.park-topmain{min-width:0}
+.park-top>.minimap{background:var(--soft);border:1px solid var(--line);border-radius:14px;margin:0}
+.park-top>.minimap svg.mini{height:150px}.park-top .facts{padding:10px 14px!important}.park-top .facts h3{margin-bottom:4px!important}.park-top .facts dl{gap:2px 10px!important;font-size:13px!important}
+@media(min-width:1000px){.park-top.has-right{grid-template-columns:minmax(0,1fr) 320px}}
+.park-side .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.park-side h3{margin:0 0 8px;font-size:15px;font-weight:700}
+@media(min-width:1000px){
+  .park-body{grid-template-columns:minmax(0,1fr) 320px}
+  .park-side{position:sticky;top:16px;align-self:start}
+}
+.park-main .chart{margin-top:18px}
+/* right now */
+.now{margin:0;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.now-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.now-head h3{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.live{width:9px;height:9px;border-radius:50%;background:var(--quiet);box-shadow:0 0 0 0 var(--quiet);animation:pulse 2s infinite}
+.live.stale{background:var(--none);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,176,123,.6)}70%{box-shadow:0 0 0 9px rgba(24,176,123,0)}100%{box-shadow:0 0 0 0 rgba(24,176,123,0)}}
+.now input{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:190px}
+.rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}
+a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent);text-decoration:none}
+.area-h{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line);font-weight:700;font-size:15px}.area-h:first-child{margin-top:0}.area-h span{font-weight:500;font-size:12.5px;color:var(--mute)}
+.ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.ride .rn{font-weight:600;font-size:14px;line-height:1.25}
+.ride .rn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.ride .w{font-weight:800;font-size:18px;min-width:56px;text-align:center;padding:4px 8px;border-radius:10px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ride .w small{font-size:11px;font-weight:600;margin-left:2px}
+.ride.shut{opacity:.6}.ride.shut .w{background:var(--none)}
+.ride .w.tag{font-size:11.5px;font-weight:700;line-height:1.2;max-width:96px;white-space:normal}
+
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
+footer p{margin:6px 0}
+</style></head>
+<body class=""><header class="hero"><div class="wrap"><span class="eyebrow">📅 Daily dashboard</span><h1>Sunday 20 December 2026</h1><p class="lead">1 park with data · queue times and weather through the day</p><div class="pills"><a class="pill" href="../index.html">← All attractions</a><a class="pill" href="2026-12-19.html">‹ Sat 19 Dec</a><a class="pill" href="../availability/2026-12-20.html">🛠️ Ride availability</a></div></div></header>
+<main class="wrap"><section class="card" id="six-flags-qiddiya-city">
+<div class="park-top"><div class="park-topmain">
+<div class="park-head"><div><h2><a href="../parks/six-flags-qiddiya-city.html" style="color:inherit">Six Flags Qiddiya City</a></h2><div class="sub">Data from 00:00 to 00:00 local time · <a href="../parks/six-flags-qiddiya-city.html">attraction page →</a></div></div>
+<span class="badge lv-quiet">Quiet</span></div>
+<div class="tiles park-tiles"><div class="tile" data-tip="avg" data-sec="c0"><div class="k"><span class="ic">⏱️</span>Average wait</div><div class="v"><span class="tx-quiet">6 min</span></div><div class="s">across open rides · forecast 5 min</div></div><div class="tile" data-tip="peak" data-sec="c0"><div class="k"><span class="ic">🔥</span>Peak</div><div class="v">6 min</div><div class="s">at 00:00</div></div><div class="tile" data-tip="quiet" data-sec="c0"><div class="k"><span class="ic">🌙</span>Quietest hour</div><div class="v">–</div><div class="s">needs a few hours of data</div></div><div class="tile" data-tip="busy" data-sec="c0"><div class="k"><span class="ic">🎢</span>Busiest ride</div><div class="v"><span style="font-size:17px">Sprockenator</span></div><div class="s"></div></div><div class="tile" data-tip="down" data-sec="c0"><div class="k"><span class="ic">🔧</span>Temporary delays</div><div class="v">0</div><div class="s">0 ride-minutes down</div></div><div class="tile" data-tip="wx" data-sec="c0"><div class="k"><span class="ic">🌦️</span>Weather</div><div class="v">8° – 8°C</div><div class="s">rain 0.0 mm · wind 4 m/s</div></div><div class="tile pick" data-tip="thrill" data-sec="c0"><div class="k"><span class="ic">⚡</span>Thrill seekers: head to</div><div class="v">–</div><div class="s">shown while the park is open</div></div><div class="tile pick" data-tip="family" data-sec="c0"><div class="k"><span class="ic">👨‍👩‍👧</span>Families: head to</div><div class="v">–</div><div class="s">shown while the park is open</div></div><script type="application/json" class="ridetips" data-park="six-flags-qiddiya-city">{"Sprockenator": {"s": [["00:00", 10]], "av": 100, "down": 0, "avg": 10, "max": 10}, "Expo Flyer": {"s": [["00:00", 7]], "av": 100, "down": 0, "avg": 7, "max": 7}, "Canyon Charters": {"s": [["00:00", 5]], "av": 100, "down": 0, "avg": 5, "max": 5}, "Falcons Flight": {"s": [["00:00", 5]], "av": 100, "down": 0, "avg": 5, "max": 5}, "Gyrospin": {"s": [["00:00", 5]], "av": 100, "down": 0, "avg": 5, "max": 5}, "Iron Rattler": {"s": [["00:00", 5]], "av": 100, "down": 0, "avg": 5, "max": 5}, "Saw Mill Falls": {"s": [["00:00", 5]], "av": 100, "down": 0, "avg": 5, "max": 5}, "Skywatch": {"s": [["00:00", 5]], "av": 100, "down": 0, "avg": 5, "max": 5}, "Twilight Express": {"s": [["00:00", 5]], "av": 100, "down": 0, "avg": 5, "max": 5}, "Zoomaflooma": {"s": [["00:00", 5]], "av": 100, "down": 0, "avg": 5, "max": 5}, "The Enchanted Greenhouse": {"s": [["00:00", 3]], "av": 100, "down": 0, "avg": 3, "max": 3}, "Adrena-Line": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Adventure Junction": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Amirat Al Buhayra": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Aquatopia": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Arabian Carousel": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Citadel Thrills and Skills Land": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Colossus": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Grand Exposition Carnival Games": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Into the Deep": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Kaleidoscope Balloons": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Roundabout": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Sea Stallion": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Spitfire": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Steam Town Carnival Games": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Steel Stampede": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Treasure Trail": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Twilight Gardens Carnival Games": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Water Wheel": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}, "Windrider": {"s": [["00:00", 0]], "av": 100, "down": 0, "avg": 0, "max": 0}}</script><script type="application/json" class="tipdata" data-sec="c0">{"tl": [["00:00", 5.5, 7.9, 0.0, 100.0]], "hourly": {"00": 5.5}, "peak": ["00:00", 5.5], "top_max": [["Sprockenator", 10], ["Expo Flyer", 7], ["Canyon Charters", 5], ["Falcons Flight", 5], ["Gyrospin", 5], ["Iron Rattler", 5]], "top_avg": [["Sprockenator", 10], ["Expo Flyer", 7], ["Canyon Charters", 5], ["Falcons Flight", 5], ["Gyrospin", 5], ["Iron Rattler", 5]], "down": [], "rides": {"Sprockenator": {"s": [["00:00", 10]], "avg": 10}}, "picks": {}, "busiest": "Sprockenator"}</script></div></div></div>
+<div class="park-body"><div class="park-main">
+<div class="now"><div class="now-head"><div><h3><span class="live stale" data-ts="2026-12-19T21:00:16+00:00"></span><span class="badge lv-none">Park closed</span> Last reading today</h3>
+<div class="sub">As of 00:00 local time<span class="age"></span><br>30 running · 2 seasonal closures<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 👥 is the popularity rank (1st = the most popular ride here).</span></div></div>
+<input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="six-flags-qiddiya-city"></div>
+<div class="rides" id="now-six-flags-qiddiya-city"><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Sprockenator" data-n="sprockenator " data-r="Sprockenator"><div class="rn">Sprockenator<small> · <span class="popr" title="Popularity: 1st most popular of 30 rides here (score 100/100, from how long its queues usually are)">👥 1st</span></small></div><span class="w lv-vbusy">10<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Expo+Flyer" data-n="expo flyer " data-r="Expo Flyer"><div class="rn">Expo Flyer<small> · <span class="popr" title="Popularity: 2nd most popular of 30 rides here (score 70/100, from how long its queues usually are)">👥 2nd</span></small></div><span class="w lv-quiet">7<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Canyon+Charters" data-n="canyon charters " data-r="Canyon Charters"><div class="rn">Canyon Charters<small> · <span class="popr" title="Popularity: 5th most popular of 30 rides here (score 50/100, from how long its queues usually are)">👥 5th</span></small></div><span class="w lv-quiet">5<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Falcons+Flight" data-n="falcons flight " data-r="Falcons Flight"><div class="rn">Falcons Flight<small> · <span class="popr" title="Popularity: 6th most popular of 30 rides here (score 50/100, from how long its queues usually are)">👥 6th</span></small></div><span class="w lv-quiet">5<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Gyrospin" data-n="gyrospin " data-r="Gyrospin"><div class="rn">Gyrospin<small> · <span class="popr" title="Popularity: 7th most popular of 30 rides here (score 50/100, from how long its queues usually are)">👥 7th</span></small></div><span class="w lv-quiet">5<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Iron+Rattler" data-n="iron rattler " data-r="Iron Rattler"><div class="rn">Iron Rattler<small> · <span class="popr" title="Popularity: 3rd most popular of 30 rides here (score 62/100, from how long its queues usually are)">👥 3rd</span></small></div><span class="w lv-moderate">5<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Saw+Mill+Falls" data-n="saw mill falls " data-r="Saw Mill Falls"><div class="rn">Saw Mill Falls<small> · <span class="popr" title="Popularity: 8th most popular of 30 rides here (score 50/100, from how long its queues usually are)">👥 8th</span></small></div><span class="w lv-quiet">5<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Skywatch" data-n="skywatch " data-r="Skywatch"><div class="rn">Skywatch<small> · <span class="popr" title="Popularity: 9th most popular of 30 rides here (score 50/100, from how long its queues usually are)">👥 9th</span></small></div><span class="w lv-quiet">5<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Twilight+Express" data-n="twilight express " data-r="Twilight Express"><div class="rn">Twilight Express<small> · <span class="popr" title="Popularity: 19th most popular of 30 rides here (score 25/100, from how long its queues usually are)">👥 19th</span></small></div><span class="w lv-quiet">5<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Zoomaflooma" data-n="zoomaflooma " data-r="Zoomaflooma"><div class="rn">Zoomaflooma<small> · <span class="popr" title="Popularity: 10th most popular of 30 rides here (score 50/100, from how long its queues usually are)">👥 10th</span></small></div><span class="w lv-quiet">5<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=The+Enchanted+Greenhouse" data-n="the enchanted greenhouse " data-r="The Enchanted Greenhouse"><div class="rn">The Enchanted Greenhouse<small> · <span class="popr" title="Popularity: 11th most popular of 30 rides here (score 30/100, from how long its queues usually are)">👥 11th</span></small></div><span class="w lv-quiet">3<small>min</small></span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Adrena-Line" data-n="adrena-line " data-r="Adrena-Line"><div class="rn">Adrena-Line<small> · <span class="popr" title="Popularity: 12th most popular of 30 rides here (score 25/100, from how long its queues usually are)">👥 12th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Adventure+Junction" data-n="adventure junction " data-r="Adventure Junction"><div class="rn">Adventure Junction<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Amirat+Al+Buhayra" data-n="amirat al buhayra " data-r="Amirat Al Buhayra"><div class="rn">Amirat Al Buhayra<small> · <span class="popr" title="Popularity: 20th most popular of 30 rides here (score 5/100, from how long its queues usually are)">👥 20th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Aquatopia" data-n="aquatopia " data-r="Aquatopia"><div class="rn">Aquatopia<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Arabian+Carousel" data-n="arabian carousel " data-r="Arabian Carousel"><div class="rn">Arabian Carousel<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Citadel+Thrills+and+Skills+Land" data-n="citadel thrills and skills land " data-r="Citadel Thrills and Skills Land"><div class="rn">Citadel Thrills and Skills Land<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Colossus" data-n="colossus " data-r="Colossus"><div class="rn">Colossus<small> · <span class="popr" title="Popularity: 4th most popular of 30 rides here (score 50/100, from how long its queues usually are)">👥 4th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Grand+Exposition+Carnival+Games" data-n="grand exposition carnival games " data-r="Grand Exposition Carnival Games"><div class="rn">Grand Exposition Carnival Games<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Into+the+Deep" data-n="into the deep " data-r="Into the Deep"><div class="rn">Into the Deep<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Kaleidoscope+Balloons" data-n="kaleidoscope balloons " data-r="Kaleidoscope Balloons"><div class="rn">Kaleidoscope Balloons<small> · <span class="popr" title="Popularity: 13th most popular of 30 rides here (score 25/100, from how long its queues usually are)">👥 13th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Roundabout" data-n="roundabout " data-r="Roundabout"><div class="rn">Roundabout<small> · <span class="popr" title="Popularity: 14th most popular of 30 rides here (score 25/100, from how long its queues usually are)">👥 14th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Sea+Stallion" data-n="sea stallion " data-r="Sea Stallion"><div class="rn">Sea Stallion<small> · <span class="popr" title="Popularity: 15th most popular of 30 rides here (score 25/100, from how long its queues usually are)">👥 15th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Spitfire" data-n="spitfire " data-r="Spitfire"><div class="rn">Spitfire<small> · <span class="popr" title="Popularity: 16th most popular of 30 rides here (score 25/100, from how long its queues usually are)">👥 16th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Steam+Town+Carnival+Games" data-n="steam town carnival games " data-r="Steam Town Carnival Games"><div class="rn">Steam Town Carnival Games<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Steel+Stampede" data-n="steel stampede " data-r="Steel Stampede"><div class="rn">Steel Stampede<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Treasure+Trail" data-n="treasure trail " data-r="Treasure Trail"><div class="rn">Treasure Trail<small> · <span class="popr" title="Popularity: 21st most popular of 30 rides here (score 5/100, from how long its queues usually are)">👥 21st</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Twilight+Gardens+Carnival+Games" data-n="twilight gardens carnival games " data-r="Twilight Gardens Carnival Games"><div class="rn">Twilight Gardens Carnival Games<small></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Water+Wheel" data-n="water wheel " data-r="Water Wheel"><div class="rn">Water Wheel<small> · <span class="popr" title="Popularity: 17th most popular of 30 rides here (score 25/100, from how long its queues usually are)">👥 17th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Windrider" data-n="windrider " data-r="Windrider"><div class="rn">Windrider<small> · <span class="popr" title="Popularity: 18th most popular of 30 rides here (score 25/100, from how long its queues usually are)">👥 18th</span></small></div><span class="w tag lv-quiet">Walk on</span></a><a class="ride shut" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Big+Splash" data-n="big splash " data-r="Big Splash" title="Scheduled closure: closed for the season or for maintenance"><div class="rn">Big Splash<small></small></div><span class="w tag ">Seasonal closure</span></a><a class="ride shut" href="../ride.html?p=six-flags-qiddiya-city&amp;r=Sirocco+Tower" data-n="sirocco tower " data-r="Sirocco Tower" title="Scheduled closure: closed for the season or for maintenance"><div class="rn">Sirocco Tower<small></small></div><span class="w tag ">Seasonal closure</span></a></div></div>
+<div class="chart"><canvas id="c0"></canvas></div>
+
+</div><aside class="park-side">
+<div class="lbcard"><h3>🎢 Longest average queues today</h3><ol class="lb"><li><span class="rank">1</span><div><div class="name">Sprockenator<small></small></div><div class="bar"><i style="width:100%;background:var(--quiet)"></i></div></div><span class="val">10 min</span></li><li><span class="rank">2</span><div><div class="name">Expo Flyer<small></small></div><div class="bar"><i style="width:70%;background:var(--quiet)"></i></div></div><span class="val">7 min</span></li><li><span class="rank">3</span><div><div class="name">Canyon Charters<small></small></div><div class="bar"><i style="width:50%;background:var(--quiet)"></i></div></div><span class="val">5 min</span></li><li><span class="rank">4</span><div><div class="name">Falcons Flight<small></small></div><div class="bar"><i style="width:50%;background:var(--quiet)"></i></div></div><span class="val">5 min</span></li><li><span class="rank">5</span><div><div class="name">Gyrospin<small></small></div><div class="bar"><i style="width:50%;background:var(--quiet)"></i></div></div><span class="val">5 min</span></li></ol></div>
+<div class="lbcard"><h3>🔧 Most time in temporary delay</h3><div class="empty">Nothing to show for this day.</div></div>
+</aside></div>
+<details><summary>Every ride (30)</summary><div class="tablewrap">
+<table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead>
+<tbody><tr><td>Sprockenator</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Expo Flyer</td><td></td><td class="n"><span class="chip lv-quiet">7</span></td><td class="n">7</td><td class="n"></td></tr><tr><td>Canyon Charters</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Falcons Flight</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Gyrospin</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Iron Rattler</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Saw Mill Falls</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Skywatch</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Twilight Express</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Zoomaflooma</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>The Enchanted Greenhouse</td><td></td><td class="n"><span class="chip lv-quiet">3</span></td><td class="n">3</td><td class="n"></td></tr><tr><td>Adrena-Line</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Adventure Junction</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Amirat Al Buhayra</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Aquatopia</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Arabian Carousel</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Citadel Thrills and Skills Land</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Colossus</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Grand Exposition Carnival Games</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Into the Deep</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Kaleidoscope Balloons</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Roundabout</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Sea Stallion</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Spitfire</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Steam Town Carnival Games</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Steel Stampede</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Treasure Trail</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Twilight Gardens Carnival Games</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Water Wheel</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr><tr><td>Windrider</td><td></td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr></tbody></table></div></details></section>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 21:02 UTC</p></footer></main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>const DATA={"c0": [{"t": "00:00", "avg": 5.5, "open": 30, "temp": 7.9, "rain": 0.0, "wind": 3.7, "symbol": "clearsky_night", "pct": 100.0}]};
+const css=getComputedStyle(document.documentElement);
+const c=n=>css.getPropertyValue(n).trim();
+Chart.defaults.font.family="Outfit, system-ui, sans-serif";
+Chart.defaults.color=c('--mute');
+function fade(ctx,area,col){const g=ctx.createLinearGradient(0,area.top,0,area.bottom);
+  g.addColorStop(0,col+'66');g.addColorStop(1,col+'00');return g;}
+function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice(1)].map(x=>x+x).join(''):col;return '#6d3cf5';}
+
+for(const [id,tl] of Object.entries(DATA)){
+  const acc=hex(c('--accent'));
+  new Chart(document.getElementById(id),{
+    data:{labels:tl.map(p=>p.t),datasets:[
+      {type:'line',label:'Average posted wait (min)',data:tl.map(p=>p.avg),borderColor:acc,borderWidth:3,fill:true,
+       backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',
+       pointRadius:0,pointHoverRadius:5,tension:.35,yAxisID:'y',order:1},
+      {type:'line',label:'Temperature (°C)',data:tl.map(p=>p.temp),borderColor:c('--warm'),backgroundColor:c('--warm'),
+       borderWidth:2,borderDash:[5,5],pointRadius:0,tension:.35,yAxisID:'y2',order:2},
+      {type:'bar',label:'Rain next hour (mm)',data:tl.map(p=>p.rain),backgroundColor:c('--rain')+'99',borderRadius:4,yAxisID:'y3',order:3}
+    ]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:16}},
+        tooltip:{backgroundColor:'rgba(27,23,54,.92)',padding:12,cornerRadius:10,titleFont:{weight:'700'}}},
+      scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},
+        y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
+        y2:{position:'right',title:{display:true,text:'°C'},grid:{display:false},border:{display:false}},
+        y3:{display:false,beginAtZero:true,suggestedMax:4}}}
+  });
+}
+
+document.querySelectorAll('input[data-filter]').forEach(inp=>inp.addEventListener('input',()=>{
+  const q=inp.value.trim().toLowerCase();
+  document.querySelectorAll('#now-'+inp.dataset.filter+' .ride').forEach(el=>{el.style.display=el.dataset.n.includes(q)?'':'none';});
+  document.querySelectorAll('#now-'+inp.dataset.filter+' .area-h').forEach(h=>{let e=h.nextElementSibling,any=false;
+    while(e&&!e.classList.contains('area-h')){if(e.style.display!=='none')any=true;e=e.nextElementSibling;}h.style.display=any?'':'none';});
+}));
+document.querySelectorAll('.live[data-ts]').forEach(dot=>{
+  if(dot.classList.contains('stale'))return;
+  const mins=Math.round((Date.now()-new Date(dot.dataset.ts))/60000);
+  const age=dot.closest('.now').querySelector('.age');
+  if(mins>45){dot.classList.add('stale');age.textContent=' · no update for '+(mins>=120?Math.round(mins/60)+' hours':mins+' min')+', the park may be closed';}
+  else age.textContent=' · updated '+(mins<=1?'just now':mins+' min ago')+', refreshes every 15 min';
+});
+
+(function(){
+  const TD={};document.querySelectorAll('script.tipdata').forEach(s=>{try{TD[s.dataset.sec]=JSON.parse(s.textContent);}catch(e){}});
+  const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div>';
+  document.body.appendChild(pop);let ch=null,hideT=null;
+  const LVc=w=>c('--'+(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'));
+  const acc=()=>hex(c('--accent'));
+  const base=(y)=>({maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(27,23,54,.92)'}},
+    scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,font:{size:10}}},y:{beginAtZero:true,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}},title:{display:!!y,text:y||''}}}});
+  const line=(lab,data,col,y)=>({type:'line',data:{labels:lab,datasets:[{data,borderColor:col,borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',fill:true,spanGaps:false,
+    backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,col):'transparent'}]},options:base(y)});
+  const hbar=(rows,unit)=>{const o=base(unit);o.indexAxis='y';o.scales.y.ticks={font:{size:10},callback:function(v){const l=this.getLabelForValue(v);return l.length>22?l.slice(0,21)+'…':l;}};o.scales.y.grid={display:false};o.scales.y.title={display:false};o.scales.x.title={display:true,text:unit,font:{size:10}};
+    o.scales.x.grid={color:c('--line')};return {type:'bar',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:rows.map(r=>unit==='min down'?c('--vbusy'):LVc(r[1])),borderRadius:4}]},options:o};};
+  function spec(k,d){
+    const lab=d.tl.map(p=>p[0]);
+    if(k==='avg')return ['Average wait through the day','Across every open ride, every 15 minutes',line(lab,d.tl.map(p=>p[1]),acc(),'min')];
+    if(k==='peak'){const cfg=line(lab,d.tl.map(p=>p[1]),acc(),'min');const i=lab.indexOf(d.peak[0]);
+      cfg.data.datasets[0].pointRadius=lab.map((_,j)=>j===i?6:0);cfg.data.datasets[0].pointBackgroundColor=c('--vbusy');
+      return ['Peak at '+d.peak[0],'Average wait across the park, with the peak marked',cfg];}
+    if(k==='quiet'){const h=Object.keys(d.hourly);const v=h.map(x=>d.hourly[x]);const mn=Math.min(...v.filter(x=>x>0));
+      return ['Average wait by hour','Green is the quietest hour',{type:'bar',data:{labels:h.map(x=>x+':00'),datasets:[{data:v,borderRadius:4,
+        backgroundColor:v.map(x=>x===mn?c('--quiet'):c('--accent')+'99')}]},options:base('min')}];}
+    if(k==='busy'){if(!d.top_avg.length)return null;return ['Busiest rides today','Average posted wait while running',hbar(d.top_avg,'min')];}
+    if(k==='down'){if(!d.down.length)return ['No temporary delays','Every ride that opened has stayed running today',null];
+      return ['Time in temporary delay','Minutes each ride was down after opening',hbar(d.down,'min down')];}
+    if(k==='wx'){const t=d.tl.map(p=>p[2]),r=d.tl.map(p=>p[3]);if(!t.some(x=>x!=null))return null;
+      const o=base('°C');o.scales.y.beginAtZero=false;o.scales.y2={position:'right',beginAtZero:true,suggestedMax:3,grid:{display:false},ticks:{font:{size:10}},title:{display:true,text:'mm'}};
+      return ['Weather through the day','Temperature and rain forecast for the next hour',{data:{labels:lab,datasets:[
+        {type:'line',data:t,borderColor:c('--warm'),borderWidth:2.5,pointRadius:0,tension:.3,yAxisID:'y'},
+        {type:'bar',data:r,backgroundColor:c('--rain')+'aa',borderRadius:3,yAxisID:'y2'}]},options:o}];}
+    if(k==='thrill'||k==='family'){const n=d.picks[k];const r=n&&d.rides[n];if(!r)return null;
+      return [n,'Its posted wait today. Gaps are times it was not running',line(r.s.map(p=>p[0]),r.s.map(p=>p[1]),acc(),'min')];}
+    return null;}
+  function show(el){const d=TD[el.dataset.sec];if(!d)return;const sp=spec(el.dataset.tip,d);if(!sp)return;clearTimeout(hideT);
+    pop.querySelector('h4').textContent=sp[0];pop.querySelector('.tp-sub').textContent=sp[1];
+    const box=pop.querySelector('.tp-chart');box.style.display=sp[2]?'':'none';
+    pop.classList.add('on');const r=el.getBoundingClientRect(),w=pop.offsetWidth;
+    let left=r.left+window.scrollX+r.width/2-w/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-w-8));
+    pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';
+    if(ch){ch.destroy();ch=null;}if(sp[2])ch=new Chart(pop.querySelector('canvas'),sp[2]);}
+  function hide(){hideT=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},120);}
+  document.querySelectorAll('.tile[data-tip]').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);});
+})();
+
+(function(){
+  const RT={};document.querySelectorAll('script.ridetips').forEach(s=>{try{RT[s.dataset.park]=JSON.parse(s.textContent);}catch(e){}});
+  const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div><div class="tp-foot"></div>';
+  document.body.appendChild(pop);let ch=null,t=null;
+  function show(el){const box=el.closest('.rides');if(!box)return;const park=box.id.replace(/^now-/,'');const name=el.querySelector('.rn').firstChild.textContent.trim();
+    const d=(RT[park]||{})[name];clearTimeout(t);
+    pop.querySelector('h4').textContent=name;
+    if(!d){pop.querySelector('.tp-sub').textContent='It has not run today, so there is no queue history yet.';pop.querySelector('.tp-chart').style.display='none';pop.querySelector('.tp-foot').innerHTML='';}
+    else{pop.querySelector('.tp-chart').style.display='';
+      pop.querySelector('.tp-sub').textContent='Posted wait through today. Red shows when it was not running.';
+      const avc=d.av==null?'':d.av>=95?'quiet':d.av>=85?'moderate':d.av>=70?'busy':'vbusy';
+      pop.querySelector('.tp-foot').innerHTML=`<span>Availability <b class="tx-${avc}">${d.av==null?'–':d.av+'%'}</b></span><span>Temporary delay <b>${d.down} min</b></span><span>Avg <b>${Math.round(d.avg)} min</b> · peak <b>${d.max} min</b></span>`;
+      const lab=d.s.map(p=>p[0]),w=d.s.map(p=>p[1]),top=Math.max(5,...w.filter(x=>x!=null));
+      if(ch){ch.destroy();ch=null;}
+      ch=new Chart(pop.querySelector('canvas'),{data:{labels:lab,datasets:[
+        {type:'line',label:'Posted wait',data:w,borderColor:hex(c('--accent')),borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,
+         backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,hex(c('--accent'))):'transparent'},
+        {type:'bar',label:'Not running',data:w.map(v=>v==null?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
+        options:{maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.datasetIndex?'Not running':x.raw+' min'}}},
+          scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(top/5)*5,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}}}}}});}
+    pop.classList.add('on');const r=el.getBoundingClientRect(),pw=pop.offsetWidth;
+    let left=r.left+window.scrollX+r.width/2-pw/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-pw-8));
+    let top=r.bottom+window.scrollY+8;if(r.bottom+pop.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-pop.offsetHeight-8;
+    pop.style.left=left+'px';pop.style.top=top+'px';}
+  function hide(){t=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},100);}
+  if(window.matchMedia('(hover:hover)').matches)document.querySelectorAll('.rides a.ride').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);});
+})();
+</script><script>
+function tzNow(z){try{return new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textContent=tzNow(el.dataset.tz);}),20000);
+(function(){
+  const TOUCH=matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches;
+  if(TOUCH)document.documentElement.classList.add('touch');
+  /* one bottom sheet for phones: the home tiles' detail cards and any "hover for detail" text */
+  let sheet=null;
+  function openSheet(html){
+    if(!sheet){sheet=document.createElement('div');sheet.className='msheet';document.body.appendChild(sheet);
+      sheet.addEventListener('click',e=>{if(e.target.closest('.msheet-x'))closeSheet();});}
+    sheet.innerHTML='<button class="msheet-x" aria-label="Close">✕</button>'+html;sheet.classList.add('on');}
+  function closeSheet(){if(sheet)sheet.classList.remove('on');}
+  window.closeSheet=closeSheet;
+  document.addEventListener('click',e=>{
+    if(TOUCH){
+      const k=e.target.closest('.kpi');
+      if(k&&!e.target.closest('a')){const p=k.querySelector('.pop');if(p){e.preventDefault();openSheet(p.innerHTML);return;}}
+      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip')&&e.target.closest('[title]');
+      if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
+    }
+    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot'))return;
+    closeSheet();
+    if(typeof hideTip==='function')hideTip();
+    document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  },true);
+})();
+</script><script>(function(){var B='20261219210247';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
