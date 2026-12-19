@@ -247,7 +247,7 @@ def get_parks(cfg):
         with open(PARKS_CACHE, encoding="utf-8") as f:
             cached = json.load(f)
         if (cached.get("date") == datetime.now(timezone.utc).date().isoformat() and cached.get("parks")
-                and cached.get("config") == sig):
+                and cached.get("config") == sig and os.path.exists(os.path.join(DATA, "cache", "qt_parks.json"))):
             return cached["parks"]
     except (OSError, ValueError):
         pass
