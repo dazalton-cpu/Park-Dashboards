@@ -2209,6 +2209,18 @@ mapbox.addEventListener('touchstart',e=>{const d=e.target.closest&&e.target.clos
 mapbox.addEventListener('click',e=>{const dot=e.target.closest&&e.target.closest('.dot');if(!dot)return;
   location.href='parks/'+dot.dataset.slug+'.html';});
 mapbox.addEventListener('mouseleave',()=>{if(!TOUCH)hideTip();});
+/* Fingers: a tap within ~30px of a dot opens the nearest one, so tiny dots needn't be hit exactly */
+function nearDots(x,y){const out=[];document.querySelectorAll('#map .dot').forEach(d=>{const b=d.getBoundingClientRect();if(!b.width)return;
+  const dist=Math.hypot(b.left+b.width/2-x,b.top+b.height/2-y)+(d.style.opacity==='0.25'?12:0);if(dist<30)out.push([dist,d]);});
+  return out.sort((a,b)=>a[0]-b[0]);}
+mapbox.addEventListener('click',e=>{if(!TOUCH||tip.contains(e.target))return;
+  const near=nearDots(e.clientX,e.clientY);if(!near.length)return;
+  e.stopPropagation();e.preventDefault();const d=near[0][1];
+  /* several dots under one finger on the Europe view: zoom into that country first so they spread out */
+  if(country==='All'&&near.length>1&&near[1][0]<near[0][0]+10&&COUNTRYBOX[d.dataset.c]){pick(d.dataset.c);return;}
+  location.href='parks/'+d.dataset.slug+'.html';},true);
+function touchDots(){if(!TOUCH)return;const m=svg.getScreenCTM();if(!m)return;const k=Math.abs(m.a)||1;  /* at least 9px across on screen */
+  document.querySelectorAll('#map .dot').forEach(d=>{if(!d.classList.contains('hl'))d.setAttribute('r',Math.max(+d.getAttribute('r')||6,4.5/k));});}
 svg.addEventListener('touchstart',e=>{if(!(e.target.closest&&e.target.closest('.dot')))hideTip();},{passive:true});
 function renderMap(){
   document.querySelectorAll('#map .has').forEach(el=>el.classList.toggle('sel',el.dataset.c===country));
@@ -2216,6 +2228,7 @@ function renderMap(){
   document.querySelectorAll('#map .dot').forEach(el=>{el.style.opacity=(country==='All'||el.dataset.c===country)?1:.25;});
   setView(country==='All'?MAPVIEW:COUNTRYBOX[country]||MAPVIEW);
   const r=country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',r));
+  touchDots();
 }
 function pick(c){country=c;renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;}
   document.getElementById('listtitle').textContent=c==='All'?'Visitor Attractions':`Visitor Attractions in ${c}`;
@@ -2442,7 +2455,7 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
 <div class="panes">
 <section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips onerow">{''.join(chips)}</div></div>
-<div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Click a country to see its visitor attractions · click a dot to open one</div></div></section>
+<div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Pick a country to zoom in · tap or click a dot to open it</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
