@@ -579,7 +579,7 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 .avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
 .avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
 
-.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 58px;gap:4px 10px;align-items:center;min-width:640px;margin-top:8px}
+.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#1b1736;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw .hm-n{font-size:11.5px}}
 .hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
 .hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
 
@@ -598,7 +598,7 @@ a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
 
 .avlist{margin-top:10px;border-top:1px solid var(--line)}
 .avrow{border-bottom:1px solid var(--line)}
-.avrow>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(180px,1.3fr) 2fr 64px 64px 60px;gap:14px;align-items:center;padding:12px 4px}
+.avrow>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(180px,1.3fr) 2fr 64px 64px 64px 60px;gap:14px;align-items:center;padding:12px 4px}
 .avrow>summary::-webkit-details-marker{display:none}.avrow>summary:before{content:none!important}.avrow>summary{color:inherit;font-weight:400}.avrow>summary:hover{background:var(--soft)}
 .av-name .sub,.av-bar .sub,.av-pct .sub{margin:2px 0 0;font-size:12px}.av-pct{text-align:center}
 .stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.stack i{display:block;height:100%}
@@ -607,7 +607,7 @@ a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
 .av-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .bg-quiet{background:var(--quiet)}.bg-vbusy{background:var(--vbusy)}.bg-busy{background:var(--busy)}.bg-moderate{background:var(--moderate)}
 details.card>summary{cursor:pointer}
-@media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
+@media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
 
 :root{
   --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;
@@ -1489,6 +1489,72 @@ def avail_level(pct):
     return "quiet" if pct >= 95 else "moderate" if pct >= 85 else "busy" if pct >= 70 else "vbusy"
 
 
+FC_PRIOR, FC_K, FC_DECAY = 93.0, 3.0, 0.85  # starting guess (%), its weight in days, and how fast older days fade
+
+
+def _wmean(vals):
+    """Weighted mean, newest last, each older day counting FC_DECAY times less."""
+    w = [FC_DECAY ** (len(vals) - 1 - i) for i in range(len(vals))]
+    return (sum(v * x for v, x in zip(vals, w)) / sum(w), sum(w)) if vals else (None, 0.0)
+
+
+def avail_forecast(slug, before, days, all_metrics, lookback=30):
+    """Expected availability for an attraction and each of its rides, using only days before `before`.
+
+    Each ride's recent availability (planned closures excluded, unplanned all-day closures as 0%), recent days
+    weighted most, pulled towards the attraction's own figure while there's little history; the attraction's
+    figure is pulled towards FC_PRIOR the same way. So a forecast for a past day can be checked against what happened.
+    """
+    hist = [d for d in days if d < before and slug in all_metrics[d]][-lookback:]
+    pm, pw = _wmean([all_metrics[d][slug]["avail"]["pct"] for d in hist if all_metrics[d][slug]["avail"]["pct"] is not None])
+    pf = (pm * pw + FC_PRIOR * FC_K) / (pw + FC_K) if pw else FC_PRIOR
+    per = defaultdict(dict)
+    for i, d in enumerate(hist):
+        a = all_metrics[d][slug]["avail"]
+        for r in all_metrics[d][slug]["rides"]:
+            pos = max(r["open_min"], r["possible_min"])
+            if pos:
+                per[r["ride"]][i] = 100 * r["open_min"] / pos
+        for r in a.get("unplanned", []):
+            per[r["ride"]][i] = 0.0
+    rides = {}
+    for name, byday in per.items():
+        m, w = _wmean([byday[i] for i in sorted(byday)])
+        rides[name] = (m * w + pf * FC_K) / (w + FC_K)
+    expect = set()
+    for d in hist[-LOOKBACK_DAYS:]:
+        expect |= {r["ride"] for r in all_metrics[d][slug]["rides"]}
+    hours = statistics.mean(all_metrics[d][slug]["avail"]["park_hours"] for d in hist) if hist else None
+    return {"pct": pf, "n": len(hist), "rides": rides, "expect": expect, "hours": hours}
+
+
+def week_ahead(slug, days, all_metrics, n=7):
+    """Availability forecast for the next n days, with the advertised schedule deciding open, closed or not announced."""
+    fc = avail_forecast(slug, (date.today() + timedelta(days=1)).isoformat(), days, all_metrics)  # today so far counts too
+    e = tpw().get(slug, {})
+    sched = {x["date"] for x in e.get("schedule", []) if x.get("type") == "OPERATING"}
+    last = max(sched) if sched else ""
+    live = {norm(k): v for k, v in e.get("live", {}).items()}
+    rides = {k: v for k, v in fc["rides"].items() if k in fc["expect"] and live.get(norm(k)) != "REFURBISHMENT"}
+    out = []
+    for i in range(n):
+        d = (date.today() + timedelta(days=i)).isoformat()
+        adv = advertised_hours().get((slug, d))
+        if adv:
+            st, h = "open", adv[2]
+        elif sched and d <= last:
+            st, h = "closed", None
+        elif sched:
+            st, h = "tbc", None
+        else:
+            st, h = "open", fc["hours"]
+        pct = statistics.mean(rides.values()) if rides else fc["pct"]
+        lost = sum((100 - v) / 100 for v in rides.values()) * h if (st == "open" and h) else None
+        risk = sorted((v, k) for k, v in rides.items() if v < 99)[:3]
+        out.append({"date": d, "state": st, "pct": pct if st == "open" else None, "lost_h": lost, "risk": risk, "hours": h})
+    return out, fc
+
+
 def hrs(h):
     return "–" if h is None else f"{h:.1f} h"
 
@@ -1594,9 +1660,13 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
                 out[r["ride"]][1] += a_["park_hours"] * 60
         return {k: min(100.0, 100 * o / pos) if pos else None for k, (o, pos) in out.items()}
     p7 = {p: park7(p) for p in parks}
+    fcd = {p: avail_forecast(p, day, days, all_metrics) for p in parks}
+    fcp = lambda p: fcd[p]["pct"] if fcd[p]["n"] else None
     tot = lambda key, ds: sum(all_metrics[d][p]["avail"][key] for d in ds for p in all_metrics[d])
     today_pct = 100 * tot("actual_h", [day]) / tot("possible_h", [day]) if parks and tot("possible_h", [day]) else None
     week_pct = 100 * tot("actual_h", week) / tot("possible_h", week) if parks and tot("possible_h", week) else None
+    fw = [(fcp(p), metrics[p]["avail"]["possible_h"]) for p in parks if fcp(p) is not None]
+    fc_all = sum(v * w for v, w in fw) / sum(w for _, w in fw) if fw and sum(w for _, w in fw) else None
     if parks:
         day_word = "Today" if day == date.today().isoformat() else nice_date(day, False)
         # rides with temporary delays and unplanned all-day closures, for the drill-down panels
@@ -1614,7 +1684,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         tile = lambda tgt, ic, k, v, sub, cls="": (f'<a class="tile dtile" href="#{tgt}" data-t="{tgt}"><div class="k"><span class="ic">{ic}</span>{k}</div>'
                                                   f'<div class="v {cls}">{v}</div><div class="s">{sub}</div><div class="more">Details ›</div></a>')
         body.append(f"""<section class="card"><div class="tiles dash">
-{tile("sec-list", "✅", ("Today" if day_word == "Today" else day_word), fmt(min(100, today_pct) if today_pct is not None else None, "%", 0), f"{len(parks)} attraction{'s' if len(parks) != 1 else ''}", "tx-" + avail_level(today_pct))}
+{tile("sec-list", "✅", ("Today" if day_word == "Today" else day_word), fmt(min(100, today_pct) if today_pct is not None else None, "%", 0), f"{len(parks)} attraction{'s' if len(parks) != 1 else ''}" + (f" · forecast {fc_all:.0f}%" if fc_all is not None else ""), "tx-" + avail_level(today_pct))}
 {tile("sec-trend" if len(week) > 1 else "sec-list", "📅", "Last 7 days", fmt(min(100, week_pct) if week_pct is not None else None, "%", 0), f"{len(week)} day{'s' if len(week) != 1 else ''} recorded", "tx-" + avail_level(week_pct))}
 {tile("sec-delays", "⏸️", "Delays", len(delays), f"rides · {hrs(tot('down_h', [day]))} lost", "tx-vbusy" if delays else "")}
 {tile("sec-shut", "🚫", "Closed all day", len(shut), "rides that usually run", "tx-busy" if shut else "")}
@@ -1626,6 +1696,37 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 <div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th><th class="n">Delay</th></tr></thead><tbody>{dl_rows}</tbody></table></div></div>
 <div class="avpop" id="sec-shut"><h3>🚫 Unplanned all-day closures</h3><div class="sub">Ran in the last {LOOKBACK_DAYS} open days but did not open today.</div>
 <div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th></tr></thead><tbody>{sh_rows}</tbody></table></div></div></div>""")
+
+    if day == days[-1]:
+        allp = sorted({p for d in days for p in all_metrics[d]}, key=lambda p: labels.get(p, p).lower())
+        wk = {p: week_ahead(p, days, all_metrics) for p in allp}
+        dates = [x["date"] for x in next(iter(wk.values()))[0]] if wk else []
+        hc = lambda v: "quiet" if v >= 97 else "moderate" if v >= 92 else "busy" if v >= 85 else "vbusy"
+        frows = []
+        for p in sorted(allp, key=lambda p: (all(x["state"] != "open" for x in wk[p][0]), min([x["pct"] for x in wk[p][0] if x["pct"] is not None] or [101]), labels.get(p, p))):
+            cells = ""
+            for x in wk[p][0]:
+                dn = date.fromisoformat(x["date"]).strftime("%a %-d %b")
+                if x["state"] == "closed":
+                    cells += f'<div class="fc-c bg-none" title="{esc(labels.get(p, p))} · {dn} · closed">–</div>'
+                elif x["state"] == "tbc":
+                    cells += f'<div class="fc-c bg-none" title="{esc(labels.get(p, p))} · {dn} · hours not announced yet">TBC</div>'
+                else:
+                    risk = ", ".join(f"{k} ({v:.0f}%)" for v, k in x["risk"]) or "none stand out"
+                    tip = (f'{labels.get(p, p)} · {dn} · forecast {x["pct"]:.0f}% of ride time running'
+                           + (f' · about {x["lost_h"]:.1f} ride-hours lost to delays' if x["lost_h"] is not None else "")
+                           + f' · most likely to have delays: {risk}' + ("" if wk[p][1]["n"] >= 3 else " · still learning, few days recorded"))
+                    lh = f'<small>{x["lost_h"]:.0f}h lost</small>' if x["lost_h"] is not None else ""
+                    cells += f'<div class="fc-c bg-{hc(x["pct"])}" title="{esc(tip)}">{x["pct"]:.0f}%{lh}</div>'
+            nm = (f'<a class="hm-n" href="#av-{esc(p)}">{esc(labels.get(p, p))}</a>' if p in metrics
+                  else f'<a class="hm-n" href="../parks/{esc(p)}.html">{esc(labels.get(p, p))}</a>')
+            frows.append(nm + cells)
+        head = "".join(f'<div class="hm-t">{"Today" if i == 0 else date.fromisoformat(d).strftime("%a<br>%-d")}</div>' for i, d in enumerate(dates))
+        if frows:
+            body.append(f"""<section class="card" id="sec-fc"><h2>Forecast availability, next 7 days</h2>
+<div class="sub">The share of ride time we expect each attraction's rides to be running, from how its rides have behaved on recent days (recent days count most). Planned closures excluded. Hover or tap a square for the hours likely to be lost and the rides most likely to have delays.</div>
+<div class="av-key"><span><i class="bg-quiet"></i>97%+</span><span><i class="bg-moderate"></i>92–96%</span><span><i class="bg-busy"></i>85–91%</span><span><i class="bg-vbusy"></i>Under 85%</span><span><i class="bg-none" style="opacity:.3"></i>Closed / hours not announced</span></div>
+<div class="hm-wrap"><div class="fcw"><div></div>{head}{''.join(frows)}</div></div></section>""")
 
     # one row per attraction, worst first; each row opens to show its rides
     cmp_data, rows = [], []
@@ -1653,6 +1754,8 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         # one combined view: a row per ride with its through-the-day squares and its availability figures
         step = max(1, len(times) // 6)
         pc = lambda v: f'<span class="chip lv-{avail_level(v)}">{fmt(v, "%", 0)}</span>'
+        pcf = lambda v: f'<span class="chip ghost tx-{avail_level(v)}">{fmt(v, "%", 0)}</span>'
+        rf = fcd[p]["rides"] if fcd[p]["n"] else {}
         hrow = []
         for r in rides:
             sv = dict(r.get("series") or [])
@@ -1666,14 +1769,14 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             hrow.append(f'<a class="hm-n" href="{esc("../ride.html?" + urllib.parse.urlencode({"p": p, "r": r["ride"]}))}">{esc(r["ride"])}</a>'
                         f'<div class="hm-cells" style="grid-template-columns:repeat({len(times)},1fr)">{cells}</div>'
                         f'<div class="hm-v">{r["open_min"] / 60:.1f} h</div><div class="hm-v tx-vbusy">{"down now" if opened and sv.get(times[-1]) is None else (str(r["down_min"]) + " min" if r["down_min"] else "")}</div>'
-                        f'<div class="hm-v">{pc(today)}</div><div class="hm-v">{pc(r7.get(r["ride"]))}</div>')
+                        f'<div class="hm-v">{pc(today)}</div><div class="hm-v">{pcf(rf.get(r["ride"]))}</div><div class="hm-v">{pc(r7.get(r["ride"]))}</div>')
         for x in a["unplanned"]:
             hrow.append(f'<div class="hm-n">{esc(x["ride"])}</div><div class="hm-cells" style="grid-template-columns:repeat({len(times)},1fr)">' + "".join(
                 f'<div class="hm-c bg-busy" title="{esc(x["ride"])} · {t} · closed all day"></div>' for t in times) +
-                f'</div><div class="hm-v">0.0 h</div><div class="hm-v tx-busy">all day</div><div class="hm-v">{pc(0)}</div><div class="hm-v">{pc(r7.get(x["ride"]))}</div>')
+                f'</div><div class="hm-v">0.0 h</div><div class="hm-v tx-busy">all day</div><div class="hm-v">{pc(0)}</div><div class="hm-v">{pcf(rf.get(x["ride"]))}</div><div class="hm-v">{pc(r7.get(x["ride"]))}</div>')
         head = (f'<div class="hm-h">Ride</div><div class="hm-cells hm-th" style="grid-template-columns:repeat({len(times)},1fr)">'
                 + "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
-                + '</div><div class="hm-h n">Running</div><div class="hm-h n">Delay</div><div class="hm-h n">Today</div><div class="hm-h n">7 days</div>')
+                + '</div><div class="hm-h n">Running</div><div class="hm-h n">Delay</div><div class="hm-h n">Actual</div><div class="hm-h n">Forecast</div><div class="hm-h n">7 days</div>')
         rheat = (f'<div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="hm-down"></i>Temporary delay</span>'
                  f'<span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-none" style="opacity:.3"></i>Not open yet</span></div>'
                  f'<div class="hm-wrap"><div class="hm2">{head}{"".join(hrow)}</div></div>')
@@ -1682,7 +1785,8 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         rows.append(f"""<details class="avrow" id="av-{esc(p)}"><summary>
 <div class="av-name"><strong>{esc(labels.get(p, p))}</strong><div class="sub">Open {m['first']}–{m['last']} · {a['rides']} rides ran</div></div>
 <div class="av-bar"><div class="stack">{bar}</div><div class="sub">{lost}</div></div>
-<div class="av-pct"><span class="chip lv-{avail_level(a['pct'])}">{fmt(a['pct'], '%', 0)}</span><div class="sub">today</div></div>
+<div class="av-pct"><span class="chip lv-{avail_level(a['pct'])}">{fmt(a['pct'], '%', 0)}</span><div class="sub">actual</div></div>
+<div class="av-pct"><span class="chip ghost tx-{avail_level(fcp(p))}">{fmt(fcp(p), '%', 0)}</span><div class="sub">forecast</div></div>
 <div class="av-pct"><span class="chip lv-{avail_level(p7[p][0])}">{fmt(p7[p][0], '%', 0)}</span><div class="sub">7 days</div></div>
 <span class="av-more">Rides ›</span></summary>
 <div class="av-body">
@@ -1692,7 +1796,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 <p style="margin:8px 0 0"><a href="../parks/{esc(p)}.html">Go to the {esc(labels.get(p, p))} page ›</a></p></div></details>""")
     if parks:
         body.append(f"""<section class="card" id="sec-list"><h2>By Visitor Attraction</h2>
-<div class="sub">The share of possible ride time each attraction actually delivered, worst first. Planned closures excluded. Click an attraction to see each of its rides.</div>
+<div class="sub">The share of possible ride time each attraction actually delivered, worst first, with the forecast we made from the days before (dashed). Planned closures excluded. Click an attraction to see each of its rides.</div>
 <div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="bg-vbusy"></i>Temporary delay</span><span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-moderate"></i>Opened late / closed early</span></div>
 <div class="avlist">{''.join(rows)}</div></section>""")
 
