@@ -688,13 +688,13 @@ details.card>summary{cursor:pointer}
 @media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
 
 :root{
-  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;--sea1:#efecfd;--sea2:#d9d3f5;--gland:#ffffff;
+  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;--sea1:#efecfd;--sea2:#d9d3f5;--gland:#ffffff;--offdot:#a9a6b8;
   --accent:#6d3cf5;--accent2:#ff4d8d;--accent3:#ffb02e;--rain:#3ba7f0;--warm:#ff8a3d;
   --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
   --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;--sea1:#26214a;--sea2:#110f22;--gland:#3a3466;
+  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;--sea1:#26214a;--sea2:#110f22;--gland:#3a3466;--offdot:#6f6a8a;
   --accent:#9b7bff;--accent2:#ff6fa3;--accent3:#ffc15e;--rain:#4fb4f5;--warm:#ff9d5c;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
 }}
@@ -2519,7 +2519,7 @@ function showTip(el){
   const head=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:6px"><div><h4>${p.label}</h4>`+
     `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}</div>`+
     `${p.tz?`<div class="sub">🕘 Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></div>`:''}`+
-    `<div class="sub">📅 ${p.hrs?`Open ${p.hrs}`:p.open?'Hours not published':p.nxt?`Opens ${p.nxt}`:'Closed today'}</div></div>`+
+    `<div class="sub">📅 ${p.open?(p.hrs?`Open ${p.hrs}`:'Hours not published'):p.nxt?`Opens ${p.nxt}`:p.hrs?`Today ${p.hrs}`:'No opening date announced'}</div></div>`+
     (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>';
   let body;
   if(p.open){
@@ -2559,7 +2559,7 @@ mapbox.addEventListener('click',e=>{const dot=e.target.closest&&e.target.closest
 mapbox.addEventListener('mouseleave',()=>{if(!TOUCH)hideTip();});
 /* Fingers: a tap within ~30px of a dot opens the nearest one, so tiny dots needn't be hit exactly */
 function nearDots(x,y){const out=[];document.querySelectorAll('#map .dot').forEach(d=>{const b=d.getBoundingClientRect();if(!b.width)return;
-  const dist=Math.hypot(b.left+b.width/2-x,b.top+b.height/2-y)+(d.style.opacity==='0.25'?12:0);if(dist<30)out.push([dist,d]);});
+  const dist=Math.hypot(b.left+b.width/2-x,b.top+b.height/2-y)+(d.style.opacity==='0.25'?12:0)+(d.classList.contains('off')?6:0);if(dist<30)out.push([dist,d]);});
   return out.sort((a,b)=>a[0]-b[0]);}
 mapbox.addEventListener('click',e=>{if(!TOUCH||mapDragged||tip.contains(e.target))return;
   const near=nearDots(e.clientX,e.clientY);if(!near.length)return;
@@ -2574,7 +2574,7 @@ function renderMap(){
   document.querySelectorAll('.chipbtn[data-c]').forEach(el=>el.classList.toggle('on',el.dataset.c===country));
   document.querySelectorAll('#map .dot').forEach(el=>{el.style.opacity=(country==='All'||el.dataset.c===country)?1:.25;});
   setView(country==='All'?MAPVIEW:COUNTRYBOX[country]||MAPVIEW);
-  const r=TOUCH?7:country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',r));
+  const r=TOUCH?7:country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',el.classList.contains('off')?r-1.5:r));
   touchDots();
 }
 function pick(c){country=c;renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;}
@@ -2802,10 +2802,11 @@ def index_page(days, all_metrics, labels, cfg):
             pts_by[r["country"]].append((r["lat"], r["lon"]))
     boxes = {c: globe_view(v) for c, v in pts_by.items()}
     view = {"lon": -40, "lat": 40, "span": 180}  # All: the whole globe, turned to sit between the USA and Europe
+    # closed attractions stay on the globe as grey dots, drawn first so open ones sit on top
     dots = "".join(
-        f'<circle class="dot" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" data-lon="{r["lon"]}" data-lat="{r["lat"]}" r="6" '
-        f'fill="var(--{r["lv"] if r["open"] else "none"})"></circle>'
-        for r in parks if r["open"] and r.get("lat") is not None)  # parks closed today are hidden on the map
+        f'<circle class="dot{"" if r["open"] else " off"}" data-slug="{esc(r["slug"])}" data-c="{esc(r["country"])}" data-lon="{r["lon"]}" data-lat="{r["lat"]}" r="6" '
+        f'fill="var(--{r["lv"] if r["open"] else "offdot"})"></circle>'
+        for r in sorted(parks, key=lambda r: r["open"]) if r.get("lat") is not None)
     map_svg = (f'<svg id="map" viewBox="0 0 600 420" role="img" aria-label="Globe of tracked visitor attractions">'
                f'<defs><radialGradient id="seag" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="var(--sea1)"/>'
                f'<stop offset="1" stop-color="var(--sea2)"/></radialGradient></defs>'
