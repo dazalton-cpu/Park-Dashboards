@@ -1082,7 +1082,6 @@ function highlight(slug){
   const ring=document.getElementById('ring');
   if(!dot){ring.classList.remove('on');return;}
   dot.dataset.r=dot.getAttribute('r');dot.classList.add('hl');dot.setAttribute('r',+dot.dataset.r*1.9);
-  dot.parentNode.appendChild(dot);                       // bring to front
   ring.setAttribute('cx',dot.getAttribute('cx'));ring.setAttribute('cy',dot.getAttribute('cy'));
   ring.setAttribute('r',+dot.dataset.r*3.2);ring.classList.add('on');dot.parentNode.appendChild(ring);
   const row=document.querySelector(`.prow[data-slug="${slug}"]`);if(row)row.classList.add('hl');
@@ -1112,9 +1111,16 @@ function showTip(el){
   tip.style.left=x+'px';tip.style.top=y+'px';
 }
 const LVL=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
-document.querySelectorAll('#map .dot').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{highlight(el.dataset.slug);showTip(el);});
-  el.addEventListener('mouseleave',()=>{highlight(null);tip.classList.remove('on');});});
+let tipFor=null;
+function hideTip(){if(tipFor){tipFor=null;tip.classList.remove('on');highlight(null);}}
+const mapbox=svg.parentNode;
+mapbox.addEventListener('mousemove',e=>{
+  const dot=e.target.closest&&e.target.closest('.dot');
+  if(dot){if(tipFor!==dot){tipFor=dot;highlight(dot.dataset.slug);showTip(dot);}}
+  else hideTip();
+});
+mapbox.addEventListener('mouseleave',hideTip);
+svg.addEventListener('touchstart',e=>{if(!(e.target.closest&&e.target.closest('.dot')))hideTip();},{passive:true});
 function renderMap(){
   document.querySelectorAll('#map .has').forEach(el=>el.classList.toggle('sel',el.dataset.c===country));
   document.querySelectorAll('.chipbtn[data-c]').forEach(el=>el.classList.toggle('on',el.dataset.c===country));

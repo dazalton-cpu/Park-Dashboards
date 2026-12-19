@@ -6,20 +6,20 @@
   "include_all_parks_in_countries": ["United Kingdom", "England", "Scotland", "Wales", "Northern Ireland"],
 
   "parks": [
-    {"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "country": "France", "match": ["disneyland park"], "exclude": ["studios"]},
-    {"slug": "walt-disney-studios-paris", "label": "Disney Adventure World (Paris)", "country": "France", "match_any": ["studios", "adventure world"]},
-    {"slug": "europa-park", "label": "Europa-Park", "country": "Germany", "match_any": ["europa park", "europa-park", "europapark"]},
-    {"slug": "heide-park", "label": "Heide Park", "country": "Germany", "match_any": ["heide park", "heide-park", "heidepark"]},
-    {"slug": "gardaland", "label": "Gardaland", "country": "Italy", "match_any": ["gardaland"], "exclude": ["sea life", "water"]},
-    {"slug": "alton-towers", "label": "Alton Towers", "match": ["alton towers"]},
-    {"slug": "thorpe-park", "label": "Thorpe Park", "match": ["thorpe park"]},
-    {"slug": "chessington", "label": "Chessington World of Adventures", "match": ["chessington"]},
-    {"slug": "legoland-windsor", "label": "LEGOLAND Windsor", "match": ["legoland windsor"]},
-    {"slug": "paultons-park", "label": "Paultons Park", "match": ["paultons"]},
+    {"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "country": "France", "match": ["disneyland park"], "exclude": ["studios"], "tpw_id": "dae968d5-630d-4719-8b06-3d107e944401"},
+    {"slug": "walt-disney-studios-paris", "label": "Disney Adventure World (Paris)", "country": "France", "match_any": ["studios", "adventure world"], "tpw_id": "ca888437-ebb4-4d50-aed2-d227f7096968"},
+    {"slug": "europa-park", "label": "Europa-Park", "country": "Germany", "match_any": ["europa park", "europa-park", "europapark"], "tpw_id": "639738d3-9574-4f60-ab5b-4c392901320b"},
+    {"slug": "heide-park", "label": "Heide Park", "country": "Germany", "match_any": ["heide park", "heide-park", "heidepark"], "tpw_id": "66e12a41-3a09-40cd-8f55-8d335d9d7d93"},
+    {"slug": "gardaland", "label": "Gardaland", "country": "Italy", "match_any": ["gardaland"], "exclude": ["sea life", "water"], "tpw_id": "043211c0-76f2-4456-89f8-4001be01018d"},
+    {"slug": "alton-towers", "label": "Alton Towers", "match": ["alton towers"], "tpw_id": "0d8ea921-37b1-4a9a-b8ef-5b45afea847b"},
+    {"slug": "thorpe-park", "label": "Thorpe Park", "match": ["thorpe park"], "tpw_id": "b08d9272-d070-4580-9fcd-375270b191a7"},
+    {"slug": "chessington", "label": "Chessington World of Adventures", "match": ["chessington"], "tpw_id": "ae959d1f-9fcc-4aab-8063-71e641fa57f4"},
+    {"slug": "legoland-windsor", "label": "LEGOLAND Windsor", "match": ["legoland windsor"], "tpw_id": "a4f71074-e616-4de4-9278-72fdecbdc995"},
+    {"slug": "paultons-park", "label": "Paultons Park", "match": ["paultons"], "tpw_id": "6535c36f-ea51-4156-824e-f304b27fb1f6"},
     {"slug": "pleasurewood-hills", "label": "Pleasurewood Hills", "match": ["pleasurewood"]},
     {"slug": "drayton-manor", "label": "Drayton Manor", "match": ["drayton manor"]},
-    {"slug": "blackpool-pleasure-beach", "label": "Blackpool Pleasure Beach", "match": ["blackpool"]},
-    {"slug": "flamingo-land", "label": "Flamingo Land", "match": ["flamingo land"]}
+    {"slug": "blackpool-pleasure-beach", "label": "Blackpool Pleasure Beach", "match": ["blackpool"], "tpw_id": "3782a489-b9ca-428f-8bb5-4de4fc38d815"},
+    {"slug": "flamingo-land", "label": "Flamingo Land", "match_any": ["flamingo"], "tpw_id": "2fa98365-3f69-4741-a1c5-1f7e3a322b23"}
   ],
 
   "scheduled_closures": {},

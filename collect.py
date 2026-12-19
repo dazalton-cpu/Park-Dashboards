@@ -24,6 +24,9 @@ PARKS_CACHE = os.path.join(DATA, "cache", "parks_resolved.json")
 
 QT_PARKS = "https://queue-times.com/parks.json"
 QT_QUEUE = "https://queue-times.com/parks/{id}/queue_times.json"
+TPW_URL = "https://api.themeparks.wiki/v1/entity/{id}/{what}"
+TPW_CACHE = os.path.join(DATA, "cache", "themeparks_wiki.json")
+HOURS_FILE = os.path.join(DATA, "hours.csv")
 MET_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={lat:.4f}&lon={lon:.4f}"
 
 COUNTRY_TZ = {
@@ -199,6 +202,59 @@ def append_rows(path, fields, rows):
         w.writerows(rows)
 
 
+def refresh_themeparks_wiki(cfg, parks, now):
+    """ThemeParks.wiki: full ride catalogue (with type), advertised opening hours and live ride status.
+
+    Queue-Times only lists the rides that are part of today's operation, so closed coasters such as
+    Galactica in winter never appear there. ThemeParks.wiki lists every attraction, flags restaurants
+    and refurbishments, and publishes each park's schedule. Catalogue and schedule refresh daily;
+    live status refreshes every run. Any failure leaves the previous data in place.
+    """
+    ids = {e["slug"]: e["tpw_id"] for e in cfg.get("parks", []) if e.get("tpw_id")}
+    try:
+        with open(TPW_CACHE, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    today = now.date().isoformat()
+    hours = {}
+    if os.path.exists(HOURS_FILE):
+        with open(HOURS_FILE, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                hours[(r["park"], r["date"])] = r
+    for park in parks:
+        tid = ids.get(park["slug"])
+        if not tid:
+            continue
+        entry = cache.setdefault(park["slug"], {"id": tid})
+        try:
+            if entry.get("catalogue_date") != today or entry.get("id") != tid:
+                kids, _ = http_json(TPW_URL.format(id=tid, what="children"))
+                entry["catalogue"] = [{"name": c["name"], "type": c.get("entityType", "")} for c in kids.get("children", [])]
+                sched, _ = http_json(TPW_URL.format(id=tid, what="schedule"))
+                entry["schedule"] = [{"date": x["date"], "type": x.get("type", ""), "open": x.get("openingTime", ""),
+                                      "close": x.get("closingTime", "")} for x in sched.get("schedule", [])]
+                entry["catalogue_date"], entry["id"] = today, tid
+            live, _ = http_json(TPW_URL.format(id=tid, what="live"))
+            entry["live"] = {x["name"]: x.get("status", "") for x in live.get("liveData", [])
+                             if x.get("entityType") in ("ATTRACTION", "SHOW")}
+            entry["live_ts"] = now.isoformat()
+        except Exception as e:
+            print(f"{park['label']}: ThemeParks.wiki fetch failed: {e}", file=sys.stderr)
+        # keep a permanent record of advertised hours, so past days can be compared with them
+        for x in entry.get("schedule", []):
+            if x["type"] == "OPERATING" and x["date"] <= today:
+                hours[(park["slug"], x["date"])] = {"park": park["slug"], "date": x["date"],
+                                                    "open": x["open"], "close": x["close"]}
+    os.makedirs(os.path.dirname(TPW_CACHE), exist_ok=True)
+    with open(TPW_CACHE, "w", encoding="utf-8") as f:
+        json.dump(cache, f, indent=1)
+    with open(HOURS_FILE, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["park", "date", "open", "close"])
+        w.writeheader()
+        w.writerows(v for _, v in sorted(hours.items()))
+
+
 def main():
     cfg = load_config()
     if "CHANGE-ME" in cfg.get("contact_for_met_norway", ""):
@@ -237,6 +293,7 @@ def main():
         recorded += 1
 
     save_cache(cache)
+    refresh_themeparks_wiki(cfg, parks, now)
     print(f"{now.isoformat()}: recorded {recorded} open park(s) of {len(parks)}")
 
 
