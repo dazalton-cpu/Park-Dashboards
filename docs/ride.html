@@ -160,7 +160,7 @@ footer p{margin:6px 0}
 .rd-tbl tr{cursor:pointer}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Theme Park Queue Tracker · updated 19 Dec 2026, 11:03 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Theme Park Queue Tracker · updated 19 Dec 2026, 11:05 UTC</p></footer></main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
 const css=getComputedStyle(document.documentElement);
 const c=n=>css.getPropertyValue(n).trim();
@@ -181,7 +181,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
     $('rd-back').href='parks/'+slug+'.html';
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
-    const LV=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy', AV=p=>p>=95?'quiet':p>=85?'moderate':p>=70?'busy':'vbusy';
+    const RA=R?R.ravg:0;const LV=w=>!w?'quiet':!RA||RA<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/RA<=0.25?'quiet':w/RA<=0.5?'moderate':w/RA<=0.75?'busy':'vbusy', AV=p=>p>=95?'quiet':p>=85?'moderate':p>=70?'busy':'vbusy';
     const iso=d=>d.toISOString().slice(0,10), last=D.days[D.days.length-1], T=new Date(last+'T12:00:00');
     const add=(n)=>{const x=new Date(T);x.setDate(x.getDate()+n);return iso(x);};
     const dow=(T.getDay()+6)%7, m0=last.slice(0,8)+'01';

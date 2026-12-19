@@ -277,6 +277,12 @@ def enrich_rides(days, all_metrics, cfg):
             for r in m["rides"]:
                 for h, v in r.get("hourly", {}).items():
                     profiles[park][norm(r["ride"])][h].append(v)
+    ride_avgs = defaultdict(lambda: defaultdict(list))
+    for d in days:
+        for park, m in all_metrics[d].items():
+            for r in m["rides"]:
+                if r["max"] > 0:
+                    ride_avgs[park][norm(r["ride"])].append(r["max"])
     for d in days:
         for park, m in all_metrics[d].items():
             info = ride_info(park, cfg)
@@ -290,6 +296,8 @@ def enrich_rides(days, all_metrics, cfg):
                 prof = {h: round(statistics.mean(v), 1) for h, v in profiles[park][k].items()}
                 r["prof"] = prof
                 r["typ"] = today_avg.get(k) or (round(statistics.mean(prof.values()), 1) if prof else 0)
+                ra = ride_avgs[park].get(k)
+                r["ravg"] = max(ra) if ra else 0  # the worst queue we've seen on this ride
 
 
 def analyse_day(day, cfg=None):
@@ -603,6 +611,18 @@ ATTRIBUTION = (
 LEVELS = [(15, "quiet", "Quiet"), (25, "moderate", "Moderate"), (40, "busy", "Busy"), (10 ** 9, "vbusy", "Very busy")]
 
 
+def ride_level(wait, ravg):
+    """Band a ride's wait against the worst queue we've seen on that ride (red), working back in quarters,
+    so a 90-minute coaster and a 15-minute carousel are each judged on their own scale.
+    Falls back to the park-wide bands until we've seen the ride reach 10 minutes."""
+    if not wait:
+        return "quiet"
+    if not ravg or ravg < 10:
+        return level(wait)[0]
+    x = wait / ravg
+    return "quiet" if x <= 0.25 else "moderate" if x <= 0.5 else "busy" if x <= 0.75 else "vbusy"
+
+
 def level(avg):
     """Busyness band for an average posted wait in minutes."""
     if avg is None:
@@ -743,7 +763,7 @@ def now_html(park, m, is_latest, group=False):
         sm = (r.get("kind", "").capitalize() if group else r["land"])
         name = f'<div class="rn">{esc(r["ride"])}<small>{esc(sm)}</small></div>'
         if r["state"] == "open":
-            lv = level(r["wait"])[0] if r["wait"] > 0 else "quiet"
+            lv = ride_level(r["wait"], r.get("ravg"))
             w = f'{r["wait"]}<small>min</small>' if r["wait"] > 0 else "Walk on"
             cells.append(f'<a class="ride" href="{href}" data-n="{key}">{name}<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span></a>')
         else:
@@ -765,7 +785,7 @@ def now_html(park, m, is_latest, group=False):
     title = ("Current Queue Times" if is_latest else
              '<span class="badge lv-none">Park closed</span> Last reading today' if closed_now else "Last reading of the day")
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
-<div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}</div></div>
+<div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it.</span></div></div>
 <input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="{esc(park)}"></div>
 <div class="rides" id="now-{esc(park)}">{''.join(cells)}</div></div>"""
 
@@ -862,7 +882,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         if b:
             usual = f" · usually {fmt(b['typ'], ' min', 0)}" if b.get("typ", 0) > b["wait"] + 4 else ""
             picks.append((icon, title, esc(b["ride"]),
-                          f'<span class="chip lv-{level(b["wait"])[0] if b["wait"] else "quiet"}">{b["wait"]} min</span>{usual}'
+                          f'<span class="chip lv-{ride_level(b["wait"], b.get("ravg"))}">{b["wait"]} min</span>{usual}'
                           if b["wait"] else f'<span class="chip lv-quiet">walk on</span>{usual}', True))
         else:
             picks.append((icon, title, "–", "no rides open right now" if live else "shown while the park is open", True))
@@ -1012,11 +1032,11 @@ PLAN_JS = """
       out.push({...best,at:t,from});t+=best.wait+5;if(best.r.pos[0]!=null){here=best.r.pos;from=best.r.n;}
     }
     if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides are open right now.</p>`;return;}
-    const LV=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
+    const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy'; /* quarters of the ride's worst queue */
     const top=Math.max(...out.map(x=>Math.max(x.wait,x.r.typ)),5);
     box.querySelector('.plan-body').innerHTML='<ol class="lb">'+out.map((x,i)=>`<li><span class="rank">${i+1}</span><div>`+
       `<div class="name">${x.r.n}<small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.typ>x.wait+4?` · usually ${Math.round(x.r.typ)} min`:''}</small></div>`+
-      `<div class="bar"><i style="width:${Math.max(4,Math.round(100*x.wait/top))}%;background:var(--${LV(x.wait)})"></i></div></div>`+
+      `<div class="bar"><i style="width:${Math.max(4,Math.round(100*x.wait/top))}%;background:var(--${LV(x.wait,x.r.ra)})"></i></div></div>`+
       `<span class="val">${x.wait?'~'+x.wait+' min':'walk on'}</span></li>`).join('')+'</ol>'+
       `<p class="sub" style="margin:8px 0 0;font-size:12px">Done by about ${hm(t)}. Waits are predicted from today's queues and each ride's usual pattern; updates every 15 minutes.</p>`;
   }
@@ -1096,7 +1116,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         live_now = last == days[-1] and lm.get("open_now")
         plan_data = {"open": bool(live_now), "now": lm["last"], "start": p.get("entrance") or [p.get("lat"), p.get("lon")],
                      "rides": [{"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"],
-                                "typ": r.get("typ", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
+                                "typ": r.get("typ", 0), "ra": r.get("ravg", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
                                for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show"]}
         planner = ('<div class="lbcard planner" id="planner"><h3>🗺️ Your next 5 rides</h3>'
                    '<div class="chips" style="margin-bottom:8px"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button>'
@@ -1736,7 +1756,7 @@ function showTip(el){
   if(p.open){
     body=`<div class="sub" style="margin-bottom:4px">Average wait now <strong class="tx-${p.lv}">${Math.round(p.now)} min</strong>`+
       (p.down?` · <span class="tx-vbusy">${p.down} with temporary delay</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
-      (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
+      (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${r[2]||LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
   }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
   if(p.open)body=bestHtml(p,rideKind)+body;
   const dr=DRIVE[p.slug];
@@ -1830,7 +1850,7 @@ def index_page(days, all_metrics, labels, cfg):
                "lv": level(m["timeline"][-1]["avg"] if is_open else (m["avg_wait"] if m else None))[0],
                "spark": [t["avg"] for t in m["timeline"]] if is_open else [],
                "rides": [[r["ride"], r["wait"], r.get("kind", "family"), r.get("typ", 0)] for r in m["now"] if r["state"] == "open"] if is_open else [],
-               "top": [[r["ride"], r["wait"]] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
+               "top": [[r["ride"], r["wait"], ride_level(r["wait"], r.get("ravg"))] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
                "asof": m["last"] if m else None}
@@ -2033,6 +2053,8 @@ def ride_history(slug, days, all_metrics, cfg):
             for r in all_metrics[prev][slug]["rides"]:
                 if r["ride"] in rides:
                     rides[r["ride"]]["s1"] = {"day": prev, "pts": r["series"]}
+    for r in rides.values():
+        r["ravg"] = max((v[1] for v in r["days"].values() if v[5] == "ran"), default=0)  # worst queue seen
     return {"park": slug, "label": park_info()[slug]["label"], "days": have, "rides": rides}
 
 
@@ -2059,7 +2081,7 @@ RIDE_JS = r"""
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
     $('rd-back').href='parks/'+slug+'.html';
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
-    const LV=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy', AV=p=>p>=95?'quiet':p>=85?'moderate':p>=70?'busy':'vbusy';
+    const RA=R?R.ravg:0;const LV=w=>!w?'quiet':!RA||RA<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/RA<=0.25?'quiet':w/RA<=0.5?'moderate':w/RA<=0.75?'busy':'vbusy', AV=p=>p>=95?'quiet':p>=85?'moderate':p>=70?'busy':'vbusy';
     const iso=d=>d.toISOString().slice(0,10), last=D.days[D.days.length-1], T=new Date(last+'T12:00:00');
     const add=(n)=>{const x=new Date(T);x.setDate(x.getDate()+n);return iso(x);};
     const dow=(T.getDay()+6)%7, m0=last.slice(0,8)+'01';
