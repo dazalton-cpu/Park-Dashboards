@@ -102,6 +102,7 @@
     {"slug": "epcot", "tz": "America/New_York", "label": "EPCOT", "country": "United States", "match": ["epcot"], "tpw_id": "47f90d2c-e191-4239-a466-5892ef59a88b"},
     {"slug": "magic-kingdom", "tz": "America/New_York", "label": "Magic Kingdom", "country": "United States", "match": ["magic kingdom"], "tpw_id": "75ea578a-adc8-4116-a54d-dccb60765ef9"},
     {"slug": "worlds-of-fun", "tz": "America/Chicago", "label": "Worlds of Fun", "country": "United States", "match": ["worlds of fun"], "tpw_id": "bb731eae-7bd3-4713-bd7b-89d79b031743"},
+    {"slug": "canadas-wonderland", "tz": "America/Toronto", "label": "Canada's Wonderland", "country": "Canada", "match": ["canada's wonderland"], "tpw_id": "66f5d97a-a530-40bf-a712-a6317c96b06d"},
     {"slug": "six-flags-qiddiya-city", "tz": "Asia/Riyadh", "label": "Six Flags Qiddiya City", "country": "Saudi Arabia", "match": ["qiddiya"], "tpw_id": "324a4b89-e6c6-47d8-aeb4-aa8aea1fd578"}
   ],
 

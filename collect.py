@@ -129,6 +129,14 @@ def resolve_parks(cfg):
     """Match config entries (plus whole countries) to Queue-Times park IDs."""
     groups, _ = http_json(QT_PARKS)
     all_parks = [p for g in groups for p in g.get("parks", [])]
+    # keep Queue-Times' whole park list (name, country, id) so we can see which parks it covers without fetching it again
+    try:
+        os.makedirs(os.path.join(DATA, "cache"), exist_ok=True)
+        with open(os.path.join(DATA, "cache", "qt_parks.json"), "w", encoding="utf-8") as f:
+            json.dump([{"id": p["id"], "name": p["name"], "country": p.get("country"), "group": g.get("name")}
+                       for g in groups for p in g.get("parks", [])], f, indent=0)
+    except OSError:
+        pass
     chosen, seen = [], set()
 
     for entry in cfg.get("parks", []):
@@ -239,7 +247,7 @@ def get_parks(cfg):
         with open(PARKS_CACHE, encoding="utf-8") as f:
             cached = json.load(f)
         if (cached.get("date") == datetime.now(timezone.utc).date().isoformat() and cached.get("parks")
-                and cached.get("config") == sig):
+                and cached.get("config") == sig and os.path.exists(os.path.join(DATA, "cache", "qt_parks.json"))):
             return cached["parks"]
     except (OSError, ValueError):
         pass
