@@ -6,7 +6,7 @@
   "include_all_parks_in_countries": ["United Kingdom", "England", "Scotland", "Wales", "Northern Ireland"],
 
   "parks": [
-    {"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "country": "France", "match": ["disneyland park"], "exclude": ["studios"], "tpw_id": "dae968d5-630d-4719-8b06-3d107e944401"},
+    {"slug": "disneyland-park-paris", "label": "Disneyland Park (Paris)", "entrance": [48.8707, 2.7792], "country": "France", "match": ["disneyland park"], "exclude": ["studios"], "tpw_id": "dae968d5-630d-4719-8b06-3d107e944401"},
     {"slug": "walt-disney-studios-paris", "label": "Disney Adventure World (Paris)", "country": "France", "match_any": ["studios", "adventure world"], "tpw_id": "ca888437-ebb4-4d50-aed2-d227f7096968"},
     {"slug": "europa-park", "label": "Europa-Park", "country": "Germany", "match_any": ["europa park", "europa-park", "europapark"], "tpw_id": "639738d3-9574-4f60-ab5b-4c392901320b"},
     {"slug": "heide-park", "label": "Heide Park", "country": "Germany", "match_any": ["heide park", "heide-park", "heidepark"], "tpw_id": "66e12a41-3a09-40cd-8f55-8d335d9d7d93"},
