@@ -582,7 +582,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 @media(min-width:1100px){.park-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile[data-tip]{cursor:help}.tile[data-tip]:hover{border-color:var(--accent)}
 .tilepop{position:absolute;z-index:60;width:340px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
-.tilepop.on{display:block}.tilepop h4{margin:0;font-size:15px}.tilepop .tp-sub{font-size:12px;color:var(--mute);margin:2px 0 8px}.tilepop .tp-chart{height:180px}
+.tilepop.on{display:block}.tilepop .tp-foot{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin-top:8px}.tilepop .tp-foot b{color:var(--ink)}.tilepop h4{margin:0;font-size:15px}.tilepop .tp-sub{font-size:12px;color:var(--mute);margin:2px 0 8px}.tilepop .tp-chart{height:180px}
 @media(max-width:640px){.park-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.park-tiles .tile{padding:10px 11px}
   .park-tiles .tile .v{font-size:19px}.tile.pick .v{font-size:15px}.park-tiles .tile .k{font-size:10.5px;letter-spacing:.03em}
   .now .rides{grid-template-columns:1fr;gap:6px}.rides .ride{padding:8px 9px;gap:6px;min-width:0}.rides .rn{font-size:13px;min-width:0;overflow-wrap:anywhere}.rides .w{flex:none}}
@@ -860,6 +860,36 @@ TIP_JS = r"""
 })();
 """
 
+RIDE_TIP_JS = r"""
+(function(){
+  const RT={};document.querySelectorAll('script.ridetips').forEach(s=>{try{RT[s.dataset.park]=JSON.parse(s.textContent);}catch(e){}});
+  const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div><div class="tp-foot"></div>';
+  document.body.appendChild(pop);let ch=null,t=null;
+  function show(el){const box=el.closest('.rides');if(!box)return;const park=box.id.replace(/^now-/,'');const name=el.querySelector('.rn').firstChild.textContent.trim();
+    const d=(RT[park]||{})[name];clearTimeout(t);
+    pop.querySelector('h4').textContent=name;
+    if(!d){pop.querySelector('.tp-sub').textContent='It has not run today, so there is no queue history yet.';pop.querySelector('.tp-chart').style.display='none';pop.querySelector('.tp-foot').innerHTML='';}
+    else{pop.querySelector('.tp-chart').style.display='';
+      pop.querySelector('.tp-sub').textContent='Posted wait through today. Red shows when it was not running.';
+      const avc=d.av==null?'':d.av>=95?'quiet':d.av>=85?'moderate':d.av>=70?'busy':'vbusy';
+      pop.querySelector('.tp-foot').innerHTML=`<span>Availability <b class="tx-${avc}">${d.av==null?'–':d.av+'%'}</b></span><span>Temporary delay <b>${d.down} min</b></span><span>Avg <b>${Math.round(d.avg)} min</b> · peak <b>${d.max} min</b></span>`;
+      const lab=d.s.map(p=>p[0]),w=d.s.map(p=>p[1]),top=Math.max(5,...w.filter(x=>x!=null));
+      if(ch){ch.destroy();ch=null;}
+      ch=new Chart(pop.querySelector('canvas'),{data:{labels:lab,datasets:[
+        {type:'line',label:'Posted wait',data:w,borderColor:hex(c('--accent')),borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,
+         backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,hex(c('--accent'))):'transparent'},
+        {type:'bar',label:'Not running',data:w.map(v=>v==null?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
+        options:{maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.datasetIndex?'Not running':x.raw+' min'}}},
+          scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(top/5)*5,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}}}}}});}
+    pop.classList.add('on');const r=el.getBoundingClientRect(),pw=pop.offsetWidth;
+    let left=r.left+window.scrollX+r.width/2-pw/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-pw-8));
+    let top=r.bottom+window.scrollY+8;if(r.bottom+pop.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-pop.offsetHeight-8;
+    pop.style.left=left+'px';pop.style.top=top+'px';}
+  function hide(){t=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},100);}
+  if(window.matchMedia('(hover:hover)').matches)document.querySelectorAll('.rides a.ride').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);});
+})();
+"""
+
 
 NOW_JS = """
 document.querySelectorAll('input[data-filter]').forEach(inp=>inp.addEventListener('input',()=>{
@@ -936,6 +966,9 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
                   {*pick_names.values(), *([m["busiest_ride"]] if m["busiest_ride"] in by_name else [])}},
         "picks": pick_names, "busiest": m["busiest_ride"],
     }
+    ridetips = {r["ride"]: {"s": r["series"], "av": round(min(100, 100 * r["open_min"] / r["possible_min"])) if r["possible_min"] else None,
+                            "down": r["down_min"], "avg": r["avg"], "max": r["max"]} for r in m["rides"]}
+    tiles_html += f'<script type="application/json" class="ridetips" data-park="{esc(park)}">{json.dumps(ridetips).replace("</", "<\\/")}</script>'
     tiles_html += f'<script type="application/json" class="tipdata" data-sec="{cid}">{json.dumps(tipdata).replace("</", "<\\/")}</script>'
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
@@ -1183,7 +1216,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
               f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
-              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + DRIVE_JS + PLAN_JS + FORECAST_JS +
+              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + DRIVE_JS + PLAN_JS + FORECAST_JS +
               "if(FC1&&document.getElementById('fccal')){document.getElementById('fccal').innerHTML=cal(FC1);"
               "document.getElementById('fcbest').innerHTML=bestList(FC1,5);}" + '</script>')
     return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
@@ -1590,7 +1623,7 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day):
     if not metrics:
         body.append('<div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};'
-              + CHART_HELPERS + DAY_CHART_JS + NOW_JS + TIP_JS + '</script>')
+              + CHART_HELPERS + DAY_CHART_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + '</script>')
     return page(f"Queue dashboard {day}", hero, "".join(body), cfg, script)
 
 
