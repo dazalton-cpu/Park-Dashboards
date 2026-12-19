@@ -31,6 +31,7 @@
     {"slug": "greenwood", "tz": "Europe/London", "label": "GreenWood Family Park", "match": ["greenwood"]},
     {"slug": "folly-farm", "tz": "Europe/London", "label": "Folly Farm", "match": ["folly farm"]},
     {"slug": "m-and-ds", "tz": "Europe/London", "label": "M&D's Scotland's Theme Park", "match_any": ["m&d", "m & d", "m and d"]},
+    {"slug": "fantasy-island", "tz": "Europe/London", "label": "Fantasy Island", "country": "England", "match": ["fantasy island"]},
     {"slug": "pleasurewood-hills", "tz": "Europe/London", "label": "Pleasurewood Hills", "match": ["pleasurewood"]},
     {"slug": "blackpool-pleasure-beach", "tz": "Europe/London", "label": "Blackpool Pleasure Beach", "match": ["blackpool"], "tpw_id": "3782a489-b9ca-428f-8bb5-4de4fc38d815"},
     {"slug": "flamingo-land", "tz": "Europe/London", "label": "Flamingo Land", "match_any": ["flamingo"], "tpw_id": "2fa98365-3f69-4741-a1c5-1f7e3a322b23"},
