@@ -437,9 +437,17 @@ def analyse_day(day, cfg=None):
         ts_sorted = sorted(samples)
         if not ts_sorted:
             continue
+        # After closing, a feed can keep one or two rides flagged open for hours (stale entries). Drop readings at the end
+        # of the day where hardly anything is running: under 10% of the day's peak, or under 25% once past the advertised close.
+        adv = advertised_hours().get((park, day))
+        close_at = adv[4] if adv and adv[4].tzinfo else None
+        n_open = {t: sum(1 for r in samples[t] if r["is_open"] == "1") for t in ts_sorted}
+        peak_n = max(n_open.values(), default=0)
+        while len(ts_sorted) > 1 and (n_open[ts_sorted[-1]] < 0.1 * peak_n or (
+                close_at is not None and datetime.fromisoformat(ts_sorted[-1]) > close_at and n_open[ts_sorted[-1]] < 0.25 * peak_n)):
+            samples.pop(ts_sorted.pop())
 
         # sample interval in minutes (median gap), used for downtime minutes
-        from datetime import datetime
         times = [datetime.fromisoformat(t) for t in ts_sorted]
         gaps = [(b - a).total_seconds() / 60 for a, b in zip(times, times[1:])]
         interval = statistics.median(gaps) if gaps else 15
@@ -470,7 +478,6 @@ def analyse_day(day, cfg=None):
         park_open_n = {t: sum(1 for r in samples[t] if r["is_open"] == "1") for t in ts_sorted}
         peak_open_n = max(park_open_n.values(), default=0) or 1
         adv = advertised_hours().get((park, day))
-        close_at = adv[4] if adv and adv[4].tzinfo else None
         for (rid, name, land), obs in rides.items():
             open_idx = [i for i, o in enumerate(obs) if o[1]]
             if not open_idx:
@@ -2887,6 +2894,10 @@ def main():
     for d in days:
         for m in all_metrics[d].values():
             m["open_now"] = (now - datetime.fromisoformat(m["last_ts"])).total_seconds() < 40 * 60
+    for slug, m in all_metrics[days[-1]].items() if days else []:
+        adv = advertised_hours().get((slug, days[-1]))
+        if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20):
+            m["open_now"] = False  # past the advertised close: whatever a stale feed says, the park has shut
     for i, d in enumerate(days):
         prev_day = days[i - 1] if i > 0 else None
         next_day = days[i + 1] if i + 1 < len(days) else None
