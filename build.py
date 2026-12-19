@@ -529,6 +529,13 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">')
 
 CSS = """
+@media (hover:none),(max-width:640px){
+ .tilepop,.avpop,.fcpop{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
+ .kpi .pop{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-height:72vh;overflow:auto;z-index:100}
+ body.pop-off .kpi .pop{display:none!important}
+}
+@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
+
 .mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
 .mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
 .rk{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px;opacity:0;transition:opacity .15s}
@@ -776,6 +783,17 @@ def nice_date(d, long=True):
     return date.fromisoformat(d).strftime("%A %-d %B %Y" if long else "%a %-d %b")
 
 
+POP_CLOSE_JS = r'''<script>
+/* touch screens: tapping anywhere else closes any open card */
+document.addEventListener('click',e=>{
+  if(e.target.closest('.kpi')){document.body.classList.remove('pop-off');return;}
+  if(e.target.closest('.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile'))return;
+  document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
+  document.body.classList.add('pop-off');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+},true);
+</script>'''
+
+
 def page(title, hero, body, cfg, script="", body_class=""):
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     return f"""<!DOCTYPE html>
@@ -784,7 +802,7 @@ def page(title, hero, body, cfg, script="", body_class=""):
 <body class="{body_class}"><header class="hero"><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
-{script}</body></html>"""
+{script}{POP_CLOSE_JS}</body></html>"""
 
 
 # Shared chart helpers (plain JS, no Python formatting)
@@ -1780,9 +1798,9 @@ FORECAST_CSS = """
 .fcpop.on{display:block}.fcm-t{font-weight:700;font-size:15px;margin-bottom:8px}
 .cal-sm{gap:4px}.cal-sm .cal-d{min-height:40px;padding:4px 5px;border-radius:7px}.cal-sm .cal-n{font-size:11px}.cal-sm .cal-l{font-size:10.5px;font-weight:700}
 .cal-off{opacity:.55}.cal-today{outline:2px solid var(--ink);outline-offset:1px}.fcm-k{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fcm-k .chip{font-size:11px}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal{overflow:hidden;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal-h{font-size:12px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
-.cal-d{border-radius:10px;padding:7px 8px;min-height:74px;color:#fff;cursor:default}
+.cal-d{min-width:0;overflow:hidden;overflow-wrap:anywhere;border-radius:10px;padding:7px 8px;min-height:74px;color:#fff;cursor:default}
 .cal-k{font-size:11px;font-weight:600;opacity:.95;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-sm .cal-k{display:none}.cal-n{font-size:12px;font-weight:700;opacity:.95;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.cal-n .cal-o{font-weight:600;opacity:.9;font-size:10.5px;overflow:hidden;text-overflow:ellipsis}.cal-w{font-size:16px;font-weight:800;margin-top:2px}.cal-l,.cal-o{font-size:11px;opacity:.9}
 .lv-bg-quiet{background:var(--quiet)}.lv-bg-moderate{background:var(--moderate)}.lv-bg-busy{background:var(--busy)}.lv-bg-vbusy{background:var(--vbusy)}
 .lv-bg-none{background:var(--soft);color:var(--mute);border:1px dashed var(--line)}
@@ -2356,7 +2374,7 @@ def index_page(days, all_metrics, labels, cfg):
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}: UK and European theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
-<style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}</body></html>"""
+<style>{CSS}{DASH_CSS}</style></head><body class="dash">{body}{script}{POP_CLOSE_JS}</body></html>"""
 
 
 # ---------- ride drill-down ----------
