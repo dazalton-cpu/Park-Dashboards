@@ -2534,6 +2534,21 @@ document.querySelectorAll('#kindbar .chipbtn').forEach(b=>{b.classList.toggle('o
 document.getElementById('dayjump').addEventListener('change',e=>{if(e.target.value)location.href=e.target.value;});
 const start=decodeURIComponent(location.hash.slice(1));
 if(start&&PARKS.some(p=>p.country===start))pick(start);else{renderMap();renderList();}
+/* The map opens on the visitor's own country (from their location, or failing that their time zone); drag or zoom out for the rest.
+   This only moves the map: the list and tiles still cover everywhere until a country is picked. */
+let mapTouched=false;['pointerdown','wheel'].forEach(ev=>svg.addEventListener(ev,()=>{mapTouched=true;},{passive:true}));
+document.querySelectorAll('.mapctl button,.chipbtn[data-c]').forEach(b=>b.addEventListener('click',()=>{mapTouched=true;}));
+const TZC={'Europe/London':'United Kingdom','Europe/Paris':'France','Europe/Berlin':'Germany','Europe/Madrid':'Spain','Europe/Rome':'Italy',
+  'Europe/Amsterdam':'Netherlands','Europe/Brussels':'Belgium','Europe/Copenhagen':'Denmark','Europe/Stockholm':'Sweden','Europe/Oslo':'Norway',
+  'Europe/Warsaw':'Poland','Asia/Riyadh':'Saudi Arabia'};
+function homeCountry(){
+  if(here){let best=null;PARKS.forEach(p=>{if(p.lat==null)return;const d=dist(here[0],here[1],p.lat,p.lon);if(!best||d<best.d)best={c:p.country,d};});
+    if(best&&best.d<600)return best.c;}
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  return TZC[tz]||(tz.startsWith('America/')?'United States':null);
+}
+function homeView(){if(mapTouched||country!=='All')return;const c=homeCountry();if(c&&COUNTRYBOX[c]){setView(COUNTRYBOX[c]);touchDots();}}
+homeView();
 // First visit of a session while at (or right next to) an attraction: go straight to that attraction's page.
 function autoJump(h){
   try{if(sessionStorage.getItem('qt_jumped')||location.hash)return;sessionStorage.setItem('qt_jumped','1');}catch(e){return;}
@@ -2543,10 +2558,10 @@ function autoJump(h){
 // Default order: nearest to furthest. Location stays in the browser; remembered for 30 minutes.
 (function locate(){
   const msg=document.getElementById('locmsg');
-  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){here=c.p;autoJump(here);renderList();loadDrive();return;}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){here=c.p;autoJump(here);renderList();loadDrive();homeView();return;}}catch(e){}
   if(!navigator.geolocation){msg.textContent='Location unavailable, sorted by busiest.';sortBy='busy';renderList();return;}
   navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];
-    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}autoJump(here);renderList();loadDrive();},
+    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}autoJump(here);renderList();loadDrive();homeView();},
     ()=>{if(sortBy==='near'){sortBy='busy';document.querySelectorAll('#sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x.dataset.s==='busy'));
       msg.textContent='Location not shared, so sorted by busiest.';renderList();}},{maximumAge:600000,timeout:10000});
 })();
