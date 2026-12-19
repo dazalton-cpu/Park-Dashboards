@@ -349,7 +349,8 @@ def enrich_rides(days, all_metrics, cfg):
                 i = info.get(k, {})
                 r["kind"] = ov.get(k) or i.get("kind") or guess_kind(r["ride"], r["land"])
                 r["lat"], r["lon"] = i.get("lat"), i.get("lon")
-                r["pop"] = (pops[park].get(r["ride"]) or (0,))[0]
+                pp = pops[park].get(r["ride"]) or (0, 0, 0, 0)
+                r["pop"], r["poprank"], r["poptotal"] = pp[0], pp[1], pp[2]
                 if i.get("transport") or NO_PICK.search(r["ride"]):
                     r["nopick"] = True
                 prof = {h: round(statistics.mean(v), 1) for h, v in profiles[park][k].items()}
@@ -910,8 +911,10 @@ def now_html(park, m, is_latest, group=False):
         key = esc((r["ride"] + " " + r["land"]).lower())
         href = esc("../ride.html?" + urllib.parse.urlencode({"p": park, "r": r["ride"]}))
         sm = (r.get("kind", "").capitalize() if group else r["land"])
-        pop = round(r.get("pop") or 0)
-        popt = f' · <span class="popr" title="Popularity score: this ride\'s usual queue as a share of the busiest ride here (100 = most popular)">👥 {pop}</span>' if pop else ""
+        pop, rk = round(r.get("pop") or 0), r.get("poprank") or 0
+        ordn = lambda n: f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+        popt = (f' · <span class="popr" title="Popularity: {ordn(rk)} most popular of {r.get("poptotal")} rides here (score {pop}/100, '
+                f'from how long its queues usually are)">👥 {ordn(rk)}</span>') if rk and pop else ""
         name = f'<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
         if r["state"] == "open":
             lv = ride_level(r["wait"], r.get("ravg"))
@@ -936,7 +939,7 @@ def now_html(park, m, is_latest, group=False):
     title = ("Current Queue Times" if is_latest else
              '<span class="badge lv-none">Park closed</span> Last reading today' if closed_now else "Last reading of the day")
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
-<div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 👥 is the popularity score (100 = the most popular ride here).</span></div></div>
+<div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 👥 is the popularity rank (1st = the most popular ride here).</span></div></div>
 <input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="{esc(park)}"></div>
 <div class="rides" id="now-{esc(park)}">{''.join(cells)}</div></div>"""
 
