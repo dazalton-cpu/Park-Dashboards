@@ -13,7 +13,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-19,Saturday,Disney's Hollywood Studios,33.2,33.2,15:00,,,Slinky Dog Dash,0,0,16.9,16.9,0.0,5.0
 2026-12-19,Saturday,Dollywood,16.9,16.9,15:00,,,FireChaser Express ®,0,0,5.0,5.0,0.0,2.5
 2026-12-19,Saturday,Efteling,12.9,17.0,15:15,19,14,Droomvlucht,12,975,7.1,9.5,0.3,7.1
-2026-12-19,Saturday,Energylandia,23.3,28,18:45,17,19,Jungle Adventure (96),0,0,2.6,11.5,0.0,5.9
+2026-12-19,Saturday,Energylandia,21.5,25.7,18:30,17,18,Jungle Adventure (96),0,0,6.3,11.5,0.0,5.9
 2026-12-19,Saturday,EPCOT,25.4,25.4,15:00,,,Test Track,0,0,16.8,16.8,0.0,5.0
 2026-12-19,Saturday,Europa-Park,8.2,9.9,17:15,19,12,ARTHUR,5,270,7.2,10.2,1.3,6.8
 2026-12-19,Saturday,Ferrari Land,19.0,26,19:15,20,19,Flying Dreams,4,390,13.9,17.6,0.8,14.0
@@ -37,13 +37,13 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-19,Saturday,Movie Park Germany,11.1,13.8,13:00,15,12,Van Helsing’s Factory,8,465,7.5,9.8,0.0,7.7
 2026-12-19,Saturday,Movieland,0,0,12:12,,,,0,0,8.5,10.6,4.4,3.5
 2026-12-19,Saturday,Nigloland,5,5,12:12,12,12,Balade des Hérissons,1,15,8.3,10.5,0.3,8.2
-2026-12-19,Saturday,Parc Astérix,20.3,26.6,12:47,20,12,Justforkix,12,810,7.5,10.7,2.1,7.5
+2026-12-19,Saturday,Parc Astérix,20.6,26.6,12:47,19,12,Justforkix,12,810,7.5,10.7,2.1,7.5
 2026-12-19,Saturday,Parque Warner Madrid,8.9,12.5,18:15,15,18,LA AVENTURA DE SCOOBY-DOO,14,2595,7.3,13.5,4.1,11.1
 2026-12-19,Saturday,Paultons Park,5.2,6.7,13:30,10,13,Miss Rabbit's Helicopter Flight,10,255,7.3,8.5,5.3,8.8
 2026-12-19,Saturday,Peppa Pig Theme Park,15,15,15:00,,,Daddy Pig's Roller Coaster,0,0,18.0,18.0,0.0,4.8
 2026-12-19,Saturday,Phantasialand,18.7,22.6,16:45,19,16,Taron,12,810,7.6,10.8,0.0,8.3
 2026-12-19,Saturday,Plopsaland De Panne,6.8,8.4,15:15,17,15,Plop's Woods,2,105,8.2,10.7,2.1,10.7
-2026-12-19,Saturday,PortAventura Park,16.9,24.4,12:38,15,12,Uncharted,7,240,16.0,18.0,1.5,14.0
+2026-12-19,Saturday,PortAventura Park,17.2,24.4,12:38,15,12,Uncharted,6,210,16.0,18.0,1.5,14.0
 2026-12-19,Saturday,SeaWorld Orlando,25,25,15:00,,,Pipeline: The Surf Coaster,0,0,16.8,16.8,0.0,5.0
 2026-12-19,Saturday,SeaWorld San Antonio,5,5,13:00,,,Great White,0,0,16.4,16.4,0.0,2.6
 2026-12-19,Saturday,SeaWorld San Diego,6.7,6.7,12:00,,,Tentacle Twirl,0,0,20.8,20.8,0.0,1.6
@@ -55,7 +55,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-19,Saturday,Six Flags Over Georgia,5,5,15:00,,,BATMAN™ The Ride,0,0,7.8,7.8,0.0,4.8
 2026-12-19,Saturday,Six Flags Over Texas,15.4,15.4,14:00,,,Tormenta Rampaging Run,0,0,15.6,15.6,0.0,2.6
 2026-12-19,Saturday,Six Flags Qiddiya City,5.9,5.9,23:00,,,Iron Rattler,0,0,8.6,8.6,0.0,3.8
-2026-12-19,Saturday,Toverland,5.2,5.4,12:12,13,12,Magiezijn,3,870,7.4,10.4,0.4,6.4
+2026-12-19,Saturday,Toverland,5.2,5.4,12:12,13,12,Magiezijn,3,870,7.5,10.4,0.4,6.4
 2026-12-19,Saturday,Universal Epic Universe,60.8,60.8,15:00,,,Harry Potter and the Battle at the Ministry™,0,0,16.8,16.8,0.0,4.8
 2026-12-19,Saturday,Universal Islands of Adventure,32.9,32.9,15:00,,,Hagrid's Magical Creatures Motorbike Adventure™,0,0,16.4,16.4,0.0,5.0
 2026-12-19,Saturday,Universal Studios Florida,32.9,32.9,15:00,,,Harry Potter and the Escape from Gringotts™,0,0,16.4,16.4,0.0,5.0
