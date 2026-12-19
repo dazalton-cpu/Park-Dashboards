@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEGOLAND Windsor queue times</title><meta name="theme-color" content="#6d3cf5"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{
+  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;
+  --accent:#6d3cf5;--accent2:#ff4d8d;--accent3:#ffb02e;--rain:#3ba7f0;--warm:#ff8a3d;
+  --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
+  --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;
+  --accent:#9b7bff;--accent2:#ff6fa3;--accent3:#ffc15e;--rain:#4fb4f5;--warm:#ff9d5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:34px 0 64px;
+  background:radial-gradient(1200px 400px at 10% -20%,rgba(255,255,255,.18),transparent 60%),
+             linear-gradient(120deg,#4b1fd1 0%,#8a2be2 38%,#ff4d8d 72%,#ffb02e 100%)}
+.hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:14px 0 8px;font-weight:800;letter-spacing:-.02em}
+.hero p.lead{margin:0;font-size:17px;opacity:.92;max-width:640px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.pill{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.pill:hover{background:rgba(255,255,255,.28);text-decoration:none}
+.pill.solid{background:#fff;color:#4b1fd1;border-color:#fff}
+
+main.wrap{position:relative;margin-top:-34px;z-index:2}
+h2.section{font-size:22px;font-weight:700;margin:34px 0 14px;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13.5px}
+.park-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+
+/* busyness badges */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#fff;white-space:nowrap}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9}
+.lv-quiet{background:var(--quiet)}.lv-moderate{background:var(--moderate)}.lv-busy{background:var(--busy)}.lv-vbusy{background:var(--vbusy)}.lv-none{background:var(--none)}
+.tx-quiet{color:var(--quiet)}.tx-moderate{color:var(--moderate)}.tx-busy{color:var(--busy)}.tx-vbusy{color:var(--vbusy)}.tx-none{color:var(--none)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.tile .k .ic{font-size:15px}
+.tile .v{font-size:24px;font-weight:700;margin-top:4px;line-height:1.15}
+.tile .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.chart{position:relative;height:300px}
+
+/* ride leaderboard */
+.cols{display:grid;grid-template-columns:1fr;gap:22px;margin-top:20px}
+@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+.cols h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.lb li:last-child{border-bottom:0}
+.lb .rank{font-weight:700;color:var(--mute);font-size:13px}
+.lb .name{font-weight:600;font-size:14px;line-height:1.25}
+.lb .name small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.lb .bar{height:6px;border-radius:6px;background:var(--line);margin-top:5px;overflow:hidden}
+.lb .bar i{display:block;height:100%;border-radius:6px}
+.lb .val{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tbody tr:hover{background:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:700;color:#fff;font-size:13px}
+details{margin-top:18px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:"▸ ";}
+details[open] summary:before{content:"▾ ";}
+.tablewrap{overflow-x:auto}
+.closed td{color:var(--mute)}
+
+/* index: park grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;color:inherit;transition:transform .15s ease,box-shadow .15s ease;position:relative;overflow:hidden}
+a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 30px rgba(27,23,54,.12)}
+.pcard .stripe{position:absolute;left:0;top:0;right:0;height:4px}
+.pcard .name{font-weight:700;font-size:17px;line-height:1.2}
+.pcard .big{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.pcard .big small{font-size:15px;font-weight:600;color:var(--mute);margin-left:4px}
+.pcard .meta{font-size:13px;color:var(--mute)}
+.pcard .spark{height:46px;margin-top:4px}
+.pcard.off{opacity:.75;box-shadow:none}
+.pcard.off .big{color:var(--none);font-size:20px}
+
+.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;color:#fff;cursor:pointer;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(109,60,245,.3)}
+.btn:hover{filter:brightness(1.08)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.daylinks{display:flex;gap:8px;flex-wrap:wrap}
+.daylinks a{padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.daylinks a:hover{text-decoration:none;border-color:var(--accent)}
+
+/* park layout: stats and chart on the left, live ride list on the right */
+.park-body{display:grid;grid-template-columns:1fr;gap:20px}
+.park-main{min-width:0}
+@media(min-width:960px){
+  .park-body{grid-template-columns:minmax(0,1fr) 340px}
+  .park-side .now{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+  .park-side .rides{overflow-y:auto;flex:1;padding-right:4px}
+  .park-body .tiles{grid-template-columns:repeat(3,1fr)}
+  .park-body .cols{grid-template-columns:1fr 1fr}
+}
+/* right now */
+.now{margin:0;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.now-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.now-head h3{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.live{width:9px;height:9px;border-radius:50%;background:var(--quiet);box-shadow:0 0 0 0 var(--quiet);animation:pulse 2s infinite}
+.live.stale{background:var(--none);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,176,123,.6)}70%{box-shadow:0 0 0 9px rgba(24,176,123,0)}100%{box-shadow:0 0 0 0 rgba(24,176,123,0)}}
+.now input{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:190px}
+.rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+@media(min-width:960px){.park-side .rides{grid-template-columns:1fr}.park-side .now input{width:100%}}
+.ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.ride .rn{font-weight:600;font-size:14px;line-height:1.25}
+.ride .rn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.ride .w{font-weight:800;font-size:18px;min-width:56px;text-align:center;padding:4px 8px;border-radius:10px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ride .w small{font-size:11px;font-weight:600;margin-left:2px}
+.ride.shut{opacity:.6}.ride.shut .w{background:var(--none);font-size:12px;font-weight:700}
+
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
+footer p{margin:6px 0}
+</style></head>
+<body><header class="hero"><div class="wrap"><span class="eyebrow">🎢 Park dashboard</span><h1>LEGOLAND Windsor</h1><p class="lead">Quiet today: average posted wait 5 min, peaking at 5 min.</p><div class="pills"><a class="pill" href="../index.html">← All parks</a><a class="pill" href="alton-towers.html">Alton Towers</a><a class="pill" href="blackpool-pleasure-beach.html">Blackpool Pleasure Beach</a><a class="pill" href="chessington.html">Chessington World of Adventures</a><a class="pill" href="disneyland-park-paris.html">Disneyland Park (Paris)</a><a class="pill" href="paultons-park.html">Paultons Park</a><a class="pill" href="thorpe-park.html">Thorpe Park</a></div></div></header>
+<main class="wrap"><section class="card" id="legoland-windsor">
+<div class="park-head"><div><h2>Today</h2><div class="sub">Data from 10:05 to 10:05 local time · <a href="../days/2026-12-19.html">all parks that day →</a></div></div>
+<span class="badge lv-quiet">Quiet</span></div>
+<div class="park-body"><div class="park-main">
+<div class="tiles"><div class="tile"><div class="k"><span class="ic">⏱️</span>Average wait</div><div class="v"><span class="tx-quiet">5 min</span></div><div class="s">across open rides</div></div><div class="tile"><div class="k"><span class="ic">🔥</span>Peak</div><div class="v">5 min</div><div class="s">at 10:05</div></div><div class="tile"><div class="k"><span class="ic">🌙</span>Quietest hour</div><div class="v">–</div><div class="s">needs a few hours of data</div></div><div class="tile"><div class="k"><span class="ic">🎢</span>Busiest ride</div><div class="v"><span style="font-size:17px">Autumn&#x27;s Riding Adventure</span></div><div class="s"></div></div><div class="tile"><div class="k"><span class="ic">🔧</span>Breakdowns</div><div class="v">0</div><div class="s">0 ride-minutes down</div></div><div class="tile"><div class="k"><span class="ic">🌦️</span>Weather</div><div class="v">8° – 8°C</div><div class="s">rain 0.0 mm · wind 5 m/s</div></div></div>
+<div class="chart"><canvas id="c0"></canvas></div>
+<div class="cols"><div><h3>🎢 Longest average queues</h3><ol class="lb"><li><span class="rank">1</span><div><div class="name">Autumn&#x27;s Riding Adventure<small>Heartlake City</small></div><div class="bar"><i style="width:100%;background:var(--quiet)"></i></div></div><span class="val">5 min</span></li><li><span class="rank">2</span><div><div class="name">DUPLO® Airport<small>DUPLO Valley</small></div><div class="bar"><i style="width:100%;background:var(--quiet)"></i></div></div><span class="val">5 min</span></li><li><span class="rank">3</span><div><div class="name">DUPLO® Dino Coaster<small>DUPLO Valley</small></div><div class="bar"><i style="width:100%;background:var(--quiet)"></i></div></div><span class="val">5 min</span></li><li><span class="rank">4</span><div><div class="name">Desert Chase<small>Kingdom of the Pharaohs</small></div><div class="bar"><i style="width:100%;background:var(--quiet)"></i></div></div><span class="val">5 min</span></li><li><span class="rank">5</span><div><div class="name">Destiny&#x27;s Bounty<small>Ninjago World</small></div><div class="bar"><i style="width:100%;background:var(--quiet)"></i></div></div><span class="val">5 min</span></li></ol></div>
+<div><h3>🔧 Most time broken down</h3><div class="empty">Nothing to show for this day.</div></div></div>
+</div><aside class="park-side"><div class="now"><div class="now-head"><div><h3><span class="live" data-ts="2026-12-19T10:05:50+00:00"></span>Queue times right now</h3>
+<div class="sub">As of 10:05 local time · 20 of 21 rides open<span class="age"></span></div></div>
+<input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="legoland-windsor"></div>
+<div class="rides" id="now-legoland-windsor"><div class="ride" data-n="autumn&#x27;s riding adventure heartlake city"><div class="rn">Autumn&#x27;s Riding Adventure<small>Heartlake City</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="duplo® airport duplo valley"><div class="rn">DUPLO® Airport<small>DUPLO Valley</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="duplo® dino coaster duplo valley"><div class="rn">DUPLO® Dino Coaster<small>DUPLO Valley</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="desert chase kingdom of the pharaohs"><div class="rn">Desert Chase<small>Kingdom of the Pharaohs</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="destiny&#x27;s bounty ninjago world"><div class="rn">Destiny&#x27;s Bounty<small>Ninjago World</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="dragon&#x27;s apprentice knights kingdom"><div class="rn">Dragon&#x27;s Apprentice<small>Knights Kingdom</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="flight of the sky lion mythica"><div class="rn">Flight of the Sky Lion<small>MYTHICA</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="haunted house monster party adventure land"><div class="rn">Haunted House Monster Party<small>Adventure Land</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="l-drivers lego city"><div class="rn">L-Drivers<small>Lego City</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="legoland® express heartlake city"><div class="rn">LEGOLAND® Express<small>Heartlake City</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="lego® city deep sea adventure lego city"><div class="rn">LEGO® City Deep Sea Adventure<small>Lego City</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="lego® city driving school lego city"><div class="rn">LEGO® City Driving School<small>Lego City</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="lego® ninjago® the ride ninjago world"><div class="rn">LEGO® NINJAGO® The Ride<small>Ninjago World</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="laser raiders kingdom of the pharaohs"><div class="rn">Laser Raiders<small>Kingdom of the Pharaohs</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="merlin&#x27;s challenge knights kingdom"><div class="rn">Merlin&#x27;s Challenge<small>Knights Kingdom</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="scarab bouncers kingdom of the pharaohs"><div class="rn">Scarab Bouncers<small>Kingdom of the Pharaohs</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="spinning spider pirate shores"><div class="rn">Spinning Spider<small>Pirate Shores</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="the dragon knights kingdom"><div class="rn">The Dragon<small>Knights Kingdom</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="thunder blazer kingdom of the pharaohs"><div class="rn">Thunder Blazer<small>Kingdom of the Pharaohs</small></div><span class="w lv-quiet">5<small>min</small></span></div><div class="ride" data-n="hill train the beginning"><div class="rn">Hill Train<small>The Beginning</small></div><span class="w lv-quiet">Walk on</span></div><div class="ride shut" data-n="christmas kingdom "><div class="rn">Christmas Kingdom<small></small></div><span class="w">Closed</span></div></div></div></aside></div>
+<details><summary>Every ride (20)</summary><div class="tablewrap">
+<table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead>
+<tbody><tr><td>Autumn&#x27;s Riding Adventure</td><td>Heartlake City</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>DUPLO® Airport</td><td>DUPLO Valley</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>DUPLO® Dino Coaster</td><td>DUPLO Valley</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Desert Chase</td><td>Kingdom of the Pharaohs</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Destiny&#x27;s Bounty</td><td>Ninjago World</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Dragon&#x27;s Apprentice</td><td>Knights Kingdom</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Flight of the Sky Lion</td><td>MYTHICA</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Haunted House Monster Party</td><td>Adventure Land</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>L-Drivers</td><td>Lego City</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>LEGOLAND® Express</td><td>Heartlake City</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>LEGO® City Deep Sea Adventure</td><td>Lego City</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>LEGO® City Driving School</td><td>Lego City</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>LEGO® NINJAGO® The Ride</td><td>Ninjago World</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Laser Raiders</td><td>Kingdom of the Pharaohs</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Merlin&#x27;s Challenge</td><td>Knights Kingdom</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Scarab Bouncers</td><td>Kingdom of the Pharaohs</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Spinning Spider</td><td>Pirate Shores</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>The Dragon</td><td>Knights Kingdom</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Thunder Blazer</td><td>Kingdom of the Pharaohs</td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Hill Train</td><td>The Beginning</td><td class="n"><span class="chip lv-none">0</span></td><td class="n">0</td><td class="n"></td></tr></tbody></table></div></details></section><section class="card" id="history"><h2>Day by day</h2>
+<div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div><div class="legend"><span><i class="lv-quiet"></i>Quiet</span><span><i class="lv-moderate"></i>Moderate</span><span><i class="lv-busy"></i>Busy</span><span><i class="lv-vbusy"></i>Very busy</span><span class="sub">based on average posted wait</span></div>
+<div class="chart" style="height:240px"><canvas id="hist"></canvas></div>
+<div class="tablewrap"><table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Quietest</th>
+<th>Busiest ride</th><th class="n">Breakdowns</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
+<tbody><tr><td><a href="../days/2026-12-19.html#legoland-windsor">Sat 19 Dec</a></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n">–</td><td>Autumn&#x27;s Riding Adventure</td><td class="n">0</td><td class="n">8°</td><td class="n">0.0</td></tr></tbody></table></div></section>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>UK Theme Park Queue Dashboards · updated 19 Dec 2026, 10:17 UTC</p></footer></main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>const DATA={"c0": [{"t": "10:05", "avg": 5, "open": 20, "temp": 7.9, "rain": 0.0, "wind": 4.7, "symbol": "fair_day"}]};const HIST=[{"d": "2026-12-19", "l": "19 Dec", "avg": 5, "peak": 5, "lv": "quiet"}];const SLUG="legoland-windsor";
+const css=getComputedStyle(document.documentElement);
+const c=n=>css.getPropertyValue(n).trim();
+Chart.defaults.font.family="Outfit, system-ui, sans-serif";
+Chart.defaults.color=c('--mute');
+function fade(ctx,area,col){const g=ctx.createLinearGradient(0,area.top,0,area.bottom);
+  g.addColorStop(0,col+'66');g.addColorStop(1,col+'00');return g;}
+function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice(1)].map(x=>x+x).join(''):col;return '#6d3cf5';}
+
+for(const [id,tl] of Object.entries(DATA)){
+  const acc=hex(c('--accent'));
+  new Chart(document.getElementById(id),{
+    data:{labels:tl.map(p=>p.t),datasets:[
+      {type:'line',label:'Average posted wait (min)',data:tl.map(p=>p.avg),borderColor:acc,borderWidth:3,fill:true,
+       backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',
+       pointRadius:0,pointHoverRadius:5,tension:.35,yAxisID:'y',order:1},
+      {type:'line',label:'Temperature (°C)',data:tl.map(p=>p.temp),borderColor:c('--warm'),backgroundColor:c('--warm'),
+       borderWidth:2,borderDash:[5,5],pointRadius:0,tension:.35,yAxisID:'y2',order:2},
+      {type:'bar',label:'Rain next hour (mm)',data:tl.map(p=>p.rain),backgroundColor:c('--rain')+'99',borderRadius:4,yAxisID:'y3',order:3}
+    ]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:16}},
+        tooltip:{backgroundColor:'rgba(27,23,54,.92)',padding:12,cornerRadius:10,titleFont:{weight:'700'}}},
+      scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},
+        y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
+        y2:{position:'right',title:{display:true,text:'°C'},grid:{display:false},border:{display:false}},
+        y3:{display:false,beginAtZero:true,suggestedMax:4}}}
+  });
+}
+
+if(HIST.length){
+  const el=document.getElementById('hist');
+  new Chart(el,{type:'bar',data:{labels:HIST.map(h=>h.l),datasets:[
+    {label:'Average posted wait (min)',data:HIST.map(h=>h.avg),backgroundColor:HIST.map(h=>c('--'+h.lv)),borderRadius:6,order:2},
+    {type:'line',label:'Peak (min)',data:HIST.map(h=>h.peak),borderColor:hex(c('--accent')),backgroundColor:hex(c('--accent')),pointRadius:3,tension:.3,order:1}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:16}},
+        tooltip:{backgroundColor:'rgba(27,23,54,.92)',padding:12,cornerRadius:10}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}},
+      onClick:(e,els)=>{if(els.length)location.href='../days/'+HIST[els[0].index].d+'.html#'+SLUG;}}});
+}
+
+document.querySelectorAll('input[data-filter]').forEach(inp=>inp.addEventListener('input',()=>{
+  const q=inp.value.trim().toLowerCase();
+  document.querySelectorAll('#now-'+inp.dataset.filter+' .ride').forEach(el=>{el.style.display=el.dataset.n.includes(q)?'':'none';});
+}));
+document.querySelectorAll('.live[data-ts]').forEach(dot=>{
+  if(dot.classList.contains('stale'))return;
+  const mins=Math.round((Date.now()-new Date(dot.dataset.ts))/60000);
+  const age=dot.closest('.now').querySelector('.age');
+  if(mins>45){dot.classList.add('stale');age.textContent=' · no update for '+(mins>=120?Math.round(mins/60)+' hours':mins+' min')+', the park may be closed';}
+  else age.textContent=' · updated '+(mins<=1?'just now':mins+' min ago')+', refreshes every 15 min';
+});
+</script></body></html>

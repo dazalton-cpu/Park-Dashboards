@@ -446,6 +446,106 @@ document.querySelectorAll('.live[data-ts]').forEach(dot=>{
 """
 
 
+def park_section(park, m, title_html, cid, is_latest, sub_extra=""):
+    lv, lvname = level(m["avg_wait"])
+    temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
+            if m["temp_min"] is not None else "–")
+    tiles = [
+        ("⏱️", "Average wait", f'<span class="tx-{lv}">{fmt(m["avg_wait"], " min", 0)}</span>', "across open rides"),
+        ("🔥", "Peak", fmt(m["peak_wait"], " min", 0), f"at {m['peak_time']}"),
+        ("🌙", "Quietest hour", f"{m['quiet_hour']}:00" if m["quiet_hour"] else "–",
+         f"busiest {m['busy_hour']}:00" if m["busy_hour"] else "needs a few hours of data"),
+        ("🎢", "Busiest ride", f'<span style="font-size:17px">{esc(m["busiest_ride"] or "–")}</span>', ""),
+        ("🔧", "Breakdowns", str(m["rides_with_downtime"]), f"{m['total_downtime_min']} ride-minutes down"),
+        ("🌦️", "Weather", temp, f"rain {fmt(m['rain_mm'],' mm',1)} · wind {fmt(m['wind_max'],' m/s',0)}"),
+    ]
+    tiles_html = "".join(
+        f'<div class="tile"><div class="k"><span class="ic">{ic}</span>{k}</div><div class="v">{v}</div><div class="s">{s}</div></div>'
+        for ic, k, v, s in tiles)
+    rows = "".join(
+        f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
+        f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
+        f'<td class="n">{r["max"]}</td><td class="n">{r["down_min"] or ""}</td></tr>'
+        for r in m["rides"])
+    return f"""<section class="card" id="{esc(park)}">
+<div class="park-head"><div><h2>{title_html}</h2><div class="sub">Data from {m['first']} to {m['last']} local time{sub_extra}</div></div>
+<span class="badge lv-{lv}">{lvname}</span></div>
+<div class="park-body"><div class="park-main">
+<div class="tiles">{tiles_html}</div>
+<div class="chart"><canvas id="{cid}"></canvas></div>
+<div class="cols"><div><h3>🎢 Longest average queues</h3>{ride_list(m['rides'], 'avg', ' min')}</div>
+<div><h3>🔧 Most time broken down</h3>{ride_list(m['rides'], 'down_min', ' min')}</div></div>
+</div><aside class="park-side">{now_html(park, m, is_latest)}</aside></div>
+<details><summary>Every ride ({len(m['rides'])})</summary><div class="tablewrap">
+<table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead>
+<tbody>{rows}</tbody></table></div></details></section>"""
+
+
+HISTORY_JS = """
+if(HIST.length){
+  const el=document.getElementById('hist');
+  new Chart(el,{type:'bar',data:{labels:HIST.map(h=>h.l),datasets:[
+    {label:'Average posted wait (min)',data:HIST.map(h=>h.avg),backgroundColor:HIST.map(h=>c('--'+h.lv)),borderRadius:6,order:2},
+    {type:'line',label:'Peak (min)',data:HIST.map(h=>h.peak),borderColor:hex(c('--accent')),backgroundColor:hex(c('--accent')),pointRadius:3,tension:.3,order:1}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:16}},
+        tooltip:{backgroundColor:'rgba(27,23,54,.92)',padding:12,cornerRadius:10}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}},
+      onClick:(e,els)=>{if(els.length)location.href='../days/'+HIST[els[0].index].d+'.html#'+SLUG;}}});
+}
+"""
+
+
+def park_page(slug, label, days, all_metrics, info, labels, cfg):
+    have = [d for d in days if slug in all_metrics[d]]
+    others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
+    pills = ['<a class="pill" href="../index.html">← All parks</a>'] + [
+        f'<a class="pill" href="{esc(s)}.html">{esc(labels.get(s, s))}</a>' for s in others]
+    if have:
+        last = have[-1]
+        m = all_metrics[last][slug]
+        lv, lvname = level(m["avg_wait"])
+        when = "today" if last == date.today().isoformat() else f"on {nice_date(last, False)}"
+        lead = f"{lvname} {when}: average posted wait {fmt(m['avg_wait'],' min',0)}, peaking at {fmt(m['peak_wait'],' min',0)}."
+    else:
+        lead = "Closed for now. Queue times will appear here when the park opens."
+    hero = (f'<span class="eyebrow">🎢 Park dashboard</span><h1>{esc(label)}</h1>'
+            f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
+    body, charts, hist = [], {}, []
+    if have:
+        last = have[-1]
+        charts["c0"] = all_metrics[last][slug]["timeline"]
+        title = "Today" if last == date.today().isoformat() else esc(nice_date(last))
+        body.append(park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
+                                 f' · <a href="../days/{last}.html">all parks that day →</a>'))
+        rows = []
+        for d in reversed(have):
+            m = all_metrics[d][slug]
+            lv, _ = level(m["avg_wait"])
+            rows.append(f'<tr><td><a href="../days/{d}.html#{esc(slug)}">{nice_date(d, False)}</a></td>'
+                        f'<td class="n"><span class="chip lv-{lv}">{fmt(m["avg_wait"],"",0)}</span></td>'
+                        f'<td class="n">{fmt(m["peak_wait"],"",0)}</td>'
+                        f'<td class="n">{m["quiet_hour"] + ":00" if m["quiet_hour"] else "–"}</td>'
+                        f'<td>{esc(m["busiest_ride"] or "–")}</td><td class="n">{m["rides_with_downtime"]}</td>'
+                        f'<td class="n">{fmt(m["temp_max"],"°",0)}</td><td class="n">{fmt(m["rain_mm"],"",1)}</td></tr>')
+        for d in have[-60:]:
+            m = all_metrics[d][slug]
+            hist.append({"d": d, "l": date.fromisoformat(d).strftime("%-d %b"), "avg": m["avg_wait"],
+                         "peak": m["peak_wait"], "lv": level(m["avg_wait"])[0]})
+        body.append(f"""<section class="card" id="history"><h2>Day by day</h2>
+<div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
+<div class="chart" style="height:240px"><canvas id="hist"></canvas></div>
+<div class="tablewrap"><table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Quietest</th>
+<th>Busiest ride</th><th class="n">Breakdowns</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table></div></section>""")
+    else:
+        body.append('<div class="card"><h2>Closed for now</h2><p class="sub">No queue times recorded yet. '
+                    'Most UK parks close for winter, so this page will fill in once the park reopens.</p></div>')
+    script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
+              f'const SLUG={json.dumps(slug)};' + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + '</script>')
+    return page(f"{label} queue times", hero, "".join(body), cfg, script)
+
+
 def day_page(day, metrics, labels, cfg, prev_day, next_day):
     pills = ['<a class="pill" href="../index.html">← All parks</a>']
     if prev_day:
@@ -463,43 +563,11 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day):
     body = []
     charts = {}
     for i, park in enumerate(order):
-        m = metrics[park]
-        label = labels.get(park, park)
         cid = f"c{i}"
-        charts[cid] = m["timeline"]
-        is_latest = next_day is None
-        lv, lvname = level(m["avg_wait"])
-        temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
-                if m["temp_min"] is not None else "–")
-        tiles = [
-            ("⏱️", "Average wait", f'<span class="tx-{lv}">{fmt(m["avg_wait"], " min", 0)}</span>', "across open rides"),
-            ("🔥", "Peak", fmt(m["peak_wait"], " min", 0), f"at {m['peak_time']}"),
-            ("🌙", "Quietest hour", f"{m['quiet_hour']}:00" if m["quiet_hour"] else "–",
-             f"busiest {m['busy_hour']}:00" if m["busy_hour"] else "needs a few hours of data"),
-            ("🎢", "Busiest ride", f'<span style="font-size:17px">{esc(m["busiest_ride"] or "–")}</span>', ""),
-            ("🔧", "Breakdowns", str(m["rides_with_downtime"]), f"{m['total_downtime_min']} ride-minutes down"),
-            ("🌦️", "Weather", temp, f"rain {fmt(m['rain_mm'],' mm',1)} · wind {fmt(m['wind_max'],' m/s',0)}"),
-        ]
-        tiles_html = "".join(
-            f'<div class="tile"><div class="k"><span class="ic">{ic}</span>{k}</div><div class="v">{v}</div><div class="s">{s}</div></div>'
-            for ic, k, v, s in tiles)
-        rows = "".join(
-            f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
-            f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
-            f'<td class="n">{r["max"]}</td><td class="n">{r["down_min"] or ""}</td></tr>'
-            for r in m["rides"])
-        body.append(f"""<section class="card" id="{esc(park)}">
-<div class="park-head"><div><h2>{esc(label)}</h2><div class="sub">Data from {m['first']} to {m['last']} local time</div></div>
-<span class="badge lv-{lv}">{lvname}</span></div>
-<div class="park-body"><div class="park-main">
-<div class="tiles">{tiles_html}</div>
-<div class="chart"><canvas id="{cid}"></canvas></div>
-<div class="cols"><div><h3>🎢 Longest average queues</h3>{ride_list(m['rides'], 'avg', ' min')}</div>
-<div><h3>🔧 Most time broken down</h3>{ride_list(m['rides'], 'down_min', ' min')}</div></div>
-</div><aside class="park-side">{now_html(park, m, is_latest)}</aside></div>
-<details><summary>Every ride ({len(m['rides'])})</summary><div class="tablewrap">
-<table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead>
-<tbody>{rows}</tbody></table></div></details></section>""")
+        charts[cid] = metrics[park]["timeline"]
+        title = f'<a href="../parks/{esc(park)}.html" style="color:inherit">{esc(labels.get(park, park))}</a>'
+        body.append(park_section(park, metrics[park], title, cid, next_day is None,
+                                 f' · <a href="../parks/{esc(park)}.html">park page →</a>'))
 
     if not metrics:
         body.append('<div class="card"><p class="sub">No parks were open on this day.</p></div>')
@@ -535,15 +603,15 @@ def index_page(days, all_metrics, labels, cfg):
     grid = []
     for i, (slug, label, d, m) in enumerate(cards):
         if not m:
-            grid.append(f'<div class="pcard off"><span class="stripe lv-none"></span><div class="name">{esc(label)}</div>'
-                        '<div class="big">Closed for now</div><div class="meta">No data yet. It will appear when the park opens.</div></div>')
+            grid.append(f'<a class="pcard off" href="parks/{esc(slug)}.html"><span class="stripe lv-none"></span><div class="name">{esc(label)}</div>'
+                        '<div class="big">Closed for now</div><div class="meta">No data yet. It will appear when the park opens.</div></a>')
             continue
         lv, lvname = level(m["avg_wait"])
         sid = f"s{i}"
         sparks[sid] = {"v": [t["avg"] for t in m["timeline"]], "lv": lv}
         when = "Today" if d == date.today().isoformat() else nice_date(d, False)
         quiet = f" · quietest {m['quiet_hour']}:00" if m["quiet_hour"] else ""
-        grid.append(f'<a class="pcard" href="days/{d}.html#{esc(slug)}"><span class="stripe lv-{lv}"></span>'
+        grid.append(f'<a class="pcard" href="parks/{esc(slug)}.html"><span class="stripe lv-{lv}"></span>'
                     f'<div style="display:flex;justify-content:space-between;gap:8px;align-items:start">'
                     f'<div class="name">{esc(label)}</div><span class="badge lv-{lv}">{lvname}</span></div>'
                     f'<div class="big tx-{lv}">{fmt(m["avg_wait"],"",0)}<small>min avg</small></div>'
@@ -573,7 +641,7 @@ def index_page(days, all_metrics, labels, cfg):
                 cells.append(f'<td class="n"><a href="days/{d}.html#{esc(park)}" title="{lvname}: peak {fmt(m["peak_wait"],"",0)} min, '
                              f'{m["rides_with_downtime"]} breakdowns, max {fmt(m["temp_max"],"°C",0)}">'
                              f'<span class="chip lv-{lv}">{fmt(m["avg_wait"],"",0)}</span></a></td>')
-            rows.append(f'<tr><td><strong>{esc(labels.get(park, park))}</strong></td>{"".join(cells)}</tr>')
+            rows.append(f'<tr><td><a href="parks/{esc(park)}.html"><strong>{esc(labels.get(park, park))}</strong></a></td>{"".join(cells)}</tr>')
         body.append(f"""<section class="card" id="history"><h2>Last 14 days</h2>
 <div class="sub">Average posted wait in minutes. Click a number to open that day.</div>{legend_html()}
 <div class="tablewrap"><table><thead><tr><th>Park</th>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>""")
@@ -589,7 +657,7 @@ const TODAY=new Date().toLocaleDateString('en-CA');
 const LV=a=>a==null?'none':a<15?'quiet':a<25?'moderate':a<40?'busy':'vbusy';
 function row(p,km){
   const when=p.day?(p.day===TODAY?'<strong>Today</strong>':new Date(p.day).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})):'<span class="sub">no data yet</span>';
-  const link=p.day?`<a href="days/${p.day}.html#${p.slug}">${p.label}</a>`:p.label;
+  const link=`<a href="parks/${p.slug}.html">${p.label}</a>`;
   return `<tr><td>${link}</td><td class="n">${km==null?'':Math.round(km*0.621371)+' mi'}</td><td>${when}</td>`+
     `<td class="n">${p.avg==null?'–':`<span class="chip lv-${LV(p.avg)}">${Math.round(p.avg)}</span>`}</td><td class="n">${p.quiet?p.quiet+':00':'–'}</td></tr>`;
 }
@@ -626,6 +694,11 @@ def main():
         next_day = days[i + 1] if i + 1 < len(days) else None
         with open(os.path.join(OUT, "days", f"{d}.html"), "w", encoding="utf-8") as f:
             f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day))
+    info = park_info()
+    os.makedirs(os.path.join(OUT, "parks"), exist_ok=True)
+    for slug, p in info.items():
+        with open(os.path.join(OUT, "parks", f"{slug}.html"), "w", encoding="utf-8") as f:
+            f.write(park_page(slug, p["label"], days, all_metrics, info, labels, cfg))
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_page(days, all_metrics, labels, cfg))
 
