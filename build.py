@@ -246,7 +246,7 @@ KIDDIE_WORDS = re.compile(r"(duplo|junior|\bkids?\b|\bmini\b|baby|little|tots|ti
                           r"kiddie|children|toddler|\bjr\b|family coaster)", re.I)
 
 # open, but not something to "queue for" as a ride recommendation
-NO_PICK = re.compile(r"(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail)", re.I)
+NO_PICK = re.compile(r"(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express)", re.I)
 
 def keyword_thrill(name, h=None):
     return bool(THRILL_WORDS.search(name)) and not KIDDIE_WORDS.search(name) and not (h and h < 100)
@@ -268,7 +268,8 @@ def ride_info(park, cfg=None):
             # some parks publish the unaccompanied height (often 120 cm even for trains), so use 125 cm and skip transport
             kind = ("family" if dd.get("kind") == "TRANSPORT" else
                     "thrill" if (h and limit and h >= limit) or keyword_thrill(c["name"], h) else "family")
-        out[k] = {"kind": kind, "lat": c.get("lat"), "lon": c.get("lon")}
+        out[k] = {"kind": kind, "lat": c.get("lat"), "lon": c.get("lon"),
+                  "transport": c["type"] != "SHOW" and (det.get(k) or {}).get("kind") == "TRANSPORT"}
     return out
 
 
@@ -303,6 +304,8 @@ def enrich_rides(days, all_metrics, cfg):
                 i = info.get(k, {})
                 r["kind"] = ov.get(k) or i.get("kind") or guess_kind(r["ride"], r["land"])
                 r["lat"], r["lon"] = i.get("lat"), i.get("lon")
+                if i.get("transport") or NO_PICK.search(r["ride"]):
+                    r["nopick"] = True
                 prof = {h: round(statistics.mean(v), 1) for h, v in profiles[park][k].items()}
                 r["prof"] = prof
                 r["typ"] = today_avg.get(k) or (round(statistics.mean(prof.values()), 1) if prof else 0)
@@ -873,7 +876,7 @@ document.querySelectorAll('.live[data-ts]').forEach(dot=>{
 
 def best_pick(m, kind):
     """Same rule as the home page: shortest wait, small bonus when below its usual wait."""
-    c = [r for r in m["now"] if r["state"] == "open" and r.get("kind") == kind and not NO_PICK.search(r["ride"])]
+    c = [r for r in m["now"] if r["state"] == "open" and r.get("kind") == kind and not r.get("nopick")]
     if not c:
         return None
     return min(c, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]), r["wait"]))
@@ -1747,8 +1750,8 @@ function renderList(){
 
 function bestRide(rides,kind){
   // rides: [name, wait, kind, typical]. Best = shortest wait, small bonus when below usual.
-  const NOPICK=/(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail)/i;
-  let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!NOPICK.test(r[0]));
+  const NOPICK=/(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express)/i;
+  let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!r[4]&&!NOPICK.test(r[0]));
   if(!c.length)return null;
   const pool=c.slice();  /* every open ride of this type: the shortest queue wins */
   const sc=r=>r[1]-0.3*Math.max(0,r[3]-r[1]);pool.sort((a,b)=>sc(a)-sc(b)||a[1]-b[1]);
@@ -1898,7 +1901,7 @@ def index_page(days, all_metrics, labels, cfg):
                "now": m["timeline"][-1]["avg"] if is_open else None,
                "lv": level(m["timeline"][-1]["avg"] if is_open else (m["avg_wait"] if m else None))[0],
                "spark": [t["avg"] for t in m["timeline"]] if is_open else [],
-               "rides": [[r["ride"], r["wait"], r.get("kind", "family"), r.get("typ", 0)] for r in m["now"] if r["state"] == "open"] if is_open else [],
+               "rides": [[r["ride"], r["wait"], r.get("kind", "family"), r.get("typ", 0), int(bool(r.get("nopick")))] for r in m["now"] if r["state"] == "open"] if is_open else [],
                "top": [[r["ride"], r["wait"], ride_level(r["wait"], r.get("ravg"))] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
