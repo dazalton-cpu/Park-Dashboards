@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ride details</title><meta name="theme-color" content="#6d3cf5"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236d3cf5%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23d43fd0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8a3d%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Cpath%20d%3D%22M6%2046%20C14%2046%2016%2020%2026%2020%20C34%2020%2032%2040%2040%2040%20C46%2040%2048%2030%2058%2030%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M10%2054%20V47%20M18%2054%20V36%20M26%2054%20V24%20M34%2054%20V36%20M42%2054%20V41%20M50%2054%20V34%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%3Ccircle%20cx%3D%2247%22%20cy%3D%2215%22%20r%3D%229%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M47%2010%20V15%20L50.5%2017%22%20fill%3D%22none%22%20stroke%3D%22%236d3cf5%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E"><link rel="apple-touch-icon" href="/Park-Dashboards/icon-180.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+.tiles.dash{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:0}
+a.dtile{color:inherit;text-decoration:none;position:relative;transition:transform .12s,box-shadow .12s}a.dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(27,23,54,.12)}
+a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols2>.card{margin:0 0 18px}@media(max-width:900px){.cols2{grid-template-columns:1fr}}
+.scrolly{max-height:320px;overflow-y:auto;margin-top:8px}
+.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
+
+.avlist{margin-top:10px;border-top:1px solid var(--line)}
+.avrow{border-bottom:1px solid var(--line)}
+.avrow>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(180px,1.3fr) 2fr 64px 64px 60px;gap:14px;align-items:center;padding:12px 4px}
+.avrow>summary::-webkit-details-marker{display:none}.avrow>summary:before{content:none!important}.avrow>summary{color:inherit;font-weight:400}.avrow>summary:hover{background:var(--soft)}
+.av-name .sub,.av-bar .sub,.av-pct .sub{margin:2px 0 0;font-size:12px}.av-pct{text-align:center}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.stack i{display:block;height:100%}
+.av-more{font-size:13px;font-weight:700;color:var(--accent,#6d28d9);text-align:right}.avrow[open] .av-more{opacity:.5}
+.av-body{padding:4px 4px 16px}.av-key{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--mute)}
+.av-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bg-quiet{background:var(--quiet)}.bg-vbusy{background:var(--vbusy)}.bg-busy{background:var(--busy)}.bg-moderate{background:var(--moderate)}
+details.card>summary{cursor:pointer}
+@media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
+
 :root{
   --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;
   --accent:#6d3cf5;--accent2:#ff4d8d;--accent3:#ffb02e;--rain:#3ba7f0;--warm:#ff8a3d;
@@ -164,7 +184,7 @@ footer p{margin:6px 0}
 .rd-tbl tr{cursor:pointer}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 11:39 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 11:42 UTC</p></footer></main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
 const css=getComputedStyle(document.documentElement);
 const c=n=>css.getPropertyValue(n).trim();
@@ -216,7 +236,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
     </div></section>
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>
-    <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Days it was closed for planned maintenance or the season are left out. Click a period to see it day by day.</div>
+    <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Planned closures excluded. Click a period to see it day by day.</div>
       <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Temporary delay</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
       <div id="rd-trend" style="display:none"><h3 style="margin:18px 0 6px">Day by day</h3><div class="chart" style="height:240px"><canvas id="rd-days"></canvas></div></div></section>`;
     $('rd-rows').innerHTML=shown.map((p,i)=>{const s=p[4];return `<tr data-i="${i}"${i===0?' class="on"':''}><td>${p[1]}</td>`+
