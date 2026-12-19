@@ -469,8 +469,8 @@ def analyse_day(day, cfg=None):
         tpw_shut = bool(live) and not any(v == "OPERATING" for v in live.values()) and live_at is not None and (
             (datetime.now(timezone.utc) - live_at).total_seconds() < 40 * 60
             or (close_at is not None and live_at > close_at + timedelta(minutes=15)))
-        if tpw_shut and close_at is not None:
-            while len(ts_sorted) > 1 and datetime.fromisoformat(ts_sorted[-1]) > close_at + timedelta(minutes=10):
+        if close_at is not None:  # readings well after the advertised close are stale feeds, not a late night
+            while len(ts_sorted) > 1 and datetime.fromisoformat(ts_sorted[-1]) > close_at + (timedelta(minutes=10) if tpw_shut else timedelta(minutes=20)):
                 samples.pop(ts_sorted.pop())
         while len(ts_sorted) > 1 and (n_open[ts_sorted[-1]] < 0.1 * peak_n or (
                 close_at is not None and datetime.fromisoformat(ts_sorted[-1]) > close_at and n_open[ts_sorted[-1]] < 0.25 * peak_n)):
@@ -3096,8 +3096,8 @@ def main():
         live_at = datetime.fromisoformat(e_tpw["live_ts"]) if e_tpw.get("live_ts") else None
         tpw_shut = bool(live) and not any(v == "OPERATING" for v in live.values()) and live_at is not None and (
             (now - live_at).total_seconds() < 40 * 60 or (adv and adv[4].tzinfo and live_at > adv[4] + timedelta(minutes=15)))
-        if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20) and (not still_busy or tpw_shut):
-            m["open_now"] = False  # past the advertised close with most rides shut: the park has closed
+        if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20):
+            m["open_now"] = False  # Daz's rule: past the advertised close (plus 20 min), the park is closed whatever the feeds say
         if m["open_now"]:
             pc = next((x for x in cfg.get("parks", []) if x["slug"] == slug), {})
             ss = park_schedule_status(slug, pc.get("tz"))
