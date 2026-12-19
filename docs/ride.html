@@ -24,7 +24,9 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 .avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
 
 .hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}
-.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}
+.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#6d3cf5);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}
+.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}
+.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}
 .fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}
 .fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#1b1736;line-height:1.1;cursor:default}
 .fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}
@@ -223,7 +225,7 @@ footer p{margin:6px 0}
 .rd-tbl tr{cursor:pointer}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 16:49 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 16:52 UTC</p></footer></main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
 const css=getComputedStyle(document.documentElement);
 const c=n=>css.getPropertyValue(n).trim();
@@ -341,4 +343,4 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   },true);
 })();
-</script><script>(function(){var B='20261219164935';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk();});addEventListener('pageshow',function(e){if(e.persisted)chk();});})();</script></body></html>
+</script><script>(function(){var B='20261219165219';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk();});addEventListener('pageshow',function(e){if(e.persisted)chk();});})();</script></body></html>
