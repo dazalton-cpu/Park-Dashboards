@@ -25,8 +25,8 @@ CACHE_FILE = os.path.join(DATA, "cache", "met_cache.json")
 PARKS_CACHE = os.path.join(DATA, "cache", "parks_resolved.json")
 POLL_STATE = os.path.join(DATA, "cache", "poll_state.json")
 OPEN_MARGIN_MIN = 60    # start checking a park this long before its advertised opening...
-CLOSE_MARGIN_MIN = 60   # ...and keep going this long after its advertised closing,
-LATE_CLOSE_MIN = 120    # or up to this long after closing while it still has rides open
+CLOSE_MARGIN_MIN = 30   # ...and stop this long after its advertised closing (the site treats it as closed
+                        # 20 minutes after closing, whatever the feeds say)
 NO_HOURS_CHECK_MIN = 115  # a park that publishes no hours at all is checked every 2 hours until it opens
 
 QT_PARKS = "https://queue-times.com/parks.json"
@@ -398,8 +398,8 @@ def refresh_themeparks_wiki(cfg, parks, now, checked=None):
 def due_parks(parks, now):
     """Which parks to check this run, so we don't keep asking the services about parks that are shut.
 
-    - A park with published hours today is checked from an hour before opening to an hour after closing
-      (two hours if rides are still running). Outside that, and on days it's closed, it isn't checked at all.
+    - A park with published hours today is checked from an hour before opening to half an hour after
+      closing. Outside that, and on days it's closed, it isn't checked at all.
     - A park that publishes no hours is checked every run while open, otherwise every 2 hours.
     """
     try:
@@ -430,8 +430,7 @@ def due_parks(parks, now):
                 o, c = datetime.fromisoformat(x["open"]).timestamp(), datetime.fromisoformat(x["close"]).timestamp()
             except (KeyError, ValueError):
                 continue
-            late = LATE_CLOSE_MIN if st.get("open") else CLOSE_MARGIN_MIN
-            if o - OPEN_MARGIN_MIN * 60 <= t <= c + late * 60:
+            if o - OPEN_MARGIN_MIN * 60 <= t <= c + CLOSE_MARGIN_MIN * 60:
                 due.append(park)
                 break
     return due, state
