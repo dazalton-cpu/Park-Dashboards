@@ -757,7 +757,7 @@ def now_html(park, m, is_latest, group=False):
         counts[r["state"]] += 1
     bits = [f'{counts["open"]} running']
     if counts["down"]:
-        bits.append(f'<span class="tx-vbusy">{counts["down"]} in temporary delay</span>')
+        bits.append(f'<span class="tx-vbusy">{counts["down"]} with temporary delay</span>')
     if counts["allday"]:
         bits.append(f'<span class="tx-busy">{counts["allday"]} not opened today</span>')
     if counts["scheduled"]:
@@ -1698,7 +1698,7 @@ function showTip(el){
   let body;
   if(p.open){
     body=`<div class="sub" style="margin-bottom:4px">Average wait now <strong class="tx-${p.lv}">${Math.round(p.now)} min</strong>`+
-      (p.down?` · <span class="tx-vbusy">${p.down} in temporary delay</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
+      (p.down?` · <span class="tx-vbusy">${p.down} with temporary delay</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
       (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
   }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
   if(p.open)body=bestHtml(p,rideKind)+body;
@@ -1827,7 +1827,7 @@ def index_page(days, all_metrics, labels, cfg):
          f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no parks open"),
         ("Longest queue now", f'{longest[2]} min' if longest else "–",
          f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
-        ("Rides in temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open parks"),
+        ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open parks"),
         ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
          f'<a href="availability/index.html">today, all parks →</a>' if latest else "no data yet"),
     ]
