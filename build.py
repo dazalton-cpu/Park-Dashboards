@@ -783,6 +783,19 @@ MINI_CSS = """
 """
 
 
+DRIVE_JS = """
+(function(){
+  const el=document.getElementById('drive');if(!el||!PARKPOS[0])return;
+  function go(h){fetch(`https://router.project-osrm.org/route/v1/driving/${h[1].toFixed(5)},${h[0].toFixed(5)};${PARKPOS[1]},${PARKPOS[0]}?overview=false`)
+    .then(r=>r.json()).then(j=>{if(j.code!=='Ok')return;const m=Math.round(j.routes[0].duration/60);
+      el.textContent=`About ${m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')} from you (${Math.round(j.routes[0].distance/1609)} mi, typical traffic)`;}).catch(()=>{});}
+  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){go(c.p);return;}}catch(e){}
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(pos=>{const h=[pos.coords.latitude,pos.coords.longitude];
+    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:h}));}catch(e){}go(h);},()=>{},{maximumAge:600000,timeout:10000});
+})();
+"""
+
+
 def park_page(slug, label, days, all_metrics, info, labels, cfg):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
@@ -809,7 +822,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
         facts.append(("Last recorded", nice_date(have[-1], False)))
     map_card = (f'<aside class="card minimap">{mini_map(slug, info, labels)}<div class="facts"><h3>📍 Where it is</h3><dl>'
                 + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) +
-                f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></div></aside>')
+                f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a><br>'
+                f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></div></aside>')
     body, charts, hist = [], {}, []
     if have:
         last = have[-1]
@@ -843,7 +857,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
         body.append(f'<div class="park-wrap">{map_card}<div><div class="card"><h2>Park closed</h2><p class="sub">No queue times recorded yet. '
                     'Most UK parks close for winter, so this page will fill in once the park reopens.</p></div></div></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
-              f'const SLUG={json.dumps(slug)};' + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + '</script>')
+              f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
+              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + DRIVE_JS + '</script>')
     return page(f"{label} queue times", hero, f"<style>{MINI_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
 
 
@@ -1165,12 +1180,13 @@ function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
 function visible(){return PARKS.filter(p=>country==='All'||p.country===country);}
 function renderList(){
   let ps=visible().slice();
-  if(sortBy==='near'&&here) ps.forEach(p=>p.km=dist(here[0],here[1],p.lat,p.lon));
-  ps.sort((a,b)=>sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?a.km-b.km:
+  if(here) ps.forEach(p=>{p.km=dist(here[0],here[1],p.lat,p.lon);p.drive=DRIVE[p.slug];});
+  const near=(p)=>p.drive?p.drive.s:p.km*60;   // drive time when known, else straight-line distance
+  ps.sort((a,b)=>sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):
     (b.open-a.open)||((b.now??-1)-(a.now??-1))||a.label.localeCompare(b.label));
   document.getElementById('plist').innerHTML=ps.map(p=>{
     const col=cv('--'+(p.open?p.lv:'none'));
-    const km=sortBy==='near'&&here?` · ${Math.round(p.km*0.621371)} mi`:'';
+    const km=here?(p.drive?` · 🚗 ${fmtDrive(p.drive.s)} (${Math.round(p.drive.m/1609)} mi)`:` · ${Math.round(p.km*0.621371)} mi`):'';
     const meta=p.open?`${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
       (p.day?`${p.country}${km} · last open ${p.when}`:`${p.country}${km} · no data yet`);
     const val=p.open?`<span class="tx-${p.lv}">${Math.round(p.now)}</span><small>min now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
@@ -1181,6 +1197,21 @@ function renderList(){
     ps2.map(p=>`<tr><td><a href="parks/${p.slug}.html"><strong>${p.label}</strong></a></td>`+HIST.rows[p.slug].map((v,i)=>v==null?'<td class="n sub">–</td>':
       `<td class="n"><a href="days/${days[i].d}.html#${p.slug}"><span class="chip lv-${v[1]}">${Math.round(v[0])}</span></a></td>`).join('')+'</tr>').join('')+
     '</tbody></table></div>':'<p class="sub" style="padding:16px">No history for these parks yet.</p>';
+}
+let DRIVE={};
+function fmtDrive(sec){const m=Math.round(sec/60);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;}
+function loadDrive(){
+  // Drive times from your location to every park (OpenStreetMap routing, typical traffic). Location never leaves your browser
+  // except as the start point of this one routing request.
+  if(!here)return;
+  try{const c=JSON.parse(localStorage.getItem('qt_drive')||'null');
+    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02){DRIVE=c.d;renderList();return;}}catch(e){}
+  const pts=[here].concat(PARKS.map(p=>[p.lat,p.lon]));
+  const url='https://router.project-osrm.org/table/v1/driving/'+pts.map(q=>q[1].toFixed(5)+','+q[0].toFixed(5)).join(';')+'?sources=0&annotations=duration,distance';
+  fetch(url).then(r=>r.json()).then(j=>{if(j.code!=='Ok')return;
+    PARKS.forEach((p,i)=>{const s=j.durations[0][i+1],m=j.distances[0][i+1];if(s!=null)DRIVE[p.slug]={s,m};});
+    try{localStorage.setItem('qt_drive',JSON.stringify({t:Date.now(),h:here,d:DRIVE}));}catch(e){}
+    renderList();}).catch(()=>{});
 }
 let ringAnim=null;
 function highlight(slug){
@@ -1210,6 +1241,9 @@ function showTip(el){
       (p.down?` · <span class="tx-vbusy">${p.down} broken down</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
       (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
   }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
+  const dr=DRIVE[p.slug];
+  body+=`<div class="sub" style="margin-top:8px">${dr?`🚗 About ${fmtDrive(dr.s)} drive (${Math.round(dr.m/1609)} mi) · `:''}`+
+    `<a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving" target="_blank" rel="noopener" onclick="event.stopPropagation()">Live traffic directions →</a></div>`;
   tip.innerHTML=head+body+'<div class="sub" style="margin-top:6px;color:var(--accent);font-weight:600">Click to open the park dashboard →</div>';
   const box=svg.parentNode.getBoundingClientRect(), r=el.getBoundingClientRect();
   let x=r.left-box.left+r.width/2+2, y=r.top-box.top-20;
@@ -1254,7 +1288,7 @@ document.querySelectorAll('.sortbar .chipbtn').forEach(b=>b.addEventListener('cl
   if(sortBy==='near'&&!here){
     if(!navigator.geolocation){msg.textContent='Location not available in this browser.';return;}
     msg.textContent='Finding you…';
-    navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];msg.textContent='Your location stays in your browser.';renderList();},
+    navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];msg.textContent='';renderList();loadDrive();},
       ()=>{msg.textContent='Location was not shared.';},{maximumAge:600000,timeout:10000});
   }
   renderList();}));
@@ -1264,10 +1298,10 @@ if(start&&PARKS.some(p=>p.country===start))pick(start);else{renderMap();renderLi
 // Default order: nearest to furthest. Location stays in the browser; remembered for 30 minutes.
 (function locate(){
   const msg=document.getElementById('locmsg');
-  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){here=c.p;renderList();return;}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){here=c.p;renderList();loadDrive();return;}}catch(e){}
   if(!navigator.geolocation){msg.textContent='Location unavailable, sorted by busiest.';sortBy='busy';renderList();return;}
   navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];
-    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}renderList();},
+    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}renderList();loadDrive();},
     ()=>{if(sortBy==='near'){sortBy='busy';document.querySelectorAll('.sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x.dataset.s==='busy'));
       msg.textContent='Location not shared, so sorted by busiest.';renderList();}},{maximumAge:600000,timeout:10000});
 })();
