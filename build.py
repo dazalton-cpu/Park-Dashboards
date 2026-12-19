@@ -2517,7 +2517,8 @@ function showTip(el){
   const p=PARKS.find(x=>x.slug===el.dataset.slug);if(!p)return;
   const lvl={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'No data'}[p.lv];
   const head=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:6px"><div><h4>${p.label}</h4>`+
-    `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}${p.hrs?` · 🕘 ${p.hrs}`:''}${!p.open&&p.nxt?` · opens ${p.nxt}`:''}</div></div>`+
+    `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}</div>`+
+    `<div class="sub">${p.tz?`<span style="white-space:nowrap">Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></span>`:''}${p.hrs?`${p.tz?' · ':''}<span style="white-space:nowrap">🕘 ${p.hrs}</span>`:p.open?`${p.tz?' · ':''}Hours not published`:''}${!p.open&&p.nxt?` · opens ${p.nxt}`:''}</div></div>`+
     (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>';
   let body;
   if(p.open){
