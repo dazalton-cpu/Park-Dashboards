@@ -1692,6 +1692,7 @@ body.dash{min-height:100vh}
 .prow .pv small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
 .prow.off .pn{color:var(--mute)}
 .prow svg{width:92px;height:30px;display:block}
+.homelink{color:inherit;text-decoration:none}.homelink:hover{text-decoration:none;opacity:.9}
 @media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr) minmax(56px,auto);padding:10px 12px}.prow svg{display:none}
   .prow .pn,.prow .pm{white-space:normal}.kpi .v{white-space:normal;font-size:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .kpi .s{white-space:normal}}
@@ -2050,7 +2051,7 @@ def index_page(days, all_metrics, labels, cfg):
 
     options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
-    body = f"""<header class="topbar"><div class="wrap"><h1>🎢 {esc(title)} <small>UK &amp; Europe</small></h1>
+    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink">🎢 {esc(title)}</a> <small>UK &amp; Europe</small></h1>
 <div class="pills">{f'<a class="pill" href="days/{latest}.html">Today in full</a>' if latest else ''}
 <a class="pill" href="availability/index.html">🛠️ Ride availability</a>
 <select id="dayjump" aria-label="Open a past day"><option value="">📅 Past days</option>{options}</select></div></div></header>
