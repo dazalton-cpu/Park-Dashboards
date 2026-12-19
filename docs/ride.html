@@ -62,13 +62,13 @@ details.card>summary{cursor:pointer}
 @media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
 
 :root{
-  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;
+  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;--sea1:#efecfd;--sea2:#d9d3f5;--gland:#ffffff;
   --accent:#6d3cf5;--accent2:#ff4d8d;--accent3:#ffb02e;--rain:#3ba7f0;--warm:#ff8a3d;
   --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
   --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;
+  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;--sea1:#26214a;--sea2:#110f22;--gland:#3a3466;
   --accent:#9b7bff;--accent2:#ff6fa3;--accent3:#ffc15e;--rain:#4fb4f5;--warm:#ff9d5c;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
 }}
@@ -226,7 +226,7 @@ footer p{margin:6px 0}
 .rd-tbl tr{cursor:pointer}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 20:48 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 19 Dec 2026, 21:00 UTC</p></footer></main>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
 const css=getComputedStyle(document.documentElement);
 const c=n=>css.getPropertyValue(n).trim();
@@ -354,4 +354,4 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   },true);
 })();
-</script><script>(function(){var B='20261219204833';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261219210035';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
