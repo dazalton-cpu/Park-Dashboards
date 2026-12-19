@@ -225,6 +225,72 @@ def classify_closures(days, all_metrics, cfg):
             history[park].append({(r["ride"], r["land"]) for r in m["rides"]})
 
 
+def _by_hour(obs, samples):
+    """Posted waits while open, grouped by local hour."""
+    out = defaultdict(list)
+    for t, is_open, wait in obs:
+        if is_open:
+            out[samples[t][0]["local_time"][:2]].append(wait)
+    return out
+
+
+THRILL_WORDS = re.compile(r"(coaster|mountain|hyperspace|tower of terror|drop|free ?fall|launch|loop|"
+                          r"smiler|nemesis|oblivion|galactica|wicker man|stealth|colossus|swarm|saw\b|vampire|"
+                          r"dragon'?s fury|mamba|kong|blue fire|silver star|wodan|taron|baron 1898|joris|"
+                          r"shambhala|dragon khan|red force|untamed|helix|valhalla|icon|big one|zadra|hyperion|blitz|euro-?mir|bob run|"
+                          r"supersplash|vindjammer|voltron|eurosat|pegasus|f\.l\.y|black mamba|taron|raik|maus au chocolat)", re.I)
+
+
+def ride_info(park, cfg=None):
+    """{normalised ride name: {"kind": "thrill"|"family"|"show", "lat", "lon"}} from ThemeParks.wiki and config."""
+    e = tpw().get(park, {})
+    det = {norm(k): v for k, v in e.get("details", {}).items()}
+    limit = ((cfg or {}).get("thrill_min_height_cm") or {}).get(park, 125)
+    out = {}
+    for c in e.get("catalogue", []):
+        k = norm(c["name"])
+        if c["type"] == "SHOW":
+            kind = "show"
+        else:
+            dd = det.get(k) or {}
+            h = dd.get("min_height")
+            # some parks publish the unaccompanied height (often 120 cm even for trains), so use 125 cm and skip transport
+            kind = ("family" if dd.get("kind") == "TRANSPORT" else
+                    "thrill" if (h and limit and h >= limit) or THRILL_WORDS.search(c["name"]) else "family")
+        out[k] = {"kind": kind, "lat": c.get("lat"), "lon": c.get("lon")}
+    return out
+
+
+def guess_kind(name, land):
+    if THRILL_WORDS.search(name) or "thrill" in (land or "").lower():
+        return "thrill"
+    return "family"
+
+
+def enrich_rides(days, all_metrics, cfg):
+    """Add ride type, location and typical wait by hour (from every recorded day) to each day's live list."""
+    overrides = cfg.get("ride_types", {})
+    profiles = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    for d in days:
+        for park, m in all_metrics[d].items():
+            for r in m["rides"]:
+                for h, v in r.get("hourly", {}).items():
+                    profiles[park][norm(r["ride"])][h].append(v)
+    for d in days:
+        for park, m in all_metrics[d].items():
+            info = ride_info(park, cfg)
+            ov = {norm(n): k for k, names in overrides.get(park, {}).items() for n in names}
+            today_avg = {norm(r["ride"]): r["avg"] for r in m["rides"]}
+            for r in m["now"]:
+                k = norm(r["ride"])
+                i = info.get(k, {})
+                r["kind"] = ov.get(k) or i.get("kind") or guess_kind(r["ride"], r["land"])
+                r["lat"], r["lon"] = i.get("lat"), i.get("lon")
+                prof = {h: round(statistics.mean(v), 1) for h, v in profiles[park][k].items()}
+                r["prof"] = prof
+                r["typ"] = today_avg.get(k) or (round(statistics.mean(prof.values()), 1) if prof else 0)
+
+
 def analyse_day(day, cfg=None):
     """Return {park_slug: metrics} for one date. Shops and restaurants are left out."""
     queues = read_csv(os.path.join(DATA, "queues", f"{day}.csv"))
@@ -296,6 +362,7 @@ def analyse_day(day, cfg=None):
                 "avg": round(statistics.mean(waits), 1) if waits else 0,
                 "max": max(waits) if waits else 0,
                 "down_min": int(round(down_samples * interval)),
+                "hourly": {h: round(statistics.mean(v), 1) for h, v in _by_hour(obs, samples).items()},
                 # availability: park operating time vs time this ride was actually running
                 "possible_min": int(round(n_possible * interval)),
                 "open_min": int(round(n_open * interval)),
@@ -762,6 +829,11 @@ def mini_map(slug, info, labels):
 
 
 MINI_CSS = """
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
+.hero select option{color:#1b1736}
 .wide .wrap{max-width:1440px}
 .park-wrap{display:grid;grid-template-columns:1fr;gap:18px}
 .park-wrap>.card,.park-wrap>div>.card{margin:18px 0 0}
@@ -779,7 +851,53 @@ MINI_CSS = """
 .minimap .facts{padding:14px 16px}
 .minimap .facts h3{margin:0 0 6px;font-size:16px}
 .minimap .facts dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13.5px}
+.planner .plan-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.planner select{font:inherit;font-size:13.5px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:240px}
+.plan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.plan li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px}
+.plan .step{width:26px;height:26px;border-radius:50%;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.plan .pn2{font-size:14px;line-height:1.25;min-width:0}.plan .when{text-align:right}
 .minimap .facts dt{color:var(--mute)}.minimap .facts dd{margin:0;font-weight:600;text-align:right}
+"""
+
+
+PLAN_JS = """
+(function(){
+  const box=document.getElementById('planner');if(!box)return;
+  if(!PLAN.open){box.querySelector('.plan-body').innerHTML='<p class="sub">The park is closed right now. Your ride plan appears here while it is open.</p>';return;}
+  let kind=localStorage.getItem('qt_kind')==='thrill'?'thrill':'family', start='entrance';
+  const R=PLAN.rides, hm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(Math.round(t%60)).padStart(2,'0')}`;
+  const toMin=s=>+s.slice(0,2)*60+ +s.slice(3,5);
+  function metres(a,b){if(a[0]==null||b[0]==null)return null;const R0=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
+    const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h))*1.3;} // paths aren't straight
+  function predict(r,t,t0){const h=String(Math.floor(t/60)%24).padStart(2,'0'),h0=String(Math.floor(t0/60)%24).padStart(2,'0');
+    let f=1;if(r.prof[h]!=null&&r.prof[h0]>0)f=Math.min(2.5,Math.max(0.4,r.prof[h]/r.prof[h0]));
+    return Math.round(r.w*f/5)*5;}
+  function plan(){
+    const t0=toMin(PLAN.now);let t=t0;let here=start==='entrance'?PLAN.start:(R.find(r=>r.n===start)||{}).pos||PLAN.start;
+    const left=R.filter(r=>r.k===kind&&r.n!==start);const out=[];
+    while(out.length<5&&left.length){
+      let best=null;
+      for(const r of left){const m=metres(here,r.pos);const walk=m==null?6:m/70;const wait=predict(r,t+walk,t0);
+        const cost=walk+wait-0.5*r.typ+(r.typ<10?6:0);  // favour rides that usually have a queueif(!best||cost<best.cost)best={r,m,walk,wait,cost};}
+      left.splice(left.indexOf(best.r),1);t+=best.walk;
+      out.push({...best,at:t});t+=best.wait+5;here=best.r.pos;
+    }
+    if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides are open right now.</p>`;return;}
+    const LV=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
+    box.querySelector('.plan-body').innerHTML='<ol class="plan">'+out.map((x,i)=>`<li><span class="step">${i+1}</span><div class="pn2"><strong>${x.r.n}</strong>`+
+      `<div class="sub">${x.r.land?x.r.land+' · ':''}${x.m==null?'walk time unknown':`🚶 ${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'} · ${Math.max(1,Math.round(x.walk))} min walk`}</div></div>`+
+      `<div class="when"><div class="sub">arrive ~${hm(x.at)}</div><span class="chip lv-${LV(x.wait)}">${x.wait?'~'+x.wait+' min':'walk on'}</span>`+
+      `${x.r.typ>x.wait+4?`<div class="sub">usually ${Math.round(x.r.typ)}</div>`:''}</div></li>`).join('')+'</ol>'+
+      `<p class="sub" style="margin:8px 0 0">Plan ends around ${hm(t)}. Predicted waits use today's queues and each ride's usual pattern by hour; walking at an easy pace. Updated every 15 minutes.</p>`;
+  }
+  box.querySelectorAll('[data-pk]').forEach(b=>{b.classList.toggle('on',b.dataset.pk===kind);b.addEventListener('click',()=>{kind=b.dataset.pk;
+    box.querySelectorAll('[data-pk]').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('qt_kind',kind);}catch(e){}plan();});});
+  const sel=box.querySelector('select');
+  sel.innerHTML='<option value="entrance">the park entrance</option>'+R.filter(r=>r.pos[0]!=null).map(r=>`<option>${r.n}</option>`).join('');
+  sel.addEventListener('change',()=>{start=sel.value;plan();});
+  plan();
+})();
 """
 
 
@@ -799,8 +917,9 @@ DRIVE_JS = """
 def park_page(slug, label, days, all_metrics, info, labels, cfg):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
-    pills = ['<a class="pill" href="../index.html">← All parks</a>'] + [
-        f'<a class="pill" href="{esc(s)}.html">{esc(labels.get(s, s))}</a>' for s in others]
+    jump = "".join(f'<option value="{esc(s2)}.html">{esc(labels.get(s2, s2))}</option>' for s2 in others)
+    pills = ['<a class="pill" href="../index.html">← All parks</a>',
+             f'<select aria-label="Go to another park" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another park</option>{jump}</select>']
     if have:
         last = have[-1]
         m = all_metrics[last][slug]
@@ -825,10 +944,23 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
                 f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a><br>'
                 f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></div></aside>')
     body, charts, hist = [], {}, []
+    plan_data = {"open": False, "now": "00:00", "start": [None, None], "rides": []}
     if have:
         last = have[-1]
         charts["c0"] = all_metrics[last][slug]["timeline"]
         title = "Today" if last == date.today().isoformat() else esc(nice_date(last))
+        lm = all_metrics[last][slug]
+        live_now = last == days[-1] and lm.get("open_now")
+        plan_data = {"open": bool(live_now), "now": lm["last"], "start": [p.get("lat"), p.get("lon")],
+                     "rides": [{"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"],
+                                "typ": r.get("typ", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
+                               for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show"]}
+        planner = ('<section class="card planner" id="planner"><div class="plan-head"><div><h2>🗺️ Your next 5 rides</h2>'
+                   '<div class="sub">Our suggested order: short predicted queues, popular rides at good moments, and short walks between them.</div></div>'
+                   '<div class="chips"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button><button class="chipbtn" data-pk="thrill">🎢 Thrill</button>'
+                   '<span class="sub" style="margin-left:6px">from</span><select aria-label="Start from"></select></div></div>'
+                   '<div class="plan-body"></div></section>')
+        body.append(planner)
         body.append(f'<div class="park-wrap">{map_card}<div>' +
                     park_section(slug, all_metrics[last][slug], title, "c0", last == days[-1],
                                  f' · <a href="../days/{last}.html">all parks that day →</a>') + '</div></div>')
@@ -858,7 +990,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg):
                     'Most UK parks close for winter, so this page will fill in once the park reopens.</p></div></div></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
-              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + DRIVE_JS + '</script>')
+              f'const PLAN={json.dumps(plan_data)};'
+              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + DRIVE_JS + PLAN_JS + '</script>')
     return page(f"{label} queue times", hero, f"<style>{MINI_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
 
 
@@ -1155,6 +1288,8 @@ body.dash{min-height:100vh}
 .prow svg{width:92px;height:30px;display:block}
 .sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
 .hist td,.hist th{padding:6px 8px}
+.best{font-size:12.5px;margin-top:3px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.maptip .best{white-space:normal;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:var(--soft)}
 .dash footer{margin-top:14px;padding:10px 0 16px;font-size:12px}
 @media(min-width:1000px){
   body.dash{height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -1190,7 +1325,7 @@ function renderList(){
     const meta=p.open?`${p.country}${km} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
       (p.day?`${p.country}${km} · last open ${p.when}`:`${p.country}${km} · no data yet`);
     const val=p.open?`<span class="tx-${p.lv}">${Math.round(p.now)}</span><small>min now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
-    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
+    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div>${p.open?bestHtml(p,rideKind):''}</div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No parks tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
   document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Park</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
@@ -1198,6 +1333,22 @@ function renderList(){
       `<td class="n"><a href="days/${days[i].d}.html#${p.slug}"><span class="chip lv-${v[1]}">${Math.round(v[0])}</span></a></td>`).join('')+'</tr>').join('')+
     '</tbody></table></div>':'<p class="sub" style="padding:16px">No history for these parks yet.</p>';
 }
+
+function bestRide(rides,kind){
+  // rides: [name, wait, kind, typical]. Best = shortest wait compared with how long it usually is.
+  let c=rides.filter(r=>kind==='all'?r[2]!=='show':r[2]===kind);
+  if(!c.length)return null;
+  const worth=c.filter(r=>r[3]>=10);
+  const pool=worth.length?worth:c;
+  pool.sort((a,b)=>(a[1]-0.7*a[3])-(b[1]-0.7*b[3])||a[1]-b[1]);
+  return pool[0];
+}
+function bestHtml(p,kind){
+  const b=bestRide(p.rides||[],kind);if(!b)return '';
+  const label={all:'Best ride now',thrill:'Best thrill ride now',family:'Best family ride now'}[kind];
+  return `<div class="best">⭐ ${label}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;
+}
+let rideKind=localStorage.getItem('qt_kind')||'all';
 let DRIVE={};
 function fmtDrive(sec){const m=Math.round(sec/60);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;}
 function loadDrive(){
@@ -1241,6 +1392,7 @@ function showTip(el){
       (p.down?` · <span class="tx-vbusy">${p.down} broken down</span>`:'')+`</div><div style="font-weight:700;font-size:13px;margin-top:6px">Top 5 longest queues</div>`+
       (p.top.length?'<ul class="poplist">'+p.top.map((r,i)=>`<li><span>${i+1}. ${r[0]}</span><span class="chip lv-${LVL(r[1])}">${r[1]} min</span></li>`).join('')+'</ul>':'<p class="sub">All rides are walk-on right now.</p>');
   }else body=`<p class="sub" style="margin:4px 0 0">${p.day?`Last open ${p.when}: average wait ${Math.round(p.avg)} min.`:'No queue times recorded yet.'}</p>`;
+  if(p.open)body=bestHtml(p,rideKind)+body;
   const dr=DRIVE[p.slug];
   body+=`<div class="sub" style="margin-top:8px">${dr?`🚗 About ${fmtDrive(dr.s)} drive (${Math.round(dr.m/1609)} mi) · `:''}`+
     `<a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving" target="_blank" rel="noopener" onclick="event.stopPropagation()">Live traffic directions →</a></div>`;
@@ -1279,11 +1431,11 @@ function pick(c){country=c;renderMap();renderList();
 document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  document.getElementById('plist').style.display=tab==='parks'?'':'none';document.getElementById('sortbar').style.display=tab==='parks'?'':'none';
+  document.getElementById('plist').style.display=tab==='parks'?'':'none';document.getElementById('sortbar').style.display=tab==='parks'?'':'none';document.getElementById('kindbar').style.display=tab==='parks'?'':'none';
   document.getElementById('hlist').style.display=tab==='hist'?'':'none';}));
-document.querySelectorAll('.sortbar .chipbtn').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('#sortbar .chipbtn').forEach(b=>b.addEventListener('click',()=>{
   const msg=document.getElementById('locmsg');
-  document.querySelectorAll('.sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('#sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x===b));
   sortBy=b.dataset.s;
   if(sortBy==='near'&&!here){
     if(!navigator.geolocation){msg.textContent='Location not available in this browser.';return;}
@@ -1292,6 +1444,9 @@ document.querySelectorAll('.sortbar .chipbtn').forEach(b=>b.addEventListener('cl
       ()=>{msg.textContent='Location was not shared.';},{maximumAge:600000,timeout:10000});
   }
   renderList();}));
+document.querySelectorAll('#kindbar .chipbtn').forEach(b=>{b.classList.toggle('on',b.dataset.k===rideKind);
+  b.addEventListener('click',()=>{rideKind=b.dataset.k;try{localStorage.setItem('qt_kind',rideKind);}catch(e){}
+    document.querySelectorAll('#kindbar .chipbtn').forEach(x=>x.classList.toggle('on',x===b));renderList();});});
 document.getElementById('dayjump').addEventListener('change',e=>{if(e.target.value)location.href=e.target.value;});
 const start=decodeURIComponent(location.hash.slice(1));
 if(start&&PARKS.some(p=>p.country===start))pick(start);else{renderMap();renderList();}
@@ -1302,7 +1457,7 @@ if(start&&PARKS.some(p=>p.country===start))pick(start);else{renderMap();renderLi
   if(!navigator.geolocation){msg.textContent='Location unavailable, sorted by busiest.';sortBy='busy';renderList();return;}
   navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];
     try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}renderList();loadDrive();},
-    ()=>{if(sortBy==='near'){sortBy='busy';document.querySelectorAll('.sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x.dataset.s==='busy'));
+    ()=>{if(sortBy==='near'){sortBy='busy';document.querySelectorAll('#sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x.dataset.s==='busy'));
       msg.textContent='Location not shared, so sorted by busiest.';renderList();}},{maximumAge:600000,timeout:10000});
 })();
 """
@@ -1328,6 +1483,7 @@ def index_page(days, all_metrics, labels, cfg):
                "now": m["timeline"][-1]["avg"] if is_open else None,
                "lv": level(m["timeline"][-1]["avg"] if is_open else (m["avg_wait"] if m else None))[0],
                "spark": [t["avg"] for t in m["timeline"]] if is_open else [],
+               "rides": [[r["ride"], r["wait"], r.get("kind", "family"), r.get("typ", 0)] for r in m["now"] if r["state"] == "open"] if is_open else [],
                "top": [[r["ride"], r["wait"]] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
@@ -1474,6 +1630,7 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="mapbox">{map_svg}<div class="maptip" id="maptip"></div><div class="maphint">Click a country to see its parks · click a dot to open a park</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Parks</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
+<div class="sortbar" id="kindbar" style="border-bottom:0;padding-bottom:0">Rides: <button class="chipbtn" data-k="all">All rides</button><button class="chipbtn" data-k="thrill">🎢 Thrill</button><button class="chipbtn" data-k="family">👨‍👩‍👧 Family</button></div>
 <div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
@@ -1495,6 +1652,7 @@ def main():
 
     all_metrics = {d: analyse_day(d, cfg) for d in days}
     classify_closures(days, all_metrics, cfg)
+    enrich_rides(days, all_metrics, cfg)
     # A park with no rides running in the latest collection is closed right now (the collector
     # only records parks with at least one ride open). The build runs straight after collecting.
     now = datetime.now(timezone.utc)

@@ -48,6 +48,8 @@
 
   "scheduled_closures": {},
   "attraction_overrides": {},
+  "ride_types": {},
+  "thrill_min_height_cm": {"europa-park": null},
 
   "weather_min_refresh_minutes": 30
 }
