@@ -2294,7 +2294,8 @@ body.dash{min-height:100vh}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(64px,auto);align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);color:inherit}
 .prow:hover{background:var(--soft);text-decoration:none}
 .prow .pn{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prow .pm{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pm{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:2px}.prow .pm span{white-space:nowrap}
+.best .rec{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.best .rec-w{display:inline-block;min-width:54px;font-weight:700;font-size:12.5px;color:var(--mute)}
 .prow .pv{text-align:right;font-weight:800;font-size:22px;line-height:1}
 .prow .pv small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:2px}
 .prow .pv small.pv-k{margin:0 0 3px;white-space:nowrap;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}
@@ -2302,7 +2303,7 @@ body.dash{min-height:100vh}
 .prow svg{width:92px;height:30px;display:block}
 .homelink{color:inherit;text-decoration:none}.homelink:hover{text-decoration:none;opacity:.9}
 @media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr) minmax(56px,auto);padding:10px 12px}.prow svg{display:none}
-  .prow .pn,.prow .pm{white-space:normal}.kpi .v{white-space:normal;font-size:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .prow .pn{white-space:normal}.kpi .v{white-space:normal;font-size:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .kpi .s{white-space:normal}}
 .sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
 .hist td,.hist th{padding:6px 8px}
@@ -2340,12 +2341,14 @@ function renderList(){
     ((b.now??-1)-(a.now??-1))||a.label.localeCompare(b.label)));  /* closed parks always last */
   document.getElementById('plist').innerHTML=ps.map(p=>{
     const col=cv('--'+(p.open?p.lv:'none'));
-    const km=here?(p.drive?` · 🚗 ${fmtDrive(p.drive.s)} (${Math.round(p.drive.m/1609)} mi)`:` · ${Math.round(p.km*0.621371)} mi`):'';
-    const hrs=p.hrs?` · 🕘 ${p.hrs}`:'';
-    const meta=p.open?`${p.country}${km}${hrs} · avg ${Math.round(p.avg)} min today · peak ${Math.round(p.peak)}`:
-      `${p.country}${km}${p.nxt?` · opens ${p.nxt}`:p.day?` · last open ${p.when}`:' · no data yet'}`;
-    const val=p.open?`<small class="pv-k">Average queue time</small><span class="tx-${p.lv}">${Math.round(p.now)}</span><small>mins</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
-    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"><div><div class="pn">${p.label}</div><div class="pm">${meta}</div>${p.open?bestBoth(p):''}</div>`+
+    /* one short line of facts, each kept whole: where, how far, today's hours (or when it next opens) */
+    const bits=[`<span>${p.country==='United Kingdom'?'UK':p.country==='United States'?'USA':p.country}</span>`];
+    if(here)bits.push(`<span>🚗 ${p.drive?fmtDrive(p.drive.s):Math.round(p.km*0.621371)+' mi'}</span>`);
+    if(p.open&&p.hrs)bits.push(`<span>🕘 ${p.hrs}</span>`);
+    else if(!p.open)bits.push(`<span>${p.nxt?'Opens '+p.nxt:p.day?'Last open '+p.when:'No data yet'}</span>`);
+    const meta=bits.join('');
+    const val=p.open?`<small class="pv-k">Average queue</small><span class="tx-${p.lv}">${Math.round(p.now)}</span><small>mins now</small>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
+    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div>${p.open?bestBoth(p):''}</div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div></a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
   document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Attraction</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
@@ -2369,7 +2372,7 @@ function bestHtml(p,kind){
   return `<div class="best">⭐ ${label}: <strong>${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}${b[3]>b[1]+4?` <span class="sub">(usually ${Math.round(b[3])})</span>`:''}</div>`;
 }
 function bestBoth(p){const one=(k,ic,lab)=>{const b=bestRide(p.rides||[],k,p.slug);if(!b)return `<span class="rec sub" title="${lab}"><span class="rec-i">${ic}</span>No ${k} rides open right now</span>`;
-    return `<span class="rec" title="${lab}"><span class="rec-i">${ic}</span><strong>${Prof.has(p.slug,'fav',b[0])?'★ ':''}${b[0]}</strong> · ${b[1]?b[1]+' min':'walk on'}</span>`;};
+    return `<span class="rec" title="${lab}: ${b[0]}"><span class="rec-i">${ic}</span><span class="rec-w">${b[1]?b[1]+' min':'walk on'}</span><strong>${Prof.has(p.slug,'fav',b[0])?'★ ':''}${b[0]}</strong></span>`;};
   const h=one('thrill','⚡','Thrill ride')+one('family','👨‍👩‍👧','Family ride');
   return h?`<div class="best"><span class="rec-h">Recommended rides</span>${h}</div>`:'';}
 let rideKind='all';
