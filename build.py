@@ -1575,14 +1575,15 @@ DRIVE_JS = """
 
 _REP = {}
 
-REP_LINE = ("The rating is calculated from guest numbers (annual visitors), average queue times, ride availability "
-            "percentages and ride variety (how many rides, with a good mix of thrill and family rides). A is best, G is lowest.")
+REP_LINE = ("The rating is calculated from ride availability percentages including temporary delays (35%), guest numbers "
+            "(annual visitors, 25%), the offering (how many rides, with a good mix of thrill and family rides, 25%) and average "
+            "queue times (15%). A is best, G is lowest.")
 
 
 def reputation(sl, days, all_metrics, cfg):
     """0-100: how good a day out an attraction is, from free data. Weighted parts (re-weighted when one is missing):
-    guest numbers 30% (annual visitors from Wikidata, log scale 300k to 20m), average queues 25% (posted wait, last 14 days),
-    ride availability 25% (share of ride hours running, last 14 days) and ride variety 20% (ride count and thrill/family mix).
+    ride availability 35% (share of ride hours running, last 14 days), guest numbers 25% (annual visitors from Wikidata, log scale
+    300k to 20m), the offering 25% (ride count and thrill/family mix) and average queues 15% (posted wait, last 14 days).
     A hand-entered guest rating (config "ratings": {slug: stars out of 5}) is blended 50/50 when there is one."""
     if sl not in _REP:
         n = t = 0
@@ -1603,17 +1604,17 @@ def reputation(sl, days, all_metrics, cfg):
         except (OSError, ValueError):
             vis = None
         import math
-            # Daz's measures: guest numbers 30%, average queues 25% (longer = more in demand), ride availability 25%, ride variety 20%
+        # Daz's measures (20 Dec): ride availability 35%, guest numbers 25%, the offering (ride count + variety) 25%, average queues 15%
         parts = []
         if vis and vis[0] > 0:
-            parts.append((0.30, max(0.0, min(1.0, (math.log10(vis[0]) - 5.48) / (7.3 - 5.48)))))
+            parts.append((0.25, max(0.0, min(1.0, (math.log10(vis[0]) - 5.48) / (7.3 - 5.48)))))
         if waits:
-            parts.append((0.25, min(statistics.mean(waits), 40) / 40))
+            parts.append((0.15, min(statistics.mean(waits), 40) / 40))
         if avs:
-            parts.append((0.25, max(0.0, min(1.0, (statistics.mean(avs) - 80) / 20))))
+            parts.append((0.35, max(0.0, min(1.0, (statistics.mean(avs) - 80) / 20))))
         if n:
             mix = max(0.0, 1 - abs(t / n - 0.35) / 0.35)  # about a third thrill rides is the best mix
-            parts.append((0.20, 0.6 * min(n, 35) / 35 + 0.4 * mix))
+            parts.append((0.25, 0.6 * min(n, 35) / 35 + 0.4 * mix))
         score = 100 * sum(w * v for w, v in parts) / sum(w for w, _ in parts) if parts else 0
         stars = (cfg.get("ratings") or {}).get(sl)
         if stars:
