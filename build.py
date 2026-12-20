@@ -643,6 +643,7 @@ CSS = """
 .msheet h4{margin:0 36px 8px 0}
 html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
 html.touch .tilepop .tp-x{display:block}
+html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
 
 @media (hover:none),(pointer:coarse),(max-width:640px){
  .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
@@ -934,6 +935,8 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
       const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip,.fcd')&&e.target.closest('[title]');
       if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
     }
+    /* phones: a tap on a pop-up card closes it, and never reaches the buttons underneath */
+    const pp=TOUCH&&e.target.closest('.tilepop,.fcpop');if(pp){e.preventDefault();e.stopPropagation();pp.classList.remove('on');return;}
     if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot,.fcd'))return;
     closeSheet();
     if(typeof hideTip==='function')hideTip();
