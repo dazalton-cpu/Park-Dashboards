@@ -1575,14 +1575,14 @@ DRIVE_JS = """
 
 _REP = {}
 
-REP_LINE = ("The reputation score is calculated from guest numbers (annual visitors), average queue times and ride availability "
-            "percentages. A is best, G is lowest.")
+REP_LINE = ("The reputation score is calculated from guest numbers (annual visitors), average queue times, ride availability "
+            "percentages and ride variety (how many rides, with a good mix of thrill and family rides). A is best, G is lowest.")
 
 
 def reputation(sl, days, all_metrics, cfg):
     """0-100: how good a day out an attraction is, from free data. Weighted parts (re-weighted when one is missing):
-    guest numbers 40% (annual visitors from Wikidata, log scale 300k to 20m), average queues 30% (posted wait, last 14 days)
-    and ride availability 30% (share of ride hours running, last 14 days).
+    guest numbers 30% (annual visitors from Wikidata, log scale 300k to 20m), average queues 25% (posted wait, last 14 days),
+    ride availability 25% (share of ride hours running, last 14 days) and ride variety 20% (ride count and thrill/family mix).
     A hand-entered guest rating (config "ratings": {slug: stars out of 5}) is blended 50/50 when there is one."""
     if sl not in _REP:
         n = t = 0
@@ -1603,14 +1603,17 @@ def reputation(sl, days, all_metrics, cfg):
         except (OSError, ValueError):
             vis = None
         import math
-            # Daz's three measures: guest numbers 40%, average queues 30% (longer = more in demand), ride availability 30%
+            # Daz's measures: guest numbers 30%, average queues 25% (longer = more in demand), ride availability 25%, ride variety 20%
         parts = []
         if vis and vis[0] > 0:
-            parts.append((0.40, max(0.0, min(1.0, (math.log10(vis[0]) - 5.48) / (7.3 - 5.48)))))
+            parts.append((0.30, max(0.0, min(1.0, (math.log10(vis[0]) - 5.48) / (7.3 - 5.48)))))
         if waits:
-            parts.append((0.30, min(statistics.mean(waits), 40) / 40))
+            parts.append((0.25, min(statistics.mean(waits), 40) / 40))
         if avs:
-            parts.append((0.30, max(0.0, min(1.0, (statistics.mean(avs) - 80) / 20))))
+            parts.append((0.25, max(0.0, min(1.0, (statistics.mean(avs) - 80) / 20))))
+        if n:
+            mix = max(0.0, 1 - abs(t / n - 0.35) / 0.35)  # about a third thrill rides is the best mix
+            parts.append((0.20, 0.6 * min(n, 35) / 35 + 0.4 * mix))
         score = 100 * sum(w * v for w, v in parts) / sum(w for w, _ in parts) if parts else 0
         stars = (cfg.get("ratings") or {}).get(sl)
         if stars:
@@ -1644,7 +1647,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     rsc, rn, rt, rst, rvis = reputation(slug, days, all_metrics, cfg)
     rl = rep_letter(slug, days, all_metrics, cfg)
     rep_why = (f"Reputation {rl} ({rsc}/100), A is best. " + REP_LINE
-               + (f" Guest numbers: {rvis[0] / 1e6:.1f} million a year (Wikidata)." if rvis else " Guest numbers not found yet, so it uses queues and availability."))
+               + (f" Guest numbers: {rvis[0] / 1e6:.1f} million a year (Wikidata)." if rvis else " Guest numbers not found yet, so it uses the other measures."))
     rep_badge = f'<span class="repb rep-{rl}" title="{esc(rep_why)}">⭐ Reputation <b>{rl}</b></span>'
     hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)} {rep_badge}</h1>'
             f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
