@@ -170,20 +170,36 @@ def park_schedule_status(slug, tz):
 
 
 def despike(samples, ts_sorted):
-    """Feeds sometimes post a one-off silly queue (e.g. Manta at 600 min between readings of 30). A single reading at least
-    60 min, and more than 3x, above both its neighbours (or 150+ min at the start or end of the day) is treated as a glitch and replaced by the neighbours' average."""
+    """Feeds sometimes post a silly queue for a reading or two (e.g. Manta 30, 601, 5 min). Long queues are fine (3-4 hours
+    happen), but a jump that drops straight back isn't real (Daz). A run of up to 2 readings, each at least 60 min above and
+    more than 3x both the previous reading and the next valid reading, is replaced by the average of those two. At the start
+    or end of the day, with only one neighbour, it has to be 150+ min to count."""
     by = defaultdict(list)
     for t in ts_sorted:
         for r in samples[t]:
             by[(r["ride_id"], r["ride"])].append(r)
     for obs in by.values():
         w = [int(r["wait_minutes"]) if r["is_open"] == "1" else None for r in obs]
-        for i, v in enumerate(w):
+        i = 0
+        while i < len(w):
+            v = w[i]
             if not v or v < 60:
+                i += 1
                 continue
-            nb = [x for x in (w[i - 1] if i else None, w[i + 1] if i + 1 < len(w) else None) if x is not None]
-            if nb and (len(nb) == 2 or v >= 150) and v >= 3 * max(max(nb), 1) and v - max(nb) >= 60:  # first/last reading: only clear glitches
-                obs[i]["wait_minutes"] = str(round(sum(nb) / len(nb)))
+            prev = next((w[k] for k in range(i - 1, -1, -1) if w[k] is not None), None)
+            for run in (1, 2):
+                nxt = next((w[k] for k in range(i + run, len(w)) if w[k] is not None), None)
+                nb = [x for x in (prev, nxt) if x is not None]
+                vals = [x for x in w[i:i + run] if x is not None]
+                if (len(vals) == run and nb and (len(nb) == 2 or min(vals) >= 150)
+                        and all(x >= 3 * max(max(nb), 1) and x - max(nb) >= 60 for x in vals)):
+                    fix = round(sum(nb) / len(nb))
+                    for k in range(i, i + run):
+                        obs[k]["wait_minutes"] = str(fix)
+                        w[k] = fix
+                    i += run - 1
+                    break
+            i += 1
 
 
 LOOKBACK_DAYS = 7  # a ride that ran on any of the park's last 7 open days is expected to be running
