@@ -938,7 +938,7 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     closeSheet();
     if(typeof hideTip==='function')hideTip();
     document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
-    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
   },true);
 })();
 </script>'''
@@ -3142,8 +3142,10 @@ def ride_history(slug, days, all_metrics, cfg):
     for name, r in rides.items():
         if name in fc["rides"]:
             r["afc"] = round(fc["rides"][name], 1)
-    week = [{"d": x["date"], "s": x["state"], "h": round(x["hours"], 2) if x["hours"] else None} for x in wk]
-    return {"park": slug, "label": park_info()[slug]["label"], "days": have, "rides": rides, "week": week}
+            if fc.get("hourly", {}).get(name):
+                r["afh"] = {h: round(v) for h, v in fc["hourly"][name].items()}
+    week = [{"d": x["date"], "s": x["state"], "h": round(x["hours"], 2) if x["hours"] else None, "oc": list(x["oc"]) if x.get("oc") else None} for x in wk]
+    return {"park": slug, "label": park_info()[slug]["label"], "tz": park_info()[slug].get("tz"), "days": have, "rides": rides, "week": week}
 
 
 RIDE_CSS = """
@@ -3198,6 +3200,19 @@ RIDE_JS = r"""
     if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet',done:'Closed for the day'}[now.state]||'Closed');}
     const tile=(ic,k,v,sub,cls='')=>`<div class="tile"><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
     const t0=shown[0][4];
+    const hourCard=()=>{if(!D.week||!D.week.length||R.afc==null)return '';
+      /* next 7 days, hour by hour: this ride's expected % running in each hour the attraction is open */
+      const hc=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy',wk=D.week.slice(0,7),H=R.afh||{};
+      const spanOf=w=>{if(!w.oc)return [];const a=+w.oc[0].slice(0,2),b=+w.oc[1].slice(0,2)+(w.oc[1].slice(3)!=='00'?1:0);const o=[];for(let h=a;h<Math.max(b,a+1);h++)o.push(String(h).padStart(2,'0'));return o;};
+      let hrs=[...new Set(wk.flatMap(spanOf))].sort();if(!hrs.length)hrs=Object.keys(H).sort();if(!hrs.length)return '';
+      const nowH=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',hour12:false,timeZone:D.tz||undefined}).slice(0,2);
+      let g='<div class="hm-c0"></div>'+hrs.map(h=>`<div class="hm-t">${h}:00</div>`).join('');
+      wk.forEach((w,i)=>{const dt=new Date(w.d+'T12:00:00'),lab=i===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric'}),sp=spanOf(w);
+        g+=`<div class="hm-n">${lab}${w.s!=='open'?` <small style="color:var(--mute);font-weight:600">${w.s==='closed'?'closed':'TBC'}</small>`:''}</div>`;
+        g+=hrs.map(h=>{if(w.s!=='open'||(sp.length&&!sp.includes(h)))return '<div class="fc-c bg-none"></div>';const v=Math.round(H[h]!=null?H[h]:R.afc);
+          return `<div class="fc-c bg-${hc(v)}${i===0&&h===nowH?' now':''}" title="${lab} ${h}:00 · expected running ${v}%">${v}%</div>`;}).join('');});
+      return `<section class="card"><h2>Availability forecast, hour by hour</h2><div class="sub">The share of each hour we expect ${name} to be running over the next 7 days, from the same hours on recent days. Grey: the attraction is closed or hours aren't announced yet.</div>`+
+        `<div class="hm-wrap"><div class="fcw dph" style="--nh:${hrs.length}">${g}</div></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;};
     const fcCard=()=>{if(!D.week||!D.week.length)return '';
       if(R.afc==null)return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">${name} hasn't run on the attraction's recent open days (a seasonal or planned closure), so there's no forecast until it reopens.</div></section>`;
       /* next 30 days: the attraction's advertised hours decide which days count, and how many hours the ride should run */
@@ -3223,7 +3238,7 @@ RIDE_JS = r"""
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':'')):''}
     </div></section>
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
-      <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>${fcCard()}
+      <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>${hourCard()}${fcCard()}
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Planned closures excluded. Click a period to see it day by day.</div>
       <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Temporary delay</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
       <div id="rd-trend" style="display:none"><h3 style="margin:18px 0 6px">Day by day</h3><div class="chart" style="height:240px"><canvas id="rd-days"></canvas></div></div></section>`;
@@ -3233,7 +3248,8 @@ RIDE_JS = r"""
       `<td class="n">${s.ran}</td><td class="n">${s.shut||''}</td><td class="n">${s.plan||''}</td></tr>`;}).join('');
     /* through-the-day chart: today and yesterday */
     const acc=hex(c('--accent')),grey=c('--mute');
-    const dayOpts=[];if(R.s0)dayOpts.push(['Today',R.s0]);if(R.s1)dayOpts.push(['Yesterday',R.s1]);
+    const pToday=new Date().toLocaleDateString('en-CA',{timeZone:D.tz||undefined}),dLab=d=>d===pToday?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    const dayOpts=[];if(R.s0)dayOpts.push([dLab(R.s0.day),R.s0]);if(R.s1)dayOpts.push([dLab(R.s1.day),R.s1]);
     let dchart=null;
     function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='Posted wait every 15 minutes on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'. Gaps are times it was not running.';
       document.querySelectorAll('#rd-daychips button').forEach((b,j)=>b.classList.toggle('on',j===i));
@@ -3246,11 +3262,22 @@ RIDE_JS = r"""
         borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}];
       if(fc)sets.push({label:'Forecast',data:labs.map(t=>fc[t.slice(0,2)]!=null?Math.round(fc[t.slice(0,2)]):null),borderColor:c('--busy'),borderDash:[6,4],borderWidth:2.5,
         fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
+      /* availability through the day: actual (share of readings it was running, hour by hour) while there is data, then the forecast */
+      const ah={};o[1].pts.forEach(p=>{const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
+      const n=o[1].pts.length,AF=R.afh||{},base=R.afc;
+      const avA=labs.map((t,i)=>i<n&&ah[t.slice(0,2)]?Math.round(100*ah[t.slice(0,2)][1]/ah[t.slice(0,2)][0]):null);
+      const isToday=o[1].day===pToday;
+      const avF=isToday&&base!=null?labs.map((t,i)=>i===n-1?avA[i]:i>=n?Math.round(AF[t.slice(0,2)]!=null?AF[t.slice(0,2)]:base):null):null;
+      const avc=c('--accent2');
+      sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
+      if(avF&&avF.some((v,i)=>i>=n&&v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       $('rd-daysub').textContent+=fc?' The dashed line is the forecast we made from earlier days, allowing for weekends and holidays.':' A forecast line appears once there are earlier days to learn from.';
+      $('rd-daysub').textContent+=' The teal line (right axis) is availability: the share of each hour it was running'+(isToday?', then the forecast for the rest of the day.':'.');
       dchart=new Chart($('rd-day'),{type:'line',data:{labels:labs,datasets:sets},
-        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:!!fc,position:'bottom',labels:{usePointStyle:true,pointStyle:'line',boxWidth:18,padding:14}},
-          tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?(x.datasetIndex?'–':'not running'):x.raw+' min')}}},
-          scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}}}});}
+        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,pointStyle:'line',boxWidth:18,padding:14}},
+          tooltip:{callbacks:{label:x=>{const av=x.dataset.yAxisID==='y2';return x.dataset.label+': '+(x.raw==null?(x.datasetIndex?'–':'not running'):x.raw+(av?'%':' min'));}}}},
+          scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
+            y2:{position:'right',min:0,max:100,title:{display:true,text:'% running'},grid:{display:false},border:{display:false}}}}});}
     if(dayOpts.length){$('rd-daychips').innerHTML=dayOpts.length>1?dayOpts.map((o,i)=>`<button class="chipbtn" type="button">${o[0]}</button>`).join(''):'';
       document.querySelectorAll('#rd-daychips button').forEach((b,i)=>b.addEventListener('click',()=>drawDay(i)));drawDay(0);}
     else{$('rd-day').parentElement.outerHTML='<p class="sub">It has not run today.</p>';}
@@ -3409,7 +3436,11 @@ HOME_CSS = (".homechip{display:inline-flex;align-items:center;gap:4px;padding:6p
 
 
 DAYP_CSS = """
-.dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-cur{font-size:16px;margin-right:4px}
+#dp-list{margin-top:10px}#dp-q{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.dp-opts{margin-top:8px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.dp-o{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.dp-o span{color:var(--mute);font-size:13px;flex:none}.dp-o.on{background:color-mix(in srgb,var(--accent) 12%,var(--card))}.dp-o:last-child{border-bottom:0}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
 .dp-status{font-size:15px}.dp-hh .fc-c.now{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}
 .dp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dp-tabs button[disabled]{opacity:.45}
 .fcw.dph{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
@@ -3425,10 +3456,16 @@ const $=id=>document.getElementById(id),E=s=>String(s==null?'':s).replace(/[&<>"
 const AVC=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy';
 const QLV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
 function metres(a,b){const R0=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h));}
-function picker(cur){return `<div class="dp-pick"><select id="dp-sel" aria-label="Choose your attraction for today"><option value="">🎢 Choose your attraction for today…</option>`+
-  PARKS.map(p=>`<option value="${E(p.s)}"${p.s===cur?' selected':''}>${E(p.l)} (${E(p.c)})</option>`).join('')+`</select>`+
-  `<button type="button" class="chipbtn" id="dp-loc">📍 Use my location</button>${cur?'<button type="button" class="chipbtn" id="dp-clr">Clear</button>':''}</div><div class="sub" id="dp-locmsg" style="margin-top:6px"></div>`;}
-function wirePicker(){const s=$('dp-sel');let last=s.value;const go=()=>{if(s.value&&s.value!==last){last=s.value;choose(s.value,false);}};s.addEventListener('change',go);s.addEventListener('input',go);s.addEventListener('blur',go);
+function picker(cur){const p=PARKS.find(x=>x.s===cur);
+  return `<div class="dp-pick">${p?`<div class="dp-cur">🏠 <b>${E(p.l)}</b> <span class="sub">(${E(p.c)})</span></div><button type="button" class="chipbtn" id="dp-chg">Change</button>`:''}`+
+  `<button type="button" class="chipbtn" id="dp-loc">📍 Use my location</button>${cur?'<button type="button" class="chipbtn" id="dp-clr">Clear</button>':''}</div>`+
+  `<div id="dp-list"${p?' hidden':''}><input id="dp-q" type="search" placeholder="Search attractions…" autocomplete="off" aria-label="Search attractions">`+
+  `<div class="dp-opts">${PARKS.map(x=>`<button type="button" class="dp-o${x.s===cur?' on':''}" data-s="${E(x.s)}"><b>${E(x.l)}</b><span>${E(x.c)}</span></button>`).join('')}</div></div>`+
+  `<div class="sub" id="dp-locmsg" style="margin-top:6px"></div>`;}
+function wirePicker(){const L=$('dp-list');
+  L.addEventListener('click',ev=>{const b=ev.target.closest('.dp-o');if(b){ev.preventDefault();choose(b.dataset.s,false);}});
+  $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
+  const g=$('dp-chg');if(g)g.onclick=()=>{L.hidden=!L.hidden;if(!L.hidden)$('dp-q').focus();};
   const c=$('dp-clr');if(c)c.onclick=()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);};
   $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};}
 function nearest(p){let best=null;for(const q of PARKS){if(q.lat==null)continue;const d=metres(p,[q.lat,q.lon]);if(!best||d<best[0])best=[d,q];}return best;}
@@ -3492,7 +3529,7 @@ def day_planner_page(cfg):
 def ride_page(cfg):
     hero = ('<span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p><div id="rd-photo"></div>'
             '<div class="pills"><a class="pill" href="index.html">← All attractions</a><a class="pill" id="rd-back" href="index.html">← Back to the attraction</a></div>')
-    body = f'<style>{RIDE_CSS}</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
+    body = f'<style>{RIDE_CSS}{DAYP_CSS}</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
     script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + RIDE_JS + '</script>'
     return page("Ride details", hero, body, cfg, script, body_class="wide")
 
