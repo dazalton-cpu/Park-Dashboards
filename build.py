@@ -1576,13 +1576,13 @@ DRIVE_JS = """
 _REP = {}
 
 REP_LINE = ("The reputation score is calculated from guest numbers (annual visitors), average queue times and ride availability "
-            "percentages, plus how many rides and thrill rides the attraction has. A is best, G is lowest.")
+            "percentages. A is best, G is lowest.")
 
 
 def reputation(sl, days, all_metrics, cfg):
     """0-100: how good a day out an attraction is, from free data. Weighted parts (re-weighted when one is missing):
-    size 30% (rides), thrills 15% (thrill rides), reliability 20% (share of ride hours running, last 14 days),
-    demand 15% (average posted wait) and fame 20% (annual visitors from Wikidata, log scale 300k to 20m).
+    guest numbers 40% (annual visitors from Wikidata, log scale 300k to 20m), average queues 30% (posted wait, last 14 days)
+    and ride availability 30% (share of ride hours running, last 14 days).
     A hand-entered guest rating (config "ratings": {slug: stars out of 5}) is blended 50/50 when there is one."""
     if sl not in _REP:
         n = t = 0
@@ -1603,14 +1603,15 @@ def reputation(sl, days, all_metrics, cfg):
         except (OSError, ValueError):
             vis = None
         import math
-        parts = [(0.30, min(n, 40) / 40), (0.15, min(t, 12) / 12)]
-        if avs:
-            parts.append((0.20, max(0.0, min(1.0, (statistics.mean(avs) - 80) / 20))))
-        if waits:
-            parts.append((0.15, min(statistics.mean(waits), 40) / 40))
+            # Daz's three measures: guest numbers 40%, average queues 30% (longer = more in demand), ride availability 30%
+        parts = []
         if vis and vis[0] > 0:
-            parts.append((0.20, max(0.0, min(1.0, (math.log10(vis[0]) - 5.48) / (7.3 - 5.48)))))
-        score = 100 * sum(w * v for w, v in parts) / sum(w for w, _ in parts)
+            parts.append((0.40, max(0.0, min(1.0, (math.log10(vis[0]) - 5.48) / (7.3 - 5.48)))))
+        if waits:
+            parts.append((0.30, min(statistics.mean(waits), 40) / 40))
+        if avs:
+            parts.append((0.30, max(0.0, min(1.0, (statistics.mean(avs) - 80) / 20))))
+        score = 100 * sum(w * v for w, v in parts) / sum(w for w, _ in parts) if parts else 0
         stars = (cfg.get("ratings") or {}).get(sl)
         if stars:
             score = 0.5 * score + 0.5 * 100 * min(5.0, float(stars)) / 5
@@ -1642,8 +1643,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         lead = "Park closed. Queue times will appear here when the park opens."
     rsc, rn, rt, rst, rvis = reputation(slug, days, all_metrics, cfg)
     rl = rep_letter(slug, days, all_metrics, cfg)
-    rep_why = (f"Reputation {rl} ({rsc}/100), A is best. From {rn} rides, {rt} thrill ride{'s' if rt != 1 else ''}, how reliably they run and how long the queues are"
-               + (f", plus {rvis[0] / 1e6:.1f} million visitors a year (Wikidata)" if rvis else "") + (f", and a {rst}★ rating" if rst else "") + ".")
+    rep_why = (f"Reputation {rl} ({rsc}/100), A is best. " + REP_LINE
+               + (f" Guest numbers: {rvis[0] / 1e6:.1f} million a year (Wikidata)." if rvis else " Guest numbers not found yet, so it uses queues and availability."))
     rep_badge = f'<span class="repb rep-{rl}" title="{esc(rep_why)}">⭐ Reputation <b>{rl}</b></span>'
     hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)} {rep_badge}</h1>'
             f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
@@ -3092,8 +3093,8 @@ def index_page(days, all_metrics, labels, cfg):
             for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
         def rep_txt(sl):
             sc, n, t, st, vis = reputation(sl, days, all_metrics, cfg)
-            return (f'reputation <b>{rep_letter(sl, days, all_metrics, cfg)}</b> ({n} rides, {t} thrill' + (f', {vis[0] / 1e6:.1f}m visitors a year' if vis else '')
-                    + (f', rated {st}★' if st else '') + ')')
+            return (f'reputation <b>{rep_letter(sl, days, all_metrics, cfg)}</b>' + (f' ({vis[0] / 1e6:.1f}m guests a year)' if vis else '')
+                    + (f', rated {st}★' if st else ''))
         pops.append(pop("Best attractions to visit tomorrow", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
                rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
