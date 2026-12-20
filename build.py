@@ -1863,6 +1863,14 @@ if(TREND.sets.length&&TREND.labels.length>1&&document.getElementById('trend')){
 """
 
 
+AVAIL_NOTE = ('<div class="card availnote"><span class="an-i">💜</span><div><b>Here to help you plan, not to point fingers.</b> '
+              'Theme parks want every ride running for as long as possible, and nobody wants an attraction closed. Rides pause for all sorts of '
+              'reasons outside a park\'s control, from wind and rain to safety checks that keep everyone safe. We show availability so you can '
+              'plan your day, pick the right rides at the right time and get the most from your visit. It isn\'t a score for the parks.</div></div>'
+              '<style>.availnote{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--accent) 9%,var(--card));'
+              'border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));font-size:14.5px;line-height:1.5}.availnote .an-i{font-size:22px;line-height:1}</style>')
+
+
 def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
     metrics = all_metrics[day]
     parks = sorted(metrics, key=lambda p: (metrics[p]["avail"]["pct"] if metrics[p]["avail"]["pct"] is not None else 101, labels.get(p, p)))
@@ -1885,7 +1893,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             f'<p class="lead">{updated}The hours each attraction was open compared with the hours its rides were really running, '
             'and how much was lost to temporary delays or rides opening late and closing early.</p>'
             f'<div class="pills">{"".join(pills)}</div>')
-    body = []
+    body = [AVAIL_NOTE]
     if not parks:
         body.append('<div class="card"><h2>No visitor attractions open</h2><p class="sub">No visitor attraction recorded any data on this day.</p></div>')
 
