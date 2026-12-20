@@ -126,7 +126,10 @@
     {"slug": "chimelong-paradise", "tz": "Asia/Shanghai", "label": "Chimelong Paradise", "country": "China", "match": ["chimelong paradise"], "tpw_id": "73436fe5-1f14-400f-bfbf-ab6766269e70"},
     {"slug": "chimelong-ocean-kingdom", "tz": "Asia/Shanghai", "label": "Chimelong Ocean Kingdom", "country": "China", "match": ["chimelong ocean kingdom"], "tpw_id": "6f8764b7-172a-4fcf-8fec-10d3e44a55e4"},
     {"slug": "hong-kong-disneyland", "tz": "Asia/Hong_Kong", "label": "Hong Kong Disneyland", "country": "Hong Kong", "match": ["disneyland hong kong"], "tpw_id": "bd0eb47b-2f02-4d4d-90fa-cb3a68988e3b"},
-    {"slug": "ocean-park-hong-kong", "tz": "Asia/Hong_Kong", "label": "Ocean Park Hong Kong", "country": "Hong Kong", "match": ["ocean park"], "tpw_id": "1c6cf709-2157-443d-9c4b-d443dd53c0de"}
+    {"slug": "ocean-park-hong-kong", "tz": "Asia/Hong_Kong", "label": "Ocean Park Hong Kong", "country": "Hong Kong", "match": ["ocean park"], "tpw_id": "1c6cf709-2157-443d-9c4b-d443dd53c0de"},
+    {"slug": "everland", "tz": "Asia/Seoul", "label": "Everland", "country": "South Korea", "match": ["everland"], "tpw_id": "b4dd937f-a79d-4b82-922f-e8ab0fbf5b5b"},
+    {"slug": "lotte-world", "tz": "Asia/Seoul", "label": "Lotte World Adventure", "country": "South Korea", "match": ["lotte world"], "tpw_id": "d8a17554-14d9-44a1-915a-035bfeff884c"},
+    {"slug": "legoland-korea", "tz": "Asia/Seoul", "label": "LEGOLAND Korea", "country": "South Korea", "match": ["legoland korea"]}
   ],
 
   "scheduled_closures": {},

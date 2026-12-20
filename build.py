@@ -2364,7 +2364,7 @@ def country_of(p):
 
 
 CHIP_NAME = {"United Kingdom": "UK", "United States": "USA"}
-FAR_COUNTRIES = {"United States", "Canada", "Saudi Arabia", "Japan", "China", "Hong Kong"}  # drawn on their own map panels, listed after Europe
+FAR_COUNTRIES = {"United States", "Canada", "Saudi Arabia", "Japan", "China", "Hong Kong", "South Korea"}  # drawn on their own map panels, listed after Europe
 
 
 def load_map():
@@ -2812,7 +2812,7 @@ let mapTouched=false;['pointerdown','wheel'].forEach(ev=>svg.addEventListener(ev
 document.querySelectorAll('.mapctl button,.chipbtn[data-c]').forEach(b=>b.addEventListener('click',()=>{mapTouched=true;}));
 const TZC={'Europe/London':'United Kingdom','Europe/Paris':'France','Europe/Berlin':'Germany','Europe/Madrid':'Spain','Europe/Rome':'Italy',
   'Europe/Amsterdam':'Netherlands','Europe/Brussels':'Belgium','Europe/Copenhagen':'Denmark','Europe/Stockholm':'Sweden','Europe/Oslo':'Norway',
-  'Europe/Warsaw':'Poland','Asia/Riyadh':'Saudi Arabia','Asia/Tokyo':'Japan','Asia/Shanghai':'China','Asia/Hong_Kong':'Hong Kong'};
+  'Europe/Warsaw':'Poland','Asia/Riyadh':'Saudi Arabia','Asia/Tokyo':'Japan','Asia/Shanghai':'China','Asia/Hong_Kong':'Hong Kong','Asia/Seoul':'South Korea'};
 function homeCountry(){
   if(here){let best=null;PARKS.forEach(p=>{if(p.lat==null)return;const d=dist(here[0],here[1],p.lat,p.lon);if(!best||d<best.d)best={c:p.country,d};});
     if(best&&best.d<600)return best.c;}
