@@ -220,7 +220,7 @@ a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent
 
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
 footer p{margin:6px 0}
-</style></head>
+.homechip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#fff;color:#1b1736!important;font-size:13px;font-weight:600;text-decoration:none;margin:0 8px 10px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}.hero .wrap>.homechip{display:flex;width:max-content;max-width:100%}.topbar .homechip{margin:0 6px 0 0}</style></head>
 <body class="wide"><header class="hero"><div class="wrap"><span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p><div id="rd-photo"></div><div class="pills"><a class="pill" href="index.html">← All attractions</a><a class="pill" id="rd-back" href="index.html">← Back to the attraction</a></div></div></header>
 <main class="wrap"><style>
 .mfcw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.mfc-h{font-size:11px;font-weight:700;color:var(--mute);text-align:center}
@@ -238,8 +238,24 @@ footer p{margin:6px 0}
 .rd-tbl tr{cursor:pointer}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 08:47 UTC</p></footer></main>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 08:52 UTC</p></footer></main>
+<script>(function(){
+/* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
+const base=/\/(parks|days|availability|forecast|rides)\/[^/]*$/.test(location.pathname)?'../':'';
+let h=null;try{h=JSON.parse(localStorage.getItem('qt_home')||'null');}catch(e){}
+if(h&&!(h.exp>Date.now()))h=null;
+window.QTHome={get:()=>h,set(slug,label,auto){const e=new Date();e.setHours(24,0,0,0);h={slug,label,exp:e.getTime(),auto:!!auto};
+  try{localStorage.setItem('qt_home',JSON.stringify(h));}catch(x){}paint();},clear(){h=null;try{localStorage.removeItem('qt_home');}catch(x){}paint();}};
+function paint(){let c=document.getElementById('homechip');
+  if(/day\.html$/.test(location.pathname))return;
+  if(!h){if(c)c.remove();return;}
+  if(!c){c=document.createElement('a');c.id='homechip';c.className='homechip';
+    const t=document.querySelector('.topbar .pills')||document.querySelector('.hero .wrap');if(!t)return;t.prepend(c);}
+  c.href=base+'day.html?p='+encodeURIComponent(h.slug);c.innerHTML='🏠 <b></b> · Your day →';c.querySelector('b').textContent=h.label;}
+paint();
+/* the plain "Your day" link isn't needed once the chip shows; nor the chip on the Your day page itself */
+if(h)document.querySelectorAll('a.pill[href$="day.html"]').forEach(a=>a.style.display='none');
+})();</script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
 const css=getComputedStyle(document.documentElement);
 const c=n=>css.getPropertyValue(n).trim();
 Chart.defaults.font.family="Outfit, system-ui, sans-serif";
@@ -384,4 +400,4 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   },true);
 })();
-</script><script>(function(){var B='20261220084715';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220085204';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
