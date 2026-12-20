@@ -720,6 +720,8 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .hero-art{position:absolute;right:max(0px,calc(50% - 600px));bottom:34px;width:min(560px,60vw);opacity:.55;pointer-events:none}.hero-art svg{display:block;width:100%;height:auto}
 @media(max-width:700px){.hero-art{width:88vw;right:-14vw;opacity:.16;bottom:40px}}
 .hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.repm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11.5px;font-weight:800;vertical-align:1px;margin-left:4px;color:#0f1e33;background:var(--soft)}
+.repm.rep-A{background:#22c55e;color:#fff}.repm.rep-B{background:#84cc16}.repm.rep-C{background:#facc15}.repm.rep-D{background:#fb923c}.repm.rep-E{background:#f97316;color:#fff}.repm.rep-F,.repm.rep-G{background:#ef4444;color:#fff}
 .repb{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font-size:14px;font-weight:600;letter-spacing:0;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;cursor:help;white-space:nowrap}
 .repb b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:14px;font-weight:800;color:#0f1e33;background:#fff}
 .rep-A b{background:#22c55e;color:#fff}.rep-B b{background:#84cc16;color:#0f1e33}.rep-C b{background:#facc15}.rep-D b{background:#fb923c}.rep-E b{background:#f97316;color:#fff}.rep-F b,.rep-G b{background:#ef4444;color:#fff}
@@ -1573,6 +1575,10 @@ DRIVE_JS = """
 
 _REP = {}
 
+REP_LINE = ("The reputation score is calculated from guest numbers (annual visitors), average queue times and ride availability "
+            "percentages, plus how many rides and thrill rides the attraction has. A is best, G is lowest.")
+
+
 def reputation(sl, days, all_metrics, cfg):
     """0-100: how good a day out an attraction is, from free data. Weighted parts (re-weighted when one is missing):
     size 30% (rides), thrills 15% (thrill rides), reliability 20% (share of ride hours running, last 14 days),
@@ -1648,6 +1654,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
              ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
     if have:
         facts.append(("Last recorded", nice_date(have[-1], False)))
+    facts.append(("Reputation", f'<span class="repm rep-{rl}" style="margin:0">{rl}</span> <span class="sub">{rsc}/100</span>'))
     # advertised opening hours (ThemeParks.wiki), in the park's local time
     ss = park_schedule_status(slug, p.get("tz"))
     if p.get("tz"):
@@ -1675,6 +1682,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             rows_h.append(f'<dt>{"Today" if i == 0 else d.strftime("%a %-d %b")}</dt><dd>{v}</dd>')
         hours_html = ('<h3 style="margin-top:12px">🕘 Opening hours</h3><dl>' + "".join(rows_h) + '</dl>'
                       '<p class="sub" style="margin:4px 0 0;font-size:12px">Advertised hours, local time. The calendar below has the rest of the season.</p>')
+    hours_html += f'<p class="sub" style="margin:8px 0 0;font-size:12px">⭐ {esc(REP_LINE)}</p>'
     map_card = (f'<div class="lbcard minimap">{mini_map(slug, info, labels)}<div class="facts"><h3>📍 Location</h3><dl>'
                 + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) + '</dl>' + hours_html + '<dl>' +
                 f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a> '
@@ -2732,9 +2740,9 @@ function renderList(){
   let ps=visible().slice();
   if(here) ps.forEach(p=>{p.km=dist(here[0],here[1],p.lat,p.lon);p.drive=DRIVE[p.slug];});
   const near=(p)=>p.drive?p.drive.s:p.km*60;   // drive time when known, else straight-line distance
-  ps.sort((a,b)=>(b.open-a.open)||(sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):sortBy==='quiet'?((a.now??999)-(b.now??999))||a.label.localeCompare(b.label):
+  ps.sort((a,b)=>(b.open-a.open)||(sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):sortBy==='quiet'?((a.now??999)-(b.now??999))||a.label.localeCompare(b.label):sortBy==='rep'?((b.rep??0)-(a.rep??0))||a.label.localeCompare(b.label):
     ((b.now??-1)-(a.now??-1))||a.label.localeCompare(b.label)));  /* closed parks always last */
-  document.getElementById('plist').innerHTML=ps.map(p=>{
+  document.getElementById('plist').innerHTML=(sortBy==='rep'?`<p class="sub" style="margin:8px 16px;font-size:12.5px">⭐ ${REPLINE}</p>`:'')+ps.map(p=>{
     const col=cv('--'+(p.open?p.lv:'none'));
     /* one short line of facts, each kept whole: where, how far, today's hours (or when it next opens) */
     const bits=[`<span>${p.country==='United Kingdom'?'UK':p.country==='United States'?'USA':p.country}</span>`];
@@ -2747,7 +2755,7 @@ function renderList(){
     const kv=(k,ic)=>{const a=(p.ka||{})[k]!==undefined?p.ka[k]:kindAvg(p,k);return `<div class="pv-1" title="Average ${k} ride queue so far today"><small class="pv-k">${ic} ${k==='thrill'?'Thrill':'Family'}</small>`+
       (a==null?'<span class="pv-n sub">–</span>':`<span class="pv-n tx-${LVQ(a)}">${a}</span><small>mins</small>`)+'</div>';};
     const val=p.open?`<small class="pv-k pv-t">Average queues today</small><div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
-    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
+    return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}${p.rl?` <span class="repm rep-${p.rl}" title="Reputation ${p.rl} (A is best)">${p.rl}</span>`:''}</div><div class="pm">${meta}</div></div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
   document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Attraction</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
@@ -2966,6 +2974,7 @@ def index_page(days, all_metrics, labels, cfg):
                "top": [[r["ride"], r["wait"], ride_level(r["wait"], r.get("ravg"))] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
                "ka": today_kind_avgs(m) if is_open else {}, "tz": p.get("tz"),
+               "rep": reputation(slug, days, all_metrics, cfg)[0], "rl": rep_letter(slug, days, all_metrics, cfg),
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
                "asof": m["last"] if m else None}
         ss = park_schedule_status(slug, p.get("tz"))
@@ -3089,7 +3098,7 @@ def index_page(days, all_metrics, labels, cfg):
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
                rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
-            '<p class="sub" style="margin:10px 0 0">Ranked by forecast average posted wait, weighted by reputation, A (best) to G: its rides and thrill rides, how reliably they run, how in demand it is (queues) and its annual visitors (Wikidata). <a href="forecast/index.html">All forecasts →</a></p>'))
+            f'<p class="sub" style="margin:10px 0 0">Ranked by forecast average posted wait, weighted by reputation. {esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
@@ -3175,12 +3184,12 @@ def index_page(days, all_metrics, labels, cfg):
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
-<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
+<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="rep">⭐ Reputation</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
 <footer>{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
-              f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
+              f'const MAPVIEW={json.dumps(view)};const REPLINE={json.dumps(REP_LINE)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
