@@ -679,7 +679,7 @@ CSS = """
 .poprank{list-style:none;margin:8px 0 0;padding:0}.poprank li{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 30px;gap:8px;align-items:center;padding:6px 6px;border-bottom:1px dashed var(--line);font-size:14px}
 .poprank li.me{background:var(--soft);border-radius:8px;font-weight:700}.poprank .pr-r{color:var(--mute);font-weight:700;text-align:right}.poprank a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .poprank .pr-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.poprank .pr-b i{display:block;height:100%;background:var(--accent)}.poprank b{text-align:right}
-.tile .acc2{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}.tile.tapme .s:after{content:' · tap for hourly';color:var(--accent);font-weight:600}.tile.tapme-list .s:after{content:' · tap for the full list'}
+.tile .acc2{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}.tile.tapme .s:after{content:' · tap for hourly';color:var(--accent);font-weight:600}.tile.tapme-list .s:after{content:' · tap for the full list'}.tile.tapme.nohint .s:after{content:none}
 html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
 html.touch .tilepop .tp-x{display:block}
 html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
@@ -3681,7 +3681,7 @@ RIDE_JS = r"""
       qchart=new Chart(box.querySelector('canvas'),{data:{labels:labs,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
         plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+' min')}}},
         scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}}}});}
-    {const nt=$('rd-nowtile');if(nt&&dayOpts.length){nt.classList.add('tapme');nt.addEventListener('click',e=>{e.stopPropagation();queueCard();});
+    {const nt=$('rd-nowtile');if(nt&&dayOpts.length){nt.classList.add('tapme','nohint');nt.addEventListener('click',e=>{e.stopPropagation();queueCard();});
       nt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();queueCard();}});}}
     {const at=$('rd-avtile');if(at&&dayOpts.length){at.classList.add('tapme');at.title='';at.addEventListener('click',e=>{e.stopPropagation();availCard();});
       at.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();availCard();}});}}
