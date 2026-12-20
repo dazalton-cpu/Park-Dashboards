@@ -2796,9 +2796,9 @@ function renderMap(){
   const r=TOUCH?7:country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',el.classList.contains('off')?r-1.5:r));
   touchDots();
 }
-function pick(c){country=c;renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;}
+function pick(c,auto){country=c;if(!auto){try{localStorage.setItem('qt_country',c);}catch(e){}}renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;}
   document.getElementById('listtitle').textContent=c==='All'?'Visitor Attractions':`Visitor Attractions in ${c}`;
-  history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
+  if(!auto)history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
 document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
@@ -2819,21 +2819,26 @@ document.querySelectorAll('#kindbar .chipbtn').forEach(b=>{b.classList.toggle('o
     document.querySelectorAll('#kindbar .chipbtn').forEach(x=>x.classList.toggle('on',x===b));renderList();});});
 document.getElementById('dayjump').addEventListener('change',e=>{if(e.target.value)location.href=e.target.value;});
 const start=decodeURIComponent(location.hash.slice(1));
-if(start&&PARKS.some(p=>p.country===start))pick(start);else{renderMap();renderList();}
-/* The map opens on the visitor's own country (from their location, or failing that their time zone); drag or zoom out for the rest.
-   This only moves the map: the list and tiles still cover everywhere until a country is picked. */
+/* Which country the page opens on: a link to one (#France), else the visitor's last pick on this device,
+   else their own country (from the shared location check, or failing that their time zone), else everywhere. */
+let savedC=null;try{savedC=localStorage.getItem('qt_country');}catch(e){}
+const hasParks=c=>c==='All'||PARKS.some(p=>p.country===c);
+if(start&&hasParks(start))pick(start);else if(savedC&&hasParks(savedC))pick(savedC,true);else{renderMap();renderList();}
 let mapTouched=false;['pointerdown','wheel'].forEach(ev=>svg.addEventListener(ev,()=>{mapTouched=true;},{passive:true}));
 document.querySelectorAll('.mapctl button,.chipbtn[data-c]').forEach(b=>b.addEventListener('click',()=>{mapTouched=true;}));
 const TZC={'Europe/London':'United Kingdom','Europe/Paris':'France','Europe/Berlin':'Germany','Europe/Madrid':'Spain','Europe/Rome':'Italy',
   'Europe/Amsterdam':'Netherlands','Europe/Brussels':'Belgium','Europe/Copenhagen':'Denmark','Europe/Stockholm':'Sweden','Europe/Oslo':'Norway',
-  'Europe/Warsaw':'Poland','Asia/Riyadh':'Saudi Arabia','Asia/Tokyo':'Japan','Asia/Shanghai':'China','Asia/Hong_Kong':'Hong Kong','Asia/Seoul':'South Korea'};
+  'Europe/Warsaw':'Poland','Europe/Vienna':'Austria','Europe/Zurich':'Switzerland','Europe/Lisbon':'Portugal','Europe/Dublin':'Ireland','Europe/Helsinki':'Finland','Asia/Riyadh':'Saudi Arabia','Asia/Tokyo':'Japan','Asia/Shanghai':'China','Asia/Hong_Kong':'Hong Kong','Asia/Seoul':'South Korea'};
 function homeCountry(){
   if(here){let best=null;PARKS.forEach(p=>{if(p.lat==null)return;const d=dist(here[0],here[1],p.lat,p.lon);if(!best||d<best.d)best={c:p.country,d};});
     if(best&&best.d<600)return best.c;}
   let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
   return TZC[tz]||(/^America[/](Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)$/.test(tz)?'Canada':tz.startsWith('America/')?'United States':null);
 }
-function homeView(){if(mapTouched||country!=='All')return;const c=homeCountry();if(c&&COUNTRYBOX[c]){setView(COUNTRYBOX[c]);touchDots();}}
+/* No pick yet: open on the visitor's own country. If we track nothing there, just turn the map towards it. */
+function homeView(){if(mapTouched||country!=='All'||(savedC&&hasParks(savedC))||(start&&hasParks(start)))return;const c=homeCountry();
+  if(c&&c!=='All'&&hasParks(c)){pick(c,true);return;}
+  if(c&&COUNTRYBOX[c]){setView(COUNTRYBOX[c]);touchDots();}}
 homeView();
 // First visit of a session while at (or right next to) an attraction: go straight to that attraction's page.
 function autoJump(h){
