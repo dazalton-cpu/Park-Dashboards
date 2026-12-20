@@ -2282,6 +2282,28 @@
 }
 ]
 },
+"chimelong-ocean-kingdom": {
+"checked": "2026-12-20",
+"qid": "Q16258099",
+"rides": [
+{
+"by": "Trifonneke",
+"f": "chimelong-ocean-kingdom/abec4f7ba0.jpg",
+"img": "ChimelongOceanKingdom MtWalrus3.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Walrus Splash"
+],
+"page": "https://commons.wikimedia.org/wiki/File:ChimelongOceanKingdom_MtWalrus3.jpg",
+"qid": "Q29691966"
+}
+]
+},
+"chimelong-paradise": {
+"checked": "2026-12-20",
+"qid": "Q2963655",
+"rides": []
+},
 "cinecitta-world": {
 "checked": "2026-12-20",
 "qid": "Q3677153",
@@ -5523,6 +5545,101 @@
 }
 ]
 },
+"fuji-q-highland": {
+"checked": "2026-12-20",
+"qid": "Q1192174",
+"rides": [
+{
+"by": "Tao1250",
+"f": "fuji-q-highland/f677e801ad.jpg",
+"img": "ド・ドドンパの垂直ループ.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Do-Dodonpa"
+],
+"page": "https://commons.wikimedia.org/wiki/File:%E3%83%89%E3%83%BB%E3%83%89%E3%83%89%E3%83%B3%E3%83%91%E3%81%AE%E5%9E%82%E7%9B%B4%E3%83%AB%E3%83%BC%E3%83%97.jpg",
+"qid": "Q30930493"
+},
+{
+"by": "Nikm",
+"f": "fuji-q-highland/a81be86e2a.jpg",
+"img": "Dodonpa Roller Coaster in 2009.jpg",
+"lic": "Public domain",
+"names": [
+"Do-Dodonpa",
+"Dodonpa"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dodonpa_Roller_Coaster_in_2009.jpg",
+"qid": "Q1234462"
+},
+{
+"by": "Jeremy Thompson",
+"f": "fuji-q-highland/2223c9831b.jpg",
+"img": "Takabisha under construction 3.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Takabisha"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Takabisha_under_construction_3.jpg",
+"qid": "Q508159"
+},
+{
+"by": "No machine-readable author provided. Geomr~commonswiki assumed (based on copyrig",
+"f": "fuji-q-highland/7e86815bd1.jpg",
+"img": "Fujiyama rollercoaster 2005-05.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Fujiyama"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fujiyama_rollercoaster_2005-05.JPG",
+"qid": "Q788077"
+},
+{
+"by": "Derek F. DiMatteo",
+"f": "fuji-q-highland/eedf9d5454.jpg",
+"img": "Eejanaika coaster FujiQ 1024.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Eejanaika"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Eejanaika_coaster_FujiQ_1024.jpg",
+"qid": "Q1295262"
+},
+{
+"by": "中竹たけし",
+"f": "fuji-q-highland/85e8f121e2.jpg",
+"img": "FujiQ-NT-MoonsaultScramble.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Moonsault Scramble"
+],
+"page": "https://commons.wikimedia.org/wiki/File:FujiQ-NT-MoonsaultScramble.jpg",
+"qid": "Q1141555"
+},
+{
+"by": "yt_siden",
+"f": "fuji-q-highland/e2409d9f72.jpg",
+"img": "絶望要塞 富士急ハイランド 2014-09-22.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Ultimate Fort"
+],
+"page": "https://commons.wikimedia.org/wiki/File:%E7%B5%B6%E6%9C%9B%E8%A6%81%E5%A1%9E_%E5%AF%8C%E5%A3%AB%E6%80%A5%E3%83%8F%E3%82%A4%E3%83%A9%E3%83%B3%E3%83%89_2014-09-22.jpg",
+"qid": "Q11606965"
+},
+{
+"by": "Sakura Torch",
+"f": "fuji-q-highland/bdfeca2611.jpg",
+"img": "ZOKKON Testseat.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"ZOKKON"
+],
+"page": "https://commons.wikimedia.org/wiki/File:ZOKKON_Testseat.jpg",
+"qid": "Q119156676"
+}
+]
+},
 "futuroscope": {
 "checked": "2026-12-20",
 "qid": "Q1475660",
@@ -6345,6 +6462,282 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Wildcat_(Drop).JPG",
 "qid": "Q141251885"
+}
+]
+},
+"hong-kong-disneyland": {
+"checked": "2026-12-20",
+"qid": "Q605959",
+"rides": [
+{
+"by": "Ngchikit",
+"f": "hong-kong-disneyland/61537ce801.jpg",
+"img": "20201019 Castle of Magical Dreams.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Castle of Magical Dreams"
+],
+"page": "https://commons.wikimedia.org/wiki/File:20201019_Castle_of_Magical_Dreams.jpg",
+"qid": "Q84844267"
+},
+{
+"by": "Wpcpey",
+"f": "hong-kong-disneyland/6ce27a8623.jpg",
+"img": "Geyser Gulch view 2012.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Grizzly Gulch"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Geyser_Gulch_view_2012.jpg",
+"qid": "Q50180004"
+},
+{
+"by": "Wpcpey",
+"f": "hong-kong-disneyland/bf1ba6d57c.jpg",
+"img": "Hong Kong Disneyland Resort Main Street overivew 200705.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Main Street USA",
+"Main Street, USA"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Disneyland_Resort_Main_Street_overivew_200705.jpg",
+"qid": "Q49982473"
+},
+{
+"by": "Wpcpey",
+"f": "hong-kong-disneyland/af580da591.jpg",
+"img": "HKDL Stitch Encounter Entrance 201212.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Stitch Encounter"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HKDL_Stitch_Encounter_Entrance_201212.jpg",
+"qid": "Q3100524"
+},
+{
+"by": "Block1997",
+"f": "hong-kong-disneyland/4923d7bda0.jpg",
+"img": "Sds 1.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Slinky Dog Zig-Zag Spin",
+"Slinky Dog Zigzag Spin"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sds_1.JPG",
+"qid": "Q3486711"
+},
+{
+"by": "Rob Young from United Kingdom",
+"f": "hong-kong-disneyland/38ee9ce43d.jpg",
+"img": "Tomorrowland (2042391013).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Tomorrowland"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tomorrowland_(2042391013).jpg",
+"qid": "Q49987913"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "hong-kong-disneyland/169f57dd87.jpg",
+"img": "Disneyland-MAWP ridevehicle.jpg",
+"lic": "Public domain",
+"names": [
+"Many Adventures of Winnie the Pooh",
+"The Many Adventures of Winnie the Pooh"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-MAWP_ridevehicle.jpg",
+"qid": "Q2785728"
+},
+{
+"by": "Ngchikit",
+"f": "hong-kong-disneyland/adc40939ff.jpg",
+"img": "Iron Man Experience.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Iron Man Experience"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Iron_Man_Experience.jpg",
+"qid": "Q15058263"
+},
+{
+"by": "Liauzh",
+"f": "hong-kong-disneyland/984dcd463e.jpg",
+"img": "Toy Soldiers Parachute Drop.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Toy Soldiers Parachute Drop"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toy_Soldiers_Parachute_Drop.jpg",
+"qid": "Q1108580"
+},
+{
+"by": "Denise Chan (Denn) from flickr.com - https://www.flickr.com/photos/denn/",
+"f": "hong-kong-disneyland/31ff91eb9d.jpg",
+"img": "Hong Kong Disneyland by Denn.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Disney in the Stars"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Disneyland_by_Denn.jpg",
+"qid": "Q3030494"
+},
+{
+"by": "Boris Dzhingarov",
+"f": "hong-kong-disneyland/6ada765dfc.jpg",
+"img": "Disneyland park - Anaheim Los Angeles California USA (9894303366).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"La Grotte de Blanche-Neige",
+"Snow White Grotto"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_park_-_Anaheim_Los_Angeles_California_USA_(9894303366).jpg",
+"qid": "Q7548349"
+},
+{
+"by": "DearCatastropheWaitress at English Wikipedia",
+"f": "hong-kong-disneyland/29312c8d1c.jpg",
+"img": "Mickey's Country House.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Mickey's House and Meet Mickey"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mickey%27s_Country_House.jpg",
+"qid": "Q6838553"
+},
+{
+"by": "Tombus20032000",
+"f": "hong-kong-disneyland/2a1da7ff2e.jpg",
+"img": "World of Frozen, Hong Kong Disneyland 2023.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Arendelle: World of Frozen",
+"World of Frozen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:World_of_Frozen,_Hong_Kong_Disneyland_2023.jpg",
+"qid": "Q65044325"
+},
+{
+"by": "Bjørn Christian Tørrissen",
+"f": "hong-kong-disneyland/67ffdd322e.jpg",
+"img": "Mystic-Manor-2016.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Mystic Point"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mystic-Manor-2016.jpg",
+"qid": "Q3260371"
+},
+{
+"by": "Block1997",
+"f": "hong-kong-disneyland/c4978a89ef.jpg",
+"img": "Mp23-1-13s.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Mystic Manor"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mp23-1-13s.JPG",
+"qid": "Q3261080"
+},
+{
+"by": "David Bailey",
+"f": "hong-kong-disneyland/2dbd96b704.jpg",
+"img": "HK Disneyland Railroad 1a.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Hong Kong Disneyland Railroad"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HK_Disneyland_Railroad_1a.jpg",
+"qid": "Q3140046"
+},
+{
+"by": "HarshLight",
+"f": "hong-kong-disneyland/92b0b60d08.jpg",
+"img": "For the First Time in Forever- A Frozen Sing-Along Celebration - 21834852103.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"For the First Time in Forever: A Frozen Sing-Along Celebration"
+],
+"page": "https://commons.wikimedia.org/wiki/File:For_the_First_Time_in_Forever-_A_Frozen_Sing-Along_Celebration_-_21834852103.jpg",
+"qid": "Q21527656"
+},
+{
+"by": "Dave Q from flickr.com - https://www.flickr.com/photos/goodspeed/",
+"f": "hong-kong-disneyland/e151d010cb.jpg",
+"img": "HK Disneyland parade 4 by Dave Q.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Disney On Parade",
+"Disney on Parade"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HK_Disneyland_parade_4_by_Dave_Q.jpg",
+"qid": "Q3030456"
+},
+{
+"by": "Unknown",
+"f": "hong-kong-disneyland/72c5d140e2.jpg",
+"img": "Hkdis 2.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"The Golden Mickeys"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hkdis_2.JPG",
+"qid": "Q7737080"
+},
+{
+"by": "Mkckim",
+"f": "hong-kong-disneyland/fa87fc863b.jpg",
+"img": "Big Grizzly Mountain Runaway Mine Cars.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Big Grizzly Mountain Runaway Mine Cars"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Big_Grizzly_Mountain_Runaway_Mine_Cars.JPG",
+"qid": "Q549739"
+},
+{
+"by": "Tombus20032000",
+"f": "hong-kong-disneyland/6707314f78.jpg",
+"img": "Wandering Oaken's Sliding Sleighs, Hong Kong Disneyland 2023.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Wandering Oaken’s Sliding Sleighs"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wandering_Oaken%27s_Sliding_Sleighs,_Hong_Kong_Disneyland_2023.jpg",
+"qid": "Q124377115"
+},
+{
+"by": "WiNG",
+"f": "hong-kong-disneyland/c9ba998be2.jpg",
+"img": "Sleeping Beauty Castle at Hong Kong Disneyland 200705.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Sleeping Beauty Castle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sleeping_Beauty_Castle_at_Hong_Kong_Disneyland_200705.jpg",
+"qid": "Q116332768"
+},
+{
+"by": "Wpcpey",
+"f": "hong-kong-disneyland/95f5679a7d.jpg",
+"img": "HKDL Tomorrowland Orbitron 2007.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Orbitron"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HKDL_Tomorrowland_Orbitron_2007.jpg",
+"qid": "Q28414520"
+},
+{
+"by": "No machine-readable author provided. KX675 assumed (based on copyright claims).",
+"f": "hong-kong-disneyland/8fd22f3fb5.jpg",
+"img": "HK Disneyland It's a small world.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"It's a Small World"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HK_Disneyland_It%27s_a_small_world.JPG",
+"qid": "Q137529821"
 }
 ]
 },
@@ -7359,6 +7752,11 @@
 "qid": "Q122459894"
 }
 ]
+},
+"legoland-japan": {
+"checked": "2026-12-20",
+"qid": "Q29168099",
+"rides": []
 },
 "legoland-new-york": {
 "checked": "2026-12-20",
@@ -8829,6 +9227,45 @@
 }
 ]
 },
+"ocean-park-hong-kong": {
+"checked": "2026-12-20",
+"qid": "Q1207908",
+"rides": [
+{
+"by": "Jeremy Thompson",
+"f": "ocean-park-hong-kong/ab161ea918.jpg",
+"img": "Hair Raiser.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Hair Raiser"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hair_Raiser.jpg",
+"qid": "Q1569572"
+},
+{
+"by": "Mk2010",
+"f": "ocean-park-hong-kong/55bc60a97a.jpg",
+"img": "Ocean Park cable car system (Hong Kong).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Cable Car, Hong Kong Ocean Park"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ocean_Park_cable_car_system_(Hong_Kong).jpg",
+"qid": "Q15954410"
+},
+{
+"by": "LN9267",
+"f": "ocean-park-hong-kong/db3e3c93fa.jpg",
+"img": "Ocean Express train(1) 22-06-2019.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Ocean Express"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ocean_Express_train(1)_22-06-2019.jpg",
+"qid": "Q11150959"
+}
+]
+},
 "panoramagique": {
 "checked": "2026-12-20",
 "qid": "Q21562209",
@@ -9986,6 +10423,218 @@
 "qid": "Q110772727",
 "rides": []
 },
+"shanghai-disneyland": {
+"checked": "2026-12-20",
+"qid": "Q865312",
+"rides": [
+{
+"by": "Jedi94",
+"f": "shanghai-disneyland/fde4973560.jpg",
+"img": "Treasure Cove at Shanghai Disneyland Park.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Treasure Cove"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Treasure_Cove_at_Shanghai_Disneyland_Park.jpg",
+"qid": "Q17099251"
+},
+{
+"by": "Josh Hallett from Winter Haven, FL, USA",
+"f": "shanghai-disneyland/0c8a33892e.jpg",
+"img": "Soarin over California - Disney California Adventure Park.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Soarin'",
+"Soarin' Over California",
+"Volando sobre California"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Soarin_over_California_-_Disney_California_Adventure_Park.jpg",
+"qid": "Q2775778"
+},
+{
+"by": "Jeremy Thompson from Los Angeles, California",
+"f": "shanghai-disneyland/a27644fb42.jpg",
+"img": "Shanghai Disneyland (29541350201).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Mickey Avenue"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Shanghai_Disneyland_(29541350201).jpg",
+"qid": "Q49982910"
+},
+{
+"by": "Crosa from Nuernberg",
+"f": "shanghai-disneyland/e63e8f7e6c.jpg",
+"img": "Enchanted Storybook Castle from Gardens of Imagination (29629287462).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Gardens of Imagination"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Enchanted_Storybook_Castle_from_Gardens_of_Imagination_(29629287462).jpg",
+"qid": "Q25389543"
+},
+{
+"by": "Wpcpey",
+"f": "shanghai-disneyland/af580da591.jpg",
+"img": "HKDL Stitch Encounter Entrance 201212.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Stitch Encounter"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HKDL_Stitch_Encounter_Entrance_201212.jpg",
+"qid": "Q3100524"
+},
+{
+"by": "Block1997",
+"f": "shanghai-disneyland/4923d7bda0.jpg",
+"img": "Sds 1.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Slinky Dog Zig-Zag Spin",
+"Slinky Dog Zigzag Spin"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sds_1.JPG",
+"qid": "Q3486711"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "shanghai-disneyland/169f57dd87.jpg",
+"img": "Disneyland-MAWP ridevehicle.jpg",
+"lic": "Public domain",
+"names": [
+"Many Adventures of Winnie the Pooh",
+"The Many Adventures of Winnie the Pooh"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-MAWP_ridevehicle.jpg",
+"qid": "Q2785728"
+},
+{
+"by": "Carterhawk",
+"f": "shanghai-disneyland/49f62ccbf8.jpg",
+"img": "Dlp peter pan.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Peter Pan's Flight"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dlp_peter_pan.jpg",
+"qid": "Q2916451"
+},
+{
+"by": "Memm",
+"f": "shanghai-disneyland/d46391d02c.jpg",
+"img": "Shanghai Zootopia Hot Pursuit.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Zootopia: Hot Pursuit"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Shanghai_Zootopia_Hot_Pursuit.jpg",
+"qid": "Q124333801"
+},
+{
+"by": "Josh Hallett from Winter Haven, FL, USA",
+"f": "shanghai-disneyland/88635fd335.jpg",
+"img": "Seven Dwarfs Mine Train.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Seven Dwarfs Mine Train",
+"Tren Minero de los Siete Enanos"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Seven_Dwarfs_Mine_Train.jpg",
+"qid": "Q2182970"
+},
+{
+"by": "HarshLight from San Jose, CA, USA",
+"f": "shanghai-disneyland/469b8089ac.jpg",
+"img": "Star Wars Launch Bay (28099375470).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Star Wars Launch Bay"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Star_Wars_Launch_Bay_(28099375470).jpg",
+"qid": "Q22667763"
+},
+{
+"by": "HarshLight",
+"f": "shanghai-disneyland/92b0b60d08.jpg",
+"img": "For the First Time in Forever- A Frozen Sing-Along Celebration - 21834852103.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"For the First Time in Forever: A Frozen Sing-Along Celebration"
+],
+"page": "https://commons.wikimedia.org/wiki/File:For_the_First_Time_in_Forever-_A_Frozen_Sing-Along_Celebration_-_21834852103.jpg",
+"qid": "Q21527656"
+},
+{
+"by": "Jeremy Thompson",
+"f": "shanghai-disneyland/5795ee73ab.jpg",
+"img": "Enchanted Storybook Castle.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Enchanted Storybook Castle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Enchanted_Storybook_Castle.jpg",
+"qid": "Q21512567"
+},
+{
+"by": "xiquinhosilva",
+"f": "shanghai-disneyland/f1ff2ed398.jpg",
+"img": "Entrane to Pirates of the Caribbean Battle for the Sunken Treasure at Shanghai Disneyland Park.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Pirates of the Caribbean Battle for the Sunken Treasure",
+"Pirates of the Caribbean – Battle for the Sunken Treasure",
+"Pirates of the Caribbean: Battle for the Sunken Treasure"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Entrane_to_Pirates_of_the_Caribbean_Battle_for_the_Sunken_Treasure_at_Shanghai_Disneyland_Park.jpg",
+"qid": "Q22806783"
+},
+{
+"by": "Jeremy Thompson",
+"f": "shanghai-disneyland/eb562b54fe.jpg",
+"img": "Roaring Rapids at Shanghai Disneyland.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Roaring Rapids"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Roaring_Rapids_at_Shanghai_Disneyland.jpg",
+"qid": "Q22752163"
+},
+{
+"by": "Jedi94",
+"f": "shanghai-disneyland/9897d19714.jpg",
+"img": "TRON Lightcycle Power Run, attraction exterior.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"TRON Lightcycle Power Run",
+"Tron Lightcycle Power Run"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TRON_Lightcycle_Power_Run,_attraction_exterior.jpg",
+"qid": "Q22666883"
+},
+{
+"by": "Jeremy Thompson from Los Angeles, California",
+"f": "shanghai-disneyland/799a4fc680.jpg",
+"img": "Voyage to the Crystal Grotto (29510883852).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Voyage to the Crystal Grotto"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Voyage_to_the_Crystal_Grotto_(29510883852).jpg",
+"qid": "Q22812497"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "shanghai-disneyland/74ab5e371f.jpg",
+"img": "Disneyland-DavyCrockettcanoes-sign.jpg",
+"lic": "Public domain",
+"names": [
+"Davy Crockett's Explorer Canoes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
+"qid": "Q3019188"
+}
+]
+},
 "silver-dollar-city": {
 "checked": "2026-12-20",
 "qid": "Q3483991",
@@ -11138,6 +11787,461 @@
 }
 ]
 },
+"tokyo-disneyland": {
+"checked": "2026-12-20",
+"qid": "Q843997",
+"rides": [
+{
+"by": "user:matanya",
+"f": "tokyo-disneyland/ccdfe217af.jpg",
+"img": "Magic Kingdom18.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Piratas del Caribe (atracción)",
+"Pirates of the Caribbean"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Magic_Kingdom18.jpg",
+"qid": "Q1713564"
+},
+{
+"by": "Jeremy Thompson",
+"f": "tokyo-disneyland/0d179b32f8.jpg",
+"img": "The Enchanted Tiki Room Stitch Presents Aloha E Komo Mai.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"The Enchanted Tiki Room: Stitch Presents Aloha e Komo Mai!"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The_Enchanted_Tiki_Room_Stitch_Presents_Aloha_E_Komo_Mai.jpg",
+"qid": "Q7732006"
+},
+{
+"by": "Freddo",
+"f": "tokyo-disneyland/3832f7ddb4.jpg",
+"img": "Pinocchio's Daring Journey.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Pinocchio's Daring Journey",
+"Pinocchio’s Daring Journey"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pinocchio%27s_Daring_Journey.jpg",
+"qid": "Q3388788"
+},
+{
+"by": "Photo by ARICAD",
+"f": "tokyo-disneyland/0e873b0ee3.jpg",
+"img": "TDL Splash Mountain.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Splash Mountain"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TDL_Splash_Mountain.jpg",
+"qid": "Q2492971"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "tokyo-disneyland/762dd43cad.jpg",
+"img": "Disneyland-GadgetsGoCoaster-sign.jpg",
+"lic": "Public domain",
+"names": [
+"Gadget's Go Coaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-GadgetsGoCoaster-sign.jpg",
+"qid": "Q3094227"
+},
+{
+"by": "NMaia",
+"f": "tokyo-disneyland/1e00d3554f.jpg",
+"img": "Tokyo Disneyland (Oct 2020) 6.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Enchanted Tale of Beauty and the Beast"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_(Oct_2020)_6.jpg",
+"qid": "Q65042943"
+},
+{
+"by": "Rob Young from United Kingdom",
+"f": "tokyo-disneyland/13c222164a.jpg",
+"img": "Monsters, Inc. Ride & Go Seek! (9407169631).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Monsters, Inc. : Ride and Go Seek!",
+"Monsters, Inc. Ride & Go Seek"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Monsters,_Inc._Ride_%26_Go_Seek!_(9407169631).jpg",
+"qid": "Q6902878"
+},
+{
+"by": "Wpcpey",
+"f": "tokyo-disneyland/af580da591.jpg",
+"img": "HKDL Stitch Encounter Entrance 201212.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Stitch Encounter"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HKDL_Stitch_Encounter_Entrance_201212.jpg",
+"qid": "Q3100524"
+},
+{
+"by": "Carterhawk",
+"f": "tokyo-disneyland/49f62ccbf8.jpg",
+"img": "Dlp peter pan.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Peter Pan's Flight"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dlp_peter_pan.jpg",
+"qid": "Q2916451"
+},
+{
+"by": "ARICAD",
+"f": "tokyo-disneyland/ec39f28dac.jpg",
+"img": "Snow White's Adventures at TDL.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Blanche-Neige et les Sept Nains",
+"Snow White's Enchanted Wish",
+"Snow White's Scary Adventures",
+"Snow White's Scary Ride"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Snow_White%27s_Adventures_at_TDL.jpg",
+"qid": "Q3487196"
+},
+{
+"by": "Wes Morton",
+"f": "tokyo-disneyland/2c0a7cf96e.jpg",
+"img": "Western River Railroad Missouri a.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Western River Railroad"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Western_River_Railroad_Missouri_a.jpg",
+"qid": "Q3567503"
+},
+{
+"by": "Boris Dzhingarov",
+"f": "tokyo-disneyland/6ada765dfc.jpg",
+"img": "Disneyland park - Anaheim Los Angeles California USA (9894303366).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"La Grotte de Blanche-Neige",
+"Snow White Grotto"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_park_-_Anaheim_Los_Angeles_California_USA_(9894303366).jpg",
+"qid": "Q7548349"
+},
+{
+"by": "DearCatastropheWaitress at English Wikipedia",
+"f": "tokyo-disneyland/29312c8d1c.jpg",
+"img": "Mickey's Country House.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Mickey's House and Meet Mickey"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mickey%27s_Country_House.jpg",
+"qid": "Q6838553"
+},
+{
+"by": "Freddo",
+"f": "tokyo-disneyland/2dff41c573.jpg",
+"img": "Pooh's Hunny Hunt scene TDL.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Pooh's Hunny Hunt"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pooh%27s_Hunny_Hunt_scene_TDL.JPG",
+"qid": "Q16204480"
+},
+{
+"by": "Statikuz",
+"f": "tokyo-disneyland/5ab4a8ff66.jpg",
+"img": "Disneyland Star Tours The Adventures Continue Entrance.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Star Tours – The Adventures Continue",
+"Star Tours: The Adventures Continue"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_Star_Tours_The_Adventures_Continue_Entrance.jpg",
+"qid": "Q3496988"
+},
+{
+"by": "https://www.flickr.com/photos/mattchang",
+"f": "tokyo-disneyland/f2b74e9eb9.jpg",
+"img": "Cinderella Castle 2015.JPG",
+"lic": "CC BY 2.0",
+"names": [
+"Askungens slott",
+"Cinderella Castle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Cinderella_Castle_2015.JPG",
+"qid": "Q116051899"
+},
+{
+"by": "Sam Howzit",
+"f": "tokyo-disneyland/2a720707de.jpg",
+"img": "Pete's Dragon Float (23560188108).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Main Street Electrical Parade"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pete%27s_Dragon_Float_(23560188108).jpg",
+"qid": "Q1754529"
+},
+{
+"by": "Cabeza2000",
+"f": "tokyo-disneyland/5e1d1c8252.jpg",
+"img": "Tokyo Disneyland Dec 2019 - 3.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"It's a Small World"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_Dec_2019_-_3.jpg",
+"qid": "Q137529518"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "tokyo-disneyland/74ab5e371f.jpg",
+"img": "Disneyland-DavyCrockettcanoes-sign.jpg",
+"lic": "Public domain",
+"names": [
+"Davy Crockett's Explorer Canoes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
+"qid": "Q3019188"
+},
+{
+"by": "Dick Thomas Johnson from Tokyo, Japan",
+"f": "tokyo-disneyland/aa7cba5746.jpg",
+"img": "Tokyo Disneyland Mickey's House and Meet Mickey (53441819586).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Mickey's House and Meet Mickey"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_Mickey%27s_House_and_Meet_Mickey_(53441819586).jpg",
+"qid": "Q142844610"
+}
+]
+},
+"tokyo-disneysea": {
+"checked": "2026-12-20",
+"qid": "Q1202341",
+"rides": [
+{
+"by": "Alexf",
+"f": "tokyo-disneysea/afc3aa486a.jpg",
+"img": "TowerOfTerror MGM.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"The Twilight Zone Tower of Terror",
+"Tower of Terror"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TowerOfTerror_MGM.jpg",
+"qid": "Q1776103"
+},
+{
+"by": "Cory Doctorow",
+"f": "tokyo-disneysea/5af7cf8dff.jpg",
+"img": "Tokyo DisneySea.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Mediterranean Harbor"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea.jpg",
+"qid": "Q6807052"
+},
+{
+"by": "Wing1990hk",
+"f": "tokyo-disneysea/7a47a66602.jpg",
+"img": "Tokyo DisneySea Port Discovery 201306.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"Port Discovery"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Port_Discovery_201306.jpg",
+"qid": "Q11339450"
+},
+{
+"by": "Josh Hallett from Winter Haven, FL, USA",
+"f": "tokyo-disneysea/0c8a33892e.jpg",
+"img": "Soarin over California - Disney California Adventure Park.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Soarin'",
+"Soarin' Over California",
+"Volando sobre California"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Soarin_over_California_-_Disney_California_Adventure_Park.jpg",
+"qid": "Q2775778"
+},
+{
+"by": "Cabeza2000",
+"f": "tokyo-disneysea/7ad2d3e912.jpg",
+"img": "Tokyo DisneySea Arabian Coast (Dec 2019).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Arabian Coast"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Arabian_Coast_(Dec_2019).jpg",
+"qid": "Q2338693"
+},
+{
+"by": "Wing1990hk",
+"f": "tokyo-disneysea/936a5d5895.jpg",
+"img": "Tokyo DisneySea American Waterfront View 201306.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"American Waterfront"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_American_Waterfront_View_201306.jpg",
+"qid": "Q674795"
+},
+{
+"by": "Cabeza2000",
+"f": "tokyo-disneysea/f3f7b99dbc.jpg",
+"img": "Tokyo DisneySea Mermaid Lagoon Exterior Dec 2019.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Mermaid Lagoon"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Mermaid_Lagoon_Exterior_Dec_2019.jpg",
+"qid": "Q935409"
+},
+{
+"by": "LordBleen",
+"f": "tokyo-disneysea/15c97e7e8d.jpg",
+"img": "Jumpin Jellyfish.jpg",
+"lic": "Public domain",
+"names": [
+"Jumpin' Jellyfish"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Jumpin_Jellyfish.jpg",
+"qid": "Q1929942"
+},
+{
+"by": "Carterhawk",
+"f": "tokyo-disneysea/b9339aacdf.jpg",
+"img": "Dca turtletalk.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Turtle Talk with Crush"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dca_turtletalk.jpg",
+"qid": "Q2300040"
+},
+{
+"by": "ARICAD",
+"f": "tokyo-disneysea/4521cd7c98.jpg",
+"img": "TDS StormRider.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"StormRider"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TDS_StormRider.jpg",
+"qid": "Q3499821"
+},
+{
+"by": "SolarSurfer",
+"f": "tokyo-disneysea/834022c26d.jpg",
+"img": "Temple of the Forbidden Eye.JPG",
+"lic": "Public domain",
+"names": [
+"Indiana Jones Adventure",
+"Indiana Jones Adventure: Temple of the Forbidden Eye"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Temple_of_the_Forbidden_Eye.JPG",
+"qid": "Q3150108"
+},
+{
+"by": "MG82 at English Wikipedia",
+"f": "tokyo-disneysea/f5294c0dfd.jpg",
+"img": "Dizinushi aquatopia.jpg",
+"lic": "Public domain",
+"names": [
+"Aquatopia"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dizinushi_aquatopia.jpg",
+"qid": "Q2859206"
+},
+{
+"by": "CasinoKat",
+"f": "tokyo-disneysea/2c61ce9b20.jpg",
+"img": "Tokyo Disney Sea Mountain.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Mysterious Island"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_Disney_Sea_Mountain.jpg",
+"qid": "Q1852862"
+},
+{
+"by": "Freddo",
+"f": "tokyo-disneysea/49cd6545c6.jpg",
+"img": "Tower of Terror TDS.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Tower of Terror"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tower_of_Terror_TDS.JPG",
+"qid": "Q28530645"
+},
+{
+"by": "ARICAD",
+"f": "tokyo-disneysea/84e27da1dc.jpg",
+"img": "Sindbad's Storybook Voyage.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Sindbad's Storybook Voyage"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sindbad%27s_Storybook_Voyage.jpg",
+"qid": "Q3484881"
+},
+{
+"by": "HarshLight",
+"f": "tokyo-disneysea/1cc294d645.jpg",
+"img": "Fantasmic! Evil Queen spell.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Fantasmic!"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fantasmic!_Evil_Queen_spell.jpg",
+"qid": "Q2915444"
+},
+{
+"by": "Cabeza2000",
+"f": "tokyo-disneysea/0296f0f731.jpg",
+"img": "Raging Spirits (Tokyo DisneySea) Nov 2019.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Raging Spirits"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Raging_Spirits_(Tokyo_DisneySea)_Nov_2019.jpg",
+"qid": "Q267353"
+},
+{
+"by": "Jeremy Thompson",
+"f": "tokyo-disneysea/fd2979140d.jpg",
+"img": "Nemo & Friends SeaRider 2.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Nemo & Friends SeaRider",
+"Nemo and Friends SeaRider"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Nemo_%26_Friends_SeaRider_2.jpg",
+"qid": "Q29897109"
+},
+{
+"by": "ARICAD",
+"f": "tokyo-disneysea/eb3a3a4ade.jpg",
+"img": "TDS DisneySea Transit Steamer Line.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"DisneySea Transit Steamer Line"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TDS_DisneySea_Transit_Steamer_Line.jpg",
+"qid": "Q11320082"
+}
+]
+},
 "toverland": {
 "checked": "2026-12-20",
 "qid": "Q1358423",
@@ -11665,6 +12769,23 @@
 }
 ]
 },
+"universal-studios-beijing": {
+"checked": "2026-12-20",
+"qid": "Q18233530",
+"rides": [
+{
+"by": "Liuxingy",
+"f": "universal-studios-beijing/917546287d.jpg",
+"img": "北京环球影城霸天虎过山车 03.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Decepticoaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%BA%AC%E7%8E%AF%E7%90%83%E5%BD%B1%E5%9F%8E%E9%9C%B8%E5%A4%A9%E8%99%8E%E8%BF%87%E5%B1%B1%E8%BD%A6_03.jpg",
+"qid": "Q111942933"
+}
+]
+},
 "universal-studios-florida": {
 "checked": "2026-12-20",
 "qid": "Q1880820",
@@ -11955,6 +13076,123 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Universal_Studios_-_Studio_Tour.JPG",
 "qid": "Q3501018"
+}
+]
+},
+"universal-studios-japan": {
+"checked": "2026-12-20",
+"qid": "Q1375103",
+"rides": [
+{
+"by": "Jpatokal",
+"f": "universal-studios-japan/bcb4ad432f.jpg",
+"img": "USJ Super Nintendo World overview.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Super Nintendo World"
+],
+"page": "https://commons.wikimedia.org/wiki/File:USJ_Super_Nintendo_World_overview.jpg",
+"qid": "Q28104177"
+},
+{
+"by": "Freddo",
+"f": "universal-studios-japan/bc09d43d0b.jpg",
+"img": "Snoopy USJ.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Universal Wonderland"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Snoopy_USJ.JPG",
+"qid": "Q85874349"
+},
+{
+"by": "Jeremy Thompson",
+"f": "universal-studios-japan/468d561b86.jpg",
+"img": "Universal Studios Florida - 53311857224.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Illumination’s Villain-Con Minion Blast"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Universal_Studios_Florida_-_53311857224.jpg",
+"qid": "Q134236853"
+},
+{
+"by": "jetsun",
+"f": "universal-studios-japan/45a4775d3b.jpg",
+"img": "2 Chome Sakurajima, Konohana-ku, Ōsaka-shi, Ōsaka-fu 554-0031, Japan - panoramio - jetsun (41).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Snoopy's Great Race"
+],
+"page": "https://commons.wikimedia.org/wiki/File:2_Chome_Sakurajima,_Konohana-ku,_%C5%8Csaka-shi,_%C5%8Csaka-fu_554-0031,_Japan_-_panoramio_-_jetsun_(41).jpg",
+"qid": "Q106467186"
+},
+{
+"by": "Christophe95",
+"f": "universal-studios-japan/d9423b89ed.jpg",
+"img": "Big Bird’s Big Top Circus.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Big Bird's Big Top Circus"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Big_Bird%E2%80%99s_Big_Top_Circus.jpg",
+"qid": "Q11330764"
+},
+{
+"by": "Japanexperterna.se",
+"f": "universal-studios-japan/2c38dc533d.jpg",
+"img": "Mario Kart Koopa's Challenge (Universal Studios Japan) 1.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Mario Kart: Bowser's Challenge",
+"Mario Kart: Koopa's Challenge"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mario_Kart_Koopa%27s_Challenge_(Universal_Studios_Japan)_1.jpg",
+"qid": "Q104125924"
+},
+{
+"by": "サメオタ",
+"f": "universal-studios-japan/8106c22a45.jpg",
+"img": "Kuromi Live stage.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Kuromi Live"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kuromi_Live_stage.jpg",
+"qid": "Q131715609"
+},
+{
+"by": "Christophe95",
+"f": "universal-studios-japan/910b03a010.jpg",
+"img": "EVANGELION XR 1.01.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Space Fantasy: The Ride"
+],
+"page": "https://commons.wikimedia.org/wiki/File:EVANGELION_XR_1.01.jpg",
+"qid": "Q7572345"
+},
+{
+"by": "Cliff from Arlington, Virginia, USA",
+"f": "universal-studios-japan/75e201ffa9.jpg",
+"img": "Jurassic Park–The Ride (2844970650).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Jurassic Park: The Ride (Universal Studios Japan)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Jurassic_Park%E2%80%93The_Ride_(2844970650).jpg",
+"qid": "Q6314908"
+},
+{
+"by": "高砂の浦",
+"f": "universal-studios-japan/4d5d06c2b7.jpg",
+"img": "Yoshi's Adventure (Super Nintendo World USJ) 20220814.jpg",
+"lic": "CC0",
+"names": [
+"Yoshi's Adventure"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Yoshi%27s_Adventure_(Super_Nintendo_World_USJ)_20220814.jpg",
+"qid": "Q106393281"
 }
 ]
 },

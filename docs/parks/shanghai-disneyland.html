@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shanghai Disneyland queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b1f3a%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2314467d%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230e9aa7%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Cpath%20d%3D%22M6%2046%20C14%2046%2016%2020%2026%2020%20C34%2020%2032%2040%2040%2040%20C46%2040%2048%2030%2058%2030%22%20fill%3D%22none%22%20stroke%3D%22%235eead4%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M10%2054%20V47%20M18%2054%20V36%20M26%2054%20V24%20M34%2054%20V36%20M42%2054%20V41%20M50%2054%20V34%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%3Ccircle%20cx%3D%2247%22%20cy%3D%2215%22%20r%3D%229%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M47%2010%20V15%20L50.5%2017%22%20fill%3D%22none%22%20stroke%3D%22%230b1f3a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E"><link rel="apple-touch-icon" href="/Park-Dashboards/icon-180.png"><link rel="manifest" href="/Park-Dashboards/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Park Ops"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+.msheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(27,23,54,.35);padding:14px 16px;max-height:72vh;overflow:auto;display:none}
+.msheet.on{display:block}.msheet-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.msheet h4{margin:0 36px 8px 0}
+html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
+html.touch .tilepop .tp-x{display:block}
+html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
+
+@media (hover:none),(pointer:coarse),(max-width:640px){
+ .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
+}
+@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.qheat .hm-c{height:14px;border-radius:2px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
+
+.mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
+.rk{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px;opacity:0;transition:opacity .15s}
+a.ride:hover .rk,a.ride.is-fav .rk,a.ride.is-ridden .rk{opacity:1}@media(hover:none){.rk{opacity:.85}}
+.rk i{font-style:normal;font-size:11px;line-height:1;width:18px;height:18px;display:grid;place-items:center;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--mute);cursor:pointer}
+.rk i:hover{color:var(--ink)}a.ride.is-fav .kf{background:#ffb02e;border-color:#ffb02e;color:#fff}a.ride.is-ridden .kr{background:var(--quiet);border-color:var(--quiet);color:#fff}
+a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
+
+.avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
+.avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
+
+.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}
+.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#1166b3);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}
+.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}
+.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}
+.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}
+.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f1e33;line-height:1.1;cursor:default}
+.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}
+.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}
+.fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}
+.afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}
+.fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}
+.fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
+.fcw .hm-n,.fcw .hm-c0{position:sticky;left:0;z-index:5;background:var(--card);padding-right:6px;align-self:stretch;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;box-shadow:3px 0 0 var(--card)}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:26px}@media(max-width:640px){.fcw .hm-n{line-height:30px}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:24px}}.fcw .hm-n.hl{color:var(--accent);font-weight:800}.fcw .fc-c.hl{outline:2px solid var(--ink);outline-offset:-2px}
+.msheet.wide{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:82vh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.msheet .afc-dh{padding-right:36px}
+.fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
+.hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
+.hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
+
+.hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
+.hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
+a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
+.hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
+
+.tiles.dash{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:0}.tiles.dash .tile{padding:10px 11px}.tiles.dash .k{font-size:11px;white-space:nowrap}.tiles.dash .k .ic{margin-right:4px}.tiles.dash .v{font-size:24px}.tiles.dash .v span{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles.dash .s{font-size:12px}
+@media(max-width:1100px){.tiles.dash{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.tiles.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.dtile{color:inherit;text-decoration:none;position:relative;transition:transform .12s,box-shadow .12s}a.dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(27,23,54,.12)}
+a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols2>.card{margin:0 0 18px}@media(max-width:900px){.cols2{grid-template-columns:1fr}}
+.scrolly{max-height:320px;overflow-y:auto;margin-top:8px}
+.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
+
+.avlist{margin-top:10px;border-top:1px solid var(--line)}
+.avrow{border-bottom:1px solid var(--line)}
+.avrow>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(180px,1.3fr) 2fr 64px 64px 64px 60px;gap:14px;align-items:center;padding:12px 4px}
+.avrow>summary::-webkit-details-marker{display:none}.avrow>summary:before{content:none!important}.avrow>summary{color:inherit;font-weight:400}.avrow>summary:hover{background:var(--soft)}
+.av-name .sub,.av-bar .sub,.av-pct .sub{margin:2px 0 0;font-size:12px}.av-pct{text-align:center}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.stack i{display:block;height:100%}
+.av-more{font-size:13px;font-weight:700;color:var(--accent,#6d28d9);text-align:right}.avrow[open] .av-more{opacity:.5}
+.av-body{padding:4px 4px 16px}.av-key{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--mute)}
+.av-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bg-quiet{background:var(--quiet)}.bg-vbusy{background:var(--vbusy)}.bg-busy{background:var(--busy)}.bg-moderate{background:var(--moderate)}
+details.card>summary{cursor:pointer}
+@media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
+
+:root{
+  --bg:#f1f5f9;--card:#ffffff;--ink:#0f1e33;--mute:#5b6b80;--line:#dde6ef;--soft:#f5f8fb;--sea1:#e8f1f8;--sea2:#cfe0ee;--gland:#ffffff;--offdot:#a9a6b8;
+  --accent:#1166b3;--accent2:#14b8a6;--accent3:#5eead4;--rain:#3ba7f0;--warm:#ff8a3d;
+  --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
+  --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0a1424;--card:#111f35;--ink:#e8f0f8;--mute:#9aaabf;--line:#1f3250;--soft:#152742;--sea1:#14284a;--sea2:#0a1628;--gland:#2a4166;--offdot:#6f6a8a;
+  --accent:#4da3ff;--accent2:#2dd4bf;--accent3:#5eead4;--rain:#4fb4f5;--warm:#ff9d5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:34px 0 64px;
+  background:radial-gradient(1200px 400px at 10% -20%,rgba(255,255,255,.18),transparent 60%),
+             linear-gradient(120deg,#0b1f3a 0%,#123a6b 45%,#0f6e8c 78%,#0e9aa7 100%)}
+.hero>.wrap{position:relative;z-index:1;padding-top:env(safe-area-inset-top,0px)}
+.hero-art{position:absolute;right:max(0px,calc(50% - 600px));bottom:34px;width:min(560px,60vw);opacity:.55;pointer-events:none}.hero-art svg{display:block;width:100%;height:auto}
+@media(max-width:700px){.hero-art{width:88vw;right:-14vw;opacity:.16;bottom:40px}}
+.hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:14px 0 8px;font-weight:800;letter-spacing:-.02em}
+.hero p.lead{margin:0;font-size:17px;opacity:.92;max-width:640px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.pill{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.pill:hover{background:rgba(255,255,255,.28);text-decoration:none}
+.lleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-size:12.5px;color:var(--mute)}.lleg span{display:inline-flex;align-items:center;gap:6px}
+.an-short{margin:10px 0 0;font-size:12.5px;color:var(--mute)}
+.pill.solid{background:#fff;color:#0b1f3a;border-color:#fff}
+
+main.wrap{position:relative;margin-top:-34px;z-index:2}
+h2.section{font-size:22px;font-weight:700;margin:34px 0 14px;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13.5px}
+.park-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+
+/* busyness badges */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#fff;white-space:nowrap}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9}
+.lv-quiet{background:var(--quiet)}.lv-moderate{background:var(--moderate)}.lv-busy{background:var(--busy)}.lv-vbusy{background:var(--vbusy)}.lv-none{background:var(--none)}
+.tx-quiet{color:var(--quiet)}.tx-moderate{color:var(--moderate)}.tx-busy{color:var(--busy)}.tx-vbusy{color:var(--vbusy)}.tx-none{color:var(--none)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.tile .k .ic{font-size:15px}
+.tile .v{font-size:24px;font-weight:700;margin-top:4px;line-height:1.15}
+.tile .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.chart{position:relative;height:300px}
+
+/* ride leaderboard */
+.cols{display:grid;grid-template-columns:1fr;gap:22px;margin-top:20px}
+@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+.cols h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.lb li:last-child{border-bottom:0}
+.lb .rank{font-weight:700;color:var(--mute);font-size:13px}
+.lb .name{font-weight:600;font-size:14px;line-height:1.25}
+.lb .name small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.lb .bar{height:6px;border-radius:6px;background:var(--line);margin-top:5px;overflow:hidden}
+.lb .bar i{display:block;height:100%;border-radius:6px}
+.lb .val{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tbody tr:hover{background:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;white-space:nowrap;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:700;color:#fff;font-size:13px}
+details{margin-top:18px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:"▸ ";}
+details[open] summary:before{content:"▾ ";}
+.tablewrap{overflow-x:auto}
+.closed td{color:var(--mute)}
+
+/* index: park grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;color:inherit;transition:transform .15s ease,box-shadow .15s ease;position:relative;overflow:hidden}
+a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 30px rgba(27,23,54,.12)}
+.pcard .stripe{position:absolute;left:0;top:0;right:0;height:4px}
+.pcard .name{font-weight:700;font-size:17px;line-height:1.2}
+.pcard .big{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.pcard .big small{font-size:15px;font-weight:600;color:var(--mute);margin-left:4px}
+.pcard .meta{font-size:13px;color:var(--mute)}
+.pcard .spark{height:46px;margin-top:4px}
+.pcard.off{opacity:.75;box-shadow:none}
+.pcard.off .big{color:var(--none);font-size:20px}
+
+.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;color:#fff;cursor:pointer;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(17,102,179,.3)}
+.btn:hover{filter:brightness(1.08)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.daylinks{display:flex;gap:8px;flex-wrap:wrap}
+.daylinks a{padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.daylinks a:hover{text-decoration:none;border-color:var(--accent)}
+
+/* park layout: summary tiles across the top; live queues (multi-column) and chart on the left; leaderboards on the right */
+.park-tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(min-width:1100px){.park-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile[data-tip]{cursor:help}.tile[data-tip]:hover{border-color:var(--accent)}
+.tilepop{position:absolute;z-index:60;width:340px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
+.tilepop.on{display:block}.tilepop .tp-foot{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin-top:8px}.tilepop .tp-foot b{color:var(--ink)}.tilepop h4{margin:0;font-size:15px}.tilepop .tp-sub{font-size:12px;color:var(--mute);margin:2px 0 8px}.tilepop .tp-chart{height:180px}
+@media(max-width:640px){.park-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.park-tiles .tile{padding:10px 11px}
+  .park-tiles .tile .v{font-size:19px}.tile.pick .v{font-size:15px}.park-tiles .tile .k{font-size:10.5px;letter-spacing:.03em}
+  .now .rides{grid-template-columns:1fr;gap:6px}.rides .ride{padding:8px 9px;gap:6px;min-width:0}.rides .rn{font-size:13px;min-width:0;overflow-wrap:anywhere}.rides .w{flex:none}}
+@media(max-width:380px){.now .rides{grid-template-columns:1fr}}
+.tile.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--soft)),var(--soft))}
+.tile.pick .v{font-size:17px;line-height:1.25}
+.park-body{display:grid;grid-template-columns:1fr;gap:20px}
+.park-main{min-width:0}
+.park-top{display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:6px}.park-topmain{min-width:0}
+.park-top>.minimap{background:var(--soft);border:1px solid var(--line);border-radius:14px;margin:0}
+.park-top>.minimap svg.mini{height:150px}.park-top .facts{padding:10px 14px!important}.park-top .facts h3{margin-bottom:4px!important}.park-top .facts dl{gap:2px 10px!important;font-size:13px!important}
+@media(min-width:1000px){.park-top.has-right{grid-template-columns:minmax(0,1fr) 320px}}
+@media(max-width:999px){.park-body{display:flex;flex-direction:column}.park-main,.park-side{display:contents}.park-main>*{order:1}.park-side>*{order:3}.park-side>.planner.is-open{order:0}.park-main>.chart,.park-main>.qheat{order:2}}
+.park-side .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.park-side h3{margin:0 0 8px;font-size:15px;font-weight:700}
+@media(min-width:1000px){
+  .park-body{grid-template-columns:minmax(0,1fr) 320px}
+  .park-side{position:sticky;top:16px;align-self:start}
+}
+.park-main .chart{margin-top:18px}
+/* right now */
+.now{margin:0;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.now-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.now-head h3{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.live{width:9px;height:9px;border-radius:50%;background:var(--quiet);box-shadow:0 0 0 0 var(--quiet);animation:pulse 2s infinite}
+.live.stale{background:var(--none);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,176,123,.6)}70%{box-shadow:0 0 0 9px rgba(24,176,123,0)}100%{box-shadow:0 0 0 0 rgba(24,176,123,0)}}
+.now input{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:190px}
+.rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}
+a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent);text-decoration:none}
+.area-h{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line);font-weight:700;font-size:15px}.area-h:first-child{margin-top:0}.area-h span{font-weight:500;font-size:12.5px;color:var(--mute)}
+.ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.ride .rthumb{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}.ride .rthumb+.rn{flex:1;min-width:0}
+.ride .rn{font-weight:600;font-size:14px;line-height:1.25}
+.ride .rn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.ride .w{font-weight:800;font-size:18px;min-width:56px;text-align:center;padding:4px 8px;border-radius:10px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ride .w small{font-size:11px;font-weight:600;margin-left:2px}
+.ride.shut{opacity:.6}.ride.shut .w{background:var(--none)}
+.ride .w.tag{font-size:11.5px;font-weight:700;line-height:1.2;max-width:96px;white-space:normal}
+
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
+footer p{margin:6px 0}
+.homechip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#fff;color:#0f1e33!important;font-size:13px;font-weight:600;text-decoration:none;margin:0 8px 10px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}.hero .wrap>.homechip{display:flex;width:max-content;max-width:100%}.topbar .homechip{margin:0 6px 0 0}</style></head>
+<body class="wide"><header class="hero"><div class="hero-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<!-- skyline: ferris wheel, coaster with loop, drop tower, clock; white and teal line art -->
+<g stroke="#ffffff" stroke-opacity=".9" stroke-width="3">
+<circle cx="150" cy="118" r="78"/>
+<circle cx="150" cy="118" r="10" fill="#ffffff" fill-opacity=".9"/>
+<path d="M150 40V196M72 118H228M95 63L205 173M205 63L95 173"/>
+<path d="M150 118L112 250M150 118L188 250M100 250H200"/>
+</g>
+<g fill="#5eead4" stroke="#ffffff" stroke-width="2">
+<rect x="141" y="30" width="18" height="14" rx="4"/><rect x="141" y="192" width="18" height="14" rx="4"/>
+<rect x="64" y="111" width="18" height="14" rx="4"/><rect x="218" y="111" width="18" height="14" rx="4"/>
+<rect x="87" y="56" width="18" height="14" rx="4"/><rect x="195" y="56" width="18" height="14" rx="4"/>
+<rect x="87" y="166" width="18" height="14" rx="4"/><rect x="195" y="166" width="18" height="14" rx="4"/>
+</g>
+<path d="M250 230C290 230 300 90 340 90C372 90 360 190 400 190C420 190 424 160 446 150" stroke="#5eead4" stroke-width="5"/>
+<path d="M446 150C470 140 500 120 500 96C500 70 470 62 456 80C440 100 470 130 500 140C540 152 560 220 630 230" stroke="#5eead4" stroke-width="5"/>
+<path d="M250 236C290 236 300 98 340 98C372 98 360 198 400 198C420 198 424 168 446 158" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
+<g stroke="#ffffff" stroke-opacity=".5" stroke-width="2"><path d="M300 250V160M340 250V98M380 250V178M420 250V192M470 250V128M530 250V150M580 250V205"/></g>
+<rect x="318" y="78" width="26" height="14" rx="5" fill="#ffffff"/>
+<g stroke="#ffffff" stroke-width="3"><path d="M600 250V40"/><path d="M588 250V40M612 250V40" stroke-opacity=".4" stroke-width="2"/><rect x="590" y="70" width="20" height="16" rx="3" fill="#5eead4"/></g>
+<circle cx="560" cy="56" r="26" fill="#0b1f3a" fill-opacity=".35" stroke="#ffffff" stroke-width="3"/>
+<path d="M560 40V56L571 63" stroke="#5eead4" stroke-width="3.5"/>
+</svg>
+</div><div class="wrap"><span class="eyebrow">🎢 Attraction dashboard</span><h1>Shanghai Disneyland</h1><p class="lead">Park closed. Queue times will appear here when the park opens.</p><div class="pills"><a class="pill" href="../index.html">← All attractions</a><select aria-label="Go to another attraction" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another attraction</option><option value="alton-towers.html">Alton Towers</option><option value="avonturenpark-hellendoorn.html">Avonturenpark Hellendoorn</option><option value="bellewaerde.html">Bellewaerde</option><option value="blackpool-pleasure-beach.html">Blackpool Pleasure Beach</option><option value="bobbejaanland.html">Bobbejaanland</option><option value="busch-gardens-tampa-bay.html">Busch Gardens Tampa Bay</option><option value="busch-gardens-williamsburg.html">Busch Gardens Williamsburg</option><option value="californias-great-america.html">California&#x27;s Great America</option><option value="canadas-wonderland.html">Canada&#x27;s Wonderland</option><option value="carowinds.html">Carowinds</option><option value="cedar-point.html">Cedar Point</option><option value="chessington.html">Chessington World of Adventures</option><option value="chimelong-ocean-kingdom.html">Chimelong Ocean Kingdom</option><option value="chimelong-paradise.html">Chimelong Paradise</option><option value="cinecitta-world.html">Cinecittà World</option><option value="walt-disney-studios-paris.html">Disney Adventure World (Paris)</option><option value="disney-california-adventure.html">Disney California Adventure</option><option value="disneys-animal-kingdom.html">Disney&#x27;s Animal Kingdom</option><option value="disneys-hollywood-studios.html">Disney&#x27;s Hollywood Studios</option><option value="disneyland-park-california.html">Disneyland Park (California)</option><option value="disneyland-park-paris.html">Disneyland Park (Paris)</option><option value="djurs-sommerland.html">Djurs Sommerland</option><option value="dollywood.html">Dollywood</option><option value="dorney-park.html">Dorney Park</option><option value="efteling.html">Efteling</option><option value="energylandia.html">Energylandia</option><option value="epcot.html">EPCOT</option><option value="europa-park.html">Europa-Park</option><option value="familypark.html">Familypark</option><option value="ferrari-land.html">Ferrari Land</option><option value="flamingo-land.html">Flamingo Land</option><option value="fuji-q-highland.html">Fuji-Q Highland</option><option value="futuroscope.html">Futuroscope</option><option value="farup-sommerland.html">Fårup Sommerland</option><option value="gardaland.html">Gardaland</option><option value="grona-lund.html">Gröna Lund</option><option value="hansa-park.html">Hansa-Park</option><option value="heide-park.html">Heide Park</option><option value="hersheypark.html">Hersheypark</option><option value="hong-kong-disneyland.html">Hong Kong Disneyland</option><option value="kennywood.html">Kennywood</option><option value="kentucky-kingdom.html">Kentucky Kingdom</option><option value="kings-dominion.html">Kings Dominion</option><option value="kings-island.html">Kings Island</option><option value="knoebels.html">Knoebels</option><option value="knotts-berry-farm.html">Knott&#x27;s Berry Farm</option><option value="la-ronde.html">La Ronde</option><option value="le-pal.html">Le Pal</option><option value="parc-du-petit-prince.html">Le Parc du Petit Prince</option><option value="legoland-billund.html">LEGOLAND Billund</option><option value="legoland-california.html">LEGOLAND California</option><option value="legoland-deutschland.html">LEGOLAND Deutschland</option><option value="legoland-florida.html">LEGOLAND Florida</option><option value="legoland-japan.html">LEGOLAND Japan</option><option value="legoland-new-york.html">LEGOLAND New York</option><option value="legoland-windsor.html">LEGOLAND Windsor</option><option value="liseberg.html">Liseberg</option><option value="magic-kingdom.html">Magic Kingdom</option><option value="michigans-adventure.html">Michigan&#x27;s Adventure</option><option value="mirabilandia.html">Mirabilandia</option><option value="movie-park-germany.html">Movie Park Germany</option><option value="movieland.html">Movieland</option><option value="nigloland.html">Nigloland</option><option value="ocean-park-hong-kong.html">Ocean Park Hong Kong</option><option value="panoramagique.html">PanoraMagique</option><option value="parc-asterix.html">Parc Astérix</option><option value="parque-de-atracciones-madrid.html">Parque de Atracciones Madrid</option><option value="parque-warner-madrid.html">Parque Warner Madrid</option><option value="paultons-park.html">Paultons Park</option><option value="peppa-pig-theme-park.html">Peppa Pig Theme Park</option><option value="phantasialand.html">Phantasialand</option><option value="plopsaland-belgium.html">Plopsaland De Panne</option><option value="plopsaland-deutschland.html">Plopsaland Deutschland</option><option value="portaventura-park.html">PortAventura Park</option><option value="seaworld-orlando.html">SeaWorld Orlando</option><option value="seaworld-san-antonio.html">SeaWorld San Antonio</option><option value="seaworld-san-diego.html">SeaWorld San Diego</option><option value="sesame-place-philadelphia.html">Sesame Place Philadelphia</option><option value="sesame-place-san-diego.html">Sesame Place San Diego</option><option value="silver-dollar-city.html">Silver Dollar City</option><option value="six-flags-america.html">Six Flags America</option><option value="six-flags-darien-lake.html">Six Flags Darien Lake</option><option value="six-flags-discovery-kingdom.html">Six Flags Discovery Kingdom</option><option value="six-flags-fiesta-texas.html">Six Flags Fiesta Texas</option><option value="six-flags-frontier-city.html">Six Flags Frontier City</option><option value="six-flags-great-adventure.html">Six Flags Great Adventure</option><option value="six-flags-great-america.html">Six Flags Great America</option><option value="six-flags-great-escape.html">Six Flags Great Escape</option><option value="six-flags-magic-mountain.html">Six Flags Magic Mountain</option><option value="six-flags-new-england.html">Six Flags New England</option><option value="six-flags-over-georgia.html">Six Flags Over Georgia</option><option value="six-flags-over-texas.html">Six Flags Over Texas</option><option value="six-flags-qiddiya-city.html">Six Flags Qiddiya City</option><option value="thorpe-park.html">Thorpe Park</option><option value="tokyo-disneyland.html">Tokyo Disneyland</option><option value="tokyo-disneysea.html">Tokyo DisneySea</option><option value="toverland.html">Toverland</option><option value="universal-epic-universe.html">Universal Epic Universe</option><option value="universal-islands-of-adventure.html">Universal Islands of Adventure</option><option value="universal-studios-beijing.html">Universal Studios Beijing</option><option value="universal-studios-florida.html">Universal Studios Florida</option><option value="universal-studios-hollywood.html">Universal Studios Hollywood</option><option value="universal-studios-japan.html">Universal Studios Japan</option><option value="valleyfair.html">Valleyfair</option><option value="vulcania.html">Vulcania</option><option value="walibi-belgium.html">Walibi Belgium</option><option value="walibi-holland.html">Walibi Holland</option><option value="walibi-rhone-alpes.html">Walibi Rhône-Alpes</option><option value="worlds-of-fun.html">Worlds of Fun</option></select><a class="pill" href="../day.html?p=shanghai-disneyland">🏠 Plan my day here</a></div></div></header>
+<main class="wrap"><style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.plan-rl{color:inherit;font-weight:700}.plan-rl:hover{color:var(--accent)}
+.chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
+.hero select option{color:#0f1e33}
+.wide .wrap{max-width:1440px}
+.park-wrap{display:grid;grid-template-columns:1fr;gap:18px}
+.park-wrap>.card,.park-wrap>div>.card{margin:18px 0 0}
+@media(min-width:1240px){.park-wrap{grid-template-columns:280px minmax(0,1fr)}.minimap{position:sticky;top:16px;align-self:start}}
+.minimap{padding:0!important;overflow:hidden}
+.minimap svg.mini{display:block;width:100%;height:300px;background:color-mix(in srgb,var(--rain) 14%,var(--card))}
+.mini .land{fill:var(--line);stroke:var(--card);stroke-width:.4}
+.mini .land.home{fill:color-mix(in srgb,var(--accent) 22%,var(--soft))}
+.mini .mdot{fill:var(--accent2);stroke:#fff;stroke-width:1.2}
+.mini .mring{fill:none;stroke:var(--accent2);stroke-width:1.2;animation:mring 1.6s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes mring{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
+.mini .mlbl{font-size:5.5px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:1.6px}
+.mini .odot{fill:var(--mute);stroke:#fff;stroke-width:.7}
+.mini .olbl{font-size:3.8px;font-weight:600;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:1px}
+.minimap .facts{padding:14px 16px}
+.minimap .facts h3{margin:0 0 6px;font-size:16px}
+.minimap .facts dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13.5px}
+.planner .plan-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lbcard select{font:inherit;font-size:13px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.planner select{font:inherit;font-size:13.5px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:240px}
+.plan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.plan li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px}
+.plan .step{width:26px;height:26px;border-radius:50%;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.plan .pn2{font-size:14px;line-height:1.25;min-width:0}.plan .when{text-align:right}
+.minimap .facts dt{color:var(--mute)}.minimap .facts dd{margin:0;font-weight:600;text-align:right}
+
+.cal-list{display:none;list-style:none;margin:0;padding:0}
+.cal-list li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.cal-list .cl-d b{display:block}.cal-list .cl-d span{font-size:12px;color:var(--mute)}.cal-list .cl-k{font-size:12.5px;color:var(--mute);text-align:right}
+.cal-list .chip{white-space:nowrap}.chip.lv-none{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+@media(max-width:640px){.cal:not(.cal-sm){display:none}.cal-list{display:block}}
+
+.fc7wrap{margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.fc7-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:14px;margin-bottom:8px}.fc7-h small{font-weight:500;color:var(--mute);font-size:12px}
+.fc7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.fc7-d{border-radius:10px;padding:6px 4px;text-align:center;color:#fff}
+@media(max-width:640px){.fc7{gap:4px}.fc7-l{display:none}.fc7-n{font-size:16px}.fc7-w{font-size:10px!important}.fc7-h{flex-wrap:wrap}.cal{gap:3px}.cal-d{min-height:56px;padding:4px}.cal-k{display:none}.cal-n .cal-o{display:none}.cal-w{font-size:12px}.cal-h{font-size:10px}}
+.fc7-w{font-size:11px;font-weight:700;text-transform:uppercase;opacity:.95}.fc7-n{font-size:18px;font-weight:800;line-height:1.1}.fc7-l{font-size:11px;opacity:.92}
+.fcpop{position:absolute;z-index:60;width:360px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
+.fcpop.on{display:block}.fcm-t{font-weight:700;font-size:15px;margin-bottom:8px}
+.cal-sm{gap:4px}.cal-sm .cal-d{min-height:40px;padding:4px 5px;border-radius:7px}.cal-sm .cal-n{font-size:11px}.cal-sm .cal-l{font-size:10.5px;font-weight:700}
+.cal-off{opacity:.55}.cal-today{outline:2px solid var(--ink);outline-offset:1px}.fcm-k{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fcm-k .chip{font-size:11px}
+.cal{overflow:hidden;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-h{font-size:12px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.cal-d{min-width:0;overflow:hidden;overflow-wrap:anywhere;border-radius:10px;padding:7px 8px;min-height:74px;color:#fff;cursor:default}
+.cal-k{font-size:11px;font-weight:600;opacity:.95;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-sm .cal-k{display:none}.cal-n{font-size:12px;font-weight:700;opacity:.95;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.cal-n .cal-o{font-weight:600;opacity:.9;font-size:10.5px;overflow:hidden;text-overflow:ellipsis}.cal-w{font-size:16px;font-weight:800;margin-top:2px}.cal-l,.cal-o{font-size:11px;opacity:.9}
+.lv-bg-quiet{background:var(--quiet)}.lv-bg-moderate{background:var(--moderate)}.lv-bg-busy{background:var(--busy)}.lv-bg-vbusy{background:var(--vbusy)}
+.lv-bg-none{background:var(--soft);color:var(--mute);border:1px dashed var(--line)}
+.bestdays{margin:0;padding-left:20px}.bestdays li{margin:6px 0;font-size:14.5px}.bestdays .chip{margin:0 6px}
+.fc-grid{display:grid;grid-template-columns:1fr;gap:18px}@media(min-width:1000px){.fc-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+</style><section class="card"><div class="fc7wrap" id="fc7wrap"><div class="fc7-h"><span>📅 Crowd forecast: next 7 days</span><small><a href="#forecast">Full calendar ↓</a></small></div><div class="fc7" id="fc7"></div></div></section><section class="card" id="forecast"><div class="park-head"><div><h2>📅 Best days to visit</h2><div class="sub">Predicted average Queue Times for Family and Thrill Rides on a day by day basis.</div></div></div><div class="fc-grid"><div id="fccal"></div><div><h3 style="margin:0 0 6px">⭐ Quietest open days</h3><div id="fcbest"></div></div></div></section><div class="park-wrap"><div class="card" style="padding:0"><div class="lbcard minimap"><svg class="mini" viewBox="2096.1 359.0 130 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map showing where Shanghai Disneyland is">
+<path class="land" d="M2140.3,604.2L2138,608.9L2137.4,613.6L2136.4,617.9L2133.7,615.6L2133.6,613.1L2132.5,609.9L2130.3,607.2L2127.3,604.9L2126,601.4L2124.8,596.1L2123.6,592.5L2124.6,589.5L2124.9,585L2125.2,582.5L2135.3,566.6L2137.8,563.4L2140.6,560.2L2143.4,555.9L2149.4,553.7L2152.3,551.5L2155.3,553.6L2158.2,555.3L2159.5,558L2157.3,560.9L2157.3,564.6L2155.3,571.6L2153.4,574.7L2152.1,580L2150.8,583.8L2149.7,588.6L2148,593.6L2145.9,597.6L2143.2,601.2L2140.3,604.2Z"/><path class="land" d="M2248.3,303.8L2248.8,301.1L2252.2,297.4L2254.4,294.7L2256.9,293.5L2262.6,293.5L2266,293.2L2268.5,293.6L2271.7,293L2274.4,289.1L2279.8,296L2283.5,301.8L2286.7,306L2291.4,314L2292.8,318.3L2292.9,321L2293.7,324.6L2293.3,330.1L2292.6,333.1L2292.7,336.8L2293.7,339.4L2294.2,345.8L2293.2,349.6L2291.8,352.9L2289.9,356L2286.1,357.6L2283.1,357.8L2280.5,357.3L2277.5,358.3L2277.4,361.1L2274.5,361.5L2271.6,361L2267.9,360.4L2265.3,360.6L2265.7,364.1L2262.8,364.4L2260.2,363.3L2260.5,366L2260.1,368.7L2256.3,368.8L2258,365.3L2254,367.6L2251.7,370.9L2247,371.6L2242.5,367.7L2242,365.1L2245.6,365.6L2246.8,363.1L2244,363.1L2242.5,358.6L2243.1,355.2L2244.8,350.4L2247.4,348.1L2247.2,345.3L2249.7,342.1L2248.8,339.3L2246.3,336.2L2246.4,332.7L2246.5,329.9L2245.7,325.6L2241.5,325.6L2241.3,322L2244.8,320.1L2248.9,320.3L2251.8,323L2253.3,320.4L2250.6,317.5L2250.7,313.6L2248.5,310.5L2247.8,307.1L2247.4,304.5ZM2282.2,363.7L2278.6,363.3L2281,359.5L2282.2,363.7ZM2271.1,363.6L2268.3,365L2267.2,362.2L2270.6,362.2ZM2240.7,372.1L2240.7,368.9L2243.2,369.6L2240.7,372.1ZM2246.5,304.7L2246.3,307.4L2244.1,303.9ZM2239.8,364.9L2237.2,362.1L2239.8,362.9ZM2241.9,395.1L2239.4,393.9L2242.2,390.4L2248.2,388.7L2251.6,389.4L2251.7,392.1L2248.3,394.3L2241.9,395.1Z"/><path class="land" d="M2275.9,287.1L2273.5,291.2L2270.6,293.4L2266.6,293.4L2263.4,293.3L2258.9,293.3L2255.6,293.8L2252.2,297.4L2250.3,299.9L2248.8,302.9L2244.1,301.8L2241.5,302.8L2239,301.9L2234.6,299.5L2231.6,302.9L2228.7,304.7L2227.3,302.2L2224,301.3L2225.6,298.2L2222.4,297.3L2219,296.8L2220.7,294.2L2222.4,289.3L2227.7,285.7L2230.6,285.6L2227.6,284.2L2225.5,281.5L2229.7,273.3L2229.2,270.5L2226.2,267.3L2221.5,264.8L2218.9,266.1L2216.7,262.9L2213.6,260.4L2214.4,256.5L2219.5,252.4L2222.4,249.6L2225.2,248L2229,246.1L2232.5,244.2L2235.4,241.8L2239.4,241.2L2241.8,237.7L2244.6,234.8L2246.6,232.3L2248,229.5L2248.9,226.6L2251.8,225.1L2254.3,224.1L2256.2,226.6L2259,229.1L2262.7,229.9L2265.3,230.7L2268.8,230.3L2271.7,231.8L2274.4,228.3L2272.7,225.6L2271.3,222.8L2270.7,219.8L2274.6,219L2279.4,219.1L2282.6,218.7L2286.1,216.6L2288,214L2289.6,211.2L2292.1,211.2L2295.3,210.4L2295.9,207.3L2296.4,203.8L2297.5,200L2300.7,199.8L2303.2,201.8L2303.3,204.3L2306.4,207.5L2309,210.7L2309.3,213.6L2306.6,213.1L2303.4,215.5L2301,218.3L2298.9,221.3L2296.5,225.1L2295.4,229.4L2296.7,233.2L2296,236.9L2296.5,240.7L2290.5,244.9L2287,249.6L2284.5,250.9L2280.8,253.2L2277.9,256.9L2274.7,258.8L2271.6,258.9L2268,261.6L2263.3,263.9L2263,268.3L2262.6,272L2260.6,275.4L2263.4,276.7L2266.6,277.9L2269.6,281.6L2272.6,283.8L2275.2,285.9Z"/><path class="land" d="M2357,333.4L2354,333L2357.1,332.5ZM2433.9,295.1L2433.2,292.2L2432.6,288.4L2434.7,285.6L2435.1,288.9L2436.1,293.3ZM2384.9,370.3L2381.6,372.1L2381.9,368.9L2384.1,365.7L2384.3,368.2ZM2315.4,454.3L2312.4,454.3L2311.3,451.8L2315.8,451.7L2315.4,454.3ZM2321.2,451.4L2320.8,447.9L2321.9,443.5L2322.8,446.4L2321.2,451.4ZM2305.3,415L2304.2,410.2L2306.7,408.7L2307.3,412.7ZM2291.3,377.2L2290.1,373.2L2291.3,377.2ZM2293,372.5L2292,369.2L2294,365.9L2294.4,368.8L2292.9,371.3ZM2281.3,404.2L2284.2,404.6L2283.3,407.1L2281.3,404.2ZM2455,141L2453.6,138.5L2455,141ZM2458.8,144.8L2456.3,143.4L2458.8,143.6ZM2441.2,208.3L2441.1,205.4L2441.6,208ZM2375,367L2372.3,366.9L2375.3,366.2ZM2288.2,403L2287.4,400.4L2288.7,397.1L2289.4,399.7L2288.2,403ZM2295,395.2L2295.8,392.5L2295,395.2ZM2341,379.5L2343.8,379.8L2341.1,381ZM2299.4,426.6L2300.5,424L2299.4,426.6ZM2497.9,159.4L2500.6,159L2507.9,161.2L2511.3,161.1L2515.9,155.4L2518.6,151.5L2518.3,156.9L2517.4,161.2L2518.4,165.3L2521.1,168.9L2522.7,171.9L2526.1,170.8L2529.4,169L2526.8,171.4L2525.6,174L2521.8,175.5L2519.3,178.1L2516.2,179.3L2512.2,181L2509,180.7L2504.6,183.5L2502,186.7L2499.9,190L2498.3,193.9L2497.6,198.1L2497.7,200.8L2495,202.5L2491.7,201.1L2485.4,199.1L2478.5,195.7L2474.7,194.1L2468.3,195.6L2462.7,200.5L2459.4,197.7L2456.6,196.6L2453.5,198.7L2452.9,201.9L2456.6,205.5L2459.7,205.5L2462.7,207.9L2466,210.1L2463.3,212.5L2459.4,211.6L2457.3,214.7L2456.2,218L2452.9,220.3L2450.2,217.5L2450.9,212.8L2449.8,207.6L2447.1,205.5L2445.4,201.7L2445.5,197.8L2448.9,194.3L2451.6,191.3L2453.4,187.3L2451.3,183.8L2454.1,182L2457.2,183.5L2459.8,183.5L2462.5,183.6L2465.6,181.1L2465.2,176.5L2464.8,173.9L2466.9,168L2466.7,161.1L2467.4,156.5L2467,151.9L2465.4,147.5L2462.8,143.5L2463.1,139.6L2465.8,136.5L2470.4,139L2474.5,142.5L2479.6,148L2482.7,150.5L2485.8,152.8L2489.3,155.1L2493,156.9L2497,159.3ZM2323.1,387L2326.3,387.5L2329.9,385.8L2332.1,388.7L2329.3,393.4L2332.4,393.7L2335.4,393.6L2334.7,396.3L2335.8,399.2L2337,401.8L2333.1,407L2331.9,409.6L2331.2,412.4L2330,416.6L2329,421.3L2329.1,425.6L2327.2,431L2323.8,430.4L2323.1,434.1L2319.9,437.1L2316.2,439.2L2317.4,436.3L2317.5,431.7L2316.3,428.9L2317.8,425.9L2315.3,425L2313.7,428.2L2313.5,431.4L2315.3,434.1L2309.7,434.2L2306.8,431.4L2309.3,430.6L2309.7,427.5L2308,425L2307.4,420.6L2307.3,417.7L2310.7,415.1L2313.4,410.3L2314.6,407L2312.9,402.7L2310,397.6L2306.6,396.6L2306.6,399.2L2306.7,402.5L2309.2,402.4L2309.5,405.4L2307,405.4L2303,405.1L2299.9,408.2L2300.8,405.1L2298.5,402.1L2298.2,398.5L2300.8,401.8L2303.6,402.5L2302.4,399.8L2298,395.9L2297,392.8L2300.9,393.1L2302.1,389.9L2304.7,389.1L2308.1,387.5L2310.7,384.7L2314.5,381L2317.3,380.8L2320.2,383.6L2323.1,387ZM2375.4,371.5L2380.1,371.9L2380.3,375.6L2381.2,379.4L2379.2,381.9L2376.5,384.5L2374.5,388.1L2373.7,392L2369.7,388.1L2365.1,387L2358.6,390.5L2356.5,396.1L2353.9,401.1L2351.1,403.1L2348.3,403L2349.3,400.1L2345.7,400L2344.5,397.2L2345.2,394.7L2344.6,392.2L2343.9,389.7L2338.5,391.7L2341.8,389L2345.8,385.6L2348.4,382.3L2349.6,378.2L2352.9,376.1L2355.5,379.2L2358.2,378.3L2361.1,378.1L2363.7,374.7L2366.6,371L2370.6,369.8L2375.4,371.5ZM2469.1,219.3L2472.4,218.2L2472.3,221.3L2472.5,224.4L2473.5,229.5L2474.9,234L2478,236.4L2480.9,239.7L2482.8,244L2484.9,248.2L2485.5,251.7L2486.2,256.5L2485.8,260.8L2485.1,263.5L2482.6,266.2L2481.9,269.5L2481.5,273.3L2481.7,276L2479.8,278.6L2475.9,280L2474.1,284L2474.1,288.1L2476,293L2477.1,297.5L2477.5,304.6L2476.4,308.6L2474.2,312.8L2473.1,317.5L2473.1,321.5L2473.5,324.8L2477,330.4L2475.5,334.3L2472.9,337.7L2472.9,342.6L2471.5,345.1L2467.6,347.9L2465.7,350.9L2463.8,347.7L2463.8,344.4L2464.8,340.4L2466.9,337.8L2463.7,335.6L2461.7,338.2L2460.1,341.2L2461.2,343.8L2461.1,346.4L2457.5,343.7L2453.9,344.5L2452.3,347.2L2452.5,351.2L2451.3,355.8L2448.6,358.4L2447.5,353.3L2448.8,350.2L2445.6,348.5L2442.8,350.4L2441.4,353.1L2438.8,357.1L2438,359.9L2434.5,359.3L2430.7,359.5L2427.3,359.5L2423.6,360.4L2419.5,361.8L2423,359.1L2419.8,358.3L2417.1,357.4L2415.4,354.2L2412.8,354.3L2411.2,358.3L2412.2,362.3L2416.1,364.5L2416.5,367.3L2411.5,369.1L2408.2,370.9L2404.5,379.3L2402.3,383.8L2398.7,385.6L2394.5,384.5L2392.5,381.2L2389.4,377.9L2388.4,372.2L2388.2,369.6L2390.9,367.4L2392.5,364.6L2388.8,362.7L2386.2,363.4L2381.8,361.3L2378.5,361L2374.9,362.2L2372.4,362.9L2368.7,366.5L2363.9,367.6L2360.6,368.9L2356.3,370.8L2353.2,371.2L2349.2,372.9L2345.2,372.5L2341.5,371.9L2339.9,377.8L2339.1,381.7L2332.6,377.8L2327.8,378.5L2325.3,379.6L2322.5,379.5L2319.9,379L2317.9,373.9L2319.8,371.2L2324,371.1L2326.8,369.5L2329.6,366.5L2333.6,364.1L2336.9,360.5L2340,357.9L2342.5,355.1L2345.7,351.9L2347.6,349L2350.4,347.7L2354.2,346.5L2357.9,348.3L2361.8,347.1L2365.8,347.2L2371.5,346L2375.3,344L2382.2,342.8L2386.9,340.9L2388,343.9L2394.1,345L2397.2,344.1L2400.6,341.2L2400.4,337.3L2400.7,332.4L2403.6,328.7L2407.8,322.7L2409.8,319.1L2410.3,314.8L2409.4,309.9L2411,306.1L2416.4,303.3L2416.1,307.7L2413.5,309.6L2414,313L2414.6,315.6L2418.6,318.1L2422,314.3L2428.6,310.9L2431.6,308.9L2434.7,307.2L2438,303.4L2440.2,299.8L2441.4,295.3L2447.6,289.9L2449.8,287L2450.1,284.4L2450.3,281.8L2451.4,277.6L2453.6,273.5L2454.8,267L2455,264.4L2456.2,261.7L2456.4,256.3L2455.9,253.8L2453.9,251.3L2450.6,251L2453.6,246.2L2453.9,243.7L2452.8,240.7L2451.7,237.1L2452.9,234.3L2455.4,233.1L2456.9,229.4L2456.1,225.2L2458.7,224L2462.3,229.9L2464.8,229.9L2468.9,229.3L2470.5,224.6L2469.1,221.9L2463.4,224.8L2463.5,219L2466.2,217.6L2469.1,219.3ZM2202.2,569L2201.1,572.1L2198.4,570.5L2202.4,567.6ZM2194.7,573.5L2192.1,573.3L2192.6,570.7L2195.6,571.9ZM2223.4,565L2220.1,565.2L2220.5,562.4L2223.4,565ZM2274.7,527.2L2270.7,529.6L2267.6,531.5L2266.2,535.2L2265.1,538.4L2265.1,534.1L2265.1,531.6L2268.7,529.2L2268.3,526.4L2270.9,527.4L2273.9,524.3L2274.7,527.2ZM2287.7,505.7L2286.1,502.2L2288.1,504.7ZM2295.7,495.9L2292.6,496.1L2293.4,492.8L2295.9,492.1L2299.8,489.6L2297.8,492.8L2295.7,495.9Z"/><path class="land home" d="M2165.1,427.2L2159.3,425.7L2156.3,423.6L2154.3,420.3L2158.5,421.5L2160.3,424L2164.2,426ZM2170.9,458.3L2166.2,457L2165.4,454.4L2167.9,454.6L2170.8,456.2ZM2121.8,546L2119.7,543.1L2122.2,543L2122.1,545.5ZM1941,614.2L1943.5,614.8L1939.9,616ZM2003.2,588L2000.6,585.7L2003.2,588ZM1986.6,610.3L1986.3,607.6L1986.6,610.3ZM1897.8,598.8L1895,595.5L1892,595.6L1888.9,595.4L1885.6,592.5L1882,590.1L1880.7,587.2L1877.7,585.5L1875.8,582L1875.8,578.8L1875,574.3L1878.1,572.1L1879.9,569.5L1877.4,567.1L1874.4,566.1L1871.2,566.2L1869.2,563.5L1866.6,562.9L1863.5,563.4L1861.2,560.7L1858.7,559.4L1857.4,555.7L1854.8,553L1849.3,555L1846.7,555.7L1844.7,559.9L1841.5,561.2L1836.4,562.5L1833.9,559.8L1830.9,560.3L1829.2,563.4L1823.5,558.4L1820.9,561.1L1818.4,557.6L1815.1,559.3L1812.4,561.7L1810,97.8L1810,100.9L1810,103.8L1811.4,106.6L1811.3,111.5L1811.3,117.6L1811,121.4L1812.4,124.2L1814.2,128.5L1813.6,132.3L1817.4,133.5L1820.3,134.2L1825.6,135.3L1832.2,138.6L1839.1,141.9L1845.3,144.8L1848.3,146.2L1855.3,149.3L1859.7,149.3L1863.1,149.3L1870.2,152.6L1873.6,154.2L1877.8,156.1L1880.8,157.2L1883.4,157.9L1886,160.2L1887.3,164.2L1890.5,167.9L1896,170.7L1899.1,172.4L1902.7,174.2L1907.2,178.5L1910.4,181.5L1914.7,181.6L1919.4,181.7L1922.3,181.8L1921.2,186.1L1925.1,187.4L1927.8,189L1931.7,186.9L1936.9,185.7L1942.6,184L1949.8,182.6L1953.1,181.8L1955.8,181.3L1959.1,181.1L1961.8,181.4L1964.8,181.5L1971.6,181.8L1976.3,182.2L1980.2,182.8L1983.3,183.6L1988,184.5L1991.8,185L1994.8,185.5L1998.8,184.8L2003,183.6L2006.1,183.1L2009.7,182L2012.6,180.5L2015.6,178L2019.5,174.5L2022.5,172L2025.2,171.4L2029.3,170.4L2032.4,169.1L2036.2,167.4L2037.4,164.8L2036.5,162.2L2033.9,158.3L2032.9,154.8L2032.4,151.7L2034.4,149L2036.9,144.1L2039.2,141.6L2043.6,140L2047.1,141L2049.9,142.5L2052.3,145.4L2056.9,147.6L2060.4,148.5L2063.2,149.5L2066.8,148.8L2069.6,147.4L2073.4,145.2L2077.4,142.6L2079.3,139.6L2082.6,138.9L2088.5,140.3L2092.4,140.2L2095.9,139.9L2099.9,137L2102.6,136.1L2104.7,133.1L2107.2,128.4L2109.7,126.4L2112.4,124.4L2114.9,123.4L2118.9,124.5L2121.4,124.6L2122.6,121.2L2125.9,121.3L2128.5,121.9L2132.3,119.7L2135.7,119L2139.4,119.8L2142.4,119L2145.6,120.4L2149.6,122.3L2153.6,122.9L2157.2,121.8L2157.9,118.2L2156.7,115.6L2155.9,112.2L2151.8,107.2L2149.2,104.1L2148.4,101.4L2145.8,99.8L2142.1,95L2137.8,93.5L2135.2,92.9L2132.5,93L2130,94.5L2126.6,97.5L2124.1,98.8L2121.6,95.7L2117.6,94L2114.2,94.2L2111.6,93.4L2108.1,94.4L2105.4,96.2L2103.2,93.6L2101.6,90.5L2101.7,86.8L2105.6,84.9L2106.3,80.8L2109.2,76.5L2110.7,73.7L2112.9,70L2114.4,67.5L2117.1,63.1L2120.4,57.9L2122,55.3L2126,58.4L2128.8,60L2131.8,60.7L2134.5,62.4L2141.2,60L2145,57.3L2149.3,55.4L2152.2,55.4L2156.1,54L2157.7,49.9L2155.6,47.2L2157.5,44.2L2159.9,41.6L2161.1,38.5L2163.6,35.4L2164.9,32.6L2168,28L2169.7,24.6L2175.7,20.2L2179.2,15.5L2178.5,11.5L2179.3,7.7L2177.4,5.1L2173,5L2172.5,1.3L2176.9,-1.9L2180.7,-5.7L2184.3,-7.6L2189.5,-7.9L2193.7,-8.9L2198.1,-10L2201.6,-10L2206,-9.8L2218.3,-10L2221.2,-7.9L2223.9,-7.1L2226.7,-4.2L2230.9,-2.2L2234.2,-3.4L2238.4,-0.9L2241.1,-0.1L2242,2.9L2244.6,4.8L2245.8,7.3L2247.1,9.9L2249,12.8L2249.9,16.5L2250.8,20.1L2253,25L2253.4,28.4L2254.8,31.6L2255.1,34.3L2256.1,37.1L2257.5,40.8L2259.7,43.9L2261.1,46.4L2261.5,49.5L2261.6,52.6L2264.7,56.2L2263.6,58.9L2263.5,62.9L2265.9,66L2270,68.9L2273.1,69.1L2276.9,68.4L2280.1,68.7L2282.4,71.2L2285.7,72.5L2288.3,72.3L2291.1,74.3L2293.8,76L2297.2,80.5L2301.5,82.5L2304.1,82.5L2304.4,86.1L2305.8,90L2307.9,92.7L2306.7,97L2308.7,100.9L2310,104.2L2312.6,105.4L2315.3,104.7L2318.6,105.5L2321.7,105.4L2326.6,104.4L2329.7,104.1L2332.2,103.2L2333.1,100.7L2336.2,98.8L2339.7,96.1L2344.1,96.1L2346.7,93.7L2353.7,90.3L2357,90.1L2360,91.9L2359.9,94.6L2359.5,97.5L2361.2,100.9L2361.4,104.4L2359.6,107.3L2356.9,108.6L2354.7,111.3L2355.5,114.7L2354.1,117.8L2353.6,123.1L2351.7,127.5L2352.4,130L2352,132.5L2350.1,136.1L2348.9,139.2L2347.3,142.5L2346.9,145.6L2343.5,148L2342.7,151.5L2342.9,155.2L2339.8,157.1L2336.6,156.3L2332.2,155.2L2329.6,154.4L2326.6,153.7L2324,152.6L2321.6,156.1L2319.8,158.6L2316.8,160.2L2314.1,160.8L2313.1,164L2314.4,167.1L2315.1,169.6L2317.2,177.5L2316.3,184.8L2316.5,187.5L2317.8,190.2L2317.2,193.7L2316.2,196.9L2315.5,199.8L2312.4,201.7L2308.2,202.9L2306.2,205.4L2307.6,208.4L2305,206.5L2303.2,201.8L2300.7,199.8L2298,199.4L2296.4,203.8L2295.9,207.3L2295.6,209.8L2292.7,211.7L2289.6,211.2L2288,214L2286.1,216.6L2282.6,218.7L2279.4,219.1L2276.4,219.3L2272.4,219.3L2270.8,222.3L2272.7,225.6L2274.4,228.3L2273,230.9L2270.2,230.6L2265.3,230.7L2262.7,229.9L2259,229.1L2256.2,226.6L2254.3,224.1L2251.8,225.1L2248.9,226.6L2248,229.5L2247.1,232.2L2244.6,234.8L2241.8,237.7L2239.4,241.2L2236.2,241.8L2233.3,243.5L2230.5,245.9L2227,247.2L2224.5,248.4L2220.5,251.1L2215.9,255L2213.9,258.5L2209.8,261.6L2204.5,261.8L2201.7,262.4L2198.1,262.7L2193.1,264.3L2190,265.6L2181.9,269.8L2178.4,273.9L2175.1,276.1L2172.3,276.4L2170.6,279.3L2165.4,280.1L2162.9,281.5L2162.2,277.6L2164.7,277L2171.4,274.4L2171.4,271.2L2174,269L2169.2,268.9L2166.7,268.7L2165.9,265.8L2168.9,263.6L2169.9,259.5L2174.4,257.7L2177.4,254.2L2180.9,249.9L2182.2,247.1L2180.6,243.3L2176.5,239.9L2176.3,237.3L2172.6,239.7L2166.2,238.1L2163.4,240.9L2160.7,242.8L2154.6,250.8L2144.5,254.9L2140.4,256.3L2137,259L2134.6,262.7L2133.8,265.7L2130.6,269.2L2127.2,269.9L2124.1,269.5L2121.6,270.5L2118.8,271.2L2116.7,268.5L2112.4,268.1L2107.7,274.5L2106.4,277.6L2107.4,283.1L2112.5,288.4L2120.7,291L2124.8,290.7L2127.9,295.5L2127.8,298.1L2126.9,300.7L2126,303.6L2125.7,306.8L2128,309.6L2130.7,311.1L2133.2,311.6L2138.2,311.4L2140.4,308.8L2145.1,305.1L2147.7,302.7L2155,299L2159.6,301.5L2162.1,304.1L2164.8,304.8L2168.6,307.4L2171.4,307.6L2174.6,307L2179.7,309.1L2183.9,308.9L2183.4,313.8L2181.6,316.9L2179.1,320.6L2176.3,317.9L2172.6,317.7L2168.3,319.9L2164,321.6L2159.6,322.9L2157,324L2154.2,323.1L2155.5,326.2L2152.3,327.4L2151.5,332.2L2148.8,333.2L2145.9,333.6L2145.9,330.7L2143.4,331L2143.1,334.7L2140.9,337.7L2138.3,340.9L2135,342.7L2131.4,347.1L2128.2,351.8L2124.7,356.8L2127.5,359L2131.1,362.7L2134,364.7L2137.1,365.9L2140.8,368.6L2142.6,371.9L2143.9,378.1L2144.9,381.2L2146.6,385.9L2148.2,391.1L2150.1,395.6L2150.4,399.1L2149.4,402.7L2156.5,407.3L2158.1,412.4L2162.5,415.8L2165,419L2165.4,423L2162.2,422.6L2156.8,419.4L2153.3,419.5L2150.4,418.7L2147.5,415.3L2143,413.5L2137.1,415.9L2134.5,416.3L2137.2,417.1L2139.8,416.4L2142.5,415.2L2146.1,416.2L2147.1,419.5L2149.6,421.1L2154,423.8L2156.3,426.9L2161.4,430.5L2163.4,433.7L2164.7,438.8L2161.1,439.6L2158.6,440L2154.6,442.6L2149.1,445.1L2147.2,448.3L2142.5,448L2139.4,447.9L2135.8,449.7L2140.1,449.6L2142.2,453.2L2147,453L2151.6,450.4L2154.7,451L2160.2,457.4L2164.7,459.3L2159.7,465.3L2156.6,467.1L2159.9,466.8L2163.4,464.7L2164.7,467.5L2163.4,474.6L2160.1,471.9L2156.9,472.1L2158.9,476.8L2158.6,480L2156,482.6L2156.1,486.5L2157.1,489.7L2152.6,492.2L2150.2,489.7L2146.8,493.3L2144.1,496.2L2141.6,495.9L2143,498.4L2140.2,501.1L2138.2,504.3L2138.4,507.7L2135.7,510.7L2132.1,513.6L2129.4,517.7L2128.2,522L2124.4,522.9L2123.5,520.3L2120.5,519.9L2120.1,522.4L2122.6,524.1L2123.4,526.8L2120.5,530.2L2116.1,533.5L2113.5,533.2L2110.4,531.7L2112.5,534.9L2115.2,535.5L2118.9,534.7L2118.6,538.4L2116.9,542.9L2118.2,546.1L2114.6,545.4L2111.8,545L2111.2,548.2L2107.1,549.6L2105.5,553.9L2103,555.6L2099.5,556.8L2099.5,561.1L2095.1,561.2L2091.2,560.3L2087.8,561.4L2084.5,562.8L2087.7,565L2088.1,567.7L2085.1,570.3L2082,571.9L2079.7,575.3L2076.7,574.9L2075.4,579.2L2072,578.4L2069.2,579.5L2066.2,577.8L2065,581.7L2062.1,583.2L2061.1,585.8L2058.6,586.5L2058,590L2054.6,590.9L2052.1,591.1L2049.4,591.7L2045.3,592.8L2041.6,591.4L2038.7,593.8L2034.9,592.3L2031.3,591.7L2027.9,593.3L2024.7,594.2L2023.2,591.4L2021,595.7L2017.1,593.9L2014.3,594.2L2011.7,594.3L2007.8,592.6L2006.7,589.9L2004.5,587L2004.2,583.7L2001.7,582.7L1999.3,585.3L2000.9,588L2002.7,592.2L2002.3,596L2001.9,599.6L1999.3,600.2L1996.4,601.6L1993.4,598.9L1990.9,604L1987.6,603.4L1984.7,604.8L1981.6,605.2L1980.7,602.3L1979.6,605.3L1975.9,605.6L1973,603.6L1969.9,605.7L1966.8,606.5L1960.6,608.1L1957.4,608.5L1954.5,607.7L1950.8,609.5L1946.4,611.3L1943.5,612.3L1942.4,609.7L1941,612.6L1937.3,614.8L1936.6,618.4L1940,619.3L1938.6,622.5L1941.9,626.1L1940.4,629.2L1934.1,630.1L1930.7,629L1930,626.5L1928.8,622L1928.8,618.8L1927.2,615.7L1928.3,613.1L1929.8,609.8L1933.2,607.3L1930.7,603.1L1927.9,600.4L1926.6,603L1922.8,604.1L1919.1,604L1918.7,600.6L1915.5,599.4L1912.8,598.8L1910.3,595.5L1910.2,592.9L1907.9,595.8L1906.7,598.3L1904.1,597.5L1901.1,598.2L1897.8,598.8ZM1947.7,637.6L1949.2,642.5L1947.1,645.8L1941.4,651L1939.5,653.9L1938.4,657.1L1937.2,660.1L1934.2,662.5L1930.6,664L1927.7,666.7L1923.8,666.6L1921.3,669L1917.8,669.3L1914.7,667.1L1911.8,666.1L1909,664.8L1903.2,660.5L1903.3,656.2L1902.9,653.7L1904.2,645.8L1907.2,643.1L1912.7,640L1917.1,637.7L1917.1,635.2L1920,635.6L1923.3,634.4L1929.3,635.5L1932.7,635.4L1935.2,634.5L1938.4,636.6L1942,637.1L1943.6,634.1L1946.2,637Z"/><circle class="mring" cx="2161.1" cy="434.0" r="7"/><circle class="mdot" cx="2161.1" cy="434.0" r="3.6"/>
+<text class="mlbl" x="2161.1" y="427.0" text-anchor="middle">Shanghai Disneyland</text></svg><div class="facts"><h3>📍 Location</h3><dl><dt>Status</dt><dd><span class="badge lv-none" style="font-size:11px">Park closed</span></dd><dt>📅 Today's hours</dt><dd>08:30–21:30</dd><dt>Next opening</dt><dd>today at 08:30</dd><dt>🕘 Local time</dt><dd><span data-tz="Asia/Shanghai">02:34</span></dd><dt>Country</dt><dd>China</dd><dt>Days recorded</dt><dd>0</dd><dt>Local time zone</dt><dd>Asia/Shanghai</dd></dl><h3 style="margin-top:12px">🕘 Opening hours</h3><dl><dt>Today</dt><dd>08:30–21:30</dd><dt>Tue 22 Dec</dt><dd>08:30–21:30</dd><dt>Wed 23 Dec</dt><dd>08:30–21:30</dd><dt>Thu 24 Dec</dt><dd>08:30–21:30</dd><dt>Fri 25 Dec</dt><dd>08:30–21:30</dd><dt>Sat 26 Dec</dt><dd>08:30–21:30</dd><dt>Sun 27 Dec</dt><dd>08:30–21:30</dd></dl><p class="sub" style="margin:4px 0 0;font-size:12px">Advertised hours, local time. The calendar below has the rest of the season.</p><dl></dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination=31.144,121.657&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a> <span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat=31.144&mlon=121.657#map=14/31.144/121.657" rel="noopener">Open in OpenStreetMap →</a></p></div></div></div><div><div class="card"><h2>Park closed</h2><p class="sub">No queue times recorded yet. Most UK parks close for winter, so this page will fill in once the park reopens.</p></div></div></div>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 18:34 UTC</p></footer></main>
+<script>(function(){
+/* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
+/* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
+   pages only ask on their own the very first time (or when the browser already allows it silently); a "no" is remembered. */
+window.QTGeo={
+  cached(maxAge){try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<maxAge)return c.p;}catch(e){}return null;},
+  get(cb,o,fail){o=o||{};fail=fail||function(){};const c=this.cached(o.fresh||o.ask?300000:3*3600000);if(c){cb(c);if(!o.fresh)return;}
+    if(!navigator.geolocation){if(!c)fail();return;}
+    let st={};try{st=JSON.parse(localStorage.getItem('qt_geo')||'{}');}catch(e){}
+    const req=()=>navigator.geolocation.getCurrentPosition(g=>{const p=[g.coords.latitude,g.coords.longitude];
+        try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p}));localStorage.setItem('qt_geo',JSON.stringify({asked:1}));}catch(e){}cb(p);},
+      er=>{if(er&&er.code===1){try{localStorage.setItem('qt_geo',JSON.stringify({asked:1,denied:1}));}catch(e){}}if(!c)fail();},{maximumAge:120000,timeout:10000});
+    if(o.ask){req();return;}
+    const auto=()=>{if(st.denied||st.asked){const old=this.cached(24*3600000);if(old&&!c)cb(old);else if(!c)fail();return;}
+      try{localStorage.setItem('qt_geo',JSON.stringify({asked:1}));}catch(e){}req();};
+    if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')req();else auto();},auto);
+    else auto();}};
+const base=/\/(parks|days|availability|forecast|rides)\/[^/]*$/.test(location.pathname)?'../':'';
+let h=null;try{h=JSON.parse(localStorage.getItem('qt_home')||'null');}catch(e){}
+if(h&&!(h.exp>Date.now()))h=null;
+window.QTHome={get:()=>h,set(slug,label,auto){const e=new Date();e.setHours(24,0,0,0);h={slug,label,exp:e.getTime(),auto:!!auto};
+  try{localStorage.setItem('qt_home',JSON.stringify(h));}catch(x){}paint();},clear(){h=null;try{localStorage.removeItem('qt_home');}catch(x){}paint();}};
+function paint(){let c=document.getElementById('homechip');
+  if(/day\.html$/.test(location.pathname))return;
+  if(!h){if(c)c.remove();return;}
+  if(!c){c=document.createElement('a');c.id='homechip';c.className='homechip';
+    const t=document.querySelector('.topbar .pills')||document.querySelector('.hero .wrap');if(!t)return;t.prepend(c);}
+  c.href=base+'day.html?p='+encodeURIComponent(h.slug);c.innerHTML='🏠 <b></b> · Your day →';c.querySelector('b').textContent=h.label;}
+paint();
+/* the plain "Your day" link isn't needed once the chip shows; nor the chip on the Your day page itself */
+if(h)document.querySelectorAll('a.pill[href$="day.html"]').forEach(a=>a.style.display='none');
+})();</script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>const DATA={};const HIST=[];const SLUG="shanghai-disneyland";const PARKPOS=[31.144, 121.657];const PLAN={"slug": "shanghai-disneyland", "open": false, "now": "00:00", "start": [null, null], "rides": []};const FC1={"days": [{"d": "2026-12-20", "open": false, "tbc": false, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.15, "why": ["Sunday"]}, {"d": "2026-12-21", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 15.3, "fam": 12, "thr": 21, "lv": "moderate", "f": 0.85, "why": []}, {"d": "2026-12-22", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 14.4, "fam": 12, "thr": 20, "lv": "quiet", "f": 0.8, "why": []}, {"d": "2026-12-23", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 14.4, "fam": 12, "thr": 20, "lv": "quiet", "f": 0.8, "why": []}, {"d": "2026-12-24", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 13.0, "fam": 10, "thr": 18, "lv": "quiet", "f": 0.72, "why": ["Christmas Eve, usually quieter"]}, {"d": "2026-12-25", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 17.1, "fam": 14, "thr": 24, "lv": "moderate", "f": 0.95, "why": []}, {"d": "2026-12-26", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 22.5, "fam": 18, "thr": 31, "lv": "moderate", "f": 1.25, "why": ["Saturday"]}, {"d": "2026-12-27", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 20.7, "fam": 17, "thr": 29, "lv": "moderate", "f": 1.15, "why": ["Sunday"]}, {"d": "2026-12-28", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 15.3, "fam": 12, "thr": 21, "lv": "moderate", "f": 0.85, "why": []}, {"d": "2026-12-29", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 14.4, "fam": 12, "thr": 20, "lv": "quiet", "f": 0.8, "why": []}, {"d": "2026-12-30", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 14.4, "fam": 12, "thr": 20, "lv": "quiet", "f": 0.8, "why": []}, {"d": "2026-12-31", "open": true, "tbc": false, "hours": "08:30\u201322:00", "wait": 13.8, "fam": 11, "thr": 19, "lv": "quiet", "f": 0.77, "why": []}, {"d": "2027-01-01", "open": true, "tbc": false, "hours": "08:30\u201322:00", "wait": 17.1, "fam": 14, "thr": 24, "lv": "moderate", "f": 0.95, "why": []}, {"d": "2027-01-02", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 22.5, "fam": 18, "thr": 31, "lv": "moderate", "f": 1.25, "why": ["Saturday"]}, {"d": "2027-01-03", "open": true, "tbc": false, "hours": "08:30\u201321:30", "wait": 20.7, "fam": 17, "thr": 29, "lv": "moderate", "f": 1.15, "why": ["Sunday"]}, {"d": "2027-01-04", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-01-05", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}, {"d": "2027-01-06", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}, {"d": "2027-01-07", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-01-08", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.95, "why": []}, {"d": "2027-01-09", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.25, "why": ["Saturday"]}, {"d": "2027-01-10", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.15, "why": ["Sunday"]}, {"d": "2027-01-11", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-01-12", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}, {"d": "2027-01-13", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}, {"d": "2027-01-14", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-01-15", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.95, "why": []}, {"d": "2027-01-16", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.25, "why": ["Saturday"]}, {"d": "2027-01-17", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.15, "why": ["Sunday"]}, {"d": "2027-01-18", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-01-19", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}, {"d": "2027-01-20", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}, {"d": "2027-01-21", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-01-22", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.95, "why": []}, {"d": "2027-01-23", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.25, "why": ["Saturday"]}, {"d": "2027-01-24", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.15, "why": ["Sunday"]}, {"d": "2027-01-25", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-01-26", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}, {"d": "2027-01-27", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}, {"d": "2027-01-28", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-01-29", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.95, "why": []}, {"d": "2027-01-30", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.25, "why": ["Saturday"]}, {"d": "2027-01-31", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 1.15, "why": ["Sunday"]}, {"d": "2027-02-01", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.85, "why": []}, {"d": "2027-02-02", "open": false, "tbc": true, "hours": null, "wait": null, "fam": null, "thr": null, "lv": "none", "f": 0.8, "why": []}], "learned": 0, "has_history": false, "has_schedule": true, "label": "Shanghai Disneyland"};
+const css=getComputedStyle(document.documentElement);
+const c=n=>css.getPropertyValue(n).trim();
+Chart.defaults.font.family="Outfit, system-ui, sans-serif";
+Chart.defaults.color=c('--mute');
+function fade(ctx,area,col){const g=ctx.createLinearGradient(0,area.top,0,area.bottom);
+  g.addColorStop(0,col+'66');g.addColorStop(1,col+'00');return g;}
+function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice(1)].map(x=>x+x).join(''):col;return '#6d3cf5';}
+
+for(const [id,tl] of Object.entries(DATA)){
+  const acc=hex(c('--accent'));
+  new Chart(document.getElementById(id),{
+    data:{labels:tl.map(p=>p.t),datasets:[
+      {type:'line',label:'Average posted wait (min)',data:tl.map(p=>p.avg),borderColor:acc,borderWidth:3,fill:true,
+       backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',
+       pointRadius:0,pointHoverRadius:5,tension:.35,yAxisID:'y',order:1},
+      {type:'line',label:'Temperature (°C)',data:tl.map(p=>p.temp),borderColor:c('--warm'),backgroundColor:c('--warm'),
+       borderWidth:2,borderDash:[5,5],pointRadius:0,tension:.35,yAxisID:'y2',order:2},
+      {type:'bar',label:'Rain next hour (mm)',data:tl.map(p=>p.rain),backgroundColor:c('--rain')+'99',borderRadius:4,yAxisID:'y3',order:3}
+    ]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:16}},
+        tooltip:{backgroundColor:'rgba(27,23,54,.92)',padding:12,cornerRadius:10,titleFont:{weight:'700'}}},
+      scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},
+        y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
+        y2:{position:'right',title:{display:true,text:'°C'},grid:{display:false},border:{display:false}},
+        y3:{display:false,beginAtZero:true,suggestedMax:4}}}
+  });
+}
+
+if(HIST.length){
+  const el=document.getElementById('hist');
+  new Chart(el,{type:'bar',data:{labels:HIST.map(h=>h.l),datasets:[
+    {label:'Average posted wait (min)',data:HIST.map(h=>h.avg),backgroundColor:HIST.map(h=>c('--'+h.lv)),borderRadius:6,order:2},
+    {type:'line',label:'Peak (min)',data:HIST.map(h=>h.peak),borderColor:hex(c('--accent')),backgroundColor:hex(c('--accent')),pointRadius:3,tension:.3,order:1}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:16}},
+        tooltip:{backgroundColor:'rgba(27,23,54,.92)',padding:12,cornerRadius:10}},
+      scales:{x:{grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}},
+      onClick:(e,els)=>{if(els.length)location.href='../days/'+HIST[els[0].index].d+'.html#'+SLUG;}}});
+}
+
+document.querySelectorAll('input[data-filter]').forEach(inp=>inp.addEventListener('input',()=>{
+  const q=inp.value.trim().toLowerCase();
+  document.querySelectorAll('#now-'+inp.dataset.filter+' .ride').forEach(el=>{el.style.display=el.dataset.n.includes(q)?'':'none';});
+  document.querySelectorAll('#now-'+inp.dataset.filter+' .area-h').forEach(h=>{let e=h.nextElementSibling,any=false;
+    while(e&&!e.classList.contains('area-h')){if(e.style.display!=='none')any=true;e=e.nextElementSibling;}h.style.display=any?'':'none';});
+}));
+document.querySelectorAll('.live[data-ts]').forEach(dot=>{
+  if(dot.classList.contains('stale'))return;
+  const mins=Math.round((Date.now()-new Date(dot.dataset.ts))/60000);
+  const age=dot.closest('.now').querySelector('.age');
+  if(mins>45){dot.classList.add('stale');age.textContent=' · no update for '+(mins>=120?Math.round(mins/60)+' hours':mins+' min')+', the park may be closed';}
+  else age.textContent=' · updated '+(mins<=1?'just now':mins+' min ago')+', refreshes every 15 min';
+});
+
+(function(){
+  const TD={};document.querySelectorAll('script.tipdata').forEach(s=>{try{TD[s.dataset.sec]=JSON.parse(s.textContent);}catch(e){}});
+  const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div>';
+  document.body.appendChild(pop);let ch=null,hideT=null;
+  const LVc=w=>c('--'+(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'));
+  const acc=()=>hex(c('--accent'));
+  const base=(y)=>({maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(27,23,54,.92)'}},
+    scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,font:{size:10}}},y:{beginAtZero:true,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}},title:{display:!!y,text:y||''}}}});
+  const line=(lab,data,col,y)=>({type:'line',data:{labels:lab,datasets:[{data,borderColor:col,borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',fill:true,spanGaps:false,
+    backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,col):'transparent'}]},options:base(y)});
+  const hbar=(rows,unit)=>{const o=base(unit);o.indexAxis='y';o.scales.y.ticks={font:{size:10},callback:function(v){const l=this.getLabelForValue(v);return l.length>22?l.slice(0,21)+'…':l;}};o.scales.y.grid={display:false};o.scales.y.title={display:false};o.scales.x.title={display:true,text:unit,font:{size:10}};
+    o.scales.x.grid={color:c('--line')};return {type:'bar',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:rows.map(r=>unit==='min down'?c('--vbusy'):LVc(r[1])),borderRadius:4}]},options:o};};
+  function spec(k,d){
+    const lab=d.tl.map(p=>p[0]);
+    if(k==='avg')return ['Average wait through the day','Across every open ride, every 15 minutes',line(lab,d.tl.map(p=>p[1]),acc(),'min')];
+    if(k==='peak'){const cfg=line(lab,d.tl.map(p=>p[1]),acc(),'min');const i=lab.indexOf(d.peak[0]);
+      cfg.data.datasets[0].pointRadius=lab.map((_,j)=>j===i?6:0);cfg.data.datasets[0].pointBackgroundColor=c('--vbusy');
+      return ['Peak at '+d.peak[0],'Average wait across the park, with the peak marked',cfg];}
+    if(k==='quiet'){const h=Object.keys(d.hourly);const v=h.map(x=>d.hourly[x]);const mn=Math.min(...v.filter(x=>x>0));
+      return ['Average wait by hour','Green is the quietest hour',{type:'bar',data:{labels:h.map(x=>x+':00'),datasets:[{data:v,borderRadius:4,
+        backgroundColor:v.map(x=>x===mn?c('--quiet'):c('--accent')+'99')}]},options:base('min')}];}
+    if(k==='busy'){if(!d.top_avg.length)return null;return ['Busiest rides today','Average posted wait while running',hbar(d.top_avg,'min')];}
+    if(k==='down'){if(!d.down.length)return ['No temporary delays','Every ride that opened has stayed running today',null];
+      return ['Time in temporary delay','Minutes each ride was down after opening',hbar(d.down,'min down')];}
+    if(k==='wx'){const t=d.tl.map(p=>p[2]),r=d.tl.map(p=>p[3]);if(!t.some(x=>x!=null))return null;
+      const o=base('°C');o.scales.y.beginAtZero=false;o.scales.y2={position:'right',beginAtZero:true,suggestedMax:3,grid:{display:false},ticks:{font:{size:10}},title:{display:true,text:'mm'}};
+      return ['Weather through the day','Temperature and rain forecast for the next hour',{data:{labels:lab,datasets:[
+        {type:'line',data:t,borderColor:c('--warm'),borderWidth:2.5,pointRadius:0,tension:.3,yAxisID:'y'},
+        {type:'bar',data:r,backgroundColor:c('--rain')+'aa',borderRadius:3,yAxisID:'y2'}]},options:o}];}
+    if(k==='thrill'||k==='family'){const n=d.picks[k];const r=n&&d.rides[n];if(!r)return null;
+      return [n,'Its posted wait today. Gaps are times it was not running',line(r.s.map(p=>p[0]),r.s.map(p=>p[1]),acc(),'min')];}
+    return null;}
+  function show(el){const d=TD[el.dataset.sec];if(!d)return;const sp=spec(el.dataset.tip,d);if(!sp)return;clearTimeout(hideT);
+    pop.querySelector('h4').textContent=sp[0];pop.querySelector('.tp-sub').textContent=sp[1];
+    const box=pop.querySelector('.tp-chart');box.style.display=sp[2]?'':'none';
+    pop.classList.add('on');const r=el.getBoundingClientRect(),w=pop.offsetWidth;
+    let left=r.left+window.scrollX+r.width/2-w/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-w-8));
+    pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';
+    if(ch){ch.destroy();ch=null;}if(sp[2])ch=new Chart(pop.querySelector('canvas'),sp[2]);}
+  function hide(){hideT=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},120);}
+  document.querySelectorAll('.tile[data-tip]').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);});
+})();
+
+(function(){
+  const RT={};document.querySelectorAll('script.ridetips').forEach(s=>{try{RT[s.dataset.park]=JSON.parse(s.textContent);}catch(e){}});
+  const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div><div class="tp-foot"></div>';
+  document.body.appendChild(pop);let ch=null,t=null;
+  function show(el){const box=el.closest('.rides');if(!box)return;const park=box.id.replace(/^now-/,'');const name=el.querySelector('.rn').firstChild.textContent.trim();
+    const d=(RT[park]||{})[name];clearTimeout(t);
+    pop.querySelector('h4').textContent=name;
+    if(!d){pop.querySelector('.tp-sub').textContent='It has not run today, so there is no queue history yet.';pop.querySelector('.tp-chart').style.display='none';pop.querySelector('.tp-foot').innerHTML='';}
+    else{pop.querySelector('.tp-chart').style.display='';
+      const A=hex(c('--accent')),sw=(dash,lab)=>`<span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="${A}" stroke-width="3" stroke-linecap="round"${dash?' stroke-dasharray="5 4"':''}/></svg>${lab}</span>`;
+      pop.querySelector('.tp-sub').innerHTML='Posted wait through today.<div class="lleg">'+sw(0,'Queue (actual)')+(d.fc?sw(1,'Queue (forecast)'):'')+'<span><i style="display:inline-block;width:12px;height:10px;background:'+c('--vbusy')+'55;border-radius:2px;margin-right:5px"></i>Not running</span></div>';
+      const avc=d.av==null?'':d.av>=95?'quiet':d.av>=85?'moderate':d.av>=70?'busy':'vbusy';
+      pop.querySelector('.tp-foot').innerHTML=`<span>Availability <b class="tx-${avc}">${d.av==null?'–':d.av+'%'}</b></span><span>Temporary delay <b>${d.down} min</b></span><span>Avg <b>${Math.round(d.avg)} min</b> · peak <b>${d.max} min</b></span>`;
+      const lab=d.s.map(p=>p[0]);
+      if(d.fc&&lab.length){const lastH=+lab[lab.length-1].slice(0,2),firstH=+lab[0].slice(0,2);  /* stretch the axis over every forecast hour */
+        Object.keys(d.fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
+        Object.keys(d.fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
+      const off=lab.indexOf(d.s[0][0]),w=lab.map((t,i)=>i>=off&&i-off<d.s.length?d.s[i-off][1]:null);
+      const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return Math.round(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return Math.round(F[b]);};const fcl=d.fc?lab.map(t=>nf(d.fc,t)):null;
+      const top=Math.max(5,...w.filter(x=>x!=null),...(fcl||[]).filter(x=>x!=null));
+      if(ch){ch.destroy();ch=null;}
+      ch=new Chart(pop.querySelector('canvas'),{data:{labels:lab,datasets:[
+        {type:'line',label:'Posted wait',data:w,borderColor:hex(c('--accent')),borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,
+         backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,hex(c('--accent'))):'transparent'},
+        ...(fcl?[{type:'line',label:'Forecast',data:fcl,borderColor:hex(c('--accent')),borderDash:[5,4],borderWidth:2,pointRadius:0,tension:.3,spanGaps:true,fill:false}]:[]),
+        {type:'bar',label:'Not running',data:w.map((v,i)=>v==null&&i>=off&&i-off<d.s.length?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
+        options:{maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label==='Not running'?'Not running':x.raw==null?null:x.dataset.label+': '+x.raw+' min'}}},
+          scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(top/5)*5,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}}}}}});}
+    pop.classList.add('on');const r=el.getBoundingClientRect(),pw=pop.offsetWidth;
+    let left=r.left+window.scrollX+r.width/2-pw/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-pw-8));
+    let top=r.bottom+window.scrollY+8;if(r.bottom+pop.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-pop.offsetHeight-8;
+    pop.style.left=left+'px';pop.style.top=top+'px';}
+  function hide(){t=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},100);}
+  if(window.matchMedia('(hover:hover)').matches)document.querySelectorAll('.rides a.ride').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);});
+})();
+
+(function(){
+  const el=document.getElementById('drive');if(!el||!PARKPOS[0])return;
+  function go(h){fetch(`https://router.project-osrm.org/route/v1/driving/${h[1].toFixed(5)},${h[0].toFixed(5)};${PARKPOS[1]},${PARKPOS[0]}?overview=false`)
+    .then(r=>r.json()).then(j=>{if(j.code!=='Ok')return;const m=Math.round(j.routes[0].duration/60);
+      el.textContent=`About ${m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')} from you (${Math.round(j.routes[0].distance/1609)} mi, typical traffic)`;}).catch(()=>{});}
+  if(window.QTGeo)QTGeo.get(go);
+})();
+
+const Prof={load(){try{return JSON.parse(localStorage.getItem('qt_profile')||'{}')}catch(e){return {}}},
+  save(o){try{localStorage.setItem('qt_profile',JSON.stringify(o));}catch(e){}},
+  list(p,k){const o=this.load();return (o[p]&&o[p][k])||[];},has(p,k,n){return this.list(p,k).includes(n);},
+  toggle(p,k,n){const o=this.load();o[p]=o[p]||{};const l=o[p][k]||[];const i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);o[p][k]=l;this.save(o);},
+  clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);}};
+const FAV_BONUS=10; /* a favourite is worth about 10 minutes of queue */
+
+(function(){
+  const box=document.getElementById('planner');if(!box)return;
+  if(!PLAN.open){box.querySelector('.plan-body').innerHTML='<p class="sub">The park is closed right now. Your ride plan appears here while it is open.</p>';return;}
+  let kind=localStorage.getItem('qt_kind')==='thrill'?'thrill':'family', start='entrance', me=null;
+  const R=PLAN.rides, hm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(Math.round(t%60)).padStart(2,'0')}`;
+  const toMin=s=>+s.slice(0,2)*60+ +s.slice(3,5);
+  function metres(a,b){if(a[0]==null||b[0]==null)return null;const R0=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
+    const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h))*1.3;} // paths aren't straight
+  function predict(r,t,t0){const h=String(Math.floor(t/60)%24).padStart(2,'0'),h0=String(Math.floor(t0/60)%24).padStart(2,'0');
+    let f=1;if(r.prof[h]!=null&&r.prof[h0]>0)f=Math.min(2.5,Math.max(0.4,r.prof[h]/r.prof[h0]));
+    return Math.round(r.w*f/5)*5;}
+  function plan(){
+    const t0=toMin(PLAN.now);let t=t0;
+    let here=start==='me'&&me?me:start==='entrance'?PLAN.start:(R.find(r=>r.n===start)||{}).pos||PLAN.start;
+    let from=start==='me'&&me?'you':start==='entrance'||!R.find(r=>r.n===start)?'the entrance':start;
+    const left=R.filter(r=>r.k===kind&&r.n!==start&&!Prof.has(PLAN.slug,'ridden',r.n));const out=[];
+    while(out.length<5&&left.length){
+      let best=null;
+      const favs=left.filter(r=>Prof.has(PLAN.slug,'fav',r.n));  /* favourites go into the plan first, in the quickest order */
+      for(const r of (favs.length?favs:left)){const m=metres(here,r.pos);const walk=m==null?6:m/70;const wait=predict(r,t+walk,t0);
+        const rise=Math.max(0,predict(r,t+walk+60,t0)-wait);  /* queue due to grow in the next hour: better done now than later */
+        const cost=walk+wait-0.3*Math.max(0,r.typ-wait)-0.25*rise-0.15*(r.pop||0)-(Prof.has(PLAN.slug,'fav',r.n)?FAV_BONUS:0); /* shortest walk + queue wins; bonus if below usual and for popular rides */if(!best||cost<best.cost)best={r,m,walk,wait,cost,rise};}
+      left.splice(left.indexOf(best.r),1);t+=best.walk;
+      out.push({...best,at:t,from});t+=best.wait+5;if(best.r.pos[0]!=null){here=best.r.pos;from=best.r.n;}
+    }
+    if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides left to recommend right now${Prof.list(PLAN.slug,'ridden').length?' (rides you have ridden are skipped)':''}.</p>`;return;}
+    const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy'; /* quarters of the ride's worst queue */
+    const top=Math.max(...out.map(x=>Math.max(x.wait,x.r.typ)),5);
+    box.querySelector('.plan-body').innerHTML='<ol class="lb">'+out.map((x,i)=>`<li><span class="rank">${i+1}</span><div>`+
+      `<div class="name"><a class="plan-rl" href="${/[/]parks[/]/.test(location.pathname)?'../':''}ride.html?p=${encodeURIComponent(PLAN.slug)}&r=${encodeURIComponent(x.r.n)}">${Prof.has(PLAN.slug,'fav',x.r.n)?'★ ':''}${x.r.n} ›</a><small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.av!=null?` · ✅ ${x.r.av}% likely running`:''}${x.r.typ>x.wait+4?` · usually ${Math.round(x.r.typ)} min`:''}${x.rise>=10?` · <span class="trend up">queue rising, go early</span>`:''}</small></div>`+
+      `<div class="bar"><i style="width:${Math.max(4,Math.round(100*x.wait/top))}%;background:var(--${LV(x.wait,x.r.ra)})"></i></div></div>`+
+      `<span class="val">${x.wait?'~'+x.wait+' min':'walk on'}</span></li>`).join('')+'</ol>'+
+      `<p class="sub" style="margin:8px 0 0;font-size:12px">${PLAN.note?PLAN.note+' ':''}Done by about ${hm(t)}. Waits are predicted from today's queues and each ride's usual pattern through the day, and rides whose queues are about to grow are moved earlier; updates every 15 minutes.</p>`;
+  }
+  box.querySelectorAll('[data-pk]').forEach(b=>{b.classList.toggle('on',b.dataset.pk===kind);b.addEventListener('click',()=>{kind=b.dataset.pk;
+    box.querySelectorAll('[data-pk]').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('qt_kind',kind);}catch(e){}plan();});});
+  const sel=box.querySelector('select');
+  sel.innerHTML='<option value="entrance">the park entrance</option>'+R.filter(r=>r.pos[0]!=null).map(r=>`<option>${r.n}</option>`).join('');
+  sel.addEventListener('change',()=>{start=sel.value;plan();});
+  window.replan=plan;
+  plan();
+  /* If the visitor is inside the park, start from where they are */
+  function near(p){const pts=[PLAN.start,...R.map(r=>r.pos)].filter(q=>q&&q[0]!=null);return pts.some(q=>metres(p,q)<1200);}
+  function useMe(p){if(!near(p))return;me=p;if(window.QTHome&&!QTHome.get()&&PLAN.label)QTHome.set(PLAN.slug,PLAN.label,true);if(!sel.querySelector('option[value="me"]'))sel.insertAdjacentHTML('afterbegin','<option value="me">📍 your current location</option>');
+    if(start==='entrance'){start='me';sel.value='me';plan();}}
+  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<300000)useMe(c.p);}catch(e){}
+  if(window.QTGeo)QTGeo.get(useMe,{fresh:true});
+})();
+
+(function(){
+  if(typeof PLAN==='undefined'||!PLAN.slug)return;const P=PLAN.slug;
+  const cells=[...document.querySelectorAll('a.ride[data-r]')];if(!cells.length)return;
+  const now=document.querySelector('.now');
+  const bar=document.createElement('div');bar.className='mybar';now.parentNode.insertBefore(bar,now);
+  function paint(){
+    cells.forEach(a=>{const n=a.dataset.r;a.classList.toggle('is-fav',Prof.has(P,'fav',n));a.classList.toggle('is-ridden',Prof.has(P,'ridden',n));});
+    const f=Prof.list(P,'fav').length,r=Prof.list(P,'ridden').length;
+    bar.innerHTML=`<span class="sub"><strong>My rides:</strong> tap <b>★</b> to favourite a ride (your plan fits favourites in first) or <b>✓</b> once you've ridden it (it won't be recommended again). Saved on this device only.</span>`+
+      `<span class="mybtns">${f?`<button class="chipbtn" data-clr="fav">Clear favourites (${f})</button>`:''}${r?`<button class="chipbtn" data-clr="ridden">Clear ridden (${r})</button>`:''}</span>`;
+    bar.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{Prof.clear(P,b.dataset.clr);update();}));
+  }
+  function picks(){
+    for(const k of ['thrill','family']){const t=document.querySelector(`.tile[data-tip="${k}"]`);if(!t||!PLAN.open)continue;
+      const c=PLAN.rides.filter(r=>r.k===k&&!Prof.has(P,'ridden',r.n));
+      const sc=r=>r.w-0.3*Math.max(0,r.typ-r.w)-0.15*(r.pop||0)-(Prof.has(P,'fav',r.n)?FAV_BONUS:0);c.sort((a,b)=>sc(a)-sc(b)||a.w-b.w);
+      const b=c[0],v=t.querySelector('.v'),s=t.querySelector('.s');
+      if(!b){v.textContent='–';s.textContent=`no ${k} rides left to recommend`;continue;}
+      const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
+      v.textContent=(Prof.has(P,'fav',b.n)?'★ ':'')+b.n;
+      s.innerHTML=(b.w?`<span class="chip lv-${LV(b.w,b.ra)}">${b.w} min</span>`:'<span class="chip lv-quiet">walk on</span>')+(b.typ>b.w+4?` · usually ${Math.round(b.typ)} min`:'');}
+  }
+  function update(){paint();picks();if(window.replan)window.replan();}
+  cells.forEach(a=>{const k=document.createElement('span');k.className='rk';
+    k.innerHTML='<i class="kf" title="Favourite: give this ride priority">★</i><i class="kr" title="Ridden: stop recommending it">✓</i>';const rn=a.querySelector('.rn');const sm=rn&&rn.querySelector('small');if(sm)rn.insertBefore(k,sm);else(rn||a).appendChild(k);
+    k.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const w=e.target.closest('i');if(!w)return;
+      Prof.toggle(P,w.classList.contains('kf')?'fav':'ridden',a.dataset.r);update();});});
+  update();
+})();
+
+const LVN={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'Closed'};
+function cal(f,link){
+  const first=new Date(f.days[0].d+'T12:00:00');const pad=(first.getDay()+6)%7;
+  let h='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
+  for(const x of f.days){const dt=new Date(x.d+'T12:00:00');const lbl=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    const kk=x.open===false?'':(x.fam!=null?`<div class="cal-k">👨‍👩‍👧 Family ~${x.fam} min</div>`:'')+(x.thr!=null?`<div class="cal-k">⚡ Thrill ~${x.thr} min</div>`:'');
+    const st=x.open===false?`<div class="cal-w">${x.tbc?'Hours not announced':'Closed'}</div>`:kk?`<div class="cal-w">${LVN[x.lv]}</div>${kk}`:`<div class="cal-w">~${Math.round(x.wait)} min</div><div class="cal-l">${LVN[x.lv]}</div>`;
+    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.tbc?' · opening hours not announced yet':''}"><div class="cal-n"><span>${lbl}</span>${x.hours?`<span class="cal-o">${x.hours}</span>`:''}</div>${st}</div>`;}
+  h+='</div><ul class="cal-list">';
+  for(const x of f.days){const dt=new Date(x.d+'T12:00:00');
+    if(x.tbc){h+=`<li class="cl-tbc"><div class="cl-d"><b>From ${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b></div><div class="cl-k"></div><span class="chip lv-none">Hours not announced yet</span></li>`;break;}
+    const st=x.open===false?'Closed':LVN[x.lv];
+    const kk=x.open===false?'':[x.fam!=null?`👨‍👩‍👧 ~${x.fam} min`:'',x.thr!=null?`⚡ ~${x.thr} min`:''].filter(Boolean).join(' · ');
+    h+=`<li><div class="cl-d"><b>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b>${x.hours?`<span>${x.hours}</span>`:''}</div>`+
+       `<div class="cl-k">${kk}</div><span class="chip lv-${x.open===false?'none':x.lv}">${st}</span></li>`;}
+  return h+'</ul>';
+}
+function monthCal(f,y,m){
+  const by={};f.days.forEach(x=>by[x.d]=x);const today=f.days[0].d;
+  const first=new Date(y,m,1,12),n=new Date(y,m+1,0,12).getDate(),pad=(first.getDay()+6)%7;
+  let h=`<div class="fcm-t">${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div><div class="cal cal-sm">`+['M','T','W','T','F','S','S'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
+  for(let d=1;d<=n;d++){const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by[iso];
+    if(!x){h+=`<div class="cal-d lv-bg-none cal-off"><div class="cal-n">${d}</div><div class="cal-l">${iso<today?'':'–'}</div></div>`;continue;}
+    h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}${iso===today?' cal-today':''}" title="${new Date(iso+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}${x.hours?' · open '+x.hours:x.open===false?(x.tbc?' · hours not announced':' · closed'):''}"><div class="cal-n">${d}</div><div class="cal-l">${x.open===false?(x.tbc?'TBC':'Closed'):'~'+Math.round(x.wait)+'m'}</div></div>`;}
+  return h+'</div><div class="fcm-k"><span class="chip lv-quiet">Quiet</span><span class="chip lv-moderate">Moderate</span><span class="chip lv-busy">Busy</span><span class="chip lv-vbusy">Very busy</span></div>';
+}
+(function(){
+  const box=document.getElementById('fc7');if(!box||typeof FC1==='undefined'||!FC1)return;
+  const wk=FC1.days.slice(0,7);
+  box.innerHTML=wk.map((x,i)=>{const dt=new Date(x.d+'T12:00:00');
+    return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}">`+
+      `<div class="fc7-w">${i===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="fc7-n">${dt.getDate()}</div>`+
+      `<div class="fc7-l">${x.open===false?(x.tbc?'TBC':'Closed'):LVN[x.lv]}</div></div>`;}).join('');
+  return;
+  const pop=document.createElement('div');pop.className='fcpop';document.body.appendChild(pop);let t=null;
+  function show(el){clearTimeout(t);const d=new Date((el.dataset.d||wk[0].d)+'T12:00:00');pop.innerHTML=monthCal(FC1,d.getFullYear(),d.getMonth());
+    pop.classList.add('on');const r=box.getBoundingClientRect(),w=pop.offsetWidth;
+    let left=r.left+window.scrollX;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-w-8));
+    pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';}
+  box.querySelectorAll('.fc7-d').forEach(el=>el.addEventListener('mouseenter',()=>show(el)));
+  box.addEventListener('mouseleave',()=>{t=setTimeout(()=>pop.classList.remove('on'),120);});
+})();
+function bestDays(f,n){return f.days.filter(x=>x.open!==false).slice().sort((a,b)=>a.f-b.f||a.d.localeCompare(b.d)).slice(0,n);}
+function bestList(f,n){return '<ol class="bestdays">'+bestDays(f,n).map(x=>{const dt=new Date(x.d+'T12:00:00');
+  return `<li><strong>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</strong>${x.hours?` <span class="sub">${x.hours}</span>`:''} <span class="chip lv-${x.lv}">${x.fam!=null||x.thr!=null?LVN[x.lv]:'~'+Math.round(x.wait)+' min'}</span>`+
+    (x.fam!=null||x.thr!=null?`<div class="sub" style="margin:2px 0 0">${x.fam!=null?'Family rides ~'+x.fam+' min':''}${x.fam!=null&&x.thr!=null?' · ':''}${x.thr!=null?'Thrill rides ~'+x.thr+' min':''}</div>`:'')+
+    `<span class="sub">${x.why.length?x.why.join(', '):''}</span></li>`;}).join('')+'</ol>';}
+if(FC1&&document.getElementById('fccal')){document.getElementById('fccal').innerHTML=cal(FC1);document.getElementById('fcbest').innerHTML=bestList(FC1,5);}</script><script>
+function tzNow(z){try{return new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textContent=tzNow(el.dataset.tz);}),20000);
+(function(){
+  const TOUCH=matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches;
+  if(TOUCH)document.documentElement.classList.add('touch');
+  /* one bottom sheet for phones: the home tiles' detail cards and any "hover for detail" text */
+  let sheet=null;
+  function openSheet(html,cls){
+    if(!sheet){sheet=document.createElement('div');sheet.className='msheet';document.body.appendChild(sheet);
+      sheet.addEventListener('click',e=>{if(e.target.closest('.msheet-x'))closeSheet();});}
+    sheet.className='msheet'+(cls?' '+cls:'');sheet.innerHTML='<button class="msheet-x" aria-label="Close">✕</button>'+html;sheet.classList.add('on');}
+  window.openSheet=openSheet;
+  function closeSheet(){if(sheet)sheet.classList.remove('on');}
+  window.closeSheet=closeSheet;
+  document.addEventListener('click',e=>{
+    if(TOUCH){
+      const k=e.target.closest('.kpi');
+      if(k&&!e.target.closest('a')){const p=k.querySelector('.pop');if(p){e.preventDefault();openSheet(p.innerHTML);return;}}
+      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip,.fcd,.mfc-go')&&e.target.closest('[title]');
+      if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
+    }
+    /* phones: a tap on a pop-up card closes it, and never reaches the buttons underneath */
+    const pp=TOUCH&&e.target.closest('.tilepop,.fcpop');if(pp){e.preventDefault();e.stopPropagation();pp.classList.remove('on');return;}
+    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot,.fcd,.mfc-go'))return;
+    closeSheet();
+    if(typeof hideTip==='function')hideTip();
+    document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
+    if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
+  },true);
+})();
+</script><script>(function(){var B='20261220183400';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
