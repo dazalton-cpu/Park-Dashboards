@@ -5467,6 +5467,34 @@
 }
 ]
 },
+"everland": {
+"checked": "2026-12-20",
+"qid": "Q494673",
+"rides": [
+{
+"by": "by Nagyman",
+"f": "everland/7cc892b7cf.jpg",
+"img": "Korea-Yongin-Everland-06.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Rolling X Train"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Korea-Yongin-Everland-06.jpg",
+"qid": "Q31176116"
+},
+{
+"by": "콩가루",
+"f": "everland/e89a365847.jpg",
+"img": "에버랜드 이솝빌리지 (5).JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Herky and Timmy's Racing Coaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:%EC%97%90%EB%B2%84%EB%9E%9C%EB%93%9C_%EC%9D%B4%EC%86%9D%EB%B9%8C%EB%A6%AC%EC%A7%80_(5).JPG",
+"qid": "Q109464482"
+}
+]
+},
 "familypark": {
 "checked": "2026-12-20",
 "qid": "Q1395407",
@@ -7758,6 +7786,11 @@
 "qid": "Q29168099",
 "rides": []
 },
+"legoland-korea": {
+"checked": "2026-12-20",
+"qid": "Q93494499",
+"rides": []
+},
 "legoland-new-york": {
 "checked": "2026-12-20",
 "qid": "Q81610473",
@@ -8447,6 +8480,23 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Cirkusexpressen_2.jpg",
 "qid": "Q10453412"
+}
+]
+},
+"lotte-world": {
+"checked": "2026-12-20",
+"qid": "Q109458312",
+"rides": [
+{
+"by": "그루터기",
+"f": "lotte-world/b77cda34da.jpg",
+"img": "Giant Digger, Lotte World Adventure Busan, c. June 2022,.jpg",
+"lic": "Public domain",
+"names": [
+"Giant Digger"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Giant_Digger,_Lotte_World_Adventure_Busan,_c._June_2022,.jpg",
+"qid": "Q135966997"
 }
 ]
 },
