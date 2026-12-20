@@ -902,12 +902,8 @@ ATTRIBUTION = (
     'data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p>'
     '<p>Wait times are the posted times reported by each park, sampled every few minutes. '
     'Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p>'
-    '<p class="disclaim"><strong>Disclaimer.</strong> This is an independent website and is not affiliated with, endorsed by or '
-    'connected to any of the attractions shown. Queue times, ride status, opening hours and other information are collected '
-    'automatically from third-party sources and processed without manual review, so they may be incomplete, delayed or '
-    'inaccurate. Forecasts, ratings and recommendations are estimates for general guidance only and are not guaranteed. '
-    'Always check the attraction\'s official website or app before you travel. No liability is accepted for any decision '
-    'made using this information.</p>'
+    '<p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected '
+    'automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p>'
 )
 
 LEVELS = [(15, "quiet", "Quiet"), (25, "moderate", "Moderate"), (40, "busy", "Busy"), (10 ** 9, "vbusy", "Very busy")]
