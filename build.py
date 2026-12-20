@@ -621,7 +621,7 @@ ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' 
 
 MANIFEST = {
     "name": "Park Operations Dashboard", "short_name": "Park Ops",
-    "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe and North America.",
+    "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, North America and Asia.",
     "id": "/Park-Dashboards/", "start_url": "/Park-Dashboards/", "scope": "/Park-Dashboards/",
     "display": "standalone", "orientation": "any", "lang": "en-GB",
     "background_color": "#f1f5f9", "theme_color": "#0b1f3a",
@@ -2364,7 +2364,7 @@ def country_of(p):
 
 
 CHIP_NAME = {"United Kingdom": "UK", "United States": "USA"}
-FAR_COUNTRIES = {"United States", "Canada", "Saudi Arabia"}  # drawn on their own map panels, listed after Europe
+FAR_COUNTRIES = {"United States", "Canada", "Saudi Arabia", "Japan", "China", "Hong Kong"}  # drawn on their own map panels, listed after Europe
 
 
 def load_map():
@@ -2449,8 +2449,8 @@ def today_kind_avgs(m):
 
 
 def map_panel(lat, lon):
-    """Which panel of the map a place is drawn on: the Americas, the Middle East, or Europe."""
-    return "USA" if lon < -30 else "Middle East" if lon >= 34 and lat < 34 else "Europe"
+    """Which panel of the map a place is drawn on: the Americas, East Asia, the Middle East, or Europe."""
+    return "USA" if lon < -30 else "East Asia" if lon >= 95 else "Middle East" if lon >= 34 and lat < 34 else "Europe"
 
 
 def project(mp, lat, lon):
@@ -2812,7 +2812,7 @@ let mapTouched=false;['pointerdown','wheel'].forEach(ev=>svg.addEventListener(ev
 document.querySelectorAll('.mapctl button,.chipbtn[data-c]').forEach(b=>b.addEventListener('click',()=>{mapTouched=true;}));
 const TZC={'Europe/London':'United Kingdom','Europe/Paris':'France','Europe/Berlin':'Germany','Europe/Madrid':'Spain','Europe/Rome':'Italy',
   'Europe/Amsterdam':'Netherlands','Europe/Brussels':'Belgium','Europe/Copenhagen':'Denmark','Europe/Stockholm':'Sweden','Europe/Oslo':'Norway',
-  'Europe/Warsaw':'Poland','Asia/Riyadh':'Saudi Arabia'};
+  'Europe/Warsaw':'Poland','Asia/Riyadh':'Saudi Arabia','Asia/Tokyo':'Japan','Asia/Shanghai':'China','Asia/Hong_Kong':'Hong Kong'};
 function homeCountry(){
   if(here){let best=null;PARKS.forEach(p=>{if(p.lat==null)return;const d=dist(here[0],here[1],p.lat,p.lon);if(!best||d<best.d)best={c:p.country,d};});
     if(best&&best.d<600)return best.c;}
@@ -2966,7 +2966,7 @@ def index_page(days, all_metrics, labels, cfg):
                            for (k, v, s), pp in zip(kpis, pops))
         return kpi_html
 
-    kpi_sets = {"All": build_kpis(open_ms, parks, "tracked across UK, Europe and North America")}
+    kpi_sets = {"All": build_kpis(open_ms, parks, "tracked across UK, Europe, North America and Asia")}
     for ctry in sorted({r["country"] for r in parks}):
         sub_parks = [r for r in parks if r["country"] == ctry]
         sub_open = [(sl, m) for sl, m in open_ms if any(r["slug"] == sl for r in sub_parks)]
@@ -3031,7 +3031,7 @@ def index_page(days, all_metrics, labels, cfg):
 
     options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
-    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink"><img src="favicon.svg" alt="" width="34" height="34" style="border-radius:9px;vertical-align:middle;margin-right:4px">{esc(title)}</a> <small>UK, Europe &amp; North America</small></h1>
+    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink"><img src="favicon.svg" alt="" width="34" height="34" style="border-radius:9px;vertical-align:middle;margin-right:4px">{esc(title)}</a> <small>UK, Europe, N. America &amp; Asia</small></h1>
 <div class="pills">{f'<a class="pill" href="days/{latest}.html">Today in full</a>' if latest else ''}
 <a class="pill" href="day.html">🏠 Your day</a>
 <a class="pill" href="availability/index.html">🛠️ Ride availability</a>
@@ -3052,7 +3052,7 @@ def index_page(days, all_metrics, labels, cfg):
               f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}: UK, Europe and North America theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
+<title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
 
 

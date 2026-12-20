@@ -115,7 +115,18 @@
     {"slug": "parque-de-atracciones-madrid", "tz": "Europe/Madrid", "label": "Parque de Atracciones Madrid", "country": "Spain", "match": ["parque de atracciones"]},
     {"slug": "plopsaland-deutschland", "tz": "Europe/Berlin", "label": "Plopsaland Deutschland", "country": "Germany", "match": ["plopsaland deutschland"]},
     {"slug": "canadas-wonderland", "tz": "America/Toronto", "label": "Canada's Wonderland", "country": "Canada", "match": ["canada's wonderland"], "tpw_id": "66f5d97a-a530-40bf-a712-a6317c96b06d"},
-    {"slug": "six-flags-qiddiya-city", "tz": "Asia/Riyadh", "label": "Six Flags Qiddiya City", "country": "Saudi Arabia", "match": ["qiddiya"], "tpw_id": "324a4b89-e6c6-47d8-aeb4-aa8aea1fd578"}
+    {"slug": "six-flags-qiddiya-city", "tz": "Asia/Riyadh", "label": "Six Flags Qiddiya City", "country": "Saudi Arabia", "match": ["qiddiya"], "tpw_id": "324a4b89-e6c6-47d8-aeb4-aa8aea1fd578"},
+    {"slug": "tokyo-disneyland", "tz": "Asia/Tokyo", "label": "Tokyo Disneyland", "country": "Japan", "match": ["tokyo disneyland"], "tpw_id": "3cc919f1-d16d-43e0-8c3f-1dd269bd1a42"},
+    {"slug": "tokyo-disneysea", "tz": "Asia/Tokyo", "label": "Tokyo DisneySea", "country": "Japan", "match": ["tokyo disneysea"], "tpw_id": "67b290d5-3478-4f23-b601-2f8fb71ba803"},
+    {"slug": "universal-studios-japan", "tz": "Asia/Tokyo", "label": "Universal Studios Japan", "country": "Japan", "match": ["universal studios japan"], "tpw_id": "47f61fac-7586-41ac-ae80-61c9257cf33e"},
+    {"slug": "fuji-q-highland", "tz": "Asia/Tokyo", "label": "Fuji-Q Highland", "country": "Japan", "match": ["fuji-q highland"], "tpw_id": "ae527507-b1d0-4d40-83ea-143d87bef989"},
+    {"slug": "legoland-japan", "tz": "Asia/Tokyo", "label": "LEGOLAND Japan", "country": "Japan", "match": ["legoland japan"], "tpw_id": "0c14c187-13f5-41ef-91b1-7ecb504239a7"},
+    {"slug": "shanghai-disneyland", "tz": "Asia/Shanghai", "label": "Shanghai Disneyland", "country": "China", "match": ["shanghai disneyland"], "tpw_id": "ddc4357c-c148-4b36-9888-07894fe75e83"},
+    {"slug": "universal-studios-beijing", "tz": "Asia/Shanghai", "label": "Universal Studios Beijing", "country": "China", "match": ["universal studios beijing"], "tpw_id": "68e1d8f0-ed42-4351-af25-160421e37ce0"},
+    {"slug": "chimelong-paradise", "tz": "Asia/Shanghai", "label": "Chimelong Paradise", "country": "China", "match": ["chimelong paradise"], "tpw_id": "73436fe5-1f14-400f-bfbf-ab6766269e70"},
+    {"slug": "chimelong-ocean-kingdom", "tz": "Asia/Shanghai", "label": "Chimelong Ocean Kingdom", "country": "China", "match": ["chimelong ocean kingdom"], "tpw_id": "6f8764b7-172a-4fcf-8fec-10d3e44a55e4"},
+    {"slug": "hong-kong-disneyland", "tz": "Asia/Hong_Kong", "label": "Hong Kong Disneyland", "country": "Hong Kong", "match": ["disneyland hong kong"], "tpw_id": "bd0eb47b-2f02-4d4d-90fa-cb3a68988e3b"},
+    {"slug": "ocean-park-hong-kong", "tz": "Asia/Hong_Kong", "label": "Ocean Park Hong Kong", "country": "Hong Kong", "match": ["ocean park"], "tpw_id": "1c6cf709-2157-443d-9c4b-d443dd53c0de"}
   ],
 
   "scheduled_closures": {},
