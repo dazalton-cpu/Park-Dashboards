@@ -133,6 +133,6 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-20,Sunday,Walibi Belgium,17.9,222,10:45,19,11,TIKI-WAKA,3,60,5.7,9.5,0.2,6.3
 2026-12-20,Sunday,Walibi Rhône-Alpes,3.0,4.6,13:00,18,12,Timber,9,1095,6.6,9.7,1.7,6.3
 2026-12-20,Sunday,Disney Adventure World (Paris),28.4,46.4,11:00,08,11,Frozen Ever After,5,255,6.4,8.5,2.2,4.9
-2026-12-21,Monday,LEGOLAND Japan,0,0,03:30,,,,0,0,6.8,6.8,0.2,2.6
-2026-12-21,Monday,Universal Studios Beijing,0,0,02:30,,,,0,0,-4.8,-4.8,0.0,3.2
-2026-12-21,Monday,Universal Studios Japan,9.4,9.4,03:30,,,Snoopy's Flying Ace Adventure,0,0,6.9,6.9,0.0,5.5
+2026-12-21,Monday,legoland-japan,0,0,03:30,,,,0,0,6.8,6.8,0.2,2.6
+2026-12-21,Monday,universal-studios-beijing,0,0,02:30,,,,0,0,-4.8,-4.8,0.0,3.2
+2026-12-21,Monday,universal-studios-japan,9.4,9.4,03:30,,,Snoopy's Flying Ace Adventure,0,0,6.9,6.9,0.0,5.5
