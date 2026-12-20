@@ -1178,7 +1178,7 @@ RIDE_TIP_JS = r"""
         Object.keys(d.fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
         Object.keys(d.fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
       const off=lab.indexOf(d.s[0][0]),w=lab.map((t,i)=>i>=off&&i-off<d.s.length?d.s[i-off][1]:null);
-      const fcl=d.fc?lab.map(t=>d.fc[t.slice(0,2)]!=null?Math.round(d.fc[t.slice(0,2)]):null):null;
+      const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return Math.round(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return Math.round(F[b]);};const fcl=d.fc?lab.map(t=>nf(d.fc,t)):null;
       const top=Math.max(5,...w.filter(x=>x!=null),...(fcl||[]).filter(x=>x!=null));
       if(ch){ch.destroy();ch=null;}
       ch=new Chart(pop.querySelector('canvas'),{data:{labels:lab,datasets:[
@@ -3303,7 +3303,8 @@ RIDE_JS = r"""
       const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
       const sets=[{label:'Actual',data:act,
         borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}];
-      if(fc)sets.push({label:'Forecast',data:labs.map(t=>fc[t.slice(0,2)]!=null?Math.round(fc[t.slice(0,2)]):null),borderColor:c('--busy'),borderDash:[6,4],borderWidth:2.5,
+      const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return Math.round(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return Math.round(F[b]);};
+      if(fc)sets.push({label:'Forecast',data:labs.map(t=>nf(fc,t)),borderColor:c('--busy'),borderDash:[6,4],borderWidth:2.5,
         fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
       /* availability through the day: actual (share of readings it was running, hour by hour) while there is data, then the forecast */
       const ah={};o[1].pts.forEach(p=>{const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
@@ -3314,8 +3315,8 @@ RIDE_JS = r"""
       const avc=c('--accent2');
       sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
-      $('rd-daysub').textContent+=fc?' The dashed line is the forecast we made from earlier days, allowing for weekends and holidays.':' A forecast line appears once there are earlier days to learn from.';
-      const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const t=labs[i];if(fc&&v!=null&&fc[t.slice(0,2)]!=null){qa+=Math.abs(fc[t.slice(0,2)]-v);qt+=v;}});
+      $('rd-daysub').textContent+=fc?' The dashed line is the forecast we made from earlier days for the whole day, allowing for weekends and holidays, so you can see how close it was (hours we had not seen before use the nearest hour).':' A forecast line appears once there are earlier days to learn from.';
+      const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const f=nf(fc,labs[i]);if(v!=null&&f!=null){qa+=Math.abs(f-v);qt+=v;}});
         avA.forEach((v,i)=>{if(v!=null&&avF&&avF[i]!=null){ae+=Math.abs(avF[i]-v);an++;}});
         const p=[];if(qt>0)p.push('queue '+Math.max(0,Math.round(100*(1-qa/qt)))+'%');if(an)p.push('availability '+Math.max(0,Math.round(100-ae/an))+'%');return p.length?' Forecast accuracy this day: '+p.join(', ')+'.':'';})();
       $('rd-daysub').textContent+=' The teal lines (right axis) are availability: solid is the share of each hour it was running, dashed is what we forecast.'+accTxt;
