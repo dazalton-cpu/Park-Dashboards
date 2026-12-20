@@ -999,9 +999,10 @@ def countdown_video(args):
                            check=True)
         os.remove(silent)
 
-    lines = "\n".join(f"#{n - i} {items[n - 1 - i]['label']} – forecast queue {items[n - 1 - i]['wait']} min, "
-                      ("hours to be confirmed" if items[n - 1 - i]['hours'].startswith("Hours") else f"open {items[n - 1 - i]['hours']}")
-                      for i in range(n))
+    lines = "\n".join(
+        f"#{n - i} {it['label']} – forecast queue {it['wait']} min, "
+        + ("hours to be confirmed" if it["hours"].startswith("Hours") else f"open {it['hours']}")
+        for i, it in ((i, items[n - 1 - i]) for i in range(n)))
     with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:
         f.write(f"TITLE\nTop {n} {country_short} theme parks to visit {day.strftime('%A %-d %B')}\n\n"
                 f"CAPTION\n{hook.replace(chr(10), ' ')} Here are the {n} {country_short} theme parks with the "
