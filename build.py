@@ -1129,7 +1129,7 @@ TIP_JS = r"""
     backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,col):'transparent'}]},options:base(y)});
   const hbar=(rows,unit)=>{const o=base(unit);o.indexAxis='y';o.scales.y.ticks={font:{size:10},callback:function(v){const l=this.getLabelForValue(v);return l.length>22?l.slice(0,21)+'…':l;}};o.scales.y.grid={display:false};o.scales.y.title={display:false};o.scales.x.title={display:true,text:unit,font:{size:10}};
     o.scales.x.grid={color:c('--line')};return {type:'bar',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:rows.map(r=>unit==='min down'?c('--vbusy'):LVc(r[1])),borderRadius:4}]},options:o};};
-  function spec(k,d){
+  function spec(k,d,el){
     const lab=d.tl.map(p=>p[0]);
     if(k==='avg')return ['Average wait through the day','Across every open ride, every 15 minutes',line(lab,d.tl.map(p=>p[1]),acc(),'min')];
     if(k==='peak'){const cfg=line(lab,d.tl.map(p=>p[1]),acc(),'min');const i=lab.indexOf(d.peak[0]);
@@ -1146,10 +1146,17 @@ TIP_JS = r"""
       return ['Weather through the day','Temperature and rain forecast for the next hour',{data:{labels:lab,datasets:[
         {type:'line',data:t,borderColor:c('--warm'),borderWidth:2.5,pointRadius:0,tension:.3,yAxisID:'y'},
         {type:'bar',data:r,backgroundColor:c('--rain')+'aa',borderRadius:3,yAxisID:'y2'}]},options:o}];}
-    if(k==='thrill'||k==='family'){const n=d.picks[k];const r=n&&d.rides[n];if(!r)return null;
-      return [n,'Its posted wait today. Gaps are times it was not running',line(r.s.map(p=>p[0]),r.s.map(p=>p[1]),acc(),'min')];}
+    if(k==='thrill'||k==='family'){
+      /* the ride the tile shows now (the page may have re-picked it for this visitor's favourites and ridden list) */
+      const v=el&&el.querySelector('.v'),n=v?v.textContent.replace(/^★\s*/,'').trim():d.picks[k];
+      const title=k==='thrill'?'Thrill seekers':'Families';
+      if(!n||n==='–')return [title,'A ride is recommended here while the attraction is open and rides are running.',null];
+      let sr=d.rides[n]&&d.rides[n].s;
+      if(!sr){const RT=window.QT_RT||{};for(const p in RT)if(RT[p][n]&&RT[p][n].s){sr=RT[p][n].s;break;}}
+      if(!sr||!sr.length)return [n,'No queue readings for it yet today.',null];
+      return [n,'Its posted wait today. Gaps are times it was not running',line(sr.map(p=>p[0]),sr.map(p=>p[1]),acc(),'min')];}
     return null;}
-  function show(el){const d=TD[el.dataset.sec];if(!d)return;const sp=spec(el.dataset.tip,d);if(!sp)return;clearTimeout(hideT);
+  function show(el){const d=TD[el.dataset.sec];if(!d)return;const sp=spec(el.dataset.tip,d,el);if(!sp)return;clearTimeout(hideT);
     pop.querySelector('h4').textContent=sp[0];pop.querySelector('.tp-sub').textContent=sp[1];
     const box=pop.querySelector('.tp-chart');box.style.display=sp[2]?'':'none';
     pop.classList.add('on');const r=el.getBoundingClientRect(),w=pop.offsetWidth;
@@ -1157,13 +1164,18 @@ TIP_JS = r"""
     pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';
     if(ch){ch.destroy();ch=null;}if(sp[2])ch=new Chart(pop.querySelector('canvas'),sp[2]);}
   function hide(){hideT=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},120);}
-  document.querySelectorAll('.tile[data-tip]').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);});
+  /* mouse: hover opens the card. Touch: a tap opens it and a tap anywhere closes it (no mouseleave, which iOS fires
+     as soon as the card slides up under the finger, so the card used to flash and vanish) */
+  const HOVER=matchMedia('(hover:hover)').matches&&!document.documentElement.classList.contains('touch');
+  document.querySelectorAll('.tile[data-tip]').forEach(el=>{
+    if(HOVER){el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);}
+    else el.addEventListener('click',()=>{if(pop.classList.contains('on')&&pop.dataset.k===el.dataset.tip+el.dataset.sec){pop.classList.remove('on');return;}show(el);pop.dataset.k=el.dataset.tip+el.dataset.sec;});});
 })();
 """
 
 RIDE_TIP_JS = r"""
 (function(){
-  const RT={};document.querySelectorAll('script.ridetips').forEach(s=>{try{RT[s.dataset.park]=JSON.parse(s.textContent);}catch(e){}});
+  const RT={};document.querySelectorAll('script.ridetips').forEach(s=>{try{RT[s.dataset.park]=JSON.parse(s.textContent);}catch(e){}});window.QT_RT=RT;
   const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div><div class="tp-foot"></div>';
   document.body.appendChild(pop);let ch=null,t=null;
   function show(el){const box=el.closest('.rides');if(!box)return;const park=box.id.replace(/^now-/,'');const name=el.querySelector('.rn').firstChild.textContent.trim();
