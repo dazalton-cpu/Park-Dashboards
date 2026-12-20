@@ -624,7 +624,7 @@ MANIFEST = {
     "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe and North America.",
     "id": "/Park-Dashboards/", "start_url": "/Park-Dashboards/", "scope": "/Park-Dashboards/",
     "display": "standalone", "orientation": "any", "lang": "en-GB",
-    "background_color": "#f4f2fb", "theme_color": "#6d3cf5",
+    "background_color": "#f1f5f9", "theme_color": "#0b1f3a",
     "icons": [
         {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
         {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
@@ -660,7 +660,7 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 .avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
 .avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
 
-.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}\n.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#6d3cf5);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}\n.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#1b1736;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n.fcd.sel{outline:2.5px solid var(--accent,#6d3cf5);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}\n#afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}\n.fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}\n.fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}\n.fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
+.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}\n.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#1166b3);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}\n.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f1e33;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n.fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}\n#afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}\n.fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}\n.fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}\n.fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
 .hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
 .hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
 
@@ -691,14 +691,14 @@ details.card>summary{cursor:pointer}
 @media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
 
 :root{
-  --bg:#f4f2fb;--card:#ffffff;--ink:#1b1736;--mute:#6c6788;--line:#e6e2f3;--soft:#f7f5fd;--sea1:#efecfd;--sea2:#d9d3f5;--gland:#ffffff;--offdot:#a9a6b8;
-  --accent:#6d3cf5;--accent2:#ff4d8d;--accent3:#ffb02e;--rain:#3ba7f0;--warm:#ff8a3d;
+  --bg:#f1f5f9;--card:#ffffff;--ink:#0f1e33;--mute:#5b6b80;--line:#dde6ef;--soft:#f5f8fb;--sea1:#e8f1f8;--sea2:#cfe0ee;--gland:#ffffff;--offdot:#a9a6b8;
+  --accent:#1166b3;--accent2:#14b8a6;--accent3:#5eead4;--rain:#3ba7f0;--warm:#ff8a3d;
   --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
   --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f0d1c;--card:#1a1730;--ink:#efedfb;--mute:#a29dc2;--line:#2c2849;--soft:#221e3c;--sea1:#26214a;--sea2:#110f22;--gland:#3a3466;--offdot:#6f6a8a;
-  --accent:#9b7bff;--accent2:#ff6fa3;--accent3:#ffc15e;--rain:#4fb4f5;--warm:#ff9d5c;
+  --bg:#0a1424;--card:#111f35;--ink:#e8f0f8;--mute:#9aaabf;--line:#1f3250;--soft:#152742;--sea1:#14284a;--sea2:#0a1628;--gland:#2a4166;--offdot:#6f6a8a;
+  --accent:#4da3ff;--accent2:#2dd4bf;--accent3:#5eead4;--rain:#4fb4f5;--warm:#ff9d5c;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
 }}
 *{box-sizing:border-box}
@@ -709,8 +709,10 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 /* hero */
 .hero{position:relative;overflow:hidden;color:#fff;padding:34px 0 64px;
   background:radial-gradient(1200px 400px at 10% -20%,rgba(255,255,255,.18),transparent 60%),
-             linear-gradient(120deg,#4b1fd1 0%,#8a2be2 38%,#ff4d8d 72%,#ffb02e 100%)}
-.hero>.wrap{padding-top:env(safe-area-inset-top,0px)}
+             linear-gradient(120deg,#0b1f3a 0%,#123a6b 45%,#0f6e8c 78%,#0e9aa7 100%)}
+.hero>.wrap{position:relative;z-index:1;padding-top:env(safe-area-inset-top,0px)}
+.hero-art{position:absolute;right:max(0px,calc(50% - 600px));bottom:34px;width:min(560px,60vw);opacity:.55;pointer-events:none}.hero-art svg{display:block;width:100%;height:auto}
+@media(max-width:700px){.hero-art{width:88vw;right:-14vw;opacity:.16;bottom:40px}}
 .hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
 .hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px)}
@@ -720,7 +722,8 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .pill{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
 .pill:hover{background:rgba(255,255,255,.28);text-decoration:none}
-.pill.solid{background:#fff;color:#4b1fd1;border-color:#fff}
+.an-short{margin:10px 0 0;font-size:12.5px;color:var(--mute)}
+.pill.solid{background:#fff;color:#0b1f3a;border-color:#fff}
 
 main.wrap{position:relative;margin-top:-34px;z-index:2}
 h2.section{font-size:22px;font-weight:700;margin:34px 0 14px;letter-spacing:-.01em}
@@ -787,7 +790,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 .pcard.off .big{color:var(--none);font-size:20px}
 
 .btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;color:#fff;cursor:pointer;
-  background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(109,60,245,.3)}
+  background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(17,102,179,.3)}
 .btn:hover{filter:brightness(1.08)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 14px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -940,12 +943,15 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
 </script>'''
 
 
+HERO_ART = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "hero-art.svg"), encoding="utf-8").read()
+
+
 def page(title, hero, body, cfg, script="", body_class=""):
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}<style>{CSS}{HOME_CSS}</style></head>
-<body class="{body_class}"><header class="hero"><div class="wrap">{hero}</div></header>
+<title>{esc(title)}</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}<style>{CSS}{HOME_CSS}</style></head>
+<body class="{body_class}"><header class="hero"><div class="hero-art" aria-hidden="true">{HERO_ART}</div><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
 {HOME_JS}{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
@@ -1376,7 +1382,7 @@ MINI_CSS = """
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .hero select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
-.hero select option{color:#1b1736}
+.hero select option{color:#0f1e33}
 .wide .wrap{max-width:1440px}
 .park-wrap{display:grid;grid-template-columns:1fr;gap:18px}
 .park-wrap>.card,.park-wrap>div>.card{margin:18px 0 0}
@@ -1801,7 +1807,7 @@ document.querySelectorAll('#avail-fc .fcd').forEach(x=>{x.style.cursor='pointer'
 <div class="hm-wrap"><div class="fcw"><div></div>{heads}<div class="hm-n"><b>All rides</b></div>{cells}</div>
 <div class="fcw fcw-r">{rows}</div></div>
 <div class="legend" style="margin-top:8px"><span><i class="bg-quiet"></i>97%+</span><span><i class="bg-moderate"></i>92–96%</span><span><i class="bg-busy"></i>85–91%</span><span><i class="bg-vbusy"></i>under 85%</span></div>
-<div id="afc-day"></div></section>{js}"""
+<div id="afc-day"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>{js}"""
 
 
 def hrs(h):
@@ -2445,14 +2451,14 @@ def path_bbox(d):
 
 DASH_CSS = """
 body.dash{min-height:100vh}
-.topbar{color:#fff;background:linear-gradient(120deg,#4b1fd1 0%,#8a2be2 38%,#ff4d8d 72%,#ffb02e 100%)}
+.topbar{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,#0b1f3a 0%,#123a6b 45%,#0f6e8c 78%,#0e9aa7 100%)}
 .topbar>.wrap{padding-top:env(safe-area-inset-top,0px)}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;max-width:1600px}
 .topbar h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .topbar h1 small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px}
 .topbar .pills{margin:0}
 .topbar select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
-.topbar select option{color:#1b1736}
+.topbar select option{color:#0f1e33}
 .dash main.wrap{margin-top:0;max-width:1600px;padding-top:14px}
 .kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;position:relative;z-index:30}
 .kpi:hover,.kpi:focus-within{z-index:31}
@@ -3006,7 +3012,7 @@ def index_page(days, all_metrics, labels, cfg):
 
     options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
-    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink">🎢 {esc(title)}</a> <small>UK, Europe &amp; North America</small></h1>
+    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink"><img src="favicon.svg" alt="" width="34" height="34" style="border-radius:9px;vertical-align:middle;margin-right:4px">{esc(title)}</a> <small>UK, Europe &amp; North America</small></h1>
 <div class="pills">{f'<a class="pill" href="days/{latest}.html">Today in full</a>' if latest else ''}
 <a class="pill" href="day.html">🏠 Your day</a>
 <a class="pill" href="availability/index.html">🛠️ Ride availability</a>
@@ -3027,7 +3033,7 @@ def index_page(days, all_metrics, labels, cfg):
               f'const MAPVIEW={json.dumps(view)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}: UK, Europe and North America theme park queue times</title><meta name="theme-color" content="#6d3cf5">{ICON_LINKS}{FONTS}
+<title>{esc(title)}: UK, Europe and North America theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
 
 
@@ -3129,7 +3135,7 @@ def ride_history(slug, days, all_metrics, cfg):
 
 RIDE_CSS = """
 .mfcw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.mfc-h{font-size:11px;font-weight:700;color:var(--mute);text-align:center}
-.mfc{border-radius:8px;padding:5px 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1b1736;line-height:1.15}.mfc b{font-size:11px;font-weight:600;opacity:.8}.mfc span{font-size:14px;font-weight:800}.mfc small{font-size:10px;opacity:.75}.mfc.bg-none{opacity:.55;color:var(--ink)}
+.mfc{border-radius:8px;padding:5px 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0f1e33;line-height:1.15}.mfc b{font-size:11px;font-weight:600;opacity:.8}.mfc span{font-size:14px;font-weight:800}.mfc small{font-size:10px;opacity:.75}.mfc.bg-none{opacity:.55;color:var(--ink)}
 @media(max-width:640px){.mfc{min-height:46px;padding:3px 2px}.mfc span{font-size:12px}.mfc small{display:none}}
 .rd-ph{margin:14px 0 4px;max-width:560px}.rd-ph img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .rd-ph figcaption{font-size:11.5px;opacity:.85;margin-top:6px;color:#fff}.rd-ph figcaption a{color:#fff;text-decoration:underline}
@@ -3194,7 +3200,7 @@ RIDE_JS = r"""
       const recent=t0&&t0.av!=null?` Its actual availability ${shown[0][1].toLowerCase()} was <b>${Math.round(t0.av)}%</b>.`:'';
       const sum=tot?` Over the ${openDays} open day${openDays>1?'s':''} with published hours that's about <b>${Math.round(run)} of ${Math.round(tot)} hours</b>.`:'';
       return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">We expect ${name} to be running <b>${p}%</b> of the attraction's opening hours, from how it has behaved recently (recent days count most, planned closures excluded).${sum}${recent} Days the attraction is closed, or hasn't announced hours yet, are greyed out.</div>`+
-        `<div class="mfcw">${cells}</div></section>`;};
+        `<div class="mfcw">${cells}</div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,now?'as of '+now.at+(now.day!==last?'':' local time'):'',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
@@ -3384,18 +3390,18 @@ if(h)document.querySelectorAll('a.pill[href$="day.html"]').forEach(a=>a.style.di
 })();</script>"""
 
 
-HOME_CSS = (".homechip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#fff;color:#1b1736!important;"
+HOME_CSS = (".homechip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#fff;color:#0f1e33!important;"
             "font-size:13px;font-weight:600;text-decoration:none;margin:0 8px 10px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}"
             ".hero .wrap>.homechip{display:flex;width:max-content;max-width:100%}.topbar .homechip{margin:0 6px 0 0}")
 
 
 DAYP_CSS = """
 .dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
-.dp-status{font-size:15px}.dp-hh .fc-c.now{outline:2.5px solid var(--accent,#6d3cf5);outline-offset:1px}
+.dp-status{font-size:15px}.dp-hh .fc-c.now{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}
 .dp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dp-tabs button[disabled]{opacity:.45}
 .fcw.dph{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
 .fcw.dph .fc-c{height:26px;font-size:12px;font-weight:700}.fcw.dph .hm-n{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;text-decoration:none}
-.fcw.dph .hm-t.now{color:var(--accent,#6d3cf5)}
+.fcw.dph .hm-t.now{color:var(--accent,#1166b3)}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
 @media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
 """
@@ -3446,7 +3452,7 @@ function show(D){
   /* availability, hour by hour, for a chosen day */
   const A=D.a,first=A.days.findIndex(x=>x.st==='open'&&(x.d!==D.today||!q.day||q.day===D.today));
   html+=`<section class="card"><h2>✅ Forecast ride availability, hour by hour</h2><div class="sub">Expected % of each hour each ride is running, from the same hours on recent days. Planned closures excluded; least reliable rides first.${learn}</div>
-    <div class="dp-tabs">${A.days.map((x,i)=>`<button type="button" class="chipbtn" data-ad="${i}"${x.st!=='open'?' disabled title="'+(x.st==='closed'?'Closed':'Hours not announced')+'"':''}>${i===0?'Today':E(x.l)}${x.st==='closed'?' · closed':x.st==='tbc'?' · TBC':''}</button>`).join('')}</div><div id="dp-av"></div></section>`;
+    <div class="dp-tabs">${A.days.map((x,i)=>`<button type="button" class="chipbtn" data-ad="${i}"${x.st!=='open'?' disabled title="'+(x.st==='closed'?'Closed':'Hours not announced')+'"':''}>${i===0?'Today':E(x.l)}${x.st==='closed'?' · closed':x.st==='tbc'?' · TBC':''}</button>`).join('')}</div><div id="dp-av"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;
   $('dp-body').innerHTML=html;
   const avShow=i=>{const d=A.days[i];document.querySelectorAll('[data-ad]').forEach(b=>b.classList.toggle('on',+b.dataset.ad===i));
     if(!d||d.st!=='open'||!d.h.length){$('dp-av').innerHTML='<p class="sub">No opening hours for that day.</p>';return;}
@@ -3602,7 +3608,7 @@ def main():
         json.dump({"build": BUILD_ID}, f)
     with open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8") as f:
         json.dump(MANIFEST, f, indent=1)
-    for n in ("icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"):
+    for n in ("icon.svg", "icon-180.png", "icon-192.png", "icon-512.png", "og-image.png"):
         shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", n),
                         os.path.join(OUT, "favicon.svg" if n == "icon.svg" else n))
     print(f"Built {len(days)} day page(s) into docs/")
