@@ -2519,6 +2519,8 @@ body.dash{min-height:100vh}
 .pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
 .pane-head h2{margin:0;font-size:17px;font-weight:700}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.cbar{display:flex;align-items:center;gap:10px;margin:0 0 12px;min-width:0}.cbar-l{flex:none;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.cbar .chips.onerow{flex:1}
 .chips.onerow{min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}.chips.onerow::-webkit-scrollbar{display:none}
 .chips.onerow .chipbtn{padding:4px 9px;font-size:12.5px;white-space:nowrap;flex:0 0 auto}
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
@@ -3049,9 +3051,10 @@ def index_page(days, all_metrics, labels, cfg):
 <a class="pill" href="availability/index.html">🛠️ Ride availability</a>
 <select id="dayjump" aria-label="Open a past day"><option value="">📅 Past days</option>{options}</select></div></div></header>
 <main class="wrap">
+<div class="cbar"><span class="cbar-l">🌍 Country</span><div class="chips onerow">{''.join(chips)}</div></div>
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
 <div class="panes">
-<section class="pane"><div class="pane-head"><h2>🗺️ Choose a country</h2><div class="chips onerow">{''.join(chips)}</div></div>
+<section class="pane"><div class="pane-head"><h2>🗺️ Map</h2></div>
 <div class="mapbox">{map_svg}<div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="all" aria-label="Show everywhere" style="font-size:15px">⤢</button></div><div class="maptip" id="maptip"></div><div class="maphint">Drag to spin · pinch or +/− to zoom · tap a dot</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
