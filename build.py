@@ -1151,13 +1151,25 @@ TIP_JS = r"""
       const v=el&&el.querySelector('.v'),n=v?v.textContent.replace(/^★\s*/,'').trim():d.picks[k];
       const title=k==='thrill'?'Thrill seekers':'Families';
       if(!n||n==='–')return [title,'A ride is recommended here while the attraction is open and rides are running.',null];
-      let sr=d.rides[n]&&d.rides[n].s;
-      if(!sr){const RT=window.QT_RT||{};for(const p in RT)if(RT[p][n]&&RT[p][n].s){sr=RT[p][n].s;break;}}
+      let sr=d.rides[n]&&d.rides[n].s,fc=null;
+      {const RT=window.QT_RT||{};for(const p in RT)if(RT[p][n]){sr=sr||RT[p][n].s;fc=RT[p][n].fc||null;break;}}
       if(!sr||!sr.length)return [n,'No queue readings for it yet today.',null];
-      return [n,'Its posted wait today. Gaps are times it was not running',line(sr.map(p=>p[0]),sr.map(p=>p[1]),acc(),'min')];}
+      /* actual queue (solid) and the forecast for the whole day (dashed), on one time axis */
+      const lab=sr.map(p=>p[0]);
+      if(fc){const lastH=+lab[lab.length-1].slice(0,2),firstH=+lab[0].slice(0,2);
+        Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
+        Object.keys(fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
+      const off=lab.indexOf(sr[0][0]),act=lab.map((t,i)=>i>=off&&i-off<sr.length?sr[i-off][1]:null);
+      const nf=t=>{const h=t.slice(0,2);if(fc[h]!=null)return Math.round(fc[h]);let b=null;Object.keys(fc).forEach(k=>{if(b===null||Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return b===null?null:Math.round(fc[b]);};
+      const cfg=line(lab,act,acc(),'min');cfg.data.datasets[0].label='Queue (actual)';
+      if(fc)cfg.data.datasets.push({type:'line',label:'Queue (forecast)',data:lab.map(nf),borderColor:acc(),borderDash:[5,4],borderWidth:2,pointRadius:0,tension:.3,spanGaps:true,fill:false});
+      cfg.options.plugins.tooltip.callbacks={label:x=>x.raw==null?null:x.dataset.label+': '+x.raw+' min'};cfg.options.interaction={mode:'index',intersect:false};
+      const sw=(dash,l)=>`<span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="${acc()}" stroke-width="3" stroke-linecap="round"${dash?' stroke-dasharray="5 4"':''}/></svg>${l}</span>`;
+      return [n,'Its posted wait today. Gaps are times it was not running.'+(fc?' The dashed line is our forecast for the whole day.':''),cfg,
+        '<div class="lleg">'+sw(0,'Queue (actual)')+(fc?sw(1,'Queue (forecast)'):'')+'</div>'];}
     return null;}
   function show(el){const d=TD[el.dataset.sec];if(!d)return;const sp=spec(el.dataset.tip,d,el);if(!sp)return;clearTimeout(hideT);
-    pop.querySelector('h4').textContent=sp[0];pop.querySelector('.tp-sub').textContent=sp[1];
+    pop.querySelector('h4').textContent=sp[0];pop.querySelector('.tp-sub').textContent=sp[1];if(sp[3])pop.querySelector('.tp-sub').insertAdjacentHTML('beforeend',sp[3]);
     const box=pop.querySelector('.tp-chart');box.style.display=sp[2]?'':'none';
     pop.classList.add('on');const r=el.getBoundingClientRect(),w=pop.offsetWidth;
     let left=r.left+window.scrollX+r.width/2-w/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-w-8));
