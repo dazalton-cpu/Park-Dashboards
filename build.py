@@ -3031,6 +3031,8 @@ def index_page(days, all_metrics, labels, cfg):
                (f'open {x["hours"]}' if x["hours"] else "hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
             '<p class="sub" style="margin:10px 0 0">Forecast average posted wait, from each attraction\'s recent days, weekday and school and public holidays. <a href="forecast/index.html">All forecasts →</a></p>'))
+        order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
+        kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
                            for (k, v, s), pp in zip(kpis, pops))
         return kpi_html
