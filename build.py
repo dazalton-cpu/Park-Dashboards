@@ -641,6 +641,11 @@ CSS = """
 .msheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(27,23,54,.35);padding:14px 16px;max-height:72vh;overflow:auto;display:none}
 .msheet.on{display:block}.msheet-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .msheet h4{margin:0 36px 8px 0}
+@media(min-width:701px){.msheet.wide{left:50%;right:auto;transform:translateX(-50%);width:min(760px,94vw);bottom:24px}}
+.poprank{list-style:none;margin:8px 0 0;padding:0}.poprank li{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 30px;gap:8px;align-items:center;padding:6px 6px;border-bottom:1px dashed var(--line);font-size:14px}
+.poprank li.me{background:var(--soft);border-radius:8px;font-weight:700}.poprank .pr-r{color:var(--mute);font-weight:700;text-align:right}.poprank a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poprank .pr-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.poprank .pr-b i{display:block;height:100%;background:var(--accent)}.poprank b{text-align:right}
+.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}.tile.tapme .s:after{content:' · tap for hourly';color:var(--accent);font-weight:600}
 html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
 html.touch .tilepop .tp-x{display:block}
 html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
@@ -3295,7 +3300,7 @@ RIDE_JS = r"""
     const now=R.now;
     let nowTxt='No reading today';
     if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet',done:'Closed for the day'}[now.state]||'Closed');}
-    const tile=(ic,k,v,sub,cls='')=>`<div class="tile"><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
+    const tile=(ic,k,v,sub,cls='',id='')=>`<div class="tile"${id?` id="${id}" role="button" tabindex="0"`:''}><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
     const t0=shown[0][4];
     const fcCard=()=>{if(!D.week||!D.week.length)return '';
       if(R.afc==null)return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">${name} hasn't run on the attraction's recent open days (a seasonal or planned closure), so there's no forecast until it reopens.</div></section>`;
@@ -3319,9 +3324,9 @@ RIDE_JS = r"""
       ${tile('🎯','Availability forecast accuracy',R.aacc?R.aacc[0]+'%':'–',R.aacc?'over '+R.aacc[1]+' day'+(R.aacc[1]>1?'s':'')+' checked':'needs a few days of history',R.aacc?'tx-'+(R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'):'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
       ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
-      ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
-      ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase())}
-      ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':'')):''}
+      ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
+      ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase(),'','rd-dltile')}
+      ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':''),'','rd-poptile'):''}
     </div></section>
     <section class="card"><h2>Queues and availability through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div><div class="lleg" id="rd-leg"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>${fcCard()}
@@ -3370,6 +3375,57 @@ RIDE_JS = r"""
           tooltip:{callbacks:{label:x=>{const av=x.dataset.yAxisID==='y2';return x.dataset.label+': '+(x.raw==null?(x.datasetIndex?'–':'not running'):x.raw+(av?'%':' min'));}}}},
           scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
             y2:{position:'right',min:0,max:100,title:{display:true,text:'% running'},grid:{display:false},border:{display:false}}}}});}
+    /* Temporary delay tile: tap for minutes lost to delays in each hour, actual against forecast. Readings are every 15 minutes;
+       a gap between the first and last time it ran counts as a delay. The forecast is the hours it isn't expected to run. */
+    let dchart2=null;
+    function delayCard(){const o=dayOpts[0];if(!o||!o[1].pts.length)return;const d=o[1],P=d.pts;
+      const f=P.findIndex(p=>p[1]!=null);let l=-1;P.forEach((p,i)=>{if(p[1]!=null)l=i;});
+      const by={};P.forEach((p,i)=>{const h=p[0].slice(0,2);const b=by[h]=by[h]||{n:0,down:0};b.n++;if(f>=0&&i>f&&i<l&&p[1]==null)b.down++;});
+      const F=d.afh||(d.day===pToday?R.afh:null)||{};const hs=[...new Set([...Object.keys(by),...Object.keys(F)])].sort();
+      const labs=hs.map(h=>h+':00'),act=hs.map(h=>by[h]?Math.round(60*by[h].down/by[h].n):null);
+      const fc=hs.map(h=>F[h]!=null?Math.round(60*(100-F[h])/100):(R.afc!=null&&d.day===pToday?Math.round(60*(100-R.afc)/100):null));
+      const dc=c('--vbusy'),sets=[{type:'bar',label:'Delay (actual)',data:act,backgroundColor:dc,borderRadius:4,order:2},
+        {type:'line',label:'Delay (forecast)',data:fc,borderColor:c('--accent'),borderDash:[5,4],borderWidth:2.5,pointRadius:2,pointBackgroundColor:c('--accent'),spanGaps:true,order:1}];
+      const tot=act.reduce((a,v)=>a+(v||0),0),ftot=fc.reduce((a,v,i)=>a+(v!=null&&act[i]!=null?v:0),0);
+      const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${dc};margin-right:5px"></i>Delay (actual)</span>${lineLegend([sets[1]])}</div>`;
+      openSheet(`<div class="fcday"><h3>${name}: temporary delays hour by hour</h3><div class="sub">${o[0]}: minutes in each hour it wasn't running after it had opened (bars), against the minutes we expected it to be down (dashed line). `+
+        `About <b>${tot} min</b> in total${ftot?`, against <b>${ftot} min</b> forecast for the same hours`:''}. Closing for the day doesn't count.</div>`+
+        `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}<p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></div>`,'wide');
+      const box=document.querySelector('.msheet');if(dchart2)dchart2.destroy();
+      dchart2=new Chart(box.querySelector('canvas'),{data:{labels:labs,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+' min')}}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,suggestedMax:15,title:{display:true,text:'minutes down'},grid:{color:c('--line')},border:{display:false}}}}});}
+    {const dt=$('rd-dltile');if(dt&&dayOpts.length){dt.classList.add('tapme');dt.addEventListener('click',e=>{e.stopPropagation();delayCard();});
+      dt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();delayCard();}});}}
+    /* Popularity tile: tap for every ride at the attraction, most popular first */
+    function popCard(){const L=Object.entries(D.rides).filter(([n,x])=>x.pop).sort((a,b)=>a[1].pop[1]-b[1].pop[1]);if(!L.length)return;
+      const rows=L.map(([n,x])=>`<li class="${n===name?'me':''}"><span class="pr-r">${x.pop[1]}</span><a href="ride.html?p=${encodeURIComponent(slug)}&r=${encodeURIComponent(n)}">${n}</a>`+
+        `<span class="pr-b"><i style="width:${Math.max(3,x.pop[0])}%"></i></span><b>${x.pop[0]}</b></li>`).join('');
+      openSheet(`<div class="fcday"><h3>Most popular rides at ${D.label}</h3><div class="sub">Score out of 100: each ride's average daily queue as a share of the attraction's busiest ride, averaged over the days we have. ${name} is highlighted.</div><ol class="poprank">${rows}</ol></div>`,'wide');
+      const me=document.querySelector('.msheet .poprank li.me');if(me){const sh=document.querySelector('.msheet');sh.scrollTop=Math.max(0,me.offsetTop-sh.clientHeight/2);}}
+    {const pt=$('rd-poptile');if(pt){pt.classList.add('tapme');pt.addEventListener('click',e=>{e.stopPropagation();popCard();});
+      pt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();popCard();}});}}
+    /* Availability tile: tap for today's hour by hour, actual against forecast, in a pop-up card */
+    let achart=null;
+    function availCard(){const o=dayOpts[0];if(!o||!o[1].pts.length)return;const d=o[1];
+      const by={};d.pts.forEach(p=>{const h=p[0].slice(0,2);const b=by[h]=by[h]||{n:0,run:0};b.n++;if(p[1]!=null)b.run++;});
+      const F=d.afh||(d.day===pToday?R.afh:null)||{};const hs=[...new Set([...Object.keys(by),...Object.keys(F)])].sort();
+      const labs=hs.map(h=>h+':00');const act=hs.map(h=>by[h]?Math.round(100*by[h].run/by[h].n):null);
+      const fc=hs.map(h=>F[h]!=null?Math.round(F[h]):(R.afc!=null&&d.day===pToday?Math.round(R.afc):null));
+      const avc=c('--accent2'),sets=[{type:'bar',label:'Availability (actual)',data:act,backgroundColor:act.map(v=>v==null?'transparent':c('--'+AV(v))),borderRadius:4,order:2},
+        {type:'line',label:'Availability (forecast)',data:fc,borderColor:avc,borderDash:[3,4],borderWidth:2.5,pointRadius:2,pointBackgroundColor:avc,stepped:'middle',spanGaps:true,order:1}];
+      const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
+      const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
+      const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Availability (actual, coloured by level)</span>${lineLegend([sets[1]])}</div>`;
+      const html=`<div class="fcday"><h3>${name}: availability hour by hour</h3><div class="sub">${o[0]}: the share of each hour it was running (bars) against our forecast (dashed line).`+
+        (avg!=null?` It ran <b>${avg}%</b> of the hours we have readings for${fav!=null?`, against <b>${fav}%</b> forecast`:''}.`:'')+`</div>`+
+        `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}<p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></div>`;
+      openSheet(html,'wide');const box=document.querySelector('.msheet');if(achart)achart.destroy();
+      achart=new Chart(box.querySelector('canvas'),{data:{labels:labs,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+'%')}}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,max:100,title:{display:true,text:'% running'},grid:{color:c('--line')},border:{display:false}}}}});}
+    {const at=$('rd-avtile');if(at&&dayOpts.length){at.classList.add('tapme');at.title='';at.addEventListener('click',e=>{e.stopPropagation();availCard();});
+      at.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();availCard();}});}}
     if(dayOpts.length){$('rd-daychips').innerHTML=dayOpts.length>1?dayOpts.map((o,i)=>`<button class="chipbtn" type="button">${o[0]}</button>`).join(''):'';
       document.querySelectorAll('#rd-daychips button').forEach((b,i)=>b.addEventListener('click',()=>drawDay(i)));drawDay(0);}
     else{$('rd-day').parentElement.outerHTML='<p class="sub">It has not run today.</p>';}
