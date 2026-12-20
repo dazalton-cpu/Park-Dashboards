@@ -3389,7 +3389,19 @@ def ride_history(slug, days, all_metrics, cfg):
             r["qacc"] = [max(0, round(100 * (1 - q[0] / q[1]))), len(q[2])]
         if a and a[1]:
             r["aacc"] = [max(0, round(100 - a[0] / a[1])), len(a[2])]
-    return {"park": slug, "label": park_info()[slug]["label"], "tz": park_info()[slug].get("tz"), "days": have, "rides": rides, "week": week}
+    # No readings yet today (not opened yet, or the feeds show nothing running) but advertised as open: put today first on the
+    # through-the-day chart with just the forecast lines, and keep the last day with data as the second choice.
+    tz = park_info()[slug].get("tz")
+    today = park_now(slug, tz).date().isoformat()
+    if have and have[-1] != today and any(w["d"] == today and w["s"] == "open" for w in week):
+        qf = qfc_for(slug, today, days, all_metrics, cfg)
+        af = avail_forecast(slug, today, days, all_metrics)
+        for name, r in rides.items():
+            if r.get("s0") and qf.get(name):
+                r["s1"] = r["s0"]
+                r["s0"] = {"day": today, "pts": [], "fc": qf[name], "nodata": True,
+                           **({"afh": {h: round(v) for h, v in af["hourly"][name].items()}} if af["hourly"].get(name) else {})}
+    return {"park": slug, "label": park_info()[slug]["label"], "tz": tz, "days": have, "rides": rides, "week": week}
 
 
 RIDE_CSS = """
@@ -3506,6 +3518,7 @@ RIDE_JS = r"""
       if(dchart)dchart.destroy();
       /* forecast for the day (made from earlier days): one value per hour, drawn as a dashed line, carried on past the latest reading */
       const fc=o[1].fc||null,labs=o[1].pts.map(p=>p[0]);
+      if(!labs.length&&fc)Object.keys(fc).sort().forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));
       if(fc&&labs.length){const lastH=+labs[labs.length-1].slice(0,2);Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));}
       const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
       const sets=[{label:'Queue (actual)',data:act,
@@ -3522,6 +3535,7 @@ RIDE_JS = r"""
       const avc=c('--accent2');
       sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
+      if(o[1].nodata)$('rd-daysub').textContent+=' No readings yet today: the attraction hasn\'t opened yet, or the feeds show nothing running so far.';
       $('rd-daysub').textContent+=fc?' Dashed lines are our forecast for the whole day, so you can see how close it was.':' Forecast lines appear once there are earlier days to learn from.';
       const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const f=nf(fc,labs[i]);if(v!=null&&f!=null){qa+=Math.abs(f-v);qt+=v;}});
         avA.forEach((v,i)=>{if(v!=null&&avF&&avF[i]!=null){ae+=Math.abs(avF[i]-v);an++;}});
