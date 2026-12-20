@@ -8,8 +8,8 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-19,Saturday,Carowinds,10.5,11.8,18:00,15,18,Ricochet,6,420,1.9,7.0,0.0,3.5
 2026-12-19,Saturday,Chessington World of Adventures,7.6,11.4,13:45,18,14,Dragon's Fury,5,240,6.2,8.7,1.9,6.9
 2026-12-19,Saturday,Cinecittà World,15,15,23:45,,,Aktium,0,0,15.4,15.4,0.6,10.8
-2026-12-19,Saturday,Disney California Adventure,30.0,37.9,13:00,21,13,Radiator Springs Racers,14,1050,16.7,24.1,0.0,2.1
-2026-12-19,Saturday,Disneyland Park (California),25.7,30.2,14:32,21,14,Matterhorn Bobsleds,28,2610,16.7,24.1,0.0,2.1
+2026-12-19,Saturday,Disney California Adventure,29.8,37.9,13:00,21,13,Radiator Springs Racers,14,1170,16.7,24.1,0.0,2.1
+2026-12-19,Saturday,Disneyland Park (California),25.5,30.2,14:32,21,14,Space Mountain,29,2640,16.4,24.1,0.0,2.1
 2026-12-19,Saturday,Disneyland Park (Paris),22.1,29.5,15:15,21,15,Peter Pan's Flight,17,990,7.4,11.1,3.0,7.9
 2026-12-19,Saturday,Disney's Animal Kingdom,25.9,35,17:30,15,17,Avatar Flight of Passage,6,240,11.9,16.9,0.0,5.0
 2026-12-19,Saturday,Disney's Hollywood Studios,31.9,35.6,18:30,15,18,Rock ’n’ Roller Coaster Starring The Muppets,2,180,12.3,16.9,0.0,5.0
@@ -26,7 +26,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-19,Saturday,Kennywood,9.6,14.3,19:00,15,19,Kangaroo,2,180,-1.8,1.6,0.0,3.3
 2026-12-19,Saturday,Kentucky Kingdom,10.2,15,19:15,15,19,Tin Lizzies Starlight Speedway,7,195,2.6,5.7,0.0,3.8
 2026-12-19,Saturday,Kings Island,21.3,31.2,20:30,15,20,Phantom Theater: Opening Nightmare,6,135,1.2,4.1,0.0,5.0
-2026-12-19,Saturday,Knott's Berry Farm,40.2,50,16:15,12,16,GhostRider,14,885,17.0,23.6,0.0,2.7
+2026-12-19,Saturday,Knott's Berry Farm,39.7,50,16:15,12,16,GhostRider,14,915,17.0,23.6,0.0,2.7
 2026-12-19,Saturday,LEGOLAND Billund,9.2,12.1,14:30,16,14,The Dragon,0,0,5.2,5.5,0.0,6.4
 2026-12-19,Saturday,LEGOLAND California,15.1,18.8,12:15,18,14,Coastersaurus,5,285,18.4,20.8,0.0,3.2
 2026-12-19,Saturday,LEGOLAND Deutschland,6.5,7.5,13:45,18,16,LEGOLAND® ATLANTIS by SEA LIFE,2,75,1.4,3.8,0.0,2.5
@@ -56,7 +56,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-19,Saturday,Six Flags Discovery Kingdom,11.6,20,16:45,13,16,Sidewinder Safari,9,360,7.1,11.9,0.0,2.6
 2026-12-19,Saturday,Six Flags Fiesta Texas,30.5,39.4,15:14,20,15,Poltergeist,13,705,9.7,15.9,0.4,3.0
 2026-12-19,Saturday,Six Flags Great Adventure,29.5,45,16:30,16,17,JUSTICE LEAGUE™: Battle for METROPOLIS,6,540,-0.6,4.1,0.0,3.6
-2026-12-19,Saturday,Six Flags Magic Mountain,8.8,12.0,18:00,12,17,West Coast Racers,15,750,11.7,25.2,0.0,3.6
+2026-12-19,Saturday,Six Flags Magic Mountain,8.7,12.0,18:00,12,17,West Coast Racers,15,750,10.8,25.2,0.0,3.6
 2026-12-19,Saturday,Six Flags Over Georgia,6.2,7,20:15,15,18,Monster Mansion,4,195,2.0,7.8,0.0,4.8
 2026-12-19,Saturday,Six Flags Over Texas,27.2,35,18:15,14,18,Dino Off Road Adventure,10,645,10.6,15.9,0.0,3.6
 2026-12-19,Saturday,Six Flags Qiddiya City,5.7,5.9,23:00,23,23,Colossus,0,0,7.9,8.6,0.0,3.8
@@ -71,7 +71,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-19,Saturday,Disney Adventure World (Paris),22.6,37.2,11:25,21,14,Frozen Ever After,7,285,7.4,11.1,3.0,7.9
 2026-12-20,Sunday,Cinecittà World,15,15,00:45,01,01,Aktium,0,0,15.8,17.2,1.7,13.7
 2026-12-20,Sunday,Michigan's Adventure,0,0,00:00,,,,0,0,4.2,4.2,0.0,9.9
-2026-12-20,Sunday,Movieland,0,0,00:00,,,,0,0,9.7,10.2,5.4,5.9
+2026-12-20,Sunday,Movieland,0,0,00:00,,,,0,0,9.7,10.7,6.2,6.0
 2026-12-20,Sunday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,0,0,7.0,8.4,0.4,7.3
-2026-12-20,Sunday,Le Parc du Petit Prince,11.2,11.2,00:45,01,01,Thunder Stone,0,0,4.5,5.4,1.4,3.2
+2026-12-20,Sunday,Le Parc du Petit Prince,11.2,11.2,00:45,01,01,Thunder Stone,0,0,4.2,5.4,1.4,3.2
 2026-12-20,Sunday,Six Flags Qiddiya City,4.2,5.5,00:00,00,00,Sprockenator,0,0,7.2,7.9,0.0,4.3
