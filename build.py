@@ -933,12 +933,12 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(TOUCH){
       const k=e.target.closest('.kpi');
       if(k&&!e.target.closest('a')){const p=k.querySelector('.pop');if(p){e.preventDefault();openSheet(p.innerHTML);return;}}
-      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip,.fcd')&&e.target.closest('[title]');
+      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip,.fcd,.mfc-go')&&e.target.closest('[title]');
       if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
     }
     /* phones: a tap on a pop-up card closes it, and never reaches the buttons underneath */
     const pp=TOUCH&&e.target.closest('.tilepop,.fcpop');if(pp){e.preventDefault();e.stopPropagation();pp.classList.remove('on');return;}
-    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot,.fcd'))return;
+    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot,.fcd,.mfc-go'))return;
     closeSheet();
     if(typeof hideTip==='function')hideTip();
     document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
@@ -3151,6 +3151,16 @@ def ride_history(slug, days, all_metrics, cfg):
             if fc.get("hourly", {}).get(name):
                 r["afh"] = {h: round(v) for h, v in fc["hourly"][name].items()}
     week = [{"d": x["date"], "s": x["state"], "h": round(x["hours"], 2) if x["hours"] else None, "oc": list(x["oc"]) if x.get("oc") else None} for x in wk]
+    # Queue forecast for any day in the next 30: each ride's hourly forecast for the first day, and each day's crowd
+    # factor relative to it (queue_forecasts scales by the day factor, so this gives the same numbers as qfc_for).
+    if week:
+        ctry = country_of(park_info().get(slug, {}))
+        f0 = day_factor(date.fromisoformat(week[0]["d"]), ctry, cfg)[0] or 1
+        for name, hh in qfc_for(slug, week[0]["d"], days, all_metrics, cfg).items():
+            if name in rides and hh:
+                rides[name]["qfh"] = hh
+        for w in week:
+            w["f"] = round(day_factor(date.fromisoformat(w["d"]), ctry, cfg)[0] / f0, 3)
     # How good the forecasts have been. Each day's forecast only used the days before it, so this is a fair check.
     # Queue: 100% minus the total gap between forecast and actual hourly queues as a share of the actual queues.
     # Availability: 100% minus the gap (in percentage points) between the forecast and the actual share of the day it ran.
@@ -3193,6 +3203,9 @@ def ride_history(slug, days, all_metrics, cfg):
 RIDE_CSS = """
 .mfcw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.mfc-h{font-size:11px;font-weight:700;color:var(--mute);text-align:center}
 .mfc{border-radius:8px;padding:5px 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0f1e33;line-height:1.15}.mfc b{font-size:11px;font-weight:600;opacity:.8}.mfc span{font-size:14px;font-weight:800}.mfc small{font-size:10px;opacity:.75}.mfc.bg-none{opacity:.55;color:var(--ink)}
+.mfc-go{cursor:pointer;transition:transform .12s,box-shadow .12s}.mfc-go:hover{transform:translateY(-1px)}.mfc-go.sel{box-shadow:0 0 0 3px var(--accent)}
+.mfc-tip{margin-top:6px}#mfc-day:not(:empty){margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fcday h3{margin:0 30px 4px 0;font-size:16px}.fcday .sub{margin-bottom:8px}
 @media(max-width:640px){.mfc{min-height:46px;padding:3px 2px}.mfc span{font-size:12px}.mfc small{display:none}}
 .rd-ph{margin:14px 0 4px;max-width:560px}.rd-ph img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .rd-ph figcaption{font-size:11.5px;opacity:.85;margin-top:6px;color:#fff}.rd-ph figcaption a{color:#fff;text-decoration:underline}
@@ -3253,12 +3266,12 @@ RIDE_JS = r"""
       let tot=0,run=0,openDays=0;
       D.week.forEach((w,i)=>{const dt=new Date(w.d+'T12:00:00'),lbl=dt.getDate()+(dt.getDate()===1||i===0?' '+dt.toLocaleDateString('en-GB',{month:'short'}):'');
         if(w.s==='open'){openDays++;const exp=w.h?w.h*R.afc/100:null;if(w.h){tot+=w.h;run+=exp;}
-          cells+=`<div class="mfc bg-${hc(R.afc)}" title="${dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}: expected running ${p}%${w.h?` · about ${hm(exp)} of ${hm(w.h)} open`:''}"><b>${lbl}</b><span>${p}%</span>${w.h?`<small>${hm(exp)}/${hm(w.h)}</small>`:''}</div>`;}
+          cells+=`<div class="mfc mfc-go bg-${hc(R.afc)}" data-i="${i}" role="button" tabindex="0" title="${dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}: expected running ${p}%${w.h?` · about ${hm(exp)} of ${hm(w.h)} open`:''}"><b>${lbl}</b><span>${p}%</span>${w.h?`<small>${hm(exp)}/${hm(w.h)}</small>`:''}</div>`;}
         else cells+=`<div class="mfc bg-none" title="${w.s==='closed'?'Attraction closed':'Hours not announced yet'}"><b>${lbl}</b><span>${w.s==='closed'?'Closed':'TBC'}</span></div>`;});
       const recent=t0&&t0.av!=null?` Its actual availability ${shown[0][1].toLowerCase()} was <b>${Math.round(t0.av)}%</b>.`:'';
       const sum=tot?` Over the ${openDays} open day${openDays>1?'s':''} with published hours that's about <b>${Math.round(run)} of ${Math.round(tot)} hours</b>.`:'';
       return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">We expect ${name} to be running <b>${p}%</b> of the attraction's opening hours, from how it has behaved recently (recent days count most, planned closures excluded).${sum}${recent} Days the attraction is closed, or hasn't announced hours yet, are greyed out.</div>`+
-        `<div class="mfcw">${cells}</div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;};
+        `<div class="mfcw">${cells}</div><div class="sub mfc-tip">Pick a day to see it hour by hour.</div><div id="mfc-day"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,now?'as of '+now.at+(now.day!==last?'':' local time'):'',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
       ${tile('🎯','Queue forecast accuracy',R.qacc?R.qacc[0]+'%':'–',R.qacc?'over '+R.qacc[1]+' day'+(R.qacc[1]>1?'s':'')+' checked':'needs a few days of history',R.qacc?'tx-'+(R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'):'')}
@@ -3319,6 +3332,35 @@ RIDE_JS = r"""
     if(dayOpts.length){$('rd-daychips').innerHTML=dayOpts.length>1?dayOpts.map((o,i)=>`<button class="chipbtn" type="button">${o[0]}</button>`).join(''):'';
       document.querySelectorAll('#rd-daychips button').forEach((b,i)=>b.addEventListener('click',()=>drawDay(i)));drawDay(0);}
     else{$('rd-day').parentElement.outerHTML='<p class="sub">It has not run today.</p>';}
+    /* 30-day calendar: tap a day for its hour-by-hour forecast (queue and availability). A card under the calendar,
+       or a sheet from the bottom on phones. Queues scale the first day's hourly forecast by each day's crowd factor. */
+    let fchart=null;
+    function showFcDay(i){const w=D.week[i];if(!w||w.s!=='open')return;
+      document.querySelectorAll('.mfc-go').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));
+      const lab=new Date(w.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+      let h0=9,h1=18;if(w.oc&&w.oc[0]&&w.oc[1]){h0=+w.oc[0].slice(0,2);h1=+w.oc[1].slice(0,2)+(+w.oc[1].slice(3)>0?1:0);if(h1<=h0)h1+=24;}
+      else{const ks=Object.keys(R.afh||R.qfh||{}).map(Number).sort((a,b)=>a-b);if(ks.length){h0=ks[0];h1=ks[ks.length-1]+1;}}
+      const labs=[];for(let h=h0;h<h1;h++)labs.push(String(h%24).padStart(2,'0')+':00');
+      const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return F[h];const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return F[b];};
+      const q=R.qfh?labs.map(t=>{const v=nf(R.qfh,t);return v==null?null:Math.round(v*(w.f||1));}):null;
+      const av=labs.map(t=>{const v=nf(R.afh,t);return v!=null?Math.round(v):Math.round(R.afc);});
+      const avc=c('--accent2'),sets=[];
+      if(q&&q.some(v=>v!=null))sets.push({label:'Queue (forecast)',data:q,borderColor:acc,borderDash:[6,4],borderWidth:2.5,fill:false,pointRadius:0,pointHoverRadius:4,tension:.3,spanGaps:true});
+      sets.push({label:'Availability (forecast)',data:av,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',stepped:'middle'});
+      const qs=q?q.filter(v=>v!=null):[],pk=qs.length?Math.max(...qs):null,pkh=pk!=null?labs[q.indexOf(pk)]:'';
+      const html=`<div class="fcday"><h3>${lab}</h3><div class="sub">Our forecast hour by hour${w.oc?`, attraction open ${w.oc[0]} to ${w.oc[1]}`:''}. `+
+        (pk!=null?`Queues should peak around <b>${pk} min</b> at ${pkh}. `:'')+`Expected running <b>${Math.round(R.afc)}%</b> of the day.</div>`+
+        `<div class="chart" style="height:230px"><canvas></canvas></div><div class="lleg">${lineLegend(sets)}</div></div>`;
+      let box;if(matchMedia('(max-width:700px)').matches){openSheet(html,'wide');box=document.querySelector('.msheet');}
+      else{box=$('mfc-day');box.innerHTML=html;}
+      if(fchart)fchart.destroy();
+      fchart=new Chart(box.querySelector('canvas'),{type:'line',data:{labels:labs,datasets:sets},
+        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+(x.dataset.yAxisID==='y2'?'%':' min'))}}},
+          scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
+            y2:{position:'right',min:0,max:100,title:{display:true,text:'% running'},grid:{display:false},border:{display:false}}}}});}
+    document.querySelectorAll('.mfc-go').forEach(el=>{const go=()=>showFcDay(+el.dataset.i);el.addEventListener('click',go);
+      el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
     /* day-by-day chart for the chosen period, once there is more than one day */
     let tchart=null;
     function drawTrend(i){const s=shown[i][4];document.querySelectorAll('#rd-rows tr').forEach((tr,j)=>tr.classList.toggle('on',j===i));
