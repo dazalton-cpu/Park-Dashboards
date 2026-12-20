@@ -153,7 +153,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Air_(Alton_Towers)_01.jpg",
 "qid": "Q406696"
 }
-]
+],
+"visitors": [
+2825000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "avonturenpark-hellendoorn": {
 "checked": "2026-12-20",
@@ -357,7 +362,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Zwanen_Hellendoorn.jpg",
 "qid": "Q121814399"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "bellewaerde": {
 "checked": "2026-12-20",
@@ -652,7 +659,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:BellewaerdeTicoMusiciens.jpg",
 "qid": "Q18088691"
 }
-]
+],
+"visitors": [
+800000,
+2017
+],
+"visitors_checked": "2026-12-20"
 },
 "blackpool-pleasure-beach": {
 "checked": "2026-12-20",
@@ -807,7 +819,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Aviktas_In_Operation.jpg",
 "qid": "Q140317349"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "bobbejaanland": {
 "checked": "2026-12-20",
@@ -1224,7 +1238,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:(R)Evolution.JPG",
 "qid": "Q7918748"
 }
-]
+],
+"visitors": [
+740000,
+2008
+],
+"visitors_checked": "2026-12-20"
 },
 "busch-gardens-tampa-bay": {
 "checked": "2026-12-20",
@@ -1319,7 +1338,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Falcon%27s_Fury_(August_17,_2014).jpg",
 "qid": "Q16992989"
 }
-]
+],
+"visitors": [
+3800000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "busch-gardens-williamsburg": {
 "checked": "2026-12-20",
@@ -1427,7 +1451,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Bush_Gardens_-_83.JPG",
 "qid": "Q48802510"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "californias-great-america": {
 "checked": "2026-12-20",
@@ -1537,7 +1563,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Great_America_1_2013-07-11.jpg",
 "qid": "Q7738325"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "canadas-wonderland": {
 "checked": "2026-12-20",
@@ -1801,7 +1829,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Yukon_Striker_and_Vortex_at_Canada%27s_Wonderland,_May_2019.jpg",
 "qid": "Q56145727"
 }
-]
+],
+"visitors": [
+3232000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "carowinds": {
 "checked": "2026-12-20",
@@ -1862,7 +1895,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:PCW-Vortex.jpg",
 "qid": "Q2534606"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "cedar-point": {
 "checked": "2026-12-20",
@@ -2162,7 +2197,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Coliseum_Cedar_Point.JPG",
 "qid": "Q137771638"
 }
-]
+],
+"visitors": [
+3497000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "chessington": {
 "checked": "2026-12-20",
@@ -2280,7 +2320,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Chessington_Tiny_Truckers.jpg",
 "qid": "Q16901730"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "chimelong-ocean-kingdom": {
 "checked": "2026-12-20",
@@ -2297,17 +2339,29 @@
 "page": "https://commons.wikimedia.org/wiki/File:ChimelongOceanKingdom_MtWalrus3.jpg",
 "qid": "Q29691966"
 }
-]
+],
+"visitors": [
+12666000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "chimelong-paradise": {
 "checked": "2026-12-20",
 "qid": "Q2963655",
-"rides": []
+"rides": [],
+"visitors": [
+3711000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "cinecitta-world": {
 "checked": "2026-12-20",
 "qid": "Q3677153",
-"rides": []
+"rides": [],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "disney-california-adventure": {
 "checked": "2026-12-20",
@@ -2728,7 +2782,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Jumpin_Jellyfish.jpg",
 "qid": "Q1929942"
 }
-]
+],
+"visitors": [
+10090000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "disneyland-park-california": {
 "checked": "2026-12-20",
@@ -2908,7 +2967,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
 "qid": "Q3019188"
 }
-]
+],
+"visitors": [
+10800000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "disneyland-park-paris": {
 "checked": "2026-12-20",
@@ -3088,7 +3152,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
 "qid": "Q3019188"
 }
-]
+],
+"visitors": [
+10800000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "disneys-animal-kingdom": {
 "checked": "2026-12-20",
@@ -3254,7 +3323,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:The_Jungle_Book_Alive_with_Magic_(27201065982).jpg",
 "qid": "Q24256689"
 }
-]
+],
+"visitors": [
+8782000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "disneys-hollywood-studios": {
 "checked": "2026-12-20",
@@ -3620,7 +3694,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:The_Little_Mermaid_a_Musical_Adventure.png",
 "qid": "Q125243568"
 }
-]
+],
+"visitors": [
+10312000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "djurs-sommerland": {
 "checked": "2026-12-20",
@@ -3648,7 +3727,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Piraten_at_Djurs_Sommerland.jpg",
 "qid": "Q603039"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "dollywood": {
 "checked": "2026-12-20",
@@ -3776,7 +3857,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Blazing_Fury_1.jpg",
 "qid": "Q14709813"
 }
-]
+],
+"visitors": [
+3400000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "dorney-park": {
 "checked": "2026-12-20",
@@ -3874,7 +3960,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Steel_Force_(Lift).jpg",
 "qid": "Q2335777"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "efteling": {
 "checked": "2026-12-20",
@@ -4755,7 +4843,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Gekroonde_Eend_-_Efteling.jpg",
 "qid": "Q113680838"
 }
-]
+],
+"visitors": [
+5780000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "energylandia": {
 "checked": "2026-12-20",
@@ -4876,7 +4969,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Dragon-Roller-Coaster-Energylandia.jpg",
 "qid": "Q137557325"
 }
-]
+],
+"visitors": [
+2100000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "epcot": {
 "checked": "2026-12-20",
@@ -5142,7 +5240,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:The_UK_in_Epcot.JPG",
 "qid": "Q30589703"
 }
-]
+],
+"visitors": [
+12109000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "europa-park": {
 "checked": "2026-12-20",
@@ -5465,7 +5568,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Rafting.jpg",
 "qid": "Q2229453"
 }
-]
+],
+"visitors": [
+7000000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "everland": {
 "checked": "2026-12-20",
@@ -5493,12 +5601,19 @@
 "page": "https://commons.wikimedia.org/wiki/File:%EC%97%90%EB%B2%84%EB%9E%9C%EB%93%9C_%EC%9D%B4%EC%86%9D%EB%B9%8C%EB%A6%AC%EC%A7%80_(5).JPG",
 "qid": "Q109464482"
 }
-]
+],
+"visitors": [
+4727000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "familypark": {
 "checked": "2026-12-20",
 "qid": "Q1395407",
-"rides": []
+"rides": [],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "farup-sommerland": {
 "checked": "2026-12-20",
@@ -5537,7 +5652,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Orkanen_-_Fotograf_Torben_Hansen.jpg",
 "qid": "Q106372161"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "ferrari-land": {
 "checked": "2026-12-20",
@@ -5554,7 +5671,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Junior_Red_Force_(Ferrari_Land).webp",
 "qid": "Q131363680"
 }
-]
+],
+"visitors": [
+660277,
+2021
+],
+"visitors_checked": "2026-12-20"
 },
 "flamingo-land": {
 "checked": "2026-12-20",
@@ -5571,7 +5693,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:MumboJumbo-Flamingoland.jpg",
 "qid": "Q952128"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "fuji-q-highland": {
 "checked": "2026-12-20",
@@ -5666,7 +5790,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:ZOKKON_Testseat.jpg",
 "qid": "Q119156676"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "futuroscope": {
 "checked": "2026-12-20",
@@ -5705,7 +5831,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:20220514_Objectif_Mars_P1110461.jpg",
 "qid": "Q105044224"
 }
-]
+],
+"visitors": [
+2600000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "gardaland": {
 "checked": "2026-12-20",
@@ -5905,7 +6036,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Raptor_Gardaland_2011.jpg",
 "qid": "Q338421"
 }
-]
+],
+"visitors": [
+3120000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "grona-lund": {
 "checked": "2026-12-20",
@@ -6044,7 +6180,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Gr%C3%B6nan_K%C3%A4rlekstunneln_1953_%2B_1980.jpg",
 "qid": "Q10551849"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "hansa-park": {
 "checked": "2026-12-20",
@@ -6156,7 +6294,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Der_Fluch..._-_panoramio.jpg",
 "qid": "Q828592"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "heide-park": {
 "checked": "2026-12-20",
@@ -6274,7 +6414,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Schweizer_Bobbahn_Heidepark.jpg",
 "qid": "Q636491"
 }
-]
+],
+"visitors": [
+1680000,
+2023
+],
+"visitors_checked": "2026-12-20"
 },
 "hersheypark": {
 "checked": "2026-12-20",
@@ -6491,7 +6636,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Wildcat_(Drop).JPG",
 "qid": "Q141251885"
 }
-]
+],
+"visitors": [
+3050000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "hong-kong-disneyland": {
 "checked": "2026-12-20",
@@ -6767,7 +6917,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:HK_Disneyland_It%27s_a_small_world.JPG",
 "qid": "Q137529821"
 }
-]
+],
+"visitors": [
+7700000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "kennywood": {
 "checked": "2026-12-20",
@@ -6874,7 +7029,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Kennywood_-_Steel_Curtain.jpg",
 "qid": "Q56274345"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "kentucky-kingdom": {
 "checked": "2026-12-20",
@@ -6937,7 +7094,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Twisted_Twins.jpg",
 "qid": "Q971592"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "kings-dominion": {
 "checked": "2026-12-20",
@@ -7156,7 +7315,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Twisted_Timbers_Sign_and_Lift_Mar_2018.jpg",
 "qid": "Q39048402"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "kings-island": {
 "checked": "2026-12-20",
@@ -7342,7 +7503,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:The_drop_of_the_roller_coaster_Orion,_at_Kings_Island.png",
 "qid": "Q66498889"
 }
-]
+],
+"visitors": [
+3226000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "knoebels": {
 "checked": "2026-12-20",
@@ -7371,7 +7537,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:High_Speed_Thrill_Coaster_1.jpg",
 "qid": "Q12060067"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "knotts-berry-farm": {
 "checked": "2026-12-20",
@@ -7466,7 +7634,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Silver_Bullet_0779.JPG",
 "qid": "Q1784195"
 }
-]
+],
+"visitors": [
+4315000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "la-ronde": {
 "checked": "2026-12-20",
@@ -7520,7 +7693,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Lac_des_Dauphins_juillet_2025.jpg",
 "qid": "Q22491697"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "le-pal": {
 "checked": "2026-12-20",
@@ -7570,7 +7745,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Photo_du_Yukon_Quad_nouveaut%C3%A9_2018_du_Pal.jpg",
 "qid": "Q98016144"
 }
-]
+],
+"visitors": [
+720000,
+2026
+],
+"visitors_checked": "2026-12-20"
 },
 "legoland-billund": {
 "checked": "2026-12-20",
@@ -7692,7 +7872,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Legoland_Billund_-_Duplo_Legehuse_02.jpg",
 "qid": "Q131307468"
 }
-]
+],
+"visitors": [
+1627000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "legoland-california": {
 "checked": "2026-12-20",
@@ -7709,7 +7894,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Emmet%E2%80%99s_Flying_Adventure_-_Masters_of_Flight_01.jpg",
 "qid": "Q122459894"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "legoland-deutschland": {
 "checked": "2026-12-20",
@@ -7762,7 +7949,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:2017-07-04_Legoland_Deutschland_G%C3%BCnzburg_(173).jpg",
 "qid": "Q98971081"
 }
-]
+],
+"visitors": [
+1900000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "legoland-florida": {
 "checked": "2026-12-20",
@@ -7779,22 +7971,30 @@
 "page": "https://commons.wikimedia.org/wiki/File:Emmet%E2%80%99s_Flying_Adventure_-_Masters_of_Flight_01.jpg",
 "qid": "Q122459894"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "legoland-japan": {
 "checked": "2026-12-20",
 "qid": "Q29168099",
-"rides": []
+"rides": [],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "legoland-korea": {
 "checked": "2026-12-20",
 "qid": "Q93494499",
-"rides": []
+"rides": [],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "legoland-new-york": {
 "checked": "2026-12-20",
 "qid": "Q81610473",
-"rides": []
+"rides": [],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "legoland-windsor": {
 "checked": "2026-12-20",
@@ -7823,7 +8023,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:The_Hill_Train_-_Legoland,_Windsor_-_geograph.org.uk_-_868561.jpg",
 "qid": "Q139619292"
 }
-]
+],
+"visitors": [
+2098000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "liseberg": {
 "checked": "2026-12-20",
@@ -8481,7 +8686,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Cirkusexpressen_2.jpg",
 "qid": "Q10453412"
 }
-]
+],
+"visitors": [
+2500000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "lotte-world": {
 "checked": "2026-12-20",
@@ -8498,7 +8708,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Giant_Digger,_Lotte_World_Adventure_Busan,_c._June_2022,.jpg",
 "qid": "Q135966997"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "magic-kingdom": {
 "checked": "2026-12-20",
@@ -8859,7 +9071,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
 "qid": "Q3019188"
 }
-]
+],
+"visitors": [
+17800000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "michigans-adventure": {
 "checked": "2026-12-20",
@@ -8887,7 +9104,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Michigan%27s_Adventure_Big_Dipper.jpg",
 "qid": "Q4905579"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "mirabilandia": {
 "checked": "2026-12-20",
@@ -8939,7 +9158,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Katun_Loop.jpg",
 "qid": "Q771128"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "movie-park-germany": {
 "checked": "2026-12-20",
@@ -9186,12 +9407,16 @@
 "page": "https://commons.wikimedia.org/wiki/File:Movie-Park-Studio-Tour-New-York-Szene.jpg",
 "qid": "Q107405666"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "movieland": {
 "checked": "2026-12-20",
 "qid": "Q3326929",
-"rides": []
+"rides": [],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "nigloland": {
 "checked": "2026-12-20",
@@ -9275,7 +9500,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Spatiale_Exp%C3%A9rience_Nigloland.JPG",
 "qid": "Q3492773"
 }
-]
+],
+"visitors": [
+713000,
+2026
+],
+"visitors_checked": "2026-12-20"
 },
 "ocean-park-hong-kong": {
 "checked": "2026-12-20",
@@ -9314,12 +9544,16 @@
 "page": "https://commons.wikimedia.org/wiki/File:Ocean_Express_train(1)_22-06-2019.jpg",
 "qid": "Q11150959"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "panoramagique": {
 "checked": "2026-12-20",
 "qid": "Q21562209",
-"rides": []
+"rides": [],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "parc-asterix": {
 "checked": "2026-12-20",
@@ -9544,7 +9778,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:La_Ronde_des_rondins_%C3%A0_Fraispertuis_City.JPG",
 "qid": "Q122459691"
 }
-]
+],
+"visitors": [
+2930000,
+2026
+],
+"visitors_checked": "2026-12-20"
 },
 "parc-du-petit-prince": {
 "checked": "2026-12-20",
@@ -9620,12 +9859,22 @@
 "page": "https://commons.wikimedia.org/wiki/File:Hotel_Embrujado_1.jpg",
 "qid": "Q60750205"
 }
-]
+],
+"visitors": [
+2250000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "paultons-park": {
 "checked": "2026-12-20",
 "qid": "Q3372842",
-"rides": []
+"rides": [],
+"visitors": [
+1100000,
+2019
+],
+"visitors_checked": "2026-12-20"
 },
 "peppa-pig-theme-park": {
 "checked": "2026-12-20",
@@ -9774,7 +10023,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Tittle_Tattle_Tree.jpg",
 "qid": "Q2233760"
 }
-]
+],
+"visitors": [
+2100000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "plopsaland-belgium": {
 "checked": "2026-12-20",
@@ -10202,7 +10456,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Emilie_Vansteenkiste_(2024).png",
 "qid": "Q116838277"
 }
-]
+],
+"visitors": [
+1405606,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "plopsaland-deutschland": {
 "checked": "2026-12-20",
@@ -10243,7 +10502,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Rollercoaster_expedition_geforce_holiday_park_germany.jpg",
 "qid": "Q451449"
 }
-]
+],
+"visitors": [
+805000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "portaventura-park": {
 "checked": "2026-12-20",
@@ -10261,7 +10525,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Atracci%C3%B3n_Street_Mission_-_PortAventura.jpg",
 "qid": "Q66810014"
 }
-]
+],
+"visitors": [
+3800000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "seaworld-orlando": {
 "checked": "2026-12-20",
@@ -10357,7 +10626,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Pipeline_The_Surf_Coaster%27s_over-banked_turn.jpg",
 "qid": "Q114743928"
 }
-]
+],
+"visitors": [
+4335000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "seaworld-san-antonio": {
 "checked": "2026-12-20",
@@ -10398,7 +10672,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Great_White_(SeaWorld_San_Antonio)_1.jpg",
 "qid": "Q3115987"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "seaworld-san-diego": {
 "checked": "2026-12-20",
@@ -10449,7 +10725,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Emperor_SeaWorld_San_Diego.gif",
 "qid": "Q61945038"
 }
-]
+],
+"visitors": [
+4015000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "sesame-place-philadelphia": {
 "checked": "2026-12-20",
@@ -10466,12 +10747,16 @@
 "page": "https://commons.wikimedia.org/wiki/File:Sesame_Place_-_Grover%27s_Vapor_Trail.png",
 "qid": "Q42307228"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "sesame-place-san-diego": {
 "checked": "2026-12-20",
 "qid": "Q110772727",
-"rides": []
+"rides": [],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "shanghai-disneyland": {
 "checked": "2026-12-20",
@@ -10683,7 +10968,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
 "qid": "Q3019188"
 }
-]
+],
+"visitors": [
+14994000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "silver-dollar-city": {
 "checked": "2026-12-20",
@@ -10746,7 +11036,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Thunderation_track_image.jpg",
 "qid": "Q7799067"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-america": {
 "checked": "2026-12-20",
@@ -10798,7 +11090,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Iron_Wolf_(Six_Flags_Great_America)_01_cropped.JPG",
 "qid": "Q618765"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-darien-lake": {
 "checked": "2026-12-20",
@@ -10850,7 +11144,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Viper_3_lift_hill.JPG",
 "qid": "Q2527551"
 }
-]
+],
+"visitors": [
+1500000,
+0
+],
+"visitors_checked": "2026-12-20"
 },
 "six-flags-discovery-kingdom": {
 "checked": "2026-12-20",
@@ -10916,7 +11215,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Medusa_(Six_Flags_Discovery_Kingdom)_01.JPG",
 "qid": "Q1916715"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-fiesta-texas": {
 "checked": "2026-12-20",
@@ -11012,7 +11313,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Batman_The_Ride_SFFT.jpg",
 "qid": "Q17985775"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-frontier-city": {
 "checked": "2026-12-20",
@@ -11040,7 +11343,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Steel_Lasso_-_Frontier_City.jpg",
 "qid": "Q7605686"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-great-adventure": {
 "checked": "2026-12-20",
@@ -11140,7 +11445,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:BBLTT.jpg",
 "qid": "Q13629857"
 }
-]
+],
+"visitors": [
+2153000,
+2022
+],
+"visitors_checked": "2026-12-20"
 },
 "six-flags-great-america": {
 "checked": "2026-12-20",
@@ -11291,7 +11601,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Maxx_Force_1.jpg",
 "qid": "Q60741702"
 }
-]
+],
+"visitors": [
+3045000,
+2024
+],
+"visitors_checked": "2026-12-20"
 },
 "six-flags-great-escape": {
 "checked": "2026-12-20",
@@ -11320,7 +11635,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Comet_w_blue_train.JPG",
 "qid": "Q2410399"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-magic-mountain": {
 "checked": "2026-12-20",
@@ -11487,7 +11804,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Ninja_loading.jpg",
 "qid": "Q906039"
 }
-]
+],
+"visitors": [
+3184000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "six-flags-new-england": {
 "checked": "2026-12-20",
@@ -11548,7 +11870,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:SWAT_at_Six_Flags_AstroWorld_01.jpg",
 "qid": "Q113559385"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-over-georgia": {
 "checked": "2026-12-20",
@@ -11600,7 +11924,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Ninja_(Six_Flags_Over_Georgia)_03.jpg",
 "qid": "Q1938431"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-over-texas": {
 "checked": "2026-12-20",
@@ -11629,7 +11955,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Texas_Giant_lift_hill.jpg",
 "qid": "Q141251805"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "six-flags-qiddiya-city": {
 "checked": "2026-12-20",
@@ -11647,7 +11975,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Falcon%27s_Flight_(Six_Flags_Qiddiya_City)_2_(cropped).jpg",
 "qid": "Q131686270"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "thorpe-park": {
 "checked": "2026-12-20",
@@ -11835,7 +12165,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Canada_Creek_Railway_-_geograph.org.uk_-_1294757.jpg",
 "qid": "Q113559643"
 }
-]
+],
+"visitors": [
+1575000,
+2024
+],
+"visitors_checked": "2026-12-20"
 },
 "tokyo-disneyland": {
 "checked": "2026-12-20",
@@ -12070,7 +12405,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_Mickey%27s_House_and_Meet_Mickey_(53441819586).jpg",
 "qid": "Q142844610"
 }
-]
+],
+"visitors": [
+15200000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "tokyo-disneysea": {
 "checked": "2026-12-20",
@@ -12290,7 +12630,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:TDS_DisneySea_Transit_Steamer_Line.jpg",
 "qid": "Q11320082"
 }
-]
+],
+"visitors": [
+12600000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "toverland": {
 "checked": "2026-12-20",
@@ -12704,7 +13049,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Sim_sa_la_Klim_Toverland_(2024).jpg",
 "qid": "Q114073330"
 }
-]
+],
+"visitors": [
+1137000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "universal-epic-universe": {
 "checked": "2026-12-20",
@@ -12721,7 +13071,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Stardust_Racers_in_twilight.jpg",
 "qid": "Q124540460"
 }
-]
+],
+"visitors": [
+4000000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "universal-islands-of-adventure": {
 "checked": "2026-12-20",
@@ -12817,7 +13172,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:StormForce.JPG",
 "qid": "Q39052227"
 }
-]
+],
+"visitors": [
+9200000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "universal-studios-beijing": {
 "checked": "2026-12-20",
@@ -12834,7 +13194,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%BA%AC%E7%8E%AF%E7%90%83%E5%BD%B1%E5%9F%8E%E9%9C%B8%E5%A4%A9%E8%99%8E%E8%BF%87%E5%B1%B1%E8%BD%A6_03.jpg",
 "qid": "Q111942933"
 }
-]
+],
+"visitors": [
+9804000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "universal-studios-florida": {
 "checked": "2026-12-20",
@@ -13008,7 +13373,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:RockitConstruction_April2009_15.jpg",
 "qid": "Q7771594"
 }
-]
+],
+"visitors": [
+9300000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "universal-studios-hollywood": {
 "checked": "2026-12-20",
@@ -13127,7 +13497,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Universal_Studios_-_Studio_Tour.JPG",
 "qid": "Q3501018"
 }
-]
+],
+"visitors": [
+8000000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "universal-studios-japan": {
 "checked": "2026-12-20",
@@ -13244,7 +13619,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Yoshi%27s_Adventure_(Super_Nintendo_World_USJ)_20220814.jpg",
 "qid": "Q106393281"
 }
-]
+],
+"visitors": [
+16040000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "valleyfair": {
 "checked": "2026-12-20",
@@ -13284,12 +13664,19 @@
 "page": "https://commons.wikimedia.org/wiki/File:Excalibur_backside.jpg",
 "qid": "Q1383424"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 },
 "vulcania": {
 "checked": "2026-12-20",
 "qid": "Q1475214",
-"rides": []
+"rides": [],
+"visitors": [
+355000,
+2018
+],
+"visitors_checked": "2026-12-20"
 },
 "walibi-belgium": {
 "checked": "2026-12-20",
@@ -13620,7 +14007,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Walibi_Belgium_-_Dalton_Terror_(02).JPG",
 "qid": "Q2680152"
 }
-]
+],
+"visitors": [
+1050000,
+2018
+],
+"visitors_checked": "2026-12-20"
 },
 "walibi-holland": {
 "checked": "2026-12-20",
@@ -14214,7 +14606,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Defqon.1_2014_Red_stage_with_audience_daytime.jpg",
 "qid": "Q582456"
 }
-]
+],
+"visitors": [
+972000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "walibi-rhone-alpes": {
 "checked": "2026-12-20",
@@ -14276,7 +14673,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Timber_WRA.jpg",
 "qid": "Q25395319"
 }
-]
+],
+"visitors": [
+616000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "walt-disney-studios-paris": {
 "checked": "2026-12-20",
@@ -14378,7 +14780,12 @@
 "page": "https://commons.wikimedia.org/wiki/File:Ratatouille_(51414590388).jpg",
 "qid": "Q7295489"
 }
-]
+],
+"visitors": [
+5919000,
+2025
+],
+"visitors_checked": "2026-12-20"
 },
 "worlds-of-fun": {
 "checked": "2026-12-20",
@@ -14507,7 +14914,9 @@
 "page": "https://commons.wikimedia.org/wiki/File:Patriot_(Worlds_of_Fun)_01.JPG",
 "qid": "Q2058140"
 }
-]
+],
+"visitors": null,
+"visitors_checked": "2026-12-20"
 }
 }
 }
