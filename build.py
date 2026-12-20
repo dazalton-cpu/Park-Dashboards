@@ -1575,7 +1575,7 @@ DRIVE_JS = """
 
 _REP = {}
 
-REP_LINE = ("The reputation score is calculated from guest numbers (annual visitors), average queue times, ride availability "
+REP_LINE = ("The rating is calculated from guest numbers (annual visitors), average queue times, ride availability "
             "percentages and ride variety (how many rides, with a good mix of thrill and family rides). A is best, G is lowest.")
 
 
@@ -1646,9 +1646,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         lead = "Park closed. Queue times will appear here when the park opens."
     rsc, rn, rt, rst, rvis = reputation(slug, days, all_metrics, cfg)
     rl = rep_letter(slug, days, all_metrics, cfg)
-    rep_why = (f"Reputation {rl} ({rsc}/100), A is best. " + REP_LINE
+    rep_why = (f"Rating {rl} ({rsc}/100), A is best. " + REP_LINE
                + (f" Guest numbers: {rvis[0] / 1e6:.1f} million a year (Wikidata)." if rvis else " Guest numbers not found yet, so it uses the other measures."))
-    rep_badge = f'<span class="repb rep-{rl}" title="{esc(rep_why)}">⭐ Reputation <b>{rl}</b></span>'
+    rep_badge = f'<span class="repb rep-{rl}" title="{esc(rep_why)}">⭐ Rating <b>{rl}</b></span>'
     hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)} {rep_badge}</h1>'
             f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
     p = info.get(slug, {})
@@ -1658,7 +1658,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
              ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
     if have:
         facts.append(("Last recorded", nice_date(have[-1], False)))
-    facts.append(("Reputation", f'<span class="repm rep-{rl}" style="margin:0">{rl}</span> <span class="sub">{rsc}/100</span>'))
+    facts.append(("Rating", f'<span class="repm rep-{rl}" style="margin:0">{rl}</span> <span class="sub">{rsc}/100</span>'))
     # advertised opening hours (ThemeParks.wiki), in the park's local time
     ss = park_schedule_status(slug, p.get("tz"))
     if p.get("tz"):
@@ -2761,7 +2761,7 @@ function renderList(){
       (a==null?'<span class="pv-n sub">–</span>':`<span class="pv-n tx-${LVQ(a)}">${a}</span><small>mins</small>`)+'</div>';};
     const val=p.open?`<small class="pv-k pv-t">Average queues today</small><div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`;
     return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
-      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${p.rl?`<div class="prate"><span class="rec-h">Rating:</span> <span class="repm rep-${p.rl}" title="Reputation ${p.rl}: ${REPLINE}">${p.rl}</span> <span class="sub">${{A:'excellent',B:'very good',C:'good',D:'fair',E:'average',F:'below average',G:'low'}[p.rl]||''}</span></div>`:''}${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
+      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${p.rl?`<div class="prate"><span class="rec-h">Rating:</span> <span class="repm rep-${p.rl}" title="Rating ${p.rl}: ${REPLINE}">${p.rl}</span> <span class="sub">${{A:'excellent',B:'very good',C:'good',D:'fair',E:'average',F:'below average',G:'low'}[p.rl]||''}</span></div>`:''}${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
   document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Attraction</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
     ps2.map(p=>`<tr><td><a href="parks/${p.slug}.html"><strong>${p.label}</strong></a></td>`+HIST.rows[p.slug].map((v,i)=>v==null?'<td class="n sub">–</td>':
@@ -3098,13 +3098,13 @@ def index_page(days, all_metrics, labels, cfg):
             for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
         def rep_txt(sl):
             sc, n, t, st, vis = reputation(sl, days, all_metrics, cfg)
-            return (f'reputation <b>{rep_letter(sl, days, all_metrics, cfg)}</b>' + (f' ({vis[0] / 1e6:.1f}m guests a year)' if vis else '')
+            return (f'rating <b>{rep_letter(sl, days, all_metrics, cfg)}</b>' + (f' ({vis[0] / 1e6:.1f}m guests a year)' if vis else '')
                     + (f', rated {st}★' if st else ''))
         pops.append(pop("Best attractions to visit tomorrow", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
                rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
-            f'<p class="sub" style="margin:10px 0 0">Ranked by forecast average posted wait, weighted by reputation. {esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
+            f'<p class="sub" style="margin:10px 0 0">Ranked by forecast average posted wait, weighted by rating. {esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
@@ -3190,7 +3190,7 @@ def index_page(days, all_metrics, labels, cfg):
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
-<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="rep">⭐ Reputation</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
+<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="rep">⭐ Rating</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
 <footer>{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
