@@ -2605,6 +2605,7 @@ body.dash{min-height:100vh}
 .poplist .sub{font-size:12px}
 .kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;line-height:1.3}
 .kpi .v{font-size:20px;font-weight:800;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
+.kpi .s .kl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}.kpi .s .kl:first-child{border-top:0;margin-top:2px}.kpi .s .kl>span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi .s .kl b{color:var(--ink);white-space:nowrap}
 .kpi .s{font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:2px}
 .panes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .pane{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -3041,8 +3042,9 @@ def index_page(days, all_metrics, labels, cfg):
             ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
              f'<a href="availability/index.html">today, all attractions →</a>' if latest else "no data yet"),
             ("Best attraction to visit tomorrow", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
-             (f'forecast <span class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</span> average wait · reputation <b>{rep_letter(tmr[0][1], days, all_metrics, cfg)}</b>'
-              + (f' · open {tmr[0][2]["hours"]}' if tmr[0][2]["hours"] else "")) if tmr else "no forecast for tomorrow yet"),
+             (f'<span class="kl"><span>Rating</span><span class="repm rep-{rep_letter(tmr[0][1], days, all_metrics, cfg)}" style="margin:0">{rep_letter(tmr[0][1], days, all_metrics, cfg)}</span></span>'
+              f'<span class="kl"><span>Forecast wait</span><b class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</b></span>'
+              + (f'<span class="kl"><span>Open</span><b>{tmr[0][2]["hours"]}</b></span>' if tmr[0][2]["hours"] else "")) if tmr else "no forecast for tomorrow yet"),
         ]
         # ---- larger detail cards shown when hovering (or tapping) a summary tile
         def li(left, right, sub=""):
