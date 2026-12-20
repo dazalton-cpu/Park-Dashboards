@@ -8,7 +8,7 @@
 .poprank{list-style:none;margin:8px 0 0;padding:0}.poprank li{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 30px;gap:8px;align-items:center;padding:6px 6px;border-bottom:1px dashed var(--line);font-size:14px}
 .poprank li.me{background:var(--soft);border-radius:8px;font-weight:700}.poprank .pr-r{color:var(--mute);font-weight:700;text-align:right}.poprank a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .poprank .pr-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.poprank .pr-b i{display:block;height:100%;background:var(--accent)}.poprank b{text-align:right}
-.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}.tile.tapme .s:after{content:' · tap for hourly';color:var(--accent);font-weight:600}
+.tile .acc2{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}.tile.tapme .s:after{content:' · tap for hourly';color:var(--accent);font-weight:600}.tile.tapme-list .s:after{content:' · tap for the full list'}
 html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
 html.touch .tilepop .tp-x{display:block}
 html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
@@ -291,7 +291,7 @@ footer p{margin:6px 0}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
 @media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 20:08 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 20:10 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -385,10 +385,9 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,now?'as of '+now.at+(now.day!==last?'':' local time'):'',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
       ${tile('🎯','Queue forecast accuracy',R.qacc?R.qacc[0]+'%':'–',R.qacc?'over '+R.qacc[1]+' day'+(R.qacc[1]>1?'s':'')+' checked':'needs a few days of history',R.qacc?'tx-'+(R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'):'')}
-      ${tile('🎯','Availability forecast accuracy',R.aacc?R.aacc[0]+'%':'–',R.aacc?'over '+R.aacc[1]+' day'+(R.aacc[1]>1?'s':'')+' checked':'needs a few days of history',R.aacc?'tx-'+(R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'):'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
       ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
-      ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
+      ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',(t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run')+'<span class="acc2">🎯 Forecast accuracy '+(R.aacc?`<b class="tx-${R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'}">${R.aacc[0]}%</b> over ${R.aacc[1]} day${R.aacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase(),'','rd-dltile')}
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':''),'','rd-poptile'):''}
     </div></section>
@@ -467,7 +466,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
         `<span class="pr-b"><i style="width:${Math.max(3,x.pop[0])}%"></i></span><b>${x.pop[0]}</b></li>`).join('');
       openSheet(`<div class="fcday"><h3>Most popular rides at ${D.label}</h3><div class="sub">Score out of 100: each ride's average daily queue as a share of the attraction's busiest ride, averaged over the days we have. ${name} is highlighted.</div><ol class="poprank">${rows}</ol></div>`,'wide');
       const me=document.querySelector('.msheet .poprank li.me');if(me){const sh=document.querySelector('.msheet');sh.scrollTop=Math.max(0,me.offsetTop-sh.clientHeight/2);}}
-    {const pt=$('rd-poptile');if(pt){pt.classList.add('tapme');pt.addEventListener('click',e=>{e.stopPropagation();popCard();});
+    {const pt=$('rd-poptile');if(pt){pt.classList.add('tapme','tapme-list');pt.addEventListener('click',e=>{e.stopPropagation();popCard();});
       pt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();popCard();}});}}
     /* Availability tile: tap for today's hour by hour, actual against forecast, in a pop-up card */
     let achart=null;
@@ -578,4 +577,4 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
   },true);
 })();
-</script><script>(function(){var B='20261220200848';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220201006';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
