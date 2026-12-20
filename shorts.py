@@ -36,7 +36,7 @@ from matplotlib.collections import PolyCollection  # noqa: E402
 from matplotlib.patches import Arc, Circle, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHANNEL = "THEME PARK AI"
+CHANNEL = "THEME PARK CLOCK"
 SITE = os.environ.get("SHORTS_URL", "tinyurl.com/ParkDashboards")
 W, H, FPS = 1080, 1920, 30
 
@@ -475,10 +475,10 @@ def backdrop(fig):
 def header(fig, date_txt=None, alpha=1.0):
     logo = _img("icon-192.png")
     if logo is not None:
-        lx = fig.add_axes([.315, .9455, .052, .0293], zorder=5)
+        lx = fig.add_axes([.275, .9455, .052, .0293], zorder=5)
         lx.imshow(logo, alpha=alpha)
         lx.axis("off")
-    fig.text(.385, .961, CHANNEL, ha="left", va="center", color=INK, fontsize=30, fontweight="bold",
+    fig.text(.345, .961, CHANNEL, ha="left", va="center", color=INK, fontsize=30, fontweight="bold",
              alpha=alpha, zorder=5)
     if date_txt:
         fig.patches.append(FancyBboxPatch((.27, .9), .46, .03, boxstyle="round,pad=0,rounding_size=.015",
@@ -499,7 +499,7 @@ def end_card(fig, a, date_txt, follow="Follow for more ride stories"):
         lx = fig.add_axes([.39, .735, .22, .124], zorder=2)
         lx.imshow(logo, alpha=a)
         lx.axis("off")
-    fig.text(.5, .66, CHANNEL, ha="center", va="center", color=INK, fontsize=84, fontweight="bold", alpha=a)
+    fig.text(.5, .66, CHANNEL, ha="center", va="center", color=INK, fontsize=70, fontweight="bold", alpha=a)
     for i, (line, col) in enumerate([("Plan your visit", QUIET), ("Track ride performance", MODERATE),
                                      ("Forecast ride availability", BUSY), ("Maximise your day", VBUSY)]):
         b = ease((a - .2 - i * .15) / .5) if a < 1 else 1
