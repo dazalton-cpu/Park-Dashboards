@@ -814,6 +814,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 .park-top>.minimap{background:var(--soft);border:1px solid var(--line);border-radius:14px;margin:0}
 .park-top>.minimap svg.mini{height:150px}.park-top .facts{padding:10px 14px!important}.park-top .facts h3{margin-bottom:4px!important}.park-top .facts dl{gap:2px 10px!important;font-size:13px!important}
 @media(min-width:1000px){.park-top.has-right{grid-template-columns:minmax(0,1fr) 320px}}
+@media(max-width:999px){.park-body{display:flex;flex-direction:column}.park-main,.park-side{display:contents}.park-main>*{order:1}.park-side>*{order:3}.park-side>.planner.is-open{order:0}.park-main>.chart,.park-main>.qheat{order:2}}
 .park-side .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .park-side h3{margin:0 0 8px;font-size:15px;font-weight:700}
 @media(min-width:1000px){
@@ -1586,7 +1587,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                      "rides": [{"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"],
                                 "typ": r.get("typ", 0), "ra": r.get("ravg", 0), "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
                                for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show" and not r.get("nopick")]}
-        planner = ('<div class="lbcard planner" id="planner"><h3>🗺️ Your next 5 rides</h3>'
+        planner = (f'<div class="lbcard planner{" is-open" if live_now else ""}" id="planner"><h3>🗺️ Your next 5 rides</h3>'
                    '<div class="chips" style="margin-bottom:8px"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button>'
                    '<button class="chipbtn" data-pk="thrill">⚡ Thrill</button></div>'
                    '<div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div>'
@@ -3187,9 +3188,9 @@ RIDE_JS = r"""
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase())}
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':'')):''}
-    </div></section>${fcCard()}
+    </div></section>
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
-      <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>
+      <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>${fcCard()}
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Planned closures excluded. Click a period to see it day by day.</div>
       <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Temporary delay</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
       <div id="rd-trend" style="display:none"><h3 style="margin:18px 0 6px">Day by day</h3><div class="chart" style="height:240px"><canvas id="rd-days"></canvas></div></div></section>`;
