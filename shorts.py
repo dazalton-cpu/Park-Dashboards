@@ -825,6 +825,23 @@ COUNTRY_VIEW = {  # globe centre (lat, lon) and zoom radius in pixels for the co
 }
 
 
+def popular_rides(slug, k=3):
+    """A park's k most popular rides (the site's popularity rank) with their average posted queue over the
+    days recorded, from the ride drill-down data in docs/rides/<slug>.json."""
+    f = os.path.join(ROOT, "docs", "rides", f"{slug}.json")
+    if not os.path.exists(f):
+        return []
+    rides = json.load(open(f, encoding="utf-8")).get("rides", {})
+    out = []
+    for name, r in sorted(((n, r) for n, r in rides.items() if r.get("pop")), key=lambda x: x[1]["pop"][1]):
+        avgs = [d[0] for d in r.get("days", {}).values() if d and d[0]]
+        if avgs and not re.search(r"meet|greet|character", name, re.I):
+            out.append((name, round(sum(avgs) / len(avgs))))
+        if len(out) == k:
+            break
+    return out
+
+
 def tomorrow_ranking(country, n=5):
     """The site's 'Best attractions to visit tomorrow' list for one country, read from the built home page
     (docs/index.html), so the video always matches the site."""
@@ -844,6 +861,8 @@ def tomorrow_ranking(country, n=5):
                           "hours": hours.group(1) if hours else "Hours to be confirmed",
                           "rating": rating.group(1) if rating else "", "holiday": "School holidays" in sub})
         if items and all(i["slug"] in in_country for i in items):
+            for it in items[:n]:
+                it["top_rides"] = popular_rides(it["slug"])
             return items[:n]
     sys.exit(f"No tomorrow ranking for {country} in docs/index.html (build the site first)")
 
@@ -952,20 +971,33 @@ def countdown_video(args):
         name = "\n".join(textwrap.wrap(it["label"], 22))
         fig.text(.5, .745, name, ha="center", va="center", color=INK, fontsize=54 if "\n" not in name else 46,
                  fontweight="bold", alpha=ease((tt - .45) / .4), zorder=6, linespacing=1.1, path_effects=stroke(10))
-        # stats card
+        # card: the most popular rides and their average queues, plus opening hours
         b = ease((tt - .9) / .4)
-        fig.patches.append(FancyBboxPatch((.07, .205), .86, .135, boxstyle="round,pad=0,rounding_size=.03",
-                                          transform=fig.transFigure, color=NAVY, alpha=.88 * b, zorder=5))
-        stats = [("Forecast queue", f"{it['wait']} min" if it["wait"] is not None else "–",
-                  band(it["wait"] or 0, 60) if it["wait"] is not None else MUTE),
-                 ("Open", it["hours"].replace("Hours to be confirmed", "TBC"), INK),
-                 ("Rating", it["rating"] or "–", ACCENT)]
-        for i, (lab, val, col) in enumerate(stats):
-            xx = .2 + i * .3
-            fig.text(xx, .295, lab.upper(), ha="center", va="center", color=MUTE, fontsize=20, fontweight="bold",
-                     alpha=b, zorder=6)
-            fig.text(xx, .248, val, ha="center", va="center", color=col, fontsize=40 if len(val) < 8 else 30,
-                     fontweight="bold", alpha=ease((tt - 1.1 - i * .15) / .35), zorder=6)
+        top = it.get("top_rides") or []
+        h_card = .075 + .045 * max(len(top), 1)
+        y0 = .17
+        fig.patches.append(FancyBboxPatch((.06, y0), .88, h_card, boxstyle="round,pad=0,rounding_size=.03",
+                                          transform=fig.transFigure, color=NAVY, alpha=.9 * b, zorder=5))
+        ytop = y0 + h_card - .028
+        fig.text(.1, ytop, "MOST POPULAR RIDES", ha="left", va="center", color=MUTE, fontsize=20,
+                 fontweight="bold", alpha=b, zorder=6)
+        fig.text(.9, ytop, "AVERAGE QUEUE", ha="right", va="center", color=MUTE, fontsize=20, fontweight="bold",
+                 alpha=b, zorder=6)
+        for i, (ride, avg) in enumerate(top):
+            yy = ytop - .045 * (i + 1)
+            a2 = ease((tt - 1.1 - i * .2) / .35)
+            nm = ride if len(ride) <= 28 else ride[:27].rstrip() + "…"
+            fig.text(.1, yy, nm, ha="left", va="center", color=INK, fontsize=30, fontweight="bold", alpha=a2,
+                     zorder=6)
+            fig.text(.9, yy, f"{avg} min avg", ha="right", va="center", color=band(avg, 60), fontsize=32,
+                     fontweight="bold", alpha=a2, zorder=6)
+        if not top:
+            fig.text(.5, ytop - .045, "Not enough ride data yet", ha="center", va="center", color=MUTE,
+                     fontsize=28, alpha=b, zorder=6)
+        hours = it["hours"]
+        fig.text(.5, y0 - .025, f"Open {hours}" if not hours.startswith("Hours") else "Opening hours not yet published",
+                 ha="center", va="center", color=INK, fontsize=28, fontweight="bold",
+                 alpha=b, zorder=6, path_effects=stroke(8))
         if rank == 1 and tt > 1.0:  # a little celebration for number one
             for q in range(14):
                 ang = q / 14 * 2 * math.pi
@@ -1000,13 +1032,15 @@ def countdown_video(args):
         os.remove(silent)
 
     lines = "\n".join(
-        f"#{n - i} {it['label']} – forecast queue {it['wait']} min, "
-        + ("hours to be confirmed" if it["hours"].startswith("Hours") else f"open {it['hours']}")
+        f"#{n - i} {it['label']} ("
+        + ("hours to be confirmed" if it["hours"].startswith("Hours") else f"open {it['hours']}") + ")"
+        + ("" if not it.get("top_rides") else " – average queues: "
+           + ", ".join(f"{r} {a} min" for r, a in it["top_rides"]))
         for i, it in ((i, items[n - 1 - i]) for i in range(n)))
     with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:
         f.write(f"TITLE\nTop {n} {country_short} theme parks to visit {day.strftime('%A %-d %B')}\n\n"
                 f"CAPTION\n{hook.replace(chr(10), ' ')} Here are the {n} {country_short} theme parks with the "
-                f"best forecast for {date_txt}, from short queues and park ratings:\n{lines}\n"
+                f"best forecast for {date_txt}. Queue times are averages on each park's most popular rides:\n{lines}\n"
                 f"Plan your visit and maximise your day: {SITE}\n\n"
                 f"HASHTAGS\n{args.tags or '#ThemePark #UKThemeParks #FamilyDayOut #Shorts'}\n")
     print(f"Wrote {args.out} ({total:.1f}s): " + ", ".join(f"#{i + 1} {it['label']}" for i, it in enumerate(items)))
