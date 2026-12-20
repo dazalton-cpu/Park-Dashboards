@@ -3415,7 +3415,7 @@ function metres(a,b){const R0=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[
 function picker(cur){return `<div class="dp-pick"><select id="dp-sel" aria-label="Choose your attraction for today"><option value="">🎢 Choose your attraction for today…</option>`+
   PARKS.map(p=>`<option value="${E(p.s)}"${p.s===cur?' selected':''}>${E(p.l)} (${E(p.c)})</option>`).join('')+`</select>`+
   `<button type="button" class="chipbtn" id="dp-loc">📍 Use my location</button>${cur?'<button type="button" class="chipbtn" id="dp-clr">Clear</button>':''}</div><div class="sub" id="dp-locmsg" style="margin-top:6px"></div>`;}
-function wirePicker(){const s=$('dp-sel');s.onchange=()=>{if(s.value)choose(s.value,false);};
+function wirePicker(){const s=$('dp-sel');let last=s.value;const go=()=>{if(s.value&&s.value!==last){last=s.value;choose(s.value,false);}};s.addEventListener('change',go);s.addEventListener('input',go);s.addEventListener('blur',go);
   const c=$('dp-clr');if(c)c.onclick=()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);};
   $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};}
 function nearest(p){let best=null;for(const q of PARKS){if(q.lat==null)continue;const d=metres(p,[q.lat,q.lon]);if(!best||d<best[0])best=[d,q];}return best;}
@@ -3430,8 +3430,11 @@ function render(slug){
   const top=$('dp-top');
   if(!slug){$('dp-title').textContent='Your day';$('dp-sub').textContent='Pick the attraction you are visiting today. We remember it on this device until midnight.';
     top.innerHTML=`<section class="card"><h2>🏠 Where are you today?</h2>${picker('')}<p class="sub" style="margin-top:8px">If you're at an attraction, we set it for you automatically.</p></section>`;$('dp-body').innerHTML='';wirePicker();return;}
-  fetch('day/'+slug+'.json',{cache:'no-cache'}).then(r=>r.json()).then(D=>show(D)).catch(()=>{$('dp-body').innerHTML='<div class="card"><p class="sub">Could not load this attraction.</p></div>';});
+  $('dp-body').innerHTML='<div class="card"><p class="sub">Loading…</p></div>';
+  fetch('day/'+encodeURIComponent(slug)+'.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(D=>{try{show(D);}catch(e){fail(e);}}).catch(fail);
 }
+function fail(e){$('dp-body').innerHTML='<div class="card"><p class="sub">Sorry, this attraction could not be shown. Please send a screenshot of this message.</p><p class="sub" style="font-size:12px">'+E((e&&(e.message||e))||'unknown error')+'</p></div>';}
+window.addEventListener('error',ev=>{try{if(/^Loading/.test($('dp-body').textContent))fail(ev.error||ev.message);}catch(x){}});
 function show(D){
   const P=PARKS.find(x=>x.s===D.slug)||{};const tnow=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:D.tz||undefined});
   const nowH=tnow.slice(0,2),isToday=D.q.day===D.today;
