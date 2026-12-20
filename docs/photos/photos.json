@@ -155,6 +155,301 @@
 }
 ]
 },
+"bellewaerde": {
+"checked": "2026-12-20",
+"qid": "Q1832013",
+"rides": [
+{
+"by": "Freddo",
+"f": "bellewaerde/80a6f0177c.jpg",
+"img": "Huracan à Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Huracan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Huracan_%C3%A0_Bellewaerde.JPG",
+"qid": "Q3947495"
+},
+{
+"by": "Unknown",
+"f": "bellewaerde/695585aa06.jpg",
+"img": "BLOSPIRATAS.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Los Piratas"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BLOSPIRATAS.JPG",
+"qid": "Q3259762"
+},
+{
+"by": "Druyts.t",
+"f": "bellewaerde/7e80914de2.jpg",
+"img": "Peter Pan (1).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Peter Pan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Peter_Pan_(1).jpg",
+"qid": "Q18089036"
+},
+{
+"by": "Eliedion",
+"f": "bellewaerde/9264c3f883.jpg",
+"img": "El Volador Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"El Volador"
+],
+"page": "https://commons.wikimedia.org/wiki/File:El_Volador_Bellewaerde.JPG",
+"qid": "Q2661800"
+},
+{
+"by": "djolivier",
+"f": "bellewaerde/dd27bdb1ce.jpg",
+"img": "Boomerang.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Boomerang"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Boomerang.JPG",
+"qid": "Q2910479"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "bellewaerde/4fdeb06429.jpg",
+"img": "Bellewaerde Aquapark (D02).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Bellewaerde Aquapark"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bellewaerde_Aquapark_(D02).JPG",
+"qid": "Q55116138"
+},
+{
+"by": "Eliedion",
+"f": "bellewaerde/df2316b8d5.jpg",
+"img": "BellewaerdeOldTimers.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Oldtimers"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BellewaerdeOldTimers.jpg",
+"qid": "Q20640282"
+},
+{
+"by": "Eliedion",
+"f": "bellewaerde/6077407427.jpg",
+"img": "BellewaerdeFarWest.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Enterprise"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BellewaerdeFarWest.jpg",
+"qid": "Q18060830"
+},
+{
+"by": "Eliedion",
+"f": "bellewaerde/0a1da2887f.jpg",
+"img": "Screaming Eagle Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Screaming Eagle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Screaming_Eagle_Bellewaerde.JPG",
+"qid": "Q3476435"
+},
+{
+"by": "Freddo",
+"f": "bellewaerde/d9c816aa1b.jpg",
+"img": "River Splash à Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"River Splash"
+],
+"page": "https://commons.wikimedia.org/wiki/File:River_Splash_%C3%A0_Bellewaerde.JPG",
+"qid": "Q3433492"
+},
+{
+"by": "Druyts.t",
+"f": "bellewaerde/5642cb7440.jpg",
+"img": "4D-cinema.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"4D-Cinema"
+],
+"page": "https://commons.wikimedia.org/wiki/File:4D-cinema.jpg",
+"qid": "Q18202027"
+},
+{
+"by": "Eliedion",
+"f": "bellewaerde/67ade15aa8.jpg",
+"img": "Bengal Rapid River Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Bengal Rapid River"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bengal_Rapid_River_Bellewaerde.JPG",
+"qid": "Q2895805"
+},
+{
+"by": "Freddo",
+"f": "bellewaerde/08f9925874.jpg",
+"img": "Entrée de Jungle mission.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Jungle Mission"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_de_Jungle_mission.JPG",
+"qid": "Q13740026"
+},
+{
+"by": "Rickie97",
+"f": "bellewaerde/9f9b0b8752.jpg",
+"img": "Bellewaerde Gold Rush.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Gold Rush"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bellewaerde_Gold_Rush.jpg",
+"qid": "Q19831560"
+},
+{
+"by": "djolivier",
+"f": "bellewaerde/c5194b1743.jpg",
+"img": "Bpirate@Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Piratenboot"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bpirate@Bellewaerde.JPG",
+"qid": "Q14108554"
+},
+{
+"by": "Eliedion",
+"f": "bellewaerde/2f65cb36bb.jpg",
+"img": "Niagara Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Niagara"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Niagara_Bellewaerde.JPG",
+"qid": "Q13895558"
+},
+{
+"by": "Eliedion",
+"f": "bellewaerde/404df482f1.jpg",
+"img": "Monorail Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Monorail"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Monorail_Bellewaerde.JPG",
+"qid": "Q17189866"
+},
+{
+"by": "Druyts.t",
+"f": "bellewaerde/07013da371.jpg",
+"img": "Big Chute.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Big Chute"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Big_Chute.JPG",
+"qid": "Q2468512"
+},
+{
+"by": "Mezelf14",
+"f": "bellewaerde/32326f6e51.jpg",
+"img": "El Toro Walibi World.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"El Toro"
+],
+"page": "https://commons.wikimedia.org/wiki/File:El_Toro_Walibi_World.jpg",
+"qid": "Q13575638"
+},
+{
+"by": "Druyts.t",
+"f": "bellewaerde/889733a420.jpg",
+"img": "Flying carrousel.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Flying Carrousel"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Flying_carrousel.jpg",
+"qid": "Q17264982"
+},
+{
+"by": "nl:Rickie97",
+"f": "bellewaerde/633bab51ca.jpg",
+"img": "Bellewaerde Koffietassen.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Coffee Cups",
+"Koffietassen",
+"Les tasses à Café"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bellewaerde_Koffietassen.jpg",
+"qid": "Q17264946"
+},
+{
+"by": "Freddo",
+"f": "bellewaerde/cd38041755.jpg",
+"img": "Coccinelle à Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Keverbaan",
+"La Coccinelle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Coccinelle_%C3%A0_Bellewaerde.JPG",
+"qid": "Q3207565"
+},
+{
+"by": "Druyts.t",
+"f": "bellewaerde/a2b214cbe1.jpg",
+"img": "Bengal Express (12).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Bengal Express"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bengal_Express_(12).jpg",
+"qid": "Q28150215"
+},
+{
+"by": "nl:Rickie97",
+"f": "bellewaerde/20d7df3329.jpg",
+"img": "Bellewaerde Lilly's Casino.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Lilly's Casino"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bellewaerde_Lilly%27s_Casino.jpg",
+"qid": "Q17300200"
+},
+{
+"by": "djolivier",
+"f": "bellewaerde/4917a67298.jpg",
+"img": "Houdini@Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Magische Huis van Houdini"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Houdini@Bellewaerde.JPG",
+"qid": "Q13808774"
+},
+{
+"by": "Eliedion",
+"f": "bellewaerde/bb9a9faa40.jpg",
+"img": "BellewaerdeTicoMusiciens.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Tico Tico Show"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BellewaerdeTicoMusiciens.jpg",
+"qid": "Q18088691"
+}
+]
+},
 "blackpool-pleasure-beach": {
 "checked": "2026-12-20",
 "qid": "Q578703",
@@ -2229,6 +2524,23 @@
 }
 ]
 },
+"ferrari-land": {
+"checked": "2026-12-20",
+"qid": "Q28963407",
+"rides": [
+{
+"by": "WouterTermaat",
+"f": "ferrari-land/8368c32071.jpg",
+"img": "Junior Red Force (Ferrari Land).webp",
+"lic": "CC0",
+"names": [
+"Junior Red Force"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Junior_Red_Force_(Ferrari_Land).webp",
+"qid": "Q131363680"
+}
+]
+},
 "flamingo-land": {
 "checked": "2026-12-20",
 "qid": "Q114525",
@@ -2243,6 +2555,45 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:MumboJumbo-Flamingoland.jpg",
 "qid": "Q952128"
+}
+]
+},
+"futuroscope": {
+"checked": "2026-12-20",
+"qid": "Q1475660",
+"rides": [
+{
+"by": "The original uploader was YaouhPower at French Wikipedia.",
+"f": "futuroscope/1036d8e28d.jpg",
+"img": "Futuroscope-gyrotour2.jpg",
+"lic": "CC BY-SA 2.5",
+"names": [
+"Gyrotour"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Futuroscope-gyrotour2.jpg",
+"qid": "Q3122730"
+},
+{
+"by": "No machine-readable author provided. Freeze750~commonswiki assumed (based on cop",
+"f": "futuroscope/40cf9bb717.jpg",
+"img": "VienneDynamique.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"La Vienne Dynamique"
+],
+"page": "https://commons.wikimedia.org/wiki/File:VienneDynamique.JPG",
+"qid": "Q3213747"
+},
+{
+"by": "Philippe-Minh Nguyen",
+"f": "futuroscope/4fb6fa36f1.jpg",
+"img": "20220514 Objectif Mars P1110461.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Objectif Mars"
+],
+"page": "https://commons.wikimedia.org/wiki/File:20220514_Objectif_Mars_P1110461.jpg",
+"qid": "Q105044224"
 }
 ]
 },
@@ -2758,6 +3109,716 @@
 }
 ]
 },
+"liseberg": {
+"checked": "2026-12-20",
+"qid": "Q1413270",
+"rides": [
+{
+"by": "Matthew Bargo",
+"f": "liseberg/c310fe17ba.jpg",
+"img": "110508 liseberg atmosfear.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"AtmosFear",
+"Atmosfear"
+],
+"page": "https://commons.wikimedia.org/wiki/File:110508_liseberg_atmosfear.jpg",
+"qid": "Q4817088"
+},
+{
+"by": "Matthew Bargo",
+"f": "liseberg/46ce4b0b0f.jpg",
+"img": "Flumeride1 liseberg goteborg sweden 20100718.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Flume ride"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Flumeride1_liseberg_goteborg_sweden_20100718.jpg",
+"qid": "Q10497016"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/dece364028.jpg",
+"img": "Mechanica, Liseberg 2015-04-26, 19 (crop).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Mechanica"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mechanica,_Liseberg_2015-04-26,_19_(crop).jpg",
+"qid": "Q18397362"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/d1260e4ade.jpg",
+"img": "Radiobilarna Liseberg 2013-04-28 2.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Bumper Cars",
+"Radiobilarna",
+"botsauto's"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Radiobilarna_Liseberg_2013-04-28_2.jpg",
+"qid": "Q19978421"
+},
+{
+"by": "Lennart Guldbrandsson",
+"f": "liseberg/a58e107e8f.jpg",
+"img": "Balder rollercoaster.jpg",
+"lic": "Public domain",
+"names": [
+"Balder"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Balder_rollercoaster.jpg",
+"qid": "Q449158"
+},
+{
+"by": "This image was produced by me, David Castor (user:dcastor). The pictures I submi",
+"f": "liseberg/cb8fe43df3.jpg",
+"img": "Kanonen 2011.jpg",
+"lic": "CC0",
+"names": [
+"Kanonen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kanonen_2011.jpg",
+"qid": "Q546991"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/e290583ae4.jpg",
+"img": "Jukebox, Liseberg 2012 (cropped).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Jukebox"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Jukebox,_Liseberg_2012_(cropped).jpg",
+"qid": "Q10541115"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/a3fa95cff5.jpg",
+"img": "Helix, Liseberg 2014-04-26 12.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Helix",
+"Projekt Helix"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Helix,_Liseberg_2014-04-26_12.jpg",
+"qid": "Q1642705"
+},
+{
+"by": "Befi99",
+"f": "liseberg/0bcf5dacd4.jpg",
+"img": "Blomsterkarusellen.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Blomsterkarusellen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Blomsterkarusellen.jpg",
+"qid": "Q31887689"
+},
+{
+"by": "Henrik Sendelbach",
+"f": "liseberg/1816234368.jpg",
+"img": "Liseberg from Svenska Mässan.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Liseberg Tower",
+"Lisebergstornet"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Liseberg_from_Svenska_M%C3%A4ssan.jpg",
+"qid": "Q10563204"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/e08b65f899.jpg",
+"img": "Cyklonen 2013-04-27 D.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Cyklonen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Cyklonen_2013-04-27_D.jpg",
+"qid": "Q10464351"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/4d3daaebd9.jpg",
+"img": "Tuta & kör sign.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Tuta & kör"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tuta_%26_k%C3%B6r_sign.jpg",
+"qid": "Q15695193"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/acdc3d9a7d.jpg",
+"img": "Flygande elefanter, Liseberg.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Flygande elefanter"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Flygande_elefanter,_Liseberg.JPG",
+"qid": "Q10497052"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/4cd212920b.jpg",
+"img": "Hoppalång 2013-05-08 3.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Hoppalång"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hoppal%C3%A5ng_2013-05-08_3.jpg",
+"qid": "Q18290681"
+},
+{
+"by": "Fluff",
+"f": "liseberg/46b67a2d84.jpg",
+"img": "Barnbåtarna crop 2.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Barnbåtarna"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Barnb%C3%A5tarna_crop_2.jpg",
+"qid": "Q10426492"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/4308c6a07f.jpg",
+"img": "Hissningen 2013-04-27 10.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Hissningen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hissningen_2013-04-27_10.jpg",
+"qid": "Q11536070"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/15e2cbf360.jpg",
+"img": "Ponnykarusellen, Liseberg 13b.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Ponnykarusellen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ponnykarusellen,_Liseberg_13b.jpg",
+"qid": "Q10637406"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/45bd27b7ad.jpg",
+"img": "Flygis 2013-04-27 4.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Flygis",
+"Flygis, Liseberg"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Flygis_2013-04-27_4.JPG",
+"qid": "Q11855006"
+},
+{
+"by": "This image was produced by me, David Castor (user:dcastor). The pictures I submi",
+"f": "liseberg/d71611e5bd.jpg",
+"img": "Kållerado, Liseberg, Sweden.jpg",
+"lic": "Public domain",
+"names": [
+"Kållerado"
+],
+"page": "https://commons.wikimedia.org/wiki/File:K%C3%A5llerado,_Liseberg,_Sweden.jpg",
+"qid": "Q10552010"
+},
+{
+"by": "Vargklo",
+"f": "liseberg/49da331e95.jpg",
+"img": "Liseberg Virvelvinden.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Virvelvinden"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Liseberg_Virvelvinden.jpg",
+"qid": "Q10716025"
+},
+{
+"by": "Skistar",
+"f": "liseberg/69189c4a55.jpg",
+"img": "Tornado liseberg.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Tornado"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tornado_liseberg.JPG",
+"qid": "Q10700130"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/3d3aeac7ce.jpg",
+"img": "Högspänningen 2013-04-27 6.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Högspänningen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:H%C3%B6gsp%C3%A4nningen_2013-04-27_6.jpg",
+"qid": "Q18290845"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/8e61a61efd.jpg",
+"img": "Rabalder 2012-06-27 C.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Rabalder"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Rabalder_2012-06-27_C.jpg",
+"qid": "Q10648267"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/9016473394.jpg",
+"img": "Skepp o' skoj 62.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Skepp o' skoj"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Skepp_o%27_skoj_62.jpg",
+"qid": "Q10670021"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/72ef2ec69b.jpg",
+"img": "Slänggungan 2012-06-15.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Slänggungan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sl%C3%A4nggungan_2012-06-15.JPG",
+"qid": "Q10671769"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/e3c71f5060.jpg",
+"img": "Små grodorna, Liseberg 2012-07-08 b.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Små grodorna"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sm%C3%A5_grodorna,_Liseberg_2012-07-08_b.jpg",
+"qid": "Q10672460"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/f3ebe6a7a2.jpg",
+"img": "Kaninresan 2012-07-08 a.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Morotsresan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kaninresan_2012-07-08_a.jpg",
+"qid": "Q10543316"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/091e57752d.jpg",
+"img": "Kaninlandsbanan 2013-04-27 01 (crop).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Kaninlandsbanan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kaninlandsbanan_2013-04-27_01_(crop).jpg",
+"qid": "Q18291137"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/5c933530e5.jpg",
+"img": "Uppskjutet 2012-06-27 B.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Uppskjutet"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Uppskjutet_2012-06-27_B.JPG",
+"qid": "Q10710286"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/30d1c52189.jpg",
+"img": "Farfars bil 090925 b.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Farfars bil"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Farfars_bil_090925_b.jpg",
+"qid": "Q10494061"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/73ee7d9d25.jpg",
+"img": "Trummeliten, 2012-07-08 d.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Trummeliten"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Trummeliten,_2012-07-08_d.jpg",
+"qid": "Q10705299"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/1ed501ef51.jpg",
+"img": "Hanghai, Liseberg 09.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Hanghai"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hanghai,_Liseberg_09.JPG",
+"qid": "Q18331043"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/788e76fdbd.jpg",
+"img": "Flygkarusellen, Liseberg, 2012-07-08 e.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Flygkarusellen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Flygkarusellen,_Liseberg,_2012-07-08_e.jpg",
+"qid": "Q18289847"
+},
+{
+"by": "Matthew Bargo",
+"f": "liseberg/72703af4c2.jpg",
+"img": "Lisebergstornet goteborg sweden 20100717.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"Liseberg tower",
+"Lisebergstornet",
+"Lisebergtoren"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Lisebergstornet_goteborg_sweden_20100717.jpg",
+"qid": "Q5422461"
+},
+{
+"by": "Kigsz",
+"f": "liseberg/cda571dd0b.jpg",
+"img": "Stampbanan, Liseberg.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Stampbanan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Stampbanan,_Liseberg.jpg",
+"qid": "Q18332829"
+},
+{
+"by": "Fluff",
+"f": "liseberg/f29de1416a.jpg",
+"img": "090712 Höjdskräcken, Liseberg.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Höjdskräcken"
+],
+"page": "https://commons.wikimedia.org/wiki/File:090712_H%C3%B6jdskr%C3%A4cken,_Liseberg.jpg",
+"qid": "Q10532488"
+},
+{
+"by": "Mats Nilsson",
+"f": "liseberg/f8336cbb28.jpg",
+"img": "Spinrock 2007.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Spinrock"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Spinrock_2007.jpg",
+"qid": "Q10675962"
+},
+{
+"by": "Matthew Bargo",
+"f": "liseberg/398977cb06.jpg",
+"img": "Pariserhjulet24m liseberg goteborg sweden 20100718.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Pariserhjulet"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pariserhjulet24m_liseberg_goteborg_sweden_20100718.jpg",
+"qid": "Q10620396"
+},
+{
+"by": "Skistar",
+"f": "liseberg/a9a72317b4.jpg",
+"img": "Rainbow liseberg.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"Rainbow"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Rainbow_liseberg.jpg",
+"qid": "Q10648592"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/749f3b846e.jpg",
+"img": "Sagoslottet.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Fairytale Castle",
+"Sagoslottet"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sagoslottet.jpg",
+"qid": "Q10660104"
+},
+{
+"by": "The original uploader was WillMcC at English Wikipedia.",
+"f": "liseberg/c5968348ee.jpg",
+"img": "Lisebergbanan2.jpg",
+"lic": "CC BY-SA 1.0",
+"names": [
+"Lisebergbanan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Lisebergbanan2.jpg",
+"qid": "Q1502537"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/ef9c053f79.jpg",
+"img": "Drakbåtarna 2012-07-08 b.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Drakbåtarna"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Drakb%C3%A5tarna_2012-07-08_b.jpg",
+"qid": "Q10476458"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/655a681b1a.jpg",
+"img": "Lilla lots 2012-06-27 A.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Lilla Lots"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Lilla_lots_2012-06-27_A.JPG",
+"qid": "Q10561743"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/2f974e84c3.jpg",
+"img": "Kaffekoppen, Liseberg 2012-07-08 a.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Kaffekoppen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kaffekoppen,_Liseberg_2012-07-08_a.jpg",
+"qid": "Q11776556"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/2c1aedd519.jpg",
+"img": "Kristallsalongen, Liseberg 2006.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Kristallsalongen, Liseberg"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kristallsalongen,_Liseberg_2006.jpg",
+"qid": "Q10549127"
+},
+{
+"by": "Matthew Bargo",
+"f": "liseberg/a74598f2c0.jpg",
+"img": "Hotellgasten liseberg goteborg sweden 20100718.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Spökhotellet Gasten"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hotellgasten_liseberg_goteborg_sweden_20100718.jpg",
+"qid": "Q10676777"
+},
+{
+"by": "Fluff",
+"f": "liseberg/3c56220c67.jpg",
+"img": "090712 Uppswinget, Liseberg.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Uppswinget"
+],
+"page": "https://commons.wikimedia.org/wiki/File:090712_Uppswinget,_Liseberg.jpg",
+"qid": "Q18334450"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/10330a1cf8.jpg",
+"img": "Fisketuren.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Fisketuren"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fisketuren.jpg",
+"qid": "Q10495790"
+},
+{
+"by": "Raphael Saulus",
+"f": "liseberg/b112fa0376.jpg",
+"img": "Rondo, GBG.JPG",
+"lic": "Public domain",
+"names": [
+"Rondo"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Rondo,_GBG.JPG",
+"qid": "Q10656755"
+},
+{
+"by": "Fluff",
+"f": "liseberg/0a4b3b4110.jpg",
+"img": "090712 Lisebergshallen.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Lisebergshallen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:090712_Lisebergshallen.jpg",
+"qid": "Q6558747"
+},
+{
+"by": "Matthew Bargo",
+"f": "liseberg/ed4a20e364.jpg",
+"img": "Hangover liseberg goteborg sweden 19990630.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Hangover",
+"Triops"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hangover_liseberg_goteborg_sweden_19990630.jpg",
+"qid": "Q3539469"
+},
+{
+"by": "Historiker",
+"f": "liseberg/4499a9770e.jpg",
+"img": "Gamla Bergbanan Liseberg 1987 1.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Gamla bergbanan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Gamla_Bergbanan_Liseberg_1987_1.jpg",
+"qid": "Q10502454"
+},
+{
+"by": "Befi99",
+"f": "liseberg/9316a24721.jpg",
+"img": "Valkyria-Liseberg.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Valkyria"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Valkyria-Liseberg.jpg",
+"qid": "Q28062439"
+},
+{
+"by": "Kongsvinger Kommune",
+"f": "liseberg/703566e9f7.jpg",
+"img": "Lisebergsloopen.png",
+"lic": "CC BY 2.0",
+"names": [
+"Lisebergsloopen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Lisebergsloopen.png",
+"qid": "Q10563200"
+},
+{
+"by": "Carl Eldh / Håkan Skogsjö",
+"f": "liseberg/f9c77913f6.jpg",
+"img": "Gränna 2023-06-16 image22.jpg",
+"lic": "Public domain",
+"names": [
+"Ungdom"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Gr%C3%A4nna_2023-06-16_image22.jpg",
+"qid": "Q141696978"
+},
+{
+"by": "Befi99",
+"f": "liseberg/64109d3e1f.jpg",
+"img": "Storgatan halloween på Liseberg.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Storgatan, Liseberg"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Storgatan_halloween_p%C3%A5_Liseberg.jpg",
+"qid": "Q56301189"
+},
+{
+"by": "Fluff",
+"f": "liseberg/07e7f2632d.jpg",
+"img": "Evert Taubes värld 100702.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Evert Taube's world",
+"Evert Taubes Welt",
+"Evert Taubes värld",
+"Evert Taubes wereld"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Evert_Taubes_v%C3%A4rld_100702.JPG",
+"qid": "Q10492794"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/a8917c7dbd.jpg",
+"img": "Cirkusexpressen 2.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Circus Express",
+"Cirkusexpressen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Cirkusexpressen_2.jpg",
+"qid": "Q10453412"
+}
+]
+},
+"mirabilandia": {
+"checked": "2026-12-20",
+"qid": "Q180878",
+"rides": [
+{
+"by": "Freddo",
+"f": "mirabilandia/8de5430ee8.jpg",
+"img": "Divertical01.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"DiVertical",
+"Divertical"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Divertical01.JPG",
+"qid": "Q19278353"
+},
+{
+"by": "Roller Coaster Philosophy",
+"f": "mirabilandia/9aea33b3c0.jpg",
+"img": "Eurowheel in Mirabilandia.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Eurowheel"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Eurowheel_in_Mirabilandia.jpg",
+"qid": "Q992894"
+},
+{
+"by": "Freddo",
+"f": "mirabilandia/7a59a836bf.jpg",
+"img": "ISpeed02.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"ISpeed",
+"iSpeed"
+],
+"page": "https://commons.wikimedia.org/wiki/File:ISpeed02.JPG",
+"qid": "Q287217"
+},
+{
+"by": "Stefan Scheer",
+"f": "mirabilandia/3c548fe68c.jpg",
+"img": "Katun Loop.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Katun"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Katun_Loop.jpg",
+"qid": "Q771128"
+}
+]
+},
 "movie-park-germany": {
 "checked": "2026-12-20",
 "qid": "Q314414",
@@ -3005,6 +4066,386 @@
 }
 ]
 },
+"movieland": {
+"checked": "2026-12-20",
+"qid": "Q3326929",
+"rides": []
+},
+"nigloland": {
+"checked": "2026-12-20",
+"qid": "Q3341433",
+"rides": [
+{
+"by": "Freddo",
+"f": "nigloland/f8cab83907.jpg",
+"img": "Krampus Expédition et Alpina Blitz à Nigloland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Krampus Expedition"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Krampus_Exp%C3%A9dition_et_Alpina_Blitz_%C3%A0_Nigloland.jpg",
+"qid": "Q101193542"
+},
+{
+"by": "Freddo",
+"f": "nigloland/aa380b18eb.jpg",
+"img": "Grizzly Nigloland.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Le Grizzli"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Grizzly_Nigloland.JPG",
+"qid": "Q18088791"
+},
+{
+"by": "Freddo",
+"f": "nigloland/7149063569.jpg",
+"img": "Bobsleigh Nigloland.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Bobsleigh"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bobsleigh_Nigloland.JPG",
+"qid": "Q3214042"
+},
+{
+"by": "Coaster77",
+"f": "nigloland/31b0a4d08f.jpg",
+"img": "Alpina Blitz-face.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Alpina Blitz"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Alpina_Blitz-face.jpg",
+"qid": "Q15149852"
+},
+{
+"by": "Lerdsuwa",
+"f": "nigloland/6aa2583f5f.jpg",
+"img": "Lost City of Gold Sunway Lagoon.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Lost City of Gold"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Lost_City_of_Gold_Sunway_Lagoon.jpg",
+"qid": "Q3259820"
+},
+{
+"by": "Freddo",
+"f": "nigloland/dfbfa67749.jpg",
+"img": "Schlitt'Express Nigloland.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Schlitt' Express"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Schlitt%27Express_Nigloland.JPG",
+"qid": "Q3475431"
+},
+{
+"by": "Freddo",
+"f": "nigloland/b2fadd1e3d.jpg",
+"img": "Spatiale Expérience Nigloland.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Spatiale Experience",
+"Spatiale Expérience"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Spatiale_Exp%C3%A9rience_Nigloland.JPG",
+"qid": "Q3492773"
+}
+]
+},
+"parc-asterix": {
+"checked": "2026-12-20",
+"qid": "Q377592",
+"rides": [
+{
+"by": "Bernd van Delft",
+"f": "parc-asterix/b02e282227.jpg",
+"img": "Le Defi de César.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Le Defi de César",
+"Le Défi de César"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Le_Defi_de_C%C3%A9sar.jpg",
+"qid": "Q2017668"
+},
+{
+"by": "Trifonneke",
+"f": "parc-asterix/ff1fed7cf4.jpg",
+"img": "Pégase Express.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Pégase Express"
+],
+"page": "https://commons.wikimedia.org/wiki/File:P%C3%A9gase_Express.jpg",
+"qid": "Q24933660"
+},
+{
+"by": "Chabe01",
+"f": "parc-asterix/9f5ebaae0e.jpg",
+"img": "Parc Astérix - Plailly (FR60) - 2024-09-08 - 9.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Ancient Greece, Parc Astérix",
+"La Grèce antique"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Parc_Ast%C3%A9rix_-_Plailly_(FR60)_-_2024-09-08_-_9.jpg",
+"qid": "Q52157554"
+},
+{
+"by": "Obélus",
+"f": "parc-asterix/df49d0f0ac.jpg",
+"img": "La Trace du Hourra train.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Trace du Hourra"
+],
+"page": "https://commons.wikimedia.org/wiki/File:La_Trace_du_Hourra_train.jpg",
+"qid": "Q2788328"
+},
+{
+"by": "Trifonneke",
+"f": "parc-asterix/2cdbd8cff0.jpg",
+"img": "Tonnerre de Zeus.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Tonnerre 2 Zeus"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tonnerre_de_Zeus.jpg",
+"qid": "Q586854"
+},
+{
+"by": "Bernd van Delft",
+"f": "parc-asterix/99f0daaed1.jpg",
+"img": "Le Vol d'Icare.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Le Vol d'Icare",
+"Vol D'Icare"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Le_Vol_d%27Icare.jpg",
+"qid": "Q2500496"
+},
+{
+"by": "http2007 from flickr.com - https://www.flickr.com/photos/http2007/",
+"f": "parc-asterix/a4304d0c0f.jpg",
+"img": "Parc Asterix Attraction 1 by http2007.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"La Descente du Nil"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Parc_Asterix_Attraction_1_by_http2007.jpg",
+"qid": "Q3204773"
+},
+{
+"by": "Michael",
+"f": "parc-asterix/65907f05cb.jpg",
+"img": "Menhir Express.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Menhir Express",
+"menhir Express"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Menhir_Express.jpg",
+"qid": "Q3305847"
+},
+{
+"by": "Arnaud 25",
+"f": "parc-asterix/dce866569e.jpg",
+"img": "Parc Asterix 04.jpg",
+"lic": "Public domain",
+"names": [
+"La Via Antiqua",
+"Via Antiqua, Parc Astérix"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Parc_Asterix_04.jpg",
+"qid": "Q52157518"
+},
+{
+"by": "C'estassez",
+"f": "parc-asterix/378cbbbb39.jpg",
+"img": "Spectacle de Dauphin au Théâtre de Poséidon.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Théâtre de Poséidon"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Spectacle_de_Dauphin_au_Th%C3%A9%C3%A2tre_de_Pos%C3%A9idon.JPG",
+"qid": "Q18214522"
+},
+{
+"by": "Oldayn",
+"f": "parc-asterix/a4b248f35c.jpg",
+"img": "Лодочки в парке Asterix - panoramio.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"Epidemaïs Croisières",
+"Épidemaïs Croisière",
+"Épidemaïs Croisières"
+],
+"page": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%BE%D0%B4%D0%BE%D1%87%D0%BA%D0%B8_%D0%B2_%D0%BF%D0%B0%D1%80%D0%BA%D0%B5_Asterix_-_panoramio.jpg",
+"qid": "Q3589127"
+},
+{
+"by": "Arnaud 25",
+"f": "parc-asterix/7e2a4e7845.jpg",
+"img": "Parc Asterix 35.jpg",
+"lic": "Public domain",
+"names": [
+"La Galère"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Parc_Asterix_35.jpg",
+"qid": "Q140307344"
+},
+{
+"by": "Bernd van Delft",
+"f": "parc-asterix/685796844f.jpg",
+"img": "Les Petits Chars Tamponneurs.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Les Petits Chars Tamponneurs"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Les_Petits_Chars_Tamponneurs.jpg",
+"qid": "Q122459846"
+},
+{
+"by": "Bernd van Delft",
+"f": "parc-asterix/55a6fd2834.jpg",
+"img": "Les Chaudrons.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Les Chaudrons",
+"Les Chaudrons infernaux"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Les_Chaudrons.jpg",
+"qid": "Q140308952"
+},
+{
+"by": "Bernd van Delft",
+"f": "parc-asterix/e8b913080b.jpg",
+"img": "Le Cheval de Troie (Parc Astérix).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Le Cheval de Troie"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Le_Cheval_de_Troie_(Parc_Ast%C3%A9rix).jpg",
+"qid": "Q57169185"
+},
+{
+"by": "Obélus",
+"f": "parc-asterix/d6070b02bf.jpg",
+"img": "Construction OzIris.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"OzIris"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Construction_OzIris.JPG",
+"qid": "Q2043001"
+},
+{
+"by": "DerIch27",
+"f": "parc-asterix/38f84a638a.jpg",
+"img": "Toutatis 1.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Toutatis",
+"Toutatis (Parc Astérix)",
+"Toutatis (achtbaan)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toutatis_1.jpg",
+"qid": "Q99509434"
+},
+{
+"by": "cnb",
+"f": "parc-asterix/151e92f340.jpg",
+"img": "Goudurix.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Goudurix"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Goudurix.JPG",
+"qid": "Q828509"
+},
+{
+"by": "Freddo",
+"f": "parc-asterix/8ebe5ee24b.jpg",
+"img": "La Ronde des rondins à Fraispertuis City.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"La Ronde des Rondins"
+],
+"page": "https://commons.wikimedia.org/wiki/File:La_Ronde_des_rondins_%C3%A0_Fraispertuis_City.JPG",
+"qid": "Q122459691"
+}
+]
+},
+"parque-warner-madrid": {
+"checked": "2026-12-20",
+"qid": "Q781609",
+"rides": [
+{
+"by": "Dariogsp",
+"f": "parque-warner-madrid/d6f0a8951c.jpg",
+"img": "Stuntfall.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Stunt Fall",
+"Stuntfall"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Stuntfall.jpg",
+"qid": "Q955517"
+},
+{
+"by": "Philippe-Minh Nguyen",
+"f": "parque-warner-madrid/44daf5f002.jpg",
+"img": "Batman Gotham City Escape Zero G Stall.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Batman Gotham City Escape"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Batman_Gotham_City_Escape_Zero_G_Stall.jpg",
+"qid": "Q120186859"
+},
+{
+"by": "Miguel303xm",
+"f": "parque-warner-madrid/a3fd188551.jpg",
+"img": "29 La espectacular montaña rusa de Superman.jpg",
+"lic": "CC BY-SA 2.5",
+"names": [
+"Superman / la Atracción de Acero",
+"Superman la Atracción de Acero",
+"Superman: La Atracción de Acero"
+],
+"page": "https://commons.wikimedia.org/wiki/File:29_La_espectacular_monta%C3%B1a_rusa_de_Superman.jpg",
+"qid": "Q667624"
+},
+{
+"by": "Dariogsp",
+"f": "parque-warner-madrid/f22920dc6e.jpg",
+"img": "Batman, la fuga.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Batman: Arkham Asylum (montaña rusa)",
+"Batman: Arkham Asylum (roller coaster)",
+"Shadows of Arkham"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Batman,_la_fuga.jpg",
+"qid": "Q2891574"
+},
+{
+"by": "Jeremy Thompson",
+"f": "parque-warner-madrid/f94a1a1273.jpg",
+"img": "Hotel Embrujado 1.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Hotel Embrujado"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hotel_Embrujado_1.jpg",
+"qid": "Q60750205"
+}
+]
+},
 "paultons-park": {
 "checked": "2026-12-20",
 "qid": "Q3372842",
@@ -3151,6 +4592,452 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Tittle_Tattle_Tree.jpg",
 "qid": "Q2233760"
+}
+]
+},
+"plopsaland-belgium": {
+"checked": "2026-12-20",
+"qid": "Q1414854",
+"rides": [
+{
+"by": "Druyts.t",
+"f": "plopsaland-belgium/2204b6d6bb.jpg",
+"img": "Plopsa Theater.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Plopsa Theater",
+"théâtre Plopsa"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsa_Theater.JPG",
+"qid": "Q16508659"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/7c6b0b47a6.jpg",
+"img": "Toboggans Plopsaqua.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Plopsaqua De Panne"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toboggans_Plopsaqua.jpg",
+"qid": "Q17636865"
+},
+{
+"by": "WouterTermaat",
+"f": "plopsaland-belgium/7a66d8339a.jpg",
+"img": "The-Ride-To-Happiness-Plopsa-Belgium.jpg",
+"lic": "CC0",
+"names": [
+"The Ride to Happiness"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The-Ride-To-Happiness-Plopsa-Belgium.jpg",
+"qid": "Q96996314"
+},
+{
+"by": "Druyts.t",
+"f": "plopsaland-belgium/9f560dcc99.jpg",
+"img": "Viktor'sRace3.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Viktor's Race",
+"Viktor's race"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Viktor%27sRace3.JPG",
+"qid": "Q5358208"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "plopsaland-belgium/9afc6d8941.jpg",
+"img": "Plopsaland - Gare des montagnes russes suspendues Vleermuis.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Vleermuis"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_-_Gare_des_montagnes_russes_suspendues_Vleermuis.JPG",
+"qid": "Q16682855"
+},
+{
+"by": "No machine-readable author provided. Tbc assumed (based on copyright claims).",
+"f": "plopsaland-belgium/e4a5cf6e93.jpg",
+"img": "Plopsaland splash.jpg",
+"lic": "Public domain",
+"names": [
+"Boomstammetjes",
+"De Boomstammetjes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_splash.jpg",
+"qid": "Q15069845"
+},
+{
+"by": "AlexanderDS86",
+"f": "plopsaland-belgium/e668c8501d.jpg",
+"img": "Wellenflug Lunapark Cap d'Agde.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Wienerwalz (Plopsaland, tot 2015)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wellenflug_Lunapark_Cap_d%27Agde.jpg",
+"qid": "Q124692095"
+},
+{
+"by": "JÄNNICK Jérémy",
+"f": "plopsaland-belgium/52c61bb66f.jpg",
+"img": "Plopsaland - De Draak (Hélice).JPG",
+"lic": "Public domain",
+"names": [
+"Draak"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_-_De_Draak_(H%C3%A9lice).JPG",
+"qid": "Q2197328"
+},
+{
+"by": "JÄNNICK Jérémy",
+"f": "plopsaland-belgium/b52ae1c949.jpg",
+"img": "Plopsaland - Tracteurs de Big & Betsy.JPG",
+"lic": "Public domain",
+"names": [
+"De Tractors"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_-_Tracteurs_de_Big_%26_Betsy.JPG",
+"qid": "Q124692127"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/e870a51e6f.jpg",
+"img": "Carrousel Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Carrousel"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Carrousel_Plopsaland.jpg",
+"qid": "Q125045321"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/33b644e871.jpg",
+"img": "Brigade du feu Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Brandweer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Brigade_du_feu_Plopsaland.jpg",
+"qid": "Q124477772"
+},
+{
+"by": "Rémi Moreels",
+"f": "plopsaland-belgium/4665ea28d2.jpg",
+"img": "Op Reis Met Bumba naambord.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Bumba En Voyage",
+"Bumba's World Trip",
+"Op Reis met Bumba"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Op_Reis_Met_Bumba_naambord.jpg",
+"qid": "Q124477647"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/ab4e583916.jpg",
+"img": "Heidi The Ride Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Heidi The Ride"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Heidi_The_Ride_Plopsaland.jpg",
+"qid": "Q22341526"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/3a87e4d359.jpg",
+"img": "Tasses à café Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Koffiekopjes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tasses_%C3%A0_caf%C3%A9_Plopsaland.jpg",
+"qid": "Q27959364"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/0481a29659.jpg",
+"img": "Foret de Plop porche entrée.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Het Bos van Plop"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Foret_de_Plop_porche_entr%C3%A9e.jpg",
+"qid": "Q2057668"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/6e6a7dd603.jpg",
+"img": "Safari Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Safari (Plopsaland De Panne)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Safari_Plopsaland.jpg",
+"qid": "Q125217769"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/fb8d5b3ae4.jpg",
+"img": "Grande vague et Wickie The Battle Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Vicky the battle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Grande_vague_et_Wickie_The_Battle_Plopsaland.jpg",
+"qid": "Q4489644"
+},
+{
+"by": "Druyts.t",
+"f": "plopsaland-belgium/5094d9ec84.jpg",
+"img": "AnubisTheRide1.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Anubis The Ride",
+"Anubis: The Ride"
+],
+"page": "https://commons.wikimedia.org/wiki/File:AnubisTheRide1.JPG",
+"qid": "Q612257"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/6921be33cb.jpg",
+"img": "Wienerwalz Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Wienerwalz (Plopsaland, vanaf 2015)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wienerwalz_Plopsaland.jpg",
+"qid": "Q124692074"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/dd0e2a5104.jpg",
+"img": "Scooter Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Scooter (Plopsaland De Panne)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Scooter_Plopsaland.jpg",
+"qid": "Q125217765"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "plopsaland-belgium/9a4ab57109.jpg",
+"img": "Plopsaland De Panne - Café FC De Kampioenen (01).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"F.C. De Kampioenen Café"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_De_Panne_-_Caf%C3%A9_FC_De_Kampioenen_(01).jpg",
+"qid": "Q122459861"
+},
+{
+"by": "Druyts.t",
+"f": "plopsaland-belgium/fa2309268d.jpg",
+"img": "De Piratenboot2.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Piratenboot"
+],
+"page": "https://commons.wikimedia.org/wiki/File:De_Piratenboot2.JPG",
+"qid": "Q96291226"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/2a2d13cd9b.jpg",
+"img": "Balloon Race Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Balloon Race"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Balloon_Race_Plopsaland.jpg",
+"qid": "Q125021979"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "plopsaland-belgium/11c5501975.jpg",
+"img": "Plopsaland De Panne - De Big en Betsy Hoeve (03).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"De Big & Betsy Hoeve"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_De_Panne_-_De_Big_en_Betsy_Hoeve_(03).jpg",
+"qid": "Q124477762"
+},
+{
+"by": "Hyperdrive",
+"f": "plopsaland-belgium/650c242a30.jpg",
+"img": "Mega Mindy Jetski (Plopsaland De Panne) - Jet Skis de Zierer.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Mega Mindy Jetski"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mega_Mindy_Jetski_(Plopsaland_De_Panne)_-_Jet_Skis_de_Zierer.jpg",
+"qid": "Q95422771"
+},
+{
+"by": "Rémi Moreels",
+"f": "plopsaland-belgium/59d1727da9.jpg",
+"img": "Verkeerspark spandoek 2024.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"L'Auto-école",
+"Rijschool Suikerbuik"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Verkeerspark_spandoek_2024.jpg",
+"qid": "Q124692134"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "plopsaland-belgium/0a7e4f9e67.jpg",
+"img": "Coo (Stavelot) - Plopsa Coo, Les petits lapins (04).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"De Konijntjes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Coo_(Stavelot)_-_Plopsa_Coo,_Les_petits_lapins_(04).JPG",
+"qid": "Q124477758"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/6921be33cb.jpg",
+"img": "Wienerwalz Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Wienerwalz"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wienerwalz_Plopsaland.jpg",
+"qid": "Q124646506"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "plopsaland-belgium/ca0d266a43.jpg",
+"img": "Plopsa Hotel (B07).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Plopsaland Theater Hotel",
+"hôtel Plopsa"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsa_Hotel_(B07).jpg",
+"qid": "Q118384972"
+},
+{
+"by": "Stefan Scheer",
+"f": "plopsaland-belgium/708f89c15c.jpg",
+"img": "SuperSplash-Plopsa-DePanne.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"SuperSplash"
+],
+"page": "https://commons.wikimedia.org/wiki/File:SuperSplash-Plopsa-DePanne.jpg",
+"qid": "Q15077908"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/fb8d5b3ae4.jpg",
+"img": "Grande vague et Wickie The Battle Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Grote Golf"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Grande_vague_et_Wickie_The_Battle_Plopsaland.jpg",
+"qid": "Q3467469"
+},
+{
+"by": "Arne Jacobs Derivative work MagentaGreen",
+"f": "plopsaland-belgium/fc14c71a12.jpg",
+"img": "Annelies Törös (retouched).jpg",
+"lic": "CC BY 3.0",
+"names": [
+"Miss Belgique 2015",
+"Miss Belgium 2015",
+"Miss België 2015"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Annelies_T%C3%B6r%C3%B6s_(retouched).jpg",
+"qid": "Q22248905"
+},
+{
+"by": "Fun4life at Dutch Wikipedia",
+"f": "plopsaland-belgium/6da568ee4f.jpg",
+"img": "Plopsaland-SpringFlyer.JPG",
+"lic": "Public domain",
+"names": [
+"Nachtwacht-Flyer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland-SpringFlyer.JPG",
+"qid": "Q3994847"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "plopsaland-belgium/0fdebee6dc.jpg",
+"img": "Plopsaland De Panne - Plopsa Express (01).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Plopsa Express"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_De_Panne_-_Plopsa_Express_(01).jpg",
+"qid": "Q124414216"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "plopsaland-belgium/034f54c136.jpg",
+"img": "Adinkerke (De Panne) - Fotovoltaïsche krachtcentrale van Plopsaland De Panne (01).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"fotovoltaïsche krachtcentrale van Plopsaland De Panne",
+"parking photovoltaïque de Plopsaland De Panne",
+"solcellsparkering Plopsaland De Panne"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Adinkerke_(De_Panne)_-_Fotovolta%C3%AFsche_krachtcentrale_van_Plopsaland_De_Panne_(01).JPG",
+"qid": "Q122957256"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "plopsaland-belgium/625dcd54f0.jpg",
+"img": "Plopsaland De Panne - Time Traveler (B01).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"K3 Roller Skater"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_De_Panne_-_Time_Traveler_(B01).JPG",
+"qid": "Q15077669"
+},
+{
+"by": "Joost Pauwels",
+"f": "plopsaland-belgium/89fbdde3bd.jpg",
+"img": "Emilie Vansteenkiste (2024).png",
+"lic": "CC0",
+"names": [
+"Miss Belgique 2023",
+"Miss Belgium 2023",
+"Miss België 2023",
+"Miss Bélgica 2023"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Emilie_Vansteenkiste_(2024).png",
+"qid": "Q116838277"
+}
+]
+},
+"portaventura-park": {
+"checked": "2026-12-20",
+"qid": "Q58051219",
+"rides": [
+{
+"by": "Teodoromix",
+"f": "portaventura-park/5f98a386d8.jpg",
+"img": "Atracción Street Mission - PortAventura.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Sesame Street: Street Mission",
+"Street Mission"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Atracci%C3%B3n_Street_Mission_-_PortAventura.jpg",
+"qid": "Q66810014"
 }
 ]
 },
@@ -4678,6 +6565,68 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Defqon.1_2014_Red_stage_with_audience_daytime.jpg",
 "qid": "Q582456"
+}
+]
+},
+"walibi-rhone-alpes": {
+"checked": "2026-12-20",
+"qid": "Q258524",
+"rides": [
+{
+"by": "Mezelf14",
+"f": "walibi-rhone-alpes/778c3c22cf.jpg",
+"img": "Le Tomahawk Walibi World.JPG",
+"lic": "CC BY 3.0",
+"names": [
+"Double Invertor"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Le_Tomahawk_Walibi_World.JPG",
+"qid": "Q2519877"
+},
+{
+"by": "Christophe Badoux",
+"f": "walibi-rhone-alpes/24dad6a4ea.jpg",
+"img": "La Coccinelle (Walibi Rhône-Alpes).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Coccinelle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:La_Coccinelle_(Walibi_Rh%C3%B4ne-Alpes).JPG",
+"qid": "Q56697767"
+},
+{
+"by": "Célian",
+"f": "walibi-rhone-alpes/a49a51bd81.jpg",
+"img": "Mahuka (58993).jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Mahuka"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mahuka_(58993).jpg",
+"qid": "Q124325125"
+},
+{
+"by": "Freddo",
+"f": "walibi-rhone-alpes/6b28f327aa.jpg",
+"img": "Péroké - Mer de Sable.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Péroké"
+],
+"page": "https://commons.wikimedia.org/wiki/File:P%C3%A9rok%C3%A9_-_Mer_de_Sable.jpg",
+"qid": "Q14245570"
+},
+{
+"by": "Freddo",
+"f": "walibi-rhone-alpes/1427df1770.jpg",
+"img": "Timber WRA.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Timber",
+"Timber (Walibi Rhône-Alpes)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Timber_WRA.jpg",
+"qid": "Q25395319"
 }
 ]
 },
