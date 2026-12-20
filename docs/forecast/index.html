@@ -32,9 +32,11 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 .fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}
 .fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}
 .fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}
-#afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}
+.afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}
 .fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}
 .fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
+.fcw .hm-n,.fcw .hm-c0{position:sticky;left:0;z-index:5;background:var(--card);padding-right:6px;align-self:stretch;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;box-shadow:3px 0 0 var(--card)}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:26px}@media(max-width:640px){.fcw .hm-n{line-height:30px}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:24px}}.fcw .hm-n.hl{color:var(--accent);font-weight:800}.fcw .fc-c.hl{outline:2px solid var(--ink);outline-offset:-2px}
+.msheet.wide{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:82vh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.msheet .afc-dh{padding-right:36px}
 .fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
 .hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
@@ -305,7 +307,7 @@ footer p{margin:6px 0}
 .plan .pn2{font-size:14px;line-height:1.25;min-width:0}.plan .when{text-align:right}
 .minimap .facts dt{color:var(--mute)}.minimap .facts dd{margin:0;font-weight:600;text-align:right}
 </style><div class="fc-grid"><section class="card"><div class="park-head"><div><h2 id="fctitle"></h2><div class="sub" id="fcsub"></div></div></div><div class="legend"><span><i class="lv-quiet"></i>Quiet</span><span><i class="lv-moderate"></i>Moderate</span><span><i class="lv-busy"></i>Busy</span><span><i class="lv-vbusy"></i>Very busy</span><span class="sub">based on average posted wait</span></div><div id="fccal"></div></section><section class="card"><h2>⭐ Best days to go</h2><div class="sub">Quietest predicted open days in the next 30 days.</div><div id="fcbest"></div></section></div><section class="card"><h2>Every attraction: best day in the next 2 weeks</h2><div class="tablewrap"><table><thead><tr><th>Attraction</th><th>Best day</th><th class="n">Predicted wait</th><th>Next weekend</th></tr></thead><tbody id="fcall"></tbody></table></div></section><div class="card"><h2>How the forecast works</h2><p class="sub">We don't have gate numbers, so the forecast predicts how busy each park feels, measured as the average posted queue across its rides. It starts from the waits we have recorded at that park, then adjusts for the day of the week, school holidays and public holidays in that country (editable in config.json). Closed days come from the park's published calendar. With only a few days recorded the weekday pattern is a typical one; after two weeks it is learned from the park itself, and it keeps improving as more days are recorded.</p></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 09:17 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 09:24 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 const base=/\/(parks|days|availability|forecast|rides)\/[^/]*$/.test(location.pathname)?'../':'';
@@ -394,24 +396,25 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
   if(TOUCH)document.documentElement.classList.add('touch');
   /* one bottom sheet for phones: the home tiles' detail cards and any "hover for detail" text */
   let sheet=null;
-  function openSheet(html){
+  function openSheet(html,cls){
     if(!sheet){sheet=document.createElement('div');sheet.className='msheet';document.body.appendChild(sheet);
       sheet.addEventListener('click',e=>{if(e.target.closest('.msheet-x'))closeSheet();});}
-    sheet.innerHTML='<button class="msheet-x" aria-label="Close">✕</button>'+html;sheet.classList.add('on');}
+    sheet.className='msheet'+(cls?' '+cls:'');sheet.innerHTML='<button class="msheet-x" aria-label="Close">✕</button>'+html;sheet.classList.add('on');}
+  window.openSheet=openSheet;
   function closeSheet(){if(sheet)sheet.classList.remove('on');}
   window.closeSheet=closeSheet;
   document.addEventListener('click',e=>{
     if(TOUCH){
       const k=e.target.closest('.kpi');
       if(k&&!e.target.closest('a')){const p=k.querySelector('.pop');if(p){e.preventDefault();openSheet(p.innerHTML);return;}}
-      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip')&&e.target.closest('[title]');
+      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip,.fcd')&&e.target.closest('[title]');
       if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
     }
-    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot'))return;
+    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot,.fcd'))return;
     closeSheet();
     if(typeof hideTip==='function')hideTip();
     document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   },true);
 })();
-</script><script>(function(){var B='20261220091751';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220092359';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>

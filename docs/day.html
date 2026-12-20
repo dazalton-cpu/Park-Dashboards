@@ -32,9 +32,11 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 .fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}
 .fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}
 .fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}
-#afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}
+.afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}
 .fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}
 .fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
+.fcw .hm-n,.fcw .hm-c0{position:sticky;left:0;z-index:5;background:var(--card);padding-right:6px;align-self:stretch;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;box-shadow:3px 0 0 var(--card)}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:26px}@media(max-width:640px){.fcw .hm-n{line-height:30px}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:24px}}.fcw .hm-n.hl{color:var(--accent);font-weight:800}.fcw .fc-c.hl{outline:2px solid var(--ink);outline-offset:-2px}
+.msheet.wide{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:82vh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.msheet .afc-dh{padding-right:36px}
 .fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
 .hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
@@ -289,7 +291,7 @@ footer p{margin:6px 0}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
 @media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
 </style><div id="dp-top"></div><div id="dp-body"></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 09:17 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 09:24 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 const base=/\/(parks|days|availability|forecast|rides)\/[^/]*$/.test(location.pathname)?'../':'';
@@ -313,6 +315,27 @@ const Prof={load(){try{return JSON.parse(localStorage.getItem('qt_profile')||'{}
   toggle(p,k,n){const o=this.load();o[p]=o[p]||{};const l=o[p][k]||[];const i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);o[p][k]=l;this.save(o);},
   clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);}};
 const FAV_BONUS=10; /* a favourite is worth about 10 minutes of queue */
+
+function initAfc(root,F){if(!root)return;const box=root.querySelector('.afc-day');
+const hc=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy',e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const phone=()=>matchMedia('(max-width:700px)').matches&&typeof openSheet==='function';
+function clear(){box.innerHTML='';root.querySelectorAll('.fcd.sel').forEach(x=>x.classList.remove('sel'));}
+function show(i,ride){const d=F.days[i];if(!d||!d.h.length){clear();return;}
+ root.querySelectorAll('.fcd').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i&&(!ride||x.dataset.r===ride||!x.dataset.r)));
+ const head='<div class="hm-c0"></div>'+d.h.map(h=>`<div class="hm-t">${h}:00</div>`).join(''),tot={};
+ const rows=F.rides.map(([n,base,href,hr])=>`<a class="hm-n${n===ride?' hl':''}" href="${e(href)}" title="${e(n)}">${e(n)}</a>`+d.h.map(h=>{const v=hr[h]!=null?hr[h]:base;(tot[h]=tot[h]||[]).push(v);
+   return `<div class="fc-c bg-${hc(v)}${n===ride?' hl':''}">${v}%</div>`;}).join('')).join('');
+ const all='<div class="hm-n"><b>All rides</b></div>'+d.h.map(h=>{const a=tot[h]||[],v=a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+   return v==null?'<div class="fc-c bg-none"></div>':`<div class="fc-c bg-${hc(v)}">${v}%</div>`;}).join('');
+ const html=`<div class="afc-dh"><b>${e(d.l)}, hour by hour</b>${d.oc?`<span>open ${e(d.oc)}</span>`:''}</div>
+ <div class="sub" style="margin:2px 0 8px">Expected % of each hour each ride is running, from the same hour on recent days.${ride?' <b>'+e(ride)+'</b> is highlighted.':''}</div>
+ <div class="hm-wrap"><div class="fcw fch" style="--nh:${d.h.length}">${head}${all}</div><div class="fcw fch fcw-r" style="--nh:${d.h.length}">${rows}</div></div>`;
+ let host;
+ if(phone()){box.innerHTML='';openSheet(html,'wide');host=document.querySelector('.msheet');}
+ else{box.innerHTML=html;box.querySelector('.afc-dh').insertAdjacentHTML('beforeend','<button type="button" class="chipbtn afc-x" aria-label="Close">✕</button>');
+   box.querySelector('.afc-x').onclick=clear;box.scrollIntoView({behavior:'smooth',block:'nearest'});host=box;}
+ const hl=host&&host.querySelector('.hm-n.hl');if(hl){const sc=host.classList.contains('msheet')?host:null;if(sc)sc.scrollTop=Math.max(0,hl.offsetTop-sc.clientHeight/2);}}
+root.querySelectorAll('.fcd').forEach(x=>{x.style.cursor='pointer';x.addEventListener('click',ev=>{ev.preventDefault();show(+x.dataset.i,x.dataset.r||null);});});}
 function runPlan(){
 (function(){
   const box=document.getElementById('planner');if(!box)return;
@@ -408,21 +431,10 @@ function show(D){
     html+=`<section class="card"><h2>⏱️ Forecast queue times, hour by hour</h2><div class="sub">Expected average posted queue (minutes) for each ride ${E(q.lab)}${q.oc?`, open ${E(q.oc)}`:''}, from the same hours on recent days, adjusted for the day of the week and holidays. Colours compare each ride with its own worst queue.${learn}</div>`+
       heat(q.hours,rows,(r,h)=>r.v[h]==null?'<div class="fc-c bg-none"></div>':`<div class="fc-c bg-${QLV(r.v[h],r.ra)}${isToday&&h===nowH?' now':''}" title="${E(r.n)} · ${h}:00 · about ${r.v[h]} min">${r.v[h]}</div>`,isToday?nowH:'')+`</section>`;
   } else html+=`<section class="card"><h2>⏱️ Forecast queue times, hour by hour</h2><p class="sub">${q.day?'Not enough queue history yet for a forecast.':'No opening hours are announced for the next 7 days, so there is no queue forecast yet.'}</p></section>`;
-  /* availability, hour by hour, for a chosen day */
-  const A=D.a,first=A.days.findIndex(x=>x.st==='open'&&(x.d!==D.today||!q.day||q.day===D.today));
-  html+=`<section class="card"><h2>✅ Forecast ride availability, hour by hour</h2><div class="sub">Expected % of each hour each ride is running, from the same hours on recent days. Planned closures excluded; least reliable rides first.${learn}</div>
-    <div class="dp-tabs">${A.days.map((x,i)=>`<button type="button" class="chipbtn" data-ad="${i}"${x.st!=='open'?' disabled title="'+(x.st==='closed'?'Closed':'Hours not announced')+'"':''}>${i===0?'Today':E(x.l)}${x.st==='closed'?' · closed':x.st==='tbc'?' · TBC':''}</button>`).join('')}</div><div id="dp-av"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;
+  /* availability: the same ride-by-day heatmap as the attraction page; tap a cell for that day hour by hour */
+  html+=D.afc&&D.afc[0]?D.afc[0]:'';
   $('dp-body').innerHTML=html;
-  const avShow=i=>{const d=A.days[i];document.querySelectorAll('[data-ad]').forEach(b=>b.classList.toggle('on',+b.dataset.ad===i));
-    if(!d||d.st!=='open'||!d.h.length){$('dp-av').innerHTML='<p class="sub">No opening hours for that day.</p>';return;}
-    const tot={};const rows=A.rides.map(([n,base,hr])=>({name:`<a class="hm-n" href="ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}" title="${E(n)}">${E(n)}</a>`,n,base,hr}));
-    rows.forEach(r=>d.h.forEach(h=>{const v=r.hr[h]!=null?r.hr[h]:r.base;(tot[h]=tot[h]||[]).push(v);}));
-    const all={name:'<div class="hm-n"><b>All rides</b></div>',all:1};
-    $('dp-av').innerHTML=`<div class="sub" style="margin-bottom:6px"><b>${E(d.L)}</b>${d.oc?' · open '+E(d.oc):''}</div>`+heat(d.h,[all,...rows],(r,h)=>{
-      const v=r.all?(tot[h]&&tot[h].length?Math.round(tot[h].reduce((a,b)=>a+b,0)/tot[h].length):null):(r.hr[h]!=null?r.hr[h]:r.base);
-      return v==null?'<div class="fc-c bg-none"></div>':`<div class="fc-c bg-${AVC(v)}${i===0&&h===nowH?' now':''}" title="${r.all?'All rides':E(r.n)} · ${h}:00 · ${v}% running">${v}%</div>`;},i===0?nowH:'');};
-  document.querySelectorAll('[data-ad]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)avShow(+b.dataset.ad);}));
-  avShow(first<0?0:first);
+  if(D.afc&&D.afc[1])initAfc($('avail-fc'),D.afc[1]);
   window.PLAN=D.plan;runPlan();
 }
 const want=new URLSearchParams(location.search).get('p'),home=QTHome.get();
@@ -437,24 +449,25 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
   if(TOUCH)document.documentElement.classList.add('touch');
   /* one bottom sheet for phones: the home tiles' detail cards and any "hover for detail" text */
   let sheet=null;
-  function openSheet(html){
+  function openSheet(html,cls){
     if(!sheet){sheet=document.createElement('div');sheet.className='msheet';document.body.appendChild(sheet);
       sheet.addEventListener('click',e=>{if(e.target.closest('.msheet-x'))closeSheet();});}
-    sheet.innerHTML='<button class="msheet-x" aria-label="Close">✕</button>'+html;sheet.classList.add('on');}
+    sheet.className='msheet'+(cls?' '+cls:'');sheet.innerHTML='<button class="msheet-x" aria-label="Close">✕</button>'+html;sheet.classList.add('on');}
+  window.openSheet=openSheet;
   function closeSheet(){if(sheet)sheet.classList.remove('on');}
   window.closeSheet=closeSheet;
   document.addEventListener('click',e=>{
     if(TOUCH){
       const k=e.target.closest('.kpi');
       if(k&&!e.target.closest('a')){const p=k.querySelector('.pop');if(p){e.preventDefault();openSheet(p.innerHTML);return;}}
-      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip')&&e.target.closest('[title]');
+      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip,.fcd')&&e.target.closest('[title]');
       if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
     }
-    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot'))return;
+    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot,.fcd'))return;
     closeSheet();
     if(typeof hideTip==='function')hideTip();
     document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   },true);
 })();
-</script><script>(function(){var B='20261220091751';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220092359';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
