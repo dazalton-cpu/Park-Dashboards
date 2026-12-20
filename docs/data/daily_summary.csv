@@ -8,8 +8,8 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-19,Saturday,Carowinds,10.5,11.8,18:00,15,18,Ricochet,6,420,1.9,7.0,0.0,3.5
 2026-12-19,Saturday,Chessington World of Adventures,7.6,11.4,13:45,18,14,Dragon's Fury,5,240,6.2,8.7,1.9,6.9
 2026-12-19,Saturday,Cinecittà World,15,15,23:45,,,Aktium,0,0,15.4,15.4,0.6,10.8
-2026-12-19,Saturday,Disney California Adventure,28.9,37.9,13:00,22,13,Radiator Springs Racers,14,1170,16.4,24.1,0.0,2.1
-2026-12-19,Saturday,Disneyland Park (California),24.8,30.2,14:32,22,14,Space Mountain,32,4035,16.0,24.1,0.0,2.1
+2026-12-19,Saturday,Disney California Adventure,28.5,37.9,13:00,22,13,Radiator Springs Racers,14,1170,16.4,24.1,0.0,2.1
+2026-12-19,Saturday,Disneyland Park (California),24.5,30.2,14:32,22,14,Space Mountain,32,4035,16.0,24.1,0.0,2.1
 2026-12-19,Saturday,Disneyland Park (Paris),22.1,29.5,15:15,21,15,Peter Pan's Flight,17,990,7.4,11.1,3.0,7.9
 2026-12-19,Saturday,Disney's Animal Kingdom,25.9,35,17:30,15,17,Avatar Flight of Passage,6,240,11.9,16.9,0.0,5.0
 2026-12-19,Saturday,Disney's Hollywood Studios,31.9,35.6,18:30,15,18,Rock ’n’ Roller Coaster Starring The Muppets,2,180,12.3,16.9,0.0,5.0
