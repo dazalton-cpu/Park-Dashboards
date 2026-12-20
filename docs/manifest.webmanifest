@@ -1,15 +1,15 @@
 {
  "name": "Park Operations Dashboard",
  "short_name": "Park Ops",
- "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe and North America.",
+ "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, North America and Asia.",
  "id": "/Park-Dashboards/",
  "start_url": "/Park-Dashboards/",
  "scope": "/Park-Dashboards/",
  "display": "standalone",
  "orientation": "any",
  "lang": "en-GB",
- "background_color": "#f4f2fb",
- "theme_color": "#6d3cf5",
+ "background_color": "#f1f5f9",
+ "theme_color": "#0b1f3a",
  "icons": [
   {
    "src": "icon-180.png",

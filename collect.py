@@ -500,6 +500,11 @@ def main():
     save_poll_state(state)
     print(f"{now.isoformat()}: checked {len(due)} of {len(parks)} park(s), recorded {recorded} open, "
           f"{_CALLS[0]} web requests")
+    try:  # freely licensed ride photos from Wikimedia, a few parks per run, each park again after a week
+        import photos
+        photos.update(cfg, budget_s=90)
+    except Exception as e:
+        print(f"photos: skipped: {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":
