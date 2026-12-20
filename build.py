@@ -2926,6 +2926,29 @@ def index_page(days, all_metrics, labels, cfg):
 
     # ---- summary tiles: one set for all attractions, and one per country for when a country is picked on the map
     _fcache = {}
+    _rep = {}
+
+    def reputation(sl):
+        """0-100: how much an attraction offers. Ride count (60%) and thrill rides (40%) from our recent readings,
+        blended 50/50 with a hand-entered guest rating (config "ratings": {slug: stars out of 5}) when there is one."""
+        if sl not in _rep:
+            n = t = 0
+            for d in days[-7:]:
+                m = all_metrics[d].get(sl)
+                if m:
+                    rides = [x for x in m["now"] if x.get("kind") != "show" and not x.get("nopick")]
+                    n, t = max(n, len(rides)), max(t, sum(1 for x in rides if x.get("kind") == "thrill"))
+            score = 100 * (0.6 * min(n, 40) / 40 + 0.4 * min(t, 12) / 12)
+            stars = (cfg.get("ratings") or {}).get(sl)
+            if stars:
+                score = 0.5 * score + 0.5 * 100 * min(5.0, float(stars)) / 5
+            _rep[sl] = (round(score), n, t, stars)
+        return _rep[sl]
+
+    def rep_letter(sl):
+        """Reputation as a letter, A (best) to G."""
+        sc = reputation(sl)[0]
+        return next(l for l, cut in (("A", 85), ("B", 70), ("C", 55), ("D", 40), ("E", 25), ("F", 10), ("G", -1)) if sc >= cut)
 
     def tomorrow_fc(r):
         """The crowd forecast for tomorrow in the attraction's own time, if it is advertised as open (or has no schedule)."""
@@ -2942,7 +2965,9 @@ def index_page(days, all_metrics, labels, cfg):
 
     def build_kpis(open_ms, parks, where):
         scope = {r["slug"] for r in parks}
-        tmr = sorted(((x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x), key=lambda t: (t[2]["open"] is not True, t[0]))
+        # best for tomorrow: short forecast queues, weighted by reputation (a top-rated attraction's wait counts at 0.6x, the lowest at 1.4x)
+        tmr = sorted(((x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x),
+                     key=lambda t: (t[2]["open"] is not True, t[0] * (1.4 - 0.8 * reputation(t[1])[0] / 100)))
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
         busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
@@ -2973,7 +2998,7 @@ def index_page(days, all_metrics, labels, cfg):
             ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
              f'<a href="availability/index.html">today, all attractions →</a>' if latest else "no data yet"),
             ("Best attraction to visit tomorrow", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
-             (f'forecast <span class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</span> average wait'
+             (f'forecast <span class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</span> average wait · reputation <b>{rep_letter(tmr[0][1])}</b>'
               + (f' · open {tmr[0][2]["hours"]}' if tmr[0][2]["hours"] else "")) if tmr else "no forecast for tomorrow yet"),
         ]
         # ---- larger detail cards shown when hovering (or tapping) a summary tile
@@ -3026,11 +3051,14 @@ def index_page(days, all_metrics, labels, cfg):
                f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h temporary delays'
                + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else ""))
             for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
-        pops.append(pop("Quietest attractions tomorrow", [
+        def rep_txt(sl):
+            sc, n, t, st = reputation(sl)
+            return f'reputation <b>{rep_letter(sl)}</b> ({n} rides, {t} thrill' + (f', rated {st}★' if st else '') + ')'
+        pops.append(pop("Best attractions to visit tomorrow", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
-               (f'open {x["hours"]}' if x["hours"] else "hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
+               rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
-            '<p class="sub" style="margin:10px 0 0">Forecast average posted wait, from each attraction\'s recent days, weekday and school and public holidays. <a href="forecast/index.html">All forecasts →</a></p>'))
+            '<p class="sub" style="margin:10px 0 0">Ranked by forecast average posted wait, weighted by reputation, A (best) to G: how much the attraction offers (rides and thrill rides) and its guest rating where we have one. <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
