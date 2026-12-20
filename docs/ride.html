@@ -281,7 +281,7 @@ footer p{margin:6px 0}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
 @media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 17:31 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 17:36 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -418,7 +418,8 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
       const sets=[{label:'Actual',data:act,
         borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}];
-      if(fc)sets.push({label:'Forecast',data:labs.map(t=>fc[t.slice(0,2)]!=null?Math.round(fc[t.slice(0,2)]):null),borderColor:c('--busy'),borderDash:[6,4],borderWidth:2.5,
+      const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return Math.round(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return Math.round(F[b]);};
+      if(fc)sets.push({label:'Forecast',data:labs.map(t=>nf(fc,t)),borderColor:c('--busy'),borderDash:[6,4],borderWidth:2.5,
         fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
       /* availability through the day: actual (share of readings it was running, hour by hour) while there is data, then the forecast */
       const ah={};o[1].pts.forEach(p=>{const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
@@ -429,8 +430,8 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       const avc=c('--accent2');
       sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
-      $('rd-daysub').textContent+=fc?' The dashed line is the forecast we made from earlier days, allowing for weekends and holidays.':' A forecast line appears once there are earlier days to learn from.';
-      const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const t=labs[i];if(fc&&v!=null&&fc[t.slice(0,2)]!=null){qa+=Math.abs(fc[t.slice(0,2)]-v);qt+=v;}});
+      $('rd-daysub').textContent+=fc?' The dashed line is the forecast we made from earlier days for the whole day, allowing for weekends and holidays, so you can see how close it was (hours we had not seen before use the nearest hour).':' A forecast line appears once there are earlier days to learn from.';
+      const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const f=nf(fc,labs[i]);if(v!=null&&f!=null){qa+=Math.abs(f-v);qt+=v;}});
         avA.forEach((v,i)=>{if(v!=null&&avF&&avF[i]!=null){ae+=Math.abs(avF[i]-v);an++;}});
         const p=[];if(qt>0)p.push('queue '+Math.max(0,Math.round(100*(1-qa/qt)))+'%');if(an)p.push('availability '+Math.max(0,Math.round(100-ae/an))+'%');return p.length?' Forecast accuracy this day: '+p.join(', ')+'.':'';})();
       $('rd-daysub').textContent+=' The teal lines (right axis) are availability: solid is the share of each hour it was running, dashed is what we forecast.'+accTxt;
@@ -491,4 +492,4 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
   },true);
 })();
-</script><script>(function(){var B='20261220173112';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220173634';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
