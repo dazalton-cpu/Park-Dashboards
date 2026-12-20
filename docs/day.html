@@ -298,7 +298,7 @@ footer p{margin:6px 0}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
 @media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
 </style><div id="dp-top"></div><div id="dp-body"></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 19:22 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 19:24 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -370,7 +370,8 @@ function runPlan(){
   function predict(r,t,t0){const h=String(Math.floor(t/60)%24).padStart(2,'0'),h0=String(Math.floor(t0/60)%24).padStart(2,'0');
     let f=1;if(r.prof[h]!=null&&r.prof[h0]>0)f=Math.min(2.5,Math.max(0.4,r.prof[h]/r.prof[h0]));
     return Math.round(r.w*f/5)*5;}
-  function plan(){
+  /* the visitor's next rides of one kind: shortest walk + predicted queue from where they are (or the entrance) */
+  function route(kind){
     const t0=toMin(PLAN.now);let t=t0;
     let here=start==='me'&&me?me:start==='entrance'?PLAN.start:(R.find(r=>r.n===start)||{}).pos||PLAN.start;
     let from=start==='me'&&me?'you':start==='entrance'||!R.find(r=>r.n===start)?'the entrance':start;
@@ -384,6 +385,10 @@ function runPlan(){
       left.splice(left.indexOf(best.r),1);t+=best.walk;
       out.push({...best,at:t,from});t+=best.wait+5;if(best.r.pos[0]!=null){here=best.r.pos;from=best.r.n;}
     }
+    out.end=t;return out;}
+  window.planRoute=route;
+  function plan(){
+    const out=route(kind),t=out.end;if(window.updPicks)window.updPicks();
     if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides left to recommend right now${Prof.list(PLAN.slug,'ridden').length?' (rides you have ridden are skipped)':''}.</p>`;return;}
     const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy'; /* quarters of the ride's worst queue */
     const top=Math.max(...out.map(x=>Math.max(x.wait,x.r.typ)),5);
@@ -498,4 +503,4 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
   },true);
 })();
-</script><script>(function(){var B='20261220192225';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220192423';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
