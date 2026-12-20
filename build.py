@@ -169,6 +169,23 @@ def park_schedule_status(slug, tz):
     return out
 
 
+def despike(samples, ts_sorted):
+    """Feeds sometimes post a one-off silly queue (e.g. Manta at 600 min between readings of 30). A single reading at least
+    60 min, and more than 3x, above both its neighbours (or 150+ min at the start or end of the day) is treated as a glitch and replaced by the neighbours' average."""
+    by = defaultdict(list)
+    for t in ts_sorted:
+        for r in samples[t]:
+            by[(r["ride_id"], r["ride"])].append(r)
+    for obs in by.values():
+        w = [int(r["wait_minutes"]) if r["is_open"] == "1" else None for r in obs]
+        for i, v in enumerate(w):
+            if not v or v < 60:
+                continue
+            nb = [x for x in (w[i - 1] if i else None, w[i + 1] if i + 1 < len(w) else None) if x is not None]
+            if nb and (len(nb) == 2 or v >= 150) and v >= 3 * max(max(nb), 1) and v - max(nb) >= 60:  # first/last reading: only clear glitches
+                obs[i]["wait_minutes"] = str(round(sum(nb) / len(nb)))
+
+
 LOOKBACK_DAYS = 7  # a ride that ran on any of the park's last 7 open days is expected to be running
 
 
@@ -476,6 +493,7 @@ def analyse_day(day, cfg=None):
                 close_at is not None and datetime.fromisoformat(ts_sorted[-1]) > close_at and n_open[ts_sorted[-1]] < 0.25 * peak_n)):
             samples.pop(ts_sorted.pop())
 
+        despike(samples, ts_sorted)
         # sample interval in minutes (median gap), used for downtime minutes
         times = [datetime.fromisoformat(t) for t in ts_sorted]
         gaps = [(b - a).total_seconds() / 60 for a, b in zip(times, times[1:])]
@@ -3530,7 +3548,7 @@ RIDE_JS = r"""
     const pToday=new Date().toLocaleDateString('en-CA',{timeZone:D.tz||undefined}),dLab=d=>d===pToday?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
     const dayOpts=[];if(R.s0)dayOpts.push([dLab(R.s0.day),R.s0]);if(R.s1)dayOpts.push([dLab(R.s1.day),R.s1]);
     let dchart=null;
-    function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='How long the queue was (left axis) and how much of each hour it was running (right axis) on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.';
+    function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='How long the queue for '+name+' at '+D.label+' was (left axis) and how much of each hour it was running (right axis) on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.';
       document.querySelectorAll('#rd-daychips button').forEach((b,j)=>b.classList.toggle('on',j===i));
       if(dchart)dchart.destroy();
       /* forecast for the day (made from earlier days): one value per hour, drawn as a dashed line, carried on past the latest reading */
@@ -3578,7 +3596,7 @@ RIDE_JS = r"""
         {type:'line',label:'Delay (forecast)',data:fc,borderColor:c('--accent'),borderDash:[5,4],borderWidth:2.5,pointRadius:2,pointBackgroundColor:c('--accent'),spanGaps:true,order:1}];
       const tot=act.reduce((a,v)=>a+(v||0),0),ftot=fc.reduce((a,v,i)=>a+(v!=null&&act[i]!=null?v:0),0);
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${dc};margin-right:5px"></i>Delay (actual)</span>${lineLegend([sets[1]])}</div>`;
-      openSheet(`<div class="fcday"><h3>${name}: temporary delays hour by hour</h3><div class="sub">${o[0]}: minutes in each hour it wasn't running after it had opened (bars), against the minutes we expected it to be down (dashed line). `+
+      openSheet(`<div class="fcday"><h3>${name} at ${D.label}: temporary delays hour by hour</h3><div class="sub">${o[0]}: minutes in each hour it wasn't running after it had opened (bars), against the minutes we expected it to be down (dashed line). `+
         `About <b>${tot} min</b> in total${ftot?`, against <b>${ftot} min</b> forecast for the same hours`:''}. Closing for the day doesn't count.</div>`+
         `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}<p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></div>`,'wide');
       const box=document.querySelector('.msheet');if(dchart2)dchart2.destroy();
@@ -3607,7 +3625,7 @@ RIDE_JS = r"""
       const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
       const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Availability (actual, coloured by level)</span>${lineLegend([sets[1]])}</div>`;
-      const html=`<div class="fcday"><h3>${name}: availability hour by hour</h3><div class="sub">${o[0]}: the share of each hour it was running (bars) against our forecast (dashed line).`+
+      const html=`<div class="fcday"><h3>${name} at ${D.label}: availability hour by hour</h3><div class="sub">${o[0]}: the share of each hour it was running (bars) against our forecast (dashed line).`+
         (avg!=null?` It ran <b>${avg}%</b> of the hours we have readings for${fav!=null?`, against <b>${fav}%</b> forecast`:''}.`:'')+`</div>`+
         `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}<p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></div>`;
       openSheet(html,'wide');const box=document.querySelector('.msheet');if(achart)achart.destroy();
@@ -3632,7 +3650,7 @@ RIDE_JS = r"""
       const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
       const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Queue (actual hourly average, coloured by level)</span>${Object.keys(F).length?lineLegend([sets[1]]):''}${sets[2]?`<span><svg width="16" height="14" aria-hidden="true"><circle cx="8" cy="7" r="5" fill="#fff" stroke="${sets[2].borderColor}" stroke-width="2.5"/></svg>${sets[2].label}: ${curH}:00, ${nowV} min</span>`:''}</div>`;
-      const html=`<div class="fcday"><h3>${name}: queue hour by hour</h3><div class="sub">${o[0]}: the average posted queue each hour (bars) against our forecast for the day (dashed line).`+
+      const html=`<div class="fcday"><h3>${name} at ${D.label}: queue hour by hour</h3><div class="sub">${o[0]}: the average posted queue each hour (bars) against our forecast for the day (dashed line).`+
         (d.nodata?' No readings yet today, so only the forecast is shown.':'')+
         (avg!=null?` Average so far <b>${avg} min</b>${fav!=null?`, against <b>${fav} min</b> forecast for the same hours`:''}.`:'')+
         (Object.keys(F).length?'':' The forecast appears once there are earlier days to learn from.')+`</div>`+
