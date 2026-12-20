@@ -274,7 +274,7 @@ KIDDIE_WORDS = re.compile(r"(duplo|junior|\bkids?\b|\bmini\b|baby|little|tots|ti
                           r"kiddie|children|toddler|\bjr\b|family coaster)", re.I)
 
 # open, but not something to "queue for" as a ride recommendation
-NO_PICK = re.compile(r"(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express)", re.I)
+NO_PICK = re.compile(r"(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express|main street vehicles|omnibus)", re.I)
 
 def keyword_thrill(name, h=None):
     return bool(THRILL_WORDS.search(name)) and not KIDDIE_WORDS.search(name) and not (h and h < 100)
@@ -1470,7 +1470,8 @@ PLAN_JS = """
   function predict(r,t,t0){const h=String(Math.floor(t/60)%24).padStart(2,'0'),h0=String(Math.floor(t0/60)%24).padStart(2,'0');
     let f=1;if(r.prof[h]!=null&&r.prof[h0]>0)f=Math.min(2.5,Math.max(0.4,r.prof[h]/r.prof[h0]));
     return Math.round(r.w*f/5)*5;}
-  function plan(){
+  /* the visitor's next rides of one kind: shortest walk + predicted queue from where they are (or the entrance) */
+  function route(kind){
     const t0=toMin(PLAN.now);let t=t0;
     let here=start==='me'&&me?me:start==='entrance'?PLAN.start:(R.find(r=>r.n===start)||{}).pos||PLAN.start;
     let from=start==='me'&&me?'you':start==='entrance'||!R.find(r=>r.n===start)?'the entrance':start;
@@ -1484,6 +1485,10 @@ PLAN_JS = """
       left.splice(left.indexOf(best.r),1);t+=best.walk;
       out.push({...best,at:t,from});t+=best.wait+5;if(best.r.pos[0]!=null){here=best.r.pos;from=best.r.n;}
     }
+    out.end=t;return out;}
+  window.planRoute=route;
+  function plan(){
+    const out=route(kind),t=out.end;if(window.updPicks)window.updPicks();
     if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides left to recommend right now${Prof.list(PLAN.slug,'ridden').length?' (rides you have ridden are skipped)':''}.</p>`;return;}
     const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy'; /* quarters of the ride's worst queue */
     const top=Math.max(...out.map(x=>Math.max(x.wait,x.r.typ)),5);
@@ -1525,14 +1530,18 @@ MYRIDES_JS = """
   }
   function picks(){
     for(const k of ['thrill','family']){const t=document.querySelector(`.tile[data-tip="${k}"]`);if(!t||!PLAN.open)continue;
-      const c=PLAN.rides.filter(r=>r.k===k&&!Prof.has(P,'ridden',r.n));
-      const sc=r=>r.w-0.3*Math.max(0,r.typ-r.w)-0.15*(r.pop||0)-(Prof.has(P,'fav',r.n)?FAV_BONUS:0);c.sort((a,b)=>sc(a)-sc(b)||a.w-b.w);
-      const b=c[0],v=t.querySelector('.v'),s=t.querySelector('.s');
+      /* the same first ride as "Your next 5 rides" for this kind, so the tile and the plan always agree */
+      let b=null;const fr=window.planRoute?window.planRoute(k):null;
+      if(fr&&fr.length)b={n:fr[0].r.n,w:fr[0].wait,typ:fr[0].r.typ,ra:fr[0].r.ra,walk:fr[0].m==null?null:Math.max(1,Math.round(fr[0].walk))};
+      else{const c=PLAN.rides.filter(r=>r.k===k&&!Prof.has(P,'ridden',r.n));
+        const sc=r=>r.w-0.3*Math.max(0,r.typ-r.w)-0.15*(r.pop||0)-(Prof.has(P,'fav',r.n)?FAV_BONUS:0);c.sort((a,b)=>sc(a)-sc(b)||a.w-b.w);b=c[0];}
+      const v=t.querySelector('.v'),s=t.querySelector('.s');
       if(!b){v.textContent='–';s.textContent=`no ${k} rides left to recommend`;continue;}
       const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
       v.textContent=(Prof.has(P,'fav',b.n)?'★ ':'')+b.n;
-      s.innerHTML=(b.w?`<span class="chip lv-${LV(b.w,b.ra)}">${b.w} min</span>`:'<span class="chip lv-quiet">walk on</span>')+(b.typ>b.w+4?` · usually ${Math.round(b.typ)} min`:'');}
+      s.innerHTML=(b.w?`<span class="chip lv-${LV(b.w,b.ra)}">${b.w} min</span>`:'<span class="chip lv-quiet">walk on</span>')+(b.walk?` · 🚶 ${b.walk} min`:'')+(b.typ>b.w+4?` · usually ${Math.round(b.typ)} min`:'');}
   }
+  window.updPicks=picks;
   function update(){paint();picks();if(window.replan)window.replan();}
   cells.forEach(a=>{const k=document.createElement('span');k.className='rk';
     k.innerHTML='<i class="kf" title="Favourite: give this ride priority">★</i><i class="kr" title="Ridden: stop recommending it">✓</i>';const rn=a.querySelector('.rn');const sm=rn&&rn.querySelector('small');if(sm)rn.insertBefore(k,sm);else(rn||a).appendChild(k);
@@ -2690,7 +2699,7 @@ function renderList(){
 
 function bestRide(rides,kind,slug){
   // rides: [name, wait, kind, typical]. Best = shortest wait, small bonus when below usual.
-  const NOPICK=/(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express)/i;
+  const NOPICK=/(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express|main street vehicles|omnibus)/i;
   let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!r[4]&&!NOPICK.test(r[0])&&!(slug&&Prof.has(slug,'ridden',r[0])));
   if(!c.length)return null;
   const pool=c.slice();  /* every open ride of this type: the shortest queue wins */
