@@ -8,7 +8,7 @@
 .poprank{list-style:none;margin:8px 0 0;padding:0}.poprank li{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 30px;gap:8px;align-items:center;padding:6px 6px;border-bottom:1px dashed var(--line);font-size:14px}
 .poprank li.me{background:var(--soft);border-radius:8px;font-weight:700}.poprank .pr-r{color:var(--mute);font-weight:700;text-align:right}.poprank a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .poprank .pr-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.poprank .pr-b i{display:block;height:100%;background:var(--accent)}.poprank b{text-align:right}
-.tile .acc2{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}.tile.tapme .s:after{content:' · tap for hourly';color:var(--accent);font-weight:600}.tile.tapme-list .s:after{content:' · tap for the full list'}
+.tile .acc2{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}
 html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
 html.touch .tilepop .tp-x{display:block}
 html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
@@ -298,7 +298,7 @@ footer p{margin:6px 0}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
 @media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 21:44 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 23:01 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -353,7 +353,9 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       `<figcaption>Photo: ${(P.by&&!/^unknown/i.test(P.by))?P.by.replace(/</g,'&lt;'):'author named on the file page'} · <a href="${P.page}" target="_blank" rel="noopener">${P.lic}</a>, via Wikimedia Commons</figcaption></figure>`;}
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
     const RA=R?R.ravg:0;const LV=w=>!w?'quiet':!RA||RA<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/RA<=0.25?'quiet':w/RA<=0.5?'moderate':w/RA<=0.75?'busy':'vbusy', AV=p=>p>=95?'quiet':p>=85?'moderate':p>=70?'busy':'vbusy';
-    const iso=d=>d.toISOString().slice(0,10), last=D.days[D.days.length-1], T=new Date(last+'T12:00:00');
+    /* periods are counted back from the attraction's own today, not from the last day with readings */
+    const PT=new Date().toLocaleDateString('en-CA',{timeZone:D.tz||undefined});
+    const iso=d=>d.toISOString().slice(0,10), last=D.days[D.days.length-1]>PT?D.days[D.days.length-1]:PT, T=new Date(last+'T12:00:00');
     const add=(n)=>{const x=new Date(T);x.setDate(x.getDate()+n);return iso(x);};
     const dow=(T.getDay()+6)%7, m0=last.slice(0,8)+'01';
     const lm=new Date(T.getFullYear(),T.getMonth()-1,1,12), lmS=iso(lm).slice(0,8)+'01', lmE=iso(new Date(T.getFullYear(),T.getMonth(),0,12));
@@ -370,9 +372,11 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       if(!fresh&&!['today','yday'].includes(p[0]))continue;s.ds.forEach(d=>seen.add(d));shown.push([...p,s]);}
     const now=R.now;
     let nowTxt='No reading today';
-    if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet',done:'Closed for the day'}[now.state]||'Closed');}
+    const wT=(D.week||[]).find(x=>x.d===PT),stale=now&&now.day!==PT;
+    if(stale){nowTxt=wT&&wT.s==='open'?'No live data':'Closed today';}
+    else if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet',done:'Closed for the day'}[now.state]||'Closed');}
     const tile=(ic,k,v,sub,cls='',id='')=>`<div class="tile"${id?` id="${id}" role="button" tabindex="0"`:''}><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
-    const t0=shown[0][4];
+    const t0=shown.length?shown[0][4]:{avg:0,peak:0,av:null,down:0,ran:0,shut:0,plan:0};if(!shown.length)shown.push(['today','Today',PT,PT,t0]);
     const fcCard=()=>{if(!D.week||!D.week.length)return '';
       if(R.afc==null)return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">${name} hasn't run on the attraction's recent open days (a seasonal or planned closure), so there's no forecast until it reopens.</div></section>`;
       /* next 30 days: the attraction's advertised hours decide which days count, and how many hours the ride should run */
@@ -395,14 +399,15 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       const w=(D.week||[]).find(x=>x.d===td);if(!w||w.s!=='open')return null;
       const o=[R.s0,R.s1].find(x=>x&&x.day===td);let F=o&&o.fc?o.fc:null;
       if(!F&&R.qfh){F={};for(const h in R.qfh)F[h]=R.qfh[h]*(w.f||1);}if(!F)return null;
-      const nowH=+new Date().toLocaleTimeString('en-GB',{timeZone:D.tz||undefined,hour:'2-digit',hour12:false});
+      const [nH,nM]=new Date().toLocaleTimeString('en-GB',{timeZone:D.tz||undefined,hour:'2-digit',minute:'2-digit',hour12:false}).split(':').map(Number);
+      const nowH=nM>=30?nH+1:nH;  /* past half past, the current hour is mostly gone */
       let h0=0,h1=24;if(w.oc&&w.oc[0]){h0=+w.oc[0].slice(0,2);h1=+w.oc[1].slice(0,2)+(+w.oc[1].slice(3)>0?1:0);if(h1<=h0)h1+=24;}
       const AF=R.afh||{};let hs=Object.keys(F).map(Number).filter(h=>h>=h0&&h<h1&&(AF[String(h).padStart(2,'0')]==null||AF[String(h).padStart(2,'0')]>=80));
       const later=hs.filter(h=>h>=nowH);if(!later.length)return {done:true};hs=later;
       const v=h=>F[String(h).padStart(2,'0')];hs.sort((a,b)=>v(a)-v(b)||a-b);const b=hs[0];
       const peak=Math.max(...later.map(v));return {h:String(b).padStart(2,'0')+':00',w:Math.round(v(b)),peak:Math.round(peak)};})();
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
-      ${tile('⏱️','Right now',nowTxt,(now?'as of '+now.at+(now.day!==last?'':' local time'):'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
+      ${tile('⏱️','Right now',nowTxt,(stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'&&!stale?'tx-'+LV(now.wait):'','rd-nowtile')}
       ${tile('🕒','Best time to ride today',best&&best.h?best.h:best&&best.done?'Tomorrow':'–',best&&best.h?`forecast queue about <b>${best.w} min</b>${best.peak>best.w+4?`, against ${best.peak} min at its busiest`:''}`:best&&best.done?'its hours are over for today':'needs a few days of history, or it isn\'t open today',best&&best.h?'tx-quiet':'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running'+'<span class="acc2">🔥 Peak wait <b>'+(t0.peak?t0.peak+' min':'–')+'</b></span>')}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',(t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run')+'<span class="acc2">🎯 Forecast accuracy '+(R.aacc?`<b class="tx-${R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'}">${R.aacc[0]}%</b> over ${R.aacc[1]} day${R.aacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
@@ -424,11 +429,12 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
     const pToday=new Date().toLocaleDateString('en-CA',{timeZone:D.tz||undefined}),dLab=d=>d===pToday?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
     const dayOpts=[];if(R.s0)dayOpts.push([dLab(R.s0.day),R.s0]);if(R.s1)dayOpts.push([dLab(R.s1.day),R.s1]);
     let dchart=null;
-    function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='How long the queue was (left axis) and how much of each hour it was running (right axis) on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.';
+    function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='How long the queue for '+name+' at '+D.label+' was (left axis) and how much of each hour it was running (right axis) on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.';
       document.querySelectorAll('#rd-daychips button').forEach((b,j)=>b.classList.toggle('on',j===i));
       if(dchart)dchart.destroy();
       /* forecast for the day (made from earlier days): one value per hour, drawn as a dashed line, carried on past the latest reading */
       const fc=o[1].fc||null,labs=o[1].pts.map(p=>p[0]);
+      if(!labs.length&&fc)Object.keys(fc).sort().forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));
       if(fc&&labs.length){const lastH=+labs[labs.length-1].slice(0,2);Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));}
       const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
       const sets=[{label:'Queue (actual)',data:act,
@@ -445,6 +451,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       const avc=c('--accent2');
       sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
+      if(o[1].nodata)$('rd-daysub').textContent+=' No readings yet today: the attraction hasn\'t opened yet, or the feeds show nothing running so far.';
       $('rd-daysub').textContent+=fc?' Dashed lines are our forecast for the whole day, so you can see how close it was.':' Forecast lines appear once there are earlier days to learn from.';
       const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const f=nf(fc,labs[i]);if(v!=null&&f!=null){qa+=Math.abs(f-v);qt+=v;}});
         avA.forEach((v,i)=>{if(v!=null&&avF&&avF[i]!=null){ae+=Math.abs(avF[i]-v);an++;}});
@@ -470,7 +477,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
         {type:'line',label:'Delay (forecast)',data:fc,borderColor:c('--accent'),borderDash:[5,4],borderWidth:2.5,pointRadius:2,pointBackgroundColor:c('--accent'),spanGaps:true,order:1}];
       const tot=act.reduce((a,v)=>a+(v||0),0),ftot=fc.reduce((a,v,i)=>a+(v!=null&&act[i]!=null?v:0),0);
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${dc};margin-right:5px"></i>Delay (actual)</span>${lineLegend([sets[1]])}</div>`;
-      openSheet(`<div class="fcday"><h3>${name}: temporary delays hour by hour</h3><div class="sub">${o[0]}: minutes in each hour it wasn't running after it had opened (bars), against the minutes we expected it to be down (dashed line). `+
+      openSheet(`<div class="fcday"><h3>${name} at ${D.label}: temporary delays hour by hour</h3><div class="sub">${o[0]}: minutes in each hour it wasn't running after it had opened (bars), against the minutes we expected it to be down (dashed line). `+
         `About <b>${tot} min</b> in total${ftot?`, against <b>${ftot} min</b> forecast for the same hours`:''}. Closing for the day doesn't count.</div>`+
         `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}<p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></div>`,'wide');
       const box=document.querySelector('.msheet');if(dchart2)dchart2.destroy();
@@ -499,13 +506,42 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
       const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Availability (actual, coloured by level)</span>${lineLegend([sets[1]])}</div>`;
-      const html=`<div class="fcday"><h3>${name}: availability hour by hour</h3><div class="sub">${o[0]}: the share of each hour it was running (bars) against our forecast (dashed line).`+
+      const html=`<div class="fcday"><h3>${name} at ${D.label}: availability hour by hour</h3><div class="sub">${o[0]}: the share of each hour it was running (bars) against our forecast (dashed line).`+
         (avg!=null?` It ran <b>${avg}%</b> of the hours we have readings for${fav!=null?`, against <b>${fav}%</b> forecast`:''}.`:'')+`</div>`+
         `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}<p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></div>`;
       openSheet(html,'wide');const box=document.querySelector('.msheet');if(achart)achart.destroy();
       achart=new Chart(box.querySelector('canvas'),{data:{labels:labs,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
         plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+'%')}}},
         scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,max:100,title:{display:true,text:'% running'},grid:{color:c('--line')},border:{display:false}}}}});}
+    /* Right now tile: today's queue hour by hour, actual (bars) against our forecast (dashed line) */
+    let qchart=null;
+    function queueCard(){const o=dayOpts[0];if(!o)return;const d=o[1],F=d.fc||{};
+      const by={};(d.pts||[]).forEach(p=>{if(p[1]==null)return;const h=p[0].slice(0,2);const b=by[h]=by[h]||[0,0];b[0]+=p[1];b[1]++;});
+      const hs=[...new Set([...Object.keys(by),...Object.keys(F)])].sort();if(!hs.length)return;
+      const labs=hs.map(h=>h+':00'),act=hs.map(h=>by[h]?Math.round(by[h][0]/by[h][1]):null),fc=hs.map(h=>F[h]!=null?Math.round(F[h]):null);
+      const sets=[{type:'bar',label:'Queue (actual)',data:act,backgroundColor:act.map(v=>v==null?'transparent':c('--'+LV(v))),borderRadius:4,order:2},
+        {type:'line',label:'Queue (forecast)',data:fc,borderColor:acc,borderDash:[6,4],borderWidth:2.5,pointRadius:2,pointBackgroundColor:acc,tension:.3,spanGaps:true,order:1}];
+      /* the current position: this hour, at the live queue (or the forecast when there's no live reading) */
+      const curH=new Date().toLocaleTimeString('en-GB',{timeZone:D.tz||undefined,hour:'2-digit',hour12:false}).slice(0,2),ci=d.day===pToday?hs.indexOf(curH):-1;
+      let nowV=null;if(ci>=0){nowV=now&&!stale&&now.state==='open'?now.wait:(act[ci]!=null?act[ci]:fc[ci]);}
+      if(ci>=0&&nowV!=null){const ink=c('--ink')||'#0b1f3a';
+        sets[0].borderWidth=hs.map((h,i)=>i===ci?2.5:0);sets[0].borderColor=hs.map(()=>ink);
+        sets.push({type:'line',label:'Now ('+(now&&!stale&&now.state==='open'?'live':act[ci]!=null?'this hour so far':'forecast')+')',data:hs.map((h,i)=>i===ci?nowV:null),showLine:false,
+          pointRadius:8,pointHoverRadius:9,pointStyle:'circle',pointBackgroundColor:'#fff',pointBorderColor:ink,pointBorderWidth:3,borderColor:ink,order:0});}
+      const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
+      const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
+      const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Queue (actual hourly average, coloured by level)</span>${Object.keys(F).length?lineLegend([sets[1]]):''}${sets[2]?`<span><svg width="16" height="14" aria-hidden="true"><circle cx="8" cy="7" r="5" fill="#fff" stroke="${sets[2].borderColor}" stroke-width="2.5"/></svg>${sets[2].label}: ${curH}:00, ${nowV} min</span>`:''}</div>`;
+      const html=`<div class="fcday"><h3>${name} at ${D.label}: queue hour by hour</h3><div class="sub">${o[0]}: the average posted queue each hour (bars) against our forecast for the day (dashed line).`+
+        (d.nodata?' No readings yet today, so only the forecast is shown.':'')+
+        (avg!=null?` Average so far <b>${avg} min</b>${fav!=null?`, against <b>${fav} min</b> forecast for the same hours`:''}.`:'')+
+        (Object.keys(F).length?'':' The forecast appears once there are earlier days to learn from.')+`</div>`+
+        `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}</div>`;
+      openSheet(html,'wide');const box=document.querySelector('.msheet');if(qchart)qchart.destroy();
+      qchart=new Chart(box.querySelector('canvas'),{data:{labels:labs,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+' min')}}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}}}});}
+    {const nt=$('rd-nowtile');if(nt&&dayOpts.length){nt.classList.add('tapme','nohint');nt.addEventListener('click',e=>{e.stopPropagation();queueCard();});
+      nt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();queueCard();}});}}
     {const at=$('rd-avtile');if(at&&dayOpts.length){at.classList.add('tapme');at.title='';at.addEventListener('click',e=>{e.stopPropagation();availCard();});
       at.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();availCard();}});}}
     if(dayOpts.length){$('rd-daychips').innerHTML=dayOpts.length>1?dayOpts.map((o,i)=>`<button class="chipbtn" type="button">${o[0]}</button>`).join(''):'';
@@ -596,4 +632,4 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
   },true);
 })();
-</script><script>(function(){var B='20261220214355';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220230117';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
