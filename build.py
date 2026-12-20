@@ -2238,6 +2238,23 @@ def load_map():
         return None
 
 
+_ROWS_CACHE = {}
+
+
+def frozen_feed(slug, day, now):
+    """True when the last 2 hours of readings for this park are all identical (same rides, states and waits)."""
+    if day not in _ROWS_CACHE:
+        by = defaultdict(lambda: defaultdict(list))
+        for r in db.queue_rows(day):
+            by[r["park"]][r["ts_utc"]].append((r["ride"], r["is_open"], r["wait_minutes"]))
+        _ROWS_CACHE[day] = by
+    snaps = _ROWS_CACHE[day].get(slug) or {}
+    recent = [t for t in snaps if (now - datetime.fromisoformat(t)).total_seconds() <= 2 * 3600]
+    if len(recent) < 7:
+        return False
+    return len({tuple(sorted(snaps[t])) for t in recent}) == 1
+
+
 def today_kind_avgs(m):
     """Today's average queue for thrill and for family rides: each ride's average posted wait so far today,
     averaged over the rides of that kind that have run today (transport, play areas and the like left out)."""
@@ -3101,6 +3118,10 @@ def main():
             (now - live_at).total_seconds() < 40 * 60 or (adv and adv[4].tzinfo and live_at > adv[4] + timedelta(minutes=15)))
         if m["open_now"] and adv and adv[4].tzinfo and now > adv[4] + timedelta(minutes=20):
             m["open_now"] = False  # Daz's rule: past the advertised close (plus 20 min), the park is closed whatever the feeds say
+        if m["open_now"] and not (adv and adv[3].tzinfo and adv[3] <= now <= adv[4]) and frozen_feed(slug, d_last, now):
+            m["open_now"] = False  # every reading for 2 hours identical: the feed has frozen (common overnight on Queue-Times)
+        if m["open_now"] and adv and adv[3].tzinfo and now < adv[3]:
+            m["open_now"] = False  # before the advertised opening (early entry for hotel guests etc.): not open to the public yet
         if m["open_now"]:
             pc = next((x for x in cfg.get("parks", []) if x["slug"] == slug), {})
             ss = park_schedule_status(slug, pc.get("tz"))
