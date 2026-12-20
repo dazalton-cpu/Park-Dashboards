@@ -5,6 +5,15 @@
 
   "include_all_parks_in_countries": ["United Kingdom", "England", "Scotland", "Wales", "Northern Ireland"],
 
+  "visitors_note": "Published annual visitor figures for attractions Wikidata has no number for: [visitors, year or null]. Sources: Wikipedia articles / TEA Theme Index 2024 (Daz, 20 Dec).",
+  "visitors": {
+    "lotte-world": [5300000, 2024], "chessington": [1500000, 2022], "flamingo-land": [895000, 2021],
+    "hansa-park": [1000000, null], "djurs-sommerland": [800000, null], "busch-gardens-williamsburg": [2780000, 2015],
+    "carowinds": [2300000, null], "kentucky-kingdom": [600000, 2014], "legoland-california": [3000000, 2015],
+    "michigans-adventure": [1000000, 2011], "seaworld-san-antonio": [2678000, 2012], "silver-dollar-city": [2200000, null],
+    "grona-lund": [1676000, 2019], "ocean-park-hong-kong": [2100000, 2023], "parque-de-atracciones-madrid": [1347000, 2010]
+  },
+
   "areas": {
     "alton-towers": {
       "CBeebies Land": ["Bluey", "Go Jetters", "Justin's House", "Hey Duggee", "JoJo", "Peter Rabbit", "Andy's Adventures", "Big Fun Showtime", "CBeebies", "Night Garden", "Something Special", "Octonauts", "Get Set Go"],

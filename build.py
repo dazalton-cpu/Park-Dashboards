@@ -1603,6 +1603,8 @@ def reputation(sl, days, all_metrics, cfg):
                 vis = (json.load(f).get("parks", {}).get(sl) or {}).get("visitors")
         except (OSError, ValueError):
             vis = None
+        if not vis and (cfg.get("visitors") or {}).get(sl):
+            vis = cfg["visitors"][sl]  # hand-entered published figure where Wikidata has none
         import math
         # Daz's measures (20 Dec): ride availability 35%, guest numbers 25%, the offering (ride count + variety) 25%, average queues 15%
         parts = []
@@ -3018,7 +3020,7 @@ def index_page(days, all_metrics, labels, cfg):
         scope = {r["slug"] for r in parks}
         # best for tomorrow: short forecast queues (floored at WAIT_FLOOR), weighted by rating (x0.4 best to x1.6 lowest)
         tmr = sorted(((x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x),
-                     key=lambda t: (t[2]["open"] is not True, rec_score(t[0], t[1])))
+                     key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1]), 1), t[0]))  # a tie goes to the shorter forecast wait
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
         busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
