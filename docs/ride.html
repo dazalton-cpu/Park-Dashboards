@@ -298,7 +298,7 @@ footer p{margin:6px 0}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
 @media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 22:49 UTC</p></footer></main>
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Park Operations Dashboard · updated 20 Dec 2026, 22:50 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -429,7 +429,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
     const pToday=new Date().toLocaleDateString('en-CA',{timeZone:D.tz||undefined}),dLab=d=>d===pToday?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
     const dayOpts=[];if(R.s0)dayOpts.push([dLab(R.s0.day),R.s0]);if(R.s1)dayOpts.push([dLab(R.s1.day),R.s1]);
     let dchart=null;
-    function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='How long the queue was (left axis) and how much of each hour it was running (right axis) on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.';
+    function drawDay(i){const o=dayOpts[i];if(!o)return;$('rd-daysub').textContent='How long the queue for '+name+' at '+D.label+' was (left axis) and how much of each hour it was running (right axis) on '+new Date(o[1].day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'.';
       document.querySelectorAll('#rd-daychips button').forEach((b,j)=>b.classList.toggle('on',j===i));
       if(dchart)dchart.destroy();
       /* forecast for the day (made from earlier days): one value per hour, drawn as a dashed line, carried on past the latest reading */
@@ -477,7 +477,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
         {type:'line',label:'Delay (forecast)',data:fc,borderColor:c('--accent'),borderDash:[5,4],borderWidth:2.5,pointRadius:2,pointBackgroundColor:c('--accent'),spanGaps:true,order:1}];
       const tot=act.reduce((a,v)=>a+(v||0),0),ftot=fc.reduce((a,v,i)=>a+(v!=null&&act[i]!=null?v:0),0);
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${dc};margin-right:5px"></i>Delay (actual)</span>${lineLegend([sets[1]])}</div>`;
-      openSheet(`<div class="fcday"><h3>${name}: temporary delays hour by hour</h3><div class="sub">${o[0]}: minutes in each hour it wasn't running after it had opened (bars), against the minutes we expected it to be down (dashed line). `+
+      openSheet(`<div class="fcday"><h3>${name} at ${D.label}: temporary delays hour by hour</h3><div class="sub">${o[0]}: minutes in each hour it wasn't running after it had opened (bars), against the minutes we expected it to be down (dashed line). `+
         `About <b>${tot} min</b> in total${ftot?`, against <b>${ftot} min</b> forecast for the same hours`:''}. Closing for the day doesn't count.</div>`+
         `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}<p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></div>`,'wide');
       const box=document.querySelector('.msheet');if(dchart2)dchart2.destroy();
@@ -506,7 +506,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
       const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Availability (actual, coloured by level)</span>${lineLegend([sets[1]])}</div>`;
-      const html=`<div class="fcday"><h3>${name}: availability hour by hour</h3><div class="sub">${o[0]}: the share of each hour it was running (bars) against our forecast (dashed line).`+
+      const html=`<div class="fcday"><h3>${name} at ${D.label}: availability hour by hour</h3><div class="sub">${o[0]}: the share of each hour it was running (bars) against our forecast (dashed line).`+
         (avg!=null?` It ran <b>${avg}%</b> of the hours we have readings for${fav!=null?`, against <b>${fav}%</b> forecast`:''}.`:'')+`</div>`+
         `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}<p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></div>`;
       openSheet(html,'wide');const box=document.querySelector('.msheet');if(achart)achart.destroy();
@@ -531,7 +531,7 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
       const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Queue (actual hourly average, coloured by level)</span>${Object.keys(F).length?lineLegend([sets[1]]):''}${sets[2]?`<span><svg width="16" height="14" aria-hidden="true"><circle cx="8" cy="7" r="5" fill="#fff" stroke="${sets[2].borderColor}" stroke-width="2.5"/></svg>${sets[2].label}: ${curH}:00, ${nowV} min</span>`:''}</div>`;
-      const html=`<div class="fcday"><h3>${name}: queue hour by hour</h3><div class="sub">${o[0]}: the average posted queue each hour (bars) against our forecast for the day (dashed line).`+
+      const html=`<div class="fcday"><h3>${name} at ${D.label}: queue hour by hour</h3><div class="sub">${o[0]}: the average posted queue each hour (bars) against our forecast for the day (dashed line).`+
         (d.nodata?' No readings yet today, so only the forecast is shown.':'')+
         (avg!=null?` Average so far <b>${avg} min</b>${fav!=null?`, against <b>${fav} min</b> forecast for the same hours`:''}.`:'')+
         (Object.keys(F).length?'':' The forecast appears once there are earlier days to learn from.')+`</div>`+
@@ -632,4 +632,4 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
   },true);
 })();
-</script><script>(function(){var B='20261220224859';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220225025';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
