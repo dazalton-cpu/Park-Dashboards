@@ -1603,6 +1603,8 @@ def reputation(sl, days, all_metrics, cfg):
                 vis = (json.load(f).get("parks", {}).get(sl) or {}).get("visitors")
         except (OSError, ValueError):
             vis = None
+        if not vis and (cfg.get("visitors") or {}).get(sl):
+            vis = cfg["visitors"][sl]  # hand-entered published figure where Wikidata has none
         import math
         # Daz's measures (20 Dec): ride availability 35%, guest numbers 25%, the offering (ride count + variety) 25%, average queues 15%
         parts = []
