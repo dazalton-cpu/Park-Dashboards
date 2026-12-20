@@ -2521,7 +2521,7 @@ body.dash{min-height:100vh}
 .topbar select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
 .topbar select option{color:#0f1e33}
 .dash main.wrap{margin-top:0;max-width:1600px;padding-top:14px}
-.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;position:relative;z-index:30}
+.kpis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;position:relative;z-index:30}
 .kpi:hover,.kpi:focus-within{z-index:31}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);min-width:0;position:relative;cursor:default;transition:border-color .15s,transform .15s}
 .kpi:hover,.kpi:focus-within{border-color:var(--accent);transform:translateY(-1px);outline:none}
@@ -2925,8 +2925,24 @@ def index_page(days, all_metrics, labels, cfg):
             open_ms.append((slug, m))
 
     # ---- summary tiles: one set for all attractions, and one per country for when a country is picked on the map
+    _fcache = {}
+
+    def tomorrow_fc(r):
+        """The crowd forecast for tomorrow in the attraction's own time, if it is advertised as open (or has no schedule)."""
+        sl = r["slug"]
+        if sl not in _fcache:
+            pi = park_info().get(sl, {})
+            _fcache[sl] = forecast_park(sl, country_of(pi), days, all_metrics, cfg)
+        f = _fcache[sl]
+        tmr = (park_now(sl, r.get("tz")).date() + timedelta(days=1)).isoformat()
+        x = next((d for d in f["days"] if d["d"] == tmr), None)
+        if not x or x["open"] is False or x["tbc"] or not x["wait"] or not f["has_history"]:
+            return None
+        return x
+
     def build_kpis(open_ms, parks, where):
         scope = {r["slug"] for r in parks}
+        tmr = sorted(((x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x), key=lambda t: (t[2]["open"] is not True, t[0]))
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
         busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
@@ -2956,6 +2972,9 @@ def index_page(days, all_metrics, labels, cfg):
             ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open attractions"),
             ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
              f'<a href="availability/index.html">today, all attractions →</a>' if latest else "no data yet"),
+            ("Best attraction to visit tomorrow", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
+             (f'forecast <span class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</span> average wait'
+              + (f' · open {tmr[0][2]["hours"]}' if tmr[0][2]["hours"] else "")) if tmr else "no forecast for tomorrow yet"),
         ]
         # ---- larger detail cards shown when hovering (or tapping) a summary tile
         def li(left, right, sub=""):
@@ -3007,6 +3026,11 @@ def index_page(days, all_metrics, labels, cfg):
                f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h temporary delays'
                + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else ""))
             for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
+        pops.append(pop("Quietest attractions tomorrow", [
+            li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
+               (f'open {x["hours"]}' if x["hours"] else "hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
+            for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
+            '<p class="sub" style="margin:10px 0 0">Forecast average posted wait, from each attraction\'s recent days, weekday and school and public holidays. <a href="forecast/index.html">All forecasts →</a></p>'))
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
                            for (k, v, s), pp in zip(kpis, pops))
         return kpi_html
