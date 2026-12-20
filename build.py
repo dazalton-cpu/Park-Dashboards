@@ -3146,6 +3146,42 @@ def ride_history(slug, days, all_metrics, cfg):
             if fc.get("hourly", {}).get(name):
                 r["afh"] = {h: round(v) for h, v in fc["hourly"][name].items()}
     week = [{"d": x["date"], "s": x["state"], "h": round(x["hours"], 2) if x["hours"] else None, "oc": list(x["oc"]) if x.get("oc") else None} for x in wk]
+    # How good the forecasts have been. Each day's forecast only used the days before it, so this is a fair check.
+    # Queue: 100% minus the total gap between forecast and actual hourly queues as a share of the actual queues.
+    # Availability: 100% minus the gap (in percentage points) between the forecast and the actual share of the day it ran.
+    qerr, aerr = defaultdict(lambda: [0.0, 0.0, set()]), defaultdict(lambda: [0.0, 0, set()])
+    for d in have[-14:]:
+        m = all_metrics[d][slug]
+        for r in m["rides"]:
+            fh, ah = r.get("fc_hourly") or {}, r.get("hourly") or {}
+            hs = [h for h in ah if h in fh]
+            if hs:
+                q = qerr[r["ride"]]
+                q[0] += sum(abs(fh[h] - ah[h]) for h in hs); q[1] += sum(ah[h] for h in hs); q[2].add(d)
+        fd = avail_forecast(slug, d, days, all_metrics)
+        if not fd["n"]:
+            continue
+        actual = {}
+        for r in m["rides"]:
+            pos = max(r["open_min"], r["possible_min"])
+            if pos:
+                actual[r["ride"]] = 100 * r["open_min"] / pos
+        for r in m["avail"].get("unplanned", []):
+            actual[r["ride"]] = 0.0
+        for name, act in actual.items():
+            if name in fd["rides"]:
+                a = aerr[name]
+                a[0] += abs(fd["rides"][name] - act); a[1] += 1; a[2].add(d)
+        for key in ("s0", "s1"):  # the hour-by-hour availability forecast made for the days on the queue chart
+            for name, r in rides.items():
+                if r.get(key, {}).get("day") == d and fd["hourly"].get(name):
+                    r[key]["afh"] = {h: round(v) for h, v in fd["hourly"][name].items()}
+    for name, r in rides.items():
+        q, a = qerr.get(name), aerr.get(name)
+        if q and q[1] > 0:
+            r["qacc"] = [max(0, round(100 * (1 - q[0] / q[1]))), len(q[2])]
+        if a and a[1]:
+            r["aacc"] = [max(0, round(100 - a[0] / a[1])), len(a[2])]
     return {"park": slug, "label": park_info()[slug]["label"], "tz": park_info()[slug].get("tz"), "days": have, "rides": rides, "week": week}
 
 
@@ -3159,6 +3195,7 @@ RIDE_CSS = """
 .chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .rd-periods{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 .rd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(max-width:640px){.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rd-grid .tile{padding:10px 12px}.rd-grid .tile .k{font-size:11px}.rd-grid .tile .v{font-size:22px}}
 .rd-tbl td.n,.rd-tbl th.n{text-align:right}.rd-tbl td,.rd-tbl th{white-space:nowrap}
 @media(max-width:640px){.rd-tbl th:nth-child(n+5),.rd-tbl td:nth-child(n+5){display:none}.rd-tbl td,.rd-tbl th{padding-left:6px;padding-right:6px}}
 .rd-tbl tr.on td{background:var(--soft);font-weight:700}
@@ -3232,6 +3269,8 @@ RIDE_JS = r"""
         `<div class="mfcw">${cells}</div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,now?'as of '+now.at+(now.day!==last?'':' local time'):'',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
+      ${tile('🎯','Queue forecast accuracy',R.qacc?R.qacc[0]+'%':'–',R.qacc?'over '+R.qacc[1]+' day'+(R.qacc[1]>1?'s':'')+' checked':'needs a few days of history',R.qacc?'tx-'+(R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'):'')}
+      ${tile('🎯','Availability forecast accuracy',R.aacc?R.aacc[0]+'%':'–',R.aacc?'over '+R.aacc[1]+' day'+(R.aacc[1]>1?'s':'')+' checked':'needs a few days of history',R.aacc?'tx-'+(R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'):'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
       ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
@@ -3265,15 +3304,18 @@ RIDE_JS = r"""
         fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
       /* availability through the day: actual (share of readings it was running, hour by hour) while there is data, then the forecast */
       const ah={};o[1].pts.forEach(p=>{const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
-      const n=o[1].pts.length,AF=R.afh||{},base=R.afc;
+      const n=o[1].pts.length,AF=o[1].afh||R.afh||{},base=R.afc;
       const avA=labs.map((t,i)=>i<n&&ah[t.slice(0,2)]?Math.round(100*ah[t.slice(0,2)][1]/ah[t.slice(0,2)][0]):null);
       const isToday=o[1].day===pToday;
-      const avF=isToday&&base!=null?labs.map((t,i)=>i===n-1?avA[i]:i>=n?Math.round(AF[t.slice(0,2)]!=null?AF[t.slice(0,2)]:base):null):null;
+      const hasF=o[1].afh||(isToday&&base!=null);const avF=hasF?labs.map(t=>AF[t.slice(0,2)]!=null?Math.round(AF[t.slice(0,2)]):(isToday&&base!=null?Math.round(base):null)):null;
       const avc=c('--accent2');
       sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
-      if(avF&&avF.some((v,i)=>i>=n&&v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
+      if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       $('rd-daysub').textContent+=fc?' The dashed line is the forecast we made from earlier days, allowing for weekends and holidays.':' A forecast line appears once there are earlier days to learn from.';
-      $('rd-daysub').textContent+=' The teal line (right axis) is availability: the share of each hour it was running'+(isToday?', then the forecast for the rest of the day.':'.');
+      const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const t=labs[i];if(fc&&v!=null&&fc[t.slice(0,2)]!=null){qa+=Math.abs(fc[t.slice(0,2)]-v);qt+=v;}});
+        avA.forEach((v,i)=>{if(v!=null&&avF&&avF[i]!=null){ae+=Math.abs(avF[i]-v);an++;}});
+        const p=[];if(qt>0)p.push('queue '+Math.max(0,Math.round(100*(1-qa/qt)))+'%');if(an)p.push('availability '+Math.max(0,Math.round(100-ae/an))+'%');return p.length?' Forecast accuracy this day: '+p.join(', ')+'.':'';})();
+      $('rd-daysub').textContent+=' The teal lines (right axis) are availability: solid is the share of each hour it was running, dashed is what we forecast.'+accTxt;
       dchart=new Chart($('rd-day'),{type:'line',data:{labels:labs,datasets:sets},
         options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,pointStyle:'line',boxWidth:18,padding:14}},
           tooltip:{callbacks:{label:x=>{const av=x.dataset.yAxisID==='y2';return x.dataset.label+': '+(x.raw==null?(x.datasetIndex?'–':'not running'):x.raw+(av?'%':' min'));}}}},
