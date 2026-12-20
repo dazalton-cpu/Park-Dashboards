@@ -3108,11 +3108,20 @@ def index_page(days, all_metrics, labels, cfg):
             sc, n, t, st, vis = reputation(sl, days, all_metrics, cfg)
             return (f'rating <b>{rep_letter(sl, days, all_metrics, cfg)}</b>' + (f' ({vis[0] / 1e6:.1f}m guests a year)' if vis else '')
                     + (f', rated {st}★' if st else ''))
+        def score_txt(w, sl, x):
+            sc = reputation(sl, days, all_metrics, cfg)[0]
+            k = 1.4 - 0.8 * sc / 100
+            return (f'<br><span class="scoreln">Score <b>{w * k:.1f}</b> = {w:.1f} min wait × {k:.2f} rating weight (rating score {sc:.0f}/100)'
+                    + ('' if x["open"] is True else ', hours not published') + '</span>')
         pops.append(pop("Best attractions to visit tomorrow", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
-               rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
+               rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else "")
+               + score_txt(w, sl, x))
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
-            f'<p class="sub" style="margin:10px 0 0">Ranked by forecast average posted wait, weighted by rating. {esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
+            '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> recommendation score = forecast average wait × rating weight, and the lowest score comes first. '
+            'The rating weight runs from ×0.6 for a perfect rating to ×1.4 for the lowest, so a better-rated attraction can beat a slightly shorter wait, '
+            'but a much shorter wait still wins. Attractions with advertised opening hours come before ones that haven\'t published hours. '
+            f'{esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
