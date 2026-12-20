@@ -1167,16 +1167,23 @@ RIDE_TIP_JS = r"""
     pop.querySelector('h4').textContent=name;
     if(!d){pop.querySelector('.tp-sub').textContent='It has not run today, so there is no queue history yet.';pop.querySelector('.tp-chart').style.display='none';pop.querySelector('.tp-foot').innerHTML='';}
     else{pop.querySelector('.tp-chart').style.display='';
-      pop.querySelector('.tp-sub').textContent='Posted wait through today. Red shows when it was not running.';
+      pop.querySelector('.tp-sub').textContent='Posted wait through today. Red shows when it was not running.'+(d.fc?' The dashed line is our forecast for the whole day.':'');
       const avc=d.av==null?'':d.av>=95?'quiet':d.av>=85?'moderate':d.av>=70?'busy':'vbusy';
       pop.querySelector('.tp-foot').innerHTML=`<span>Availability <b class="tx-${avc}">${d.av==null?'–':d.av+'%'}</b></span><span>Temporary delay <b>${d.down} min</b></span><span>Avg <b>${Math.round(d.avg)} min</b> · peak <b>${d.max} min</b></span>`;
-      const lab=d.s.map(p=>p[0]),w=d.s.map(p=>p[1]),top=Math.max(5,...w.filter(x=>x!=null));
+      const lab=d.s.map(p=>p[0]);
+      if(d.fc&&lab.length){const lastH=+lab[lab.length-1].slice(0,2),firstH=+lab[0].slice(0,2);  /* stretch the axis over every forecast hour */
+        Object.keys(d.fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
+        Object.keys(d.fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
+      const off=lab.indexOf(d.s[0][0]),w=lab.map((t,i)=>i>=off&&i-off<d.s.length?d.s[i-off][1]:null);
+      const fcl=d.fc?lab.map(t=>d.fc[t.slice(0,2)]!=null?Math.round(d.fc[t.slice(0,2)]):null):null;
+      const top=Math.max(5,...w.filter(x=>x!=null),...(fcl||[]).filter(x=>x!=null));
       if(ch){ch.destroy();ch=null;}
       ch=new Chart(pop.querySelector('canvas'),{data:{labels:lab,datasets:[
         {type:'line',label:'Posted wait',data:w,borderColor:hex(c('--accent')),borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,
          backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,hex(c('--accent'))):'transparent'},
-        {type:'bar',label:'Not running',data:w.map(v=>v==null?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
-        options:{maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.datasetIndex?'Not running':x.raw+' min'}}},
+        ...(fcl?[{type:'line',label:'Forecast',data:fcl,borderColor:c('--busy'),borderDash:[5,4],borderWidth:2,pointRadius:0,tension:.3,spanGaps:true,fill:false}]:[]),
+        {type:'bar',label:'Not running',data:w.map((v,i)=>v==null&&i>=off&&i-off<d.s.length?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
+        options:{maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label==='Not running'?'Not running':x.raw==null?null:x.dataset.label+': '+x.raw+' min'}}},
           scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(top/5)*5,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}}}}}});}
     pop.classList.add('on');const r=el.getBoundingClientRect(),pw=pop.offsetWidth;
     let left=r.left+window.scrollX+r.width/2-pw/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-pw-8));
@@ -1271,7 +1278,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         "picks": pick_names, "busiest": m["busiest_ride"],
     }
     ridetips = {r["ride"]: {"s": r["series"], "av": round(min(100, 100 * r["open_min"] / r["possible_min"])) if r["possible_min"] else None,
-                            "down": r["down_min"], "avg": r["avg"], "max": r["max"]} for r in m["rides"]}
+                            "down": r["down_min"], "avg": r["avg"], "max": r["max"], **({"fc": r["fc_hourly"]} if r.get("fc_hourly") else {})} for r in m["rides"]}
     tiles_html += f'<script type="application/json" class="ridetips" data-park="{esc(park)}">{json.dumps(ridetips).replace("</", "<\\/")}</script>'
     tiles_html += f'<script type="application/json" class="tipdata" data-sec="{cid}">{json.dumps(tipdata).replace("</", "<\\/")}</script>'
     # ride-by-ride queue heatmap (park pages): one row per ride, one square per reading
@@ -1469,8 +1476,7 @@ PLAN_JS = """
   function useMe(p){if(!near(p))return;me=p;if(window.QTHome&&!QTHome.get()&&PLAN.label)QTHome.set(PLAN.slug,PLAN.label,true);if(!sel.querySelector('option[value="me"]'))sel.insertAdjacentHTML('afterbegin','<option value="me">📍 your current location</option>');
     if(start==='entrance'){start='me';sel.value='me';plan();}}
   try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<300000)useMe(c.p);}catch(e){}
-  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(g=>{const p=[g.coords.latitude,g.coords.longitude];
-    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p}));}catch(e){}useMe(p);},()=>{},{maximumAge:120000,timeout:10000});
+  if(window.QTGeo)QTGeo.get(useMe,{fresh:true});
 })();
 """
 
@@ -1513,9 +1519,7 @@ DRIVE_JS = """
   function go(h){fetch(`https://router.project-osrm.org/route/v1/driving/${h[1].toFixed(5)},${h[0].toFixed(5)};${PARKPOS[1]},${PARKPOS[0]}?overview=false`)
     .then(r=>r.json()).then(j=>{if(j.code!=='Ok')return;const m=Math.round(j.routes[0].duration/60);
       el.textContent=`About ${m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')} from you (${Math.round(j.routes[0].distance/1609)} mi, typical traffic)`;}).catch(()=>{});}
-  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){go(c.p);return;}}catch(e){}
-  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(pos=>{const h=[pos.coords.latitude,pos.coords.longitude];
-    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:h}));}catch(e){}go(h);},()=>{},{maximumAge:600000,timeout:10000});
+  if(window.QTGeo)QTGeo.get(go);
 })();
 """
 
@@ -2788,8 +2792,7 @@ document.querySelectorAll('#sortbar .chipbtn').forEach(b=>b.addEventListener('cl
   if(sortBy==='near'&&!here){
     if(!navigator.geolocation){msg.textContent='Location not available in this browser.';return;}
     msg.textContent='Finding you…';
-    navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];msg.textContent='';renderList();loadDrive();},
-      ()=>{msg.textContent='Location was not shared.';},{maximumAge:600000,timeout:10000});
+    QTGeo.get(p=>{here=p;msg.textContent='';renderList();loadDrive();},{ask:true},()=>{msg.textContent='Location was not shared.';});
   }
   renderList();}));
 document.querySelectorAll('#kindbar .chipbtn').forEach(b=>{b.classList.toggle('on',b.dataset.k===rideKind);
@@ -2826,12 +2829,9 @@ function autoHome(p){if(!window.QTHome||QTHome.get()||!p)return;const r=x=>x*Mat
 // Default order: nearest to furthest. Location stays in the browser; remembered for 30 minutes.
 (function locate(){
   const msg=document.getElementById('locmsg');
-  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<1800000){here=c.p;autoHome(here);autoJump(here);renderList();loadDrive();homeView();return;}}catch(e){}
-  if(!navigator.geolocation){msg.textContent='Location unavailable, sorted by busiest.';sortBy='busy';renderList();return;}
-  navigator.geolocation.getCurrentPosition(pos=>{here=[pos.coords.latitude,pos.coords.longitude];
-    try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p:here}));}catch(e){}autoHome(here);autoJump(here);renderList();loadDrive();homeView();},
+  QTGeo.get(p=>{here=p;autoHome(here);autoJump(here);renderList();loadDrive();homeView();},{},
     ()=>{if(sortBy==='near'){sortBy='busy';document.querySelectorAll('#sortbar .chipbtn').forEach(x=>x.classList.toggle('on',x.dataset.s==='busy'));
-      msg.textContent='Location not shared, so sorted by busiest.';renderList();}},{maximumAge:600000,timeout:10000});
+      msg.textContent='Location not shared, so sorted by busiest. Tap Nearest to try again.';renderList();}});
 })();
 """
 
@@ -3456,6 +3456,21 @@ def day_data(slug, p, days, all_metrics, cfg):
 
 HOME_JS = r"""<script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
+/* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
+   pages only ask on their own the very first time (or when the browser already allows it silently); a "no" is remembered. */
+window.QTGeo={
+  cached(maxAge){try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<maxAge)return c.p;}catch(e){}return null;},
+  get(cb,o,fail){o=o||{};fail=fail||function(){};const c=this.cached(o.fresh||o.ask?300000:3*3600000);if(c){cb(c);if(!o.fresh)return;}
+    if(!navigator.geolocation){if(!c)fail();return;}
+    let st={};try{st=JSON.parse(localStorage.getItem('qt_geo')||'{}');}catch(e){}
+    const req=()=>navigator.geolocation.getCurrentPosition(g=>{const p=[g.coords.latitude,g.coords.longitude];
+        try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p}));localStorage.setItem('qt_geo',JSON.stringify({asked:1}));}catch(e){}cb(p);},
+      er=>{if(er&&er.code===1){try{localStorage.setItem('qt_geo',JSON.stringify({asked:1,denied:1}));}catch(e){}}if(!c)fail();},{maximumAge:120000,timeout:10000});
+    if(o.ask){req();return;}
+    const auto=()=>{if(st.denied||st.asked){const old=this.cached(24*3600000);if(old&&!c)cb(old);else if(!c)fail();return;}
+      try{localStorage.setItem('qt_geo',JSON.stringify({asked:1}));}catch(e){}req();};
+    if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')req();else auto();},auto);
+    else auto();}};
 const base=/\/(parks|days|availability|forecast|rides)\/[^/]*$/.test(location.pathname)?'../':'';
 let h=null;try{h=JSON.parse(localStorage.getItem('qt_home')||'null');}catch(e){}
 if(h&&!(h.exp>Date.now()))h=null;
@@ -3512,10 +3527,9 @@ function wirePicker(){const L=$('dp-list');
   const c=$('dp-clr');if(c)c.onclick=()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);};
   $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};}
 function nearest(p){let best=null;for(const q of PARKS){if(q.lat==null)continue;const d=metres(p,[q.lat,q.lon]);if(!best||d<best[0])best=[d,q];}return best;}
-function locate(manual){if(!navigator.geolocation){if(manual)$('dp-locmsg').textContent='Location is not available in this browser.';return;}
-  navigator.geolocation.getCurrentPosition(g=>{const p=[g.coords.latitude,g.coords.longitude];try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p}));}catch(e){}
+function locate(manual){QTGeo.get(p=>{
     const n=nearest(p);if(n&&n[0]<NEAR_M){choose(n[1].s,true);}else if(manual)$('dp-locmsg').textContent=n?`You're not at an attraction right now (nearest: ${n[1].l}, ${n[0]<10000?(n[0]/1000).toFixed(1):Math.round(n[0]/1000)} km). Pick one from the list.`:'';},
-    ()=>{if(manual)$('dp-locmsg').textContent='Location was not allowed. Pick your attraction from the list.';},{maximumAge:120000,timeout:10000});}
+    {ask:!!manual},()=>{if(manual)$('dp-locmsg').textContent='Location was not allowed. Pick your attraction from the list.';});}
 function choose(slug,auto){const p=PARKS.find(x=>x.s===slug);if(!p)return;QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug));render(slug);}
 function heat(hours,rows,cell,nowH){const head='<div></div>'+hours.map(h=>`<div class="hm-t${h===nowH?' now':''}">${h}:00</div>`).join('');
   return `<div class="hm-wrap"><div class="fcw dph" style="--nh:${hours.length}">${head}${rows.map(r=>r.name+hours.map(h=>cell(r,h)).join('')).join('')}</div></div>`;}
