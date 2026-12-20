@@ -3027,6 +3027,10 @@ def index_page(days, all_metrics, labels, cfg):
         av = [m["avail"] for m in (m for sl, m in (all_metrics[latest].items() if latest else []) if sl in scope)]
         poss, act = sum(a["possible_h"] for a in av), sum(a["actual_h"] for a in av)
         avail_pct = round(min(100.0, 100 * act / poss), 1) if poss else None
+        # today's forecast availability, weighted by each attraction's ride-hours like the actual figure
+        _af = {sl: avail_forecast(sl, latest, days, all_metrics)["pct"] for sl, m in (all_metrics[latest].items() if latest else []) if sl in scope}
+        _fw = [(_af[sl], m["avail"]["possible_h"]) for sl, m in all_metrics[latest].items() if sl in _af and m["avail"]["possible_h"]] if latest else []
+        avail_fc = round(sum(f * w for f, w in _fw) / sum(w for _, w in _fw), 1) if _fw else None
         avg_now = statistics.mean(now_avgs) if now_avgs else None
         kpis = [
             ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(parks)}</span>",
@@ -3040,7 +3044,10 @@ def index_page(days, all_metrics, labels, cfg):
              f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
             ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open attractions"),
             ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
-             f'<a href="availability/index.html">today, all attractions →</a>' if latest else "no data yet"),
+             (f'<span class="kl"><span>Actual today</span><b class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</b></span>'
+              + (f'<span class="kl"><span>Forecast today</span><b class="tx-{avail_level(avail_fc)}">{fmt(avail_fc, "%", 0)}</b></span>' if avail_fc is not None else "")
+              + (f'<span class="kl"><span>Vs forecast</span><b>{avail_pct - avail_fc:+.0f} pts</b></span>' if avail_pct is not None and avail_fc is not None else "")
+              + '<a href="availability/index.html" style="display:block;margin-top:6px">all attractions →</a>') if latest else "no data yet"),
             ("Best attraction to visit tomorrow", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
              (f'<span class="kl"><span>Rating</span><span class="repm rep-{rep_letter(tmr[0][1], days, all_metrics, cfg)}" style="margin:0">{rep_letter(tmr[0][1], days, all_metrics, cfg)}</span></span>'
               f'<span class="kl"><span>Forecast wait</span><b class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</b></span>'
@@ -3094,7 +3101,8 @@ def index_page(days, all_metrics, labels, cfg):
         pops.append(pop("Ride availability today", [
             li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["avail"]["pct"], avail_level(m["avail"]["pct"]), "%"),
                f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h temporary delays'
-               + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else ""))
+               + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else "")
+               + (f' · forecast {fmt(_af[sl], "%", 0)}' if _af.get(sl) is not None else ""))
             for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
         def rep_txt(sl):
             sc, n, t, st, vis = reputation(sl, days, all_metrics, cfg)
