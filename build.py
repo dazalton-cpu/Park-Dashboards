@@ -2929,20 +2929,41 @@ def index_page(days, all_metrics, labels, cfg):
     _rep = {}
 
     def reputation(sl):
-        """0-100: how much an attraction offers. Ride count (60%) and thrill rides (40%) from our recent readings,
-        blended 50/50 with a hand-entered guest rating (config "ratings": {slug: stars out of 5}) when there is one."""
+        """0-100: how good a day out an attraction is, from free data. Weighted parts (re-weighted when one is missing):
+        size 30% (rides), thrills 15% (thrill rides), reliability 20% (share of ride hours running, last 14 days),
+        demand 15% (average posted wait) and fame 20% (annual visitors from Wikidata, log scale 300k to 20m).
+        A hand-entered guest rating (config "ratings": {slug: stars out of 5}) is blended 50/50 when there is one."""
         if sl not in _rep:
             n = t = 0
-            for d in days[-7:]:
+            avs, waits = [], []
+            for d in days[-14:]:
                 m = all_metrics[d].get(sl)
-                if m:
-                    rides = [x for x in m["now"] if x.get("kind") != "show" and not x.get("nopick")]
-                    n, t = max(n, len(rides)), max(t, sum(1 for x in rides if x.get("kind") == "thrill"))
-            score = 100 * (0.6 * min(n, 40) / 40 + 0.4 * min(t, 12) / 12)
+                if not m:
+                    continue
+                rides = [x for x in m["now"] if x.get("kind") != "show" and not x.get("nopick")]
+                n, t = max(n, len(rides)), max(t, sum(1 for x in rides if x.get("kind") == "thrill"))
+                if (m.get("avail") or {}).get("pct") is not None:
+                    avs.append(m["avail"]["pct"])
+                if m.get("avg_wait"):
+                    waits.append(m["avg_wait"])
+            try:
+                with open(os.path.join(OUT, "photos", "photos.json"), encoding="utf-8") as f:
+                    vis = (json.load(f).get("parks", {}).get(sl) or {}).get("visitors")
+            except (OSError, ValueError):
+                vis = None
+            import math
+            parts = [(0.30, min(n, 40) / 40), (0.15, min(t, 12) / 12)]
+            if avs:
+                parts.append((0.20, max(0.0, min(1.0, (statistics.mean(avs) - 80) / 20))))
+            if waits:
+                parts.append((0.15, min(statistics.mean(waits), 40) / 40))
+            if vis and vis[0] > 0:
+                parts.append((0.20, max(0.0, min(1.0, (math.log10(vis[0]) - 5.48) / (7.3 - 5.48)))))
+            score = 100 * sum(w * v for w, v in parts) / sum(w for w, _ in parts)
             stars = (cfg.get("ratings") or {}).get(sl)
             if stars:
                 score = 0.5 * score + 0.5 * 100 * min(5.0, float(stars)) / 5
-            _rep[sl] = (round(score), n, t, stars)
+            _rep[sl] = (round(score), n, t, stars, vis)
         return _rep[sl]
 
     def rep_letter(sl):
@@ -3052,13 +3073,14 @@ def index_page(days, all_metrics, labels, cfg):
                + (f' · {len(m["avail"]["unplanned"])} not opened' if m["avail"]["unplanned"] else ""))
             for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
         def rep_txt(sl):
-            sc, n, t, st = reputation(sl)
-            return f'reputation <b>{rep_letter(sl)}</b> ({n} rides, {t} thrill' + (f', rated {st}★' if st else '') + ')'
+            sc, n, t, st, vis = reputation(sl)
+            return (f'reputation <b>{rep_letter(sl)}</b> ({n} rides, {t} thrill' + (f', {vis[0] / 1e6:.1f}m visitors a year' if vis else '')
+                    + (f', rated {st}★' if st else '') + ')')
         pops.append(pop("Best attractions to visit tomorrow", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
                rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else ""))
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
-            '<p class="sub" style="margin:10px 0 0">Ranked by forecast average posted wait, weighted by reputation, A (best) to G: how much the attraction offers (rides and thrill rides) and its guest rating where we have one. <a href="forecast/index.html">All forecasts →</a></p>'))
+            '<p class="sub" style="margin:10px 0 0">Ranked by forecast average posted wait, weighted by reputation, A (best) to G: its rides and thrill rides, how reliably they run, how in demand it is (queues) and its annual visitors (Wikidata). <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'

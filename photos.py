@@ -115,6 +115,38 @@ def image_info(filename):
             "lic": lic, "by": re.sub(r"\s+", " ", artist)[:80] or "Unknown"}
 
 
+def visitors(ent):
+    """Latest annual visitor number on a Wikidata item (P1174, dated by P585), as [number, year] or None."""
+    best = None
+    for c in ent.get("claims", {}).get("P1174", []):
+        try:
+            n = float(c["mainsnak"]["datavalue"]["value"]["amount"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        y = 0
+        for q in c.get("qualifiers", {}).get("P585", []):
+            try:
+                y = int(q["datavalue"]["value"]["time"][1:5])
+            except (KeyError, TypeError, ValueError):
+                pass
+        if n > 0 and (best is None or y > best[1]):
+            best = [int(n), y]
+    return best
+
+
+def update_visitors(man):
+    """Fill in annual visitor numbers for parks whose Wikidata item we know (refreshed with the weekly photo check)."""
+    todo = {slug: rec["qid"] for slug, rec in man["parks"].items() if rec.get("qid") and rec.get("visitors_checked") != rec.get("checked")}
+    if not todo:
+        return False
+    ents = entities(sorted(set(todo.values())), props="claims")
+    for slug, qid in todo.items():
+        man["parks"][slug]["visitors"] = visitors(ents.get(qid, {}))
+        man["parks"][slug]["visitors_checked"] = man["parks"][slug].get("checked")
+    print(f"photos: visitor numbers for {sum(1 for s in todo if man['parks'][s]['visitors'])} of {len(todo)} parks")
+    return True
+
+
 def update(cfg, budget_s=90):
     t0 = time.time()
     try:
@@ -125,6 +157,10 @@ def update(cfg, budget_s=90):
     stale = (date.today() - timedelta(days=REFRESH_DAYS)).isoformat()
     todo = [p for p in cfg.get("parks", []) if (man["parks"].get(p["slug"]) or {}).get("checked", "") < stale]
     changed = False
+    try:
+        changed = update_visitors(man)
+    except Exception as e:
+        print(f"photos: visitor numbers: {e}", file=sys.stderr)
     for p in todo:
         if time.time() - t0 > budget_s:
             break
@@ -155,6 +191,7 @@ def update(cfg, budget_s=90):
         except Exception as e:  # one park failing must not stop the collector
             print(f"photos: {slug}: {e}", file=sys.stderr)
             continue
+        rec["visitors"] = (man["parks"].get(slug) or {}).get("visitors")
         man["parks"][slug] = rec
         changed = True
         print(f"photos: {slug}: {rec['qid']} {len(rec['rides'])} photos")
