@@ -1,0 +1,2475 @@
+{
+"parks": {
+"alton-towers": {
+"checked": "2026-12-20",
+"qid": "Q443909",
+"rides": [
+{
+"by": "Unknown",
+"f": "alton-towers/feaa754529.jpg",
+"img": "Alton Towers from Morris's Seats of Noblemen and Gentlemen (1880).JPG",
+"lic": "Public domain",
+"names": [
+"Alton Towers"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Alton_Towers_from_Morris%27s_Seats_of_Noblemen_and_Gentlemen_(1880).JPG",
+"qid": "Q15224247"
+},
+{
+"by": "TowersStreet",
+"f": "alton-towers/8eb52c195c.jpg",
+"img": "The Smiler on opening day.jpg",
+"lic": "Public domain",
+"names": [
+"The Smiler"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The_Smiler_on_opening_day.jpg",
+"qid": "Q4026941"
+},
+{
+"by": "Stefan Scheer",
+"f": "alton-towers/d06535cc97.jpg",
+"img": "AltonTowers Beastie.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Beastie",
+"Beastie (Alton Towers)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:AltonTowers_Beastie.jpg",
+"qid": "Q2892901"
+},
+{
+"by": "WL2018",
+"f": "alton-towers/20a23242eb.jpg",
+"img": "AltonTowersWickerManRollercoaster.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Wicker Man"
+],
+"page": "https://commons.wikimedia.org/wiki/File:AltonTowersWickerManRollercoaster.jpg",
+"qid": "Q25223509"
+},
+{
+"by": "Liverpoolpics",
+"f": "alton-towers/22d337e46f.jpg",
+"img": "Octonauts Rollercoaster Adventure.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Octonauts Rollercoaster Adventure"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Octonauts_Rollercoaster_Adventure.jpg",
+"qid": "Q24996970"
+},
+{
+"by": "Jeremy Thompson",
+"f": "alton-towers/1f19a40b87.jpg",
+"img": "Black Hole (Alton Towers) after removal.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Black Hole",
+"Black Hole (Alton Towers)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Black_Hole_(Alton_Towers)_after_removal.jpg",
+"qid": "Q880298"
+},
+{
+"by": "alljengi",
+"f": "alton-towers/f2a6418f02.jpg",
+"img": "New Beast (Alton Towers) 1.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Beast",
+"New Beast",
+"Tornado"
+],
+"page": "https://commons.wikimedia.org/wiki/File:New_Beast_(Alton_Towers)_1.jpg",
+"qid": "Q3338910"
+},
+{
+"by": "Dunderklumpen",
+"f": "alton-towers/c1001faeb4.jpg",
+"img": "Alton Towers - Hex.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Hex - the Legend of the Towers",
+"Hex – the Legend of the Towers"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Alton_Towers_-_Hex.jpg",
+"qid": "Q1994979"
+},
+{
+"by": "EchetusXe at English Wikipedia",
+"f": "alton-towers/3072345540.jpg",
+"img": "Corkscrew (Alton Towers) - 1.jpg",
+"lic": "Public domain",
+"names": [
+"Corkscrew"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Corkscrew_(Alton_Towers)_-_1.jpg",
+"qid": "Q2997396"
+},
+{
+"by": "Freddo",
+"f": "alton-towers/ebbceea88d.jpg",
+"img": "Thirteen-Alton towers.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Thirteen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Thirteen-Alton_towers.jpg",
+"qid": "Q195446"
+},
+{
+"by": "Cz98",
+"f": "alton-towers/a6836a4014.jpg",
+"img": "Nemesis Reborn.jpg",
+"lic": "CC0",
+"names": [
+"Nemesis",
+"Nemesis Reborn"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Nemesis_Reborn.jpg",
+"qid": "Q1477806"
+},
+{
+"by": "Cls With Attitude at English Wikipedia",
+"f": "alton-towers/d35e1df667.jpg",
+"img": "Runaway Mine Train (Alton Towers) 01.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Runaway Mine Train"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Runaway_Mine_Train_(Alton_Towers)_01.jpg",
+"qid": "Q3453216"
+},
+{
+"by": "Andyfishburne",
+"f": "alton-towers/954b017f4f.jpg",
+"img": "Air (Alton Towers) 01.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Galactica"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Air_(Alton_Towers)_01.jpg",
+"qid": "Q406696"
+}
+]
+},
+"blackpool-pleasure-beach": {
+"checked": "2026-12-20",
+"qid": "Q578703",
+"rides": [
+{
+"by": "Stefan Scheer",
+"f": "blackpool-pleasure-beach/9aaf2f0395.jpg",
+"img": "Steeplechase-Pleasure Beach Blackpool.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Steeplechase",
+"Steeplechase (Blackpool Pleasure Beach)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Steeplechase-Pleasure_Beach_Blackpool.jpg",
+"qid": "Q3497806"
+},
+{
+"by": "WillMcC at English Wikipedia",
+"f": "blackpool-pleasure-beach/9f5a8ba8b3.jpg",
+"img": "BPBbobsled.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Avalanche"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BPBbobsled.jpg",
+"qid": "Q338945"
+},
+{
+"by": "Norms360",
+"f": "blackpool-pleasure-beach/1e1508af39.jpg",
+"img": "BigDipperHillsBPB.jpg",
+"lic": "Public domain",
+"names": [
+"Big Dipper"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BigDipperHillsBPB.jpg",
+"qid": "Q265733"
+},
+{
+"by": "Vuvar1 at English Wikipedia",
+"f": "blackpool-pleasure-beach/508ad78c33.jpg",
+"img": "Pepsi BM.JPG",
+"lic": "Public domain",
+"names": [
+"Big One",
+"The Big One"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pepsi_BM.JPG",
+"qid": "Q689040"
+},
+{
+"by": "https://www.flickr.com/photos/johnthescone/",
+"f": "blackpool-pleasure-beach/51168ddbeb.jpg",
+"img": "Infusion (Pleasure Beach, Blackpool) 02.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Infusion"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Infusion_(Pleasure_Beach,_Blackpool)_02.jpg",
+"qid": "Q2071673"
+},
+{
+"by": "Stefan Scheer",
+"f": "blackpool-pleasure-beach/4d8e5deeb2.jpg",
+"img": "BPPB GrandNational.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Grand National",
+"Grand National (Pleasure Beach Blackpool)",
+"Grand National (Pleasure Beach, Blackpool)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BPPB_GrandNational.jpg",
+"qid": "Q1542634"
+},
+{
+"by": "Stefan Scheer",
+"f": "blackpool-pleasure-beach/757cd53122.jpg",
+"img": "Bppb irn bru revolution.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Irn Bru Revolution",
+"Revolution"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bppb_irn_bru_revolution.jpg",
+"qid": "Q783549"
+},
+{
+"by": "BlackpoolJC91",
+"f": "blackpool-pleasure-beach/83d95235bd.jpg",
+"img": "Icon at Pleasure Beach.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Icon",
+"Icon (Blackpool Pleasure Beach)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Icon_at_Pleasure_Beach.jpg",
+"qid": "Q28403757"
+},
+{
+"by": "Cirrus75 at English Wikipedia",
+"f": "blackpool-pleasure-beach/7872958e19.jpg",
+"img": "Wild Mouse (Pleasure Beach, Blackpool).JPG",
+"lic": "Public domain",
+"names": [
+"Wild Mouse"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wild_Mouse_(Pleasure_Beach,_Blackpool).JPG",
+"qid": "Q2052341"
+},
+{
+"by": "Christophe Badoux",
+"f": "blackpool-pleasure-beach/d970e85df1.jpg",
+"img": "Wallace & Gromit's Thrill-O-Matic.JPG",
+"lic": "CC0",
+"names": [
+"Wallace & Gromit: The Thrill-O-Matic"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wallace_%26_Gromit%27s_Thrill-O-Matic.JPG",
+"qid": "Q17032883"
+},
+{
+"by": "Christophe Badoux",
+"f": "blackpool-pleasure-beach/2e2f005fc3.jpg",
+"img": "Valhalla (Pleasure Beach Blackpool).JPG",
+"lic": "CC0",
+"names": [
+"Valhalla"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Valhalla_(Pleasure_Beach_Blackpool).JPG",
+"qid": "Q7911559"
+},
+{
+"by": "Stefan Scheer",
+"f": "blackpool-pleasure-beach/effb65a205.jpg",
+"img": "PB-BL ZipperDipper-2.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Blue Flyer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:PB-BL_ZipperDipper-2.jpg",
+"qid": "Q885702"
+},
+{
+"by": "Randy Beck-Stewart",
+"f": "blackpool-pleasure-beach/6411bfd4cf.jpg",
+"img": "Aviktas In Operation.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Aviktas"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Aviktas_In_Operation.jpg",
+"qid": "Q140317349"
+}
+]
+},
+"chessington": {
+"checked": "2026-12-20",
+"qid": "Q1070642",
+"rides": [
+{
+"by": "Stefan Scheer",
+"f": "chessington/414828c8ed.jpg",
+"img": "Vampire Chessington.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Vampire"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Vampire_Chessington.jpg",
+"qid": "Q2509682"
+},
+{
+"by": "Jcrazyhead37",
+"f": "chessington/c4cdc43d9c.jpg",
+"img": "BlueBarnacle.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"The Blue Barnacle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BlueBarnacle.jpg",
+"qid": "Q105759874"
+},
+{
+"by": "Chris Sampson",
+"f": "chessington/87fe562935.jpg",
+"img": "310812-078 CPS.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Black Buccaneer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:310812-078_CPS.jpg",
+"qid": "Q16254901"
+},
+{
+"by": "Jeremy Thompson",
+"f": "chessington/9d9fc84553.jpg",
+"img": "Chessington World of Adventures runawaytrain.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Runaway Train"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Chessington_World_of_Adventures_runawaytrain.jpg",
+"qid": "Q16899487"
+},
+{
+"by": "Jeremy Thompson",
+"f": "chessington/ca6842a882.jpg",
+"img": "Chessington World of Adventures Peeking Heights2.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Peeking Heights"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Chessington_World_of_Adventures_Peeking_Heights2.jpg",
+"qid": "Q42291380"
+},
+{
+"by": "BenBowser",
+"f": "chessington/dd189d8a2f.jpg",
+"img": "CWOAScorpionRide.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Scorpion Express"
+],
+"page": "https://commons.wikimedia.org/wiki/File:CWOAScorpionRide.jpg",
+"qid": "Q16325217"
+},
+{
+"by": "Jeremy Thompson",
+"f": "chessington/e704a03922.jpg",
+"img": "Chessington World of Adventures Hocus Pocus Hall.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Hocus Pocus Hall"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Chessington_World_of_Adventures_Hocus_Pocus_Hall.jpg",
+"qid": "Q16994137"
+},
+{
+"by": "Jcrazyhead37",
+"f": "chessington/89e5ca108c.jpg",
+"img": "CrocDrop.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Croc Drop"
+],
+"page": "https://commons.wikimedia.org/wiki/File:CrocDrop.jpg",
+"qid": "Q105742570"
+},
+{
+"by": "Martyn Davies",
+"f": "chessington/e329f48105.jpg",
+"img": "Dragon's Fury - geograph.org.uk - 167094.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Dragon's Fury",
+"Dragon's Fury (Chessington World of Adventures)",
+"Dragon’s Fury"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dragon%27s_Fury_-_geograph.org.uk_-_167094.jpg",
+"qid": "Q1255147"
+},
+{
+"by": "Photos_of_CWOAR",
+"f": "chessington/dafc625bd0.jpg",
+"img": "Chessington Tiny Truckers.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Tiny Truckers"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Chessington_Tiny_Truckers.jpg",
+"qid": "Q16901730"
+}
+]
+},
+"disneyland-park-paris": {
+"checked": "2026-12-20",
+"qid": "Q2313567",
+"rides": [
+{
+"by": "user:matanya",
+"f": "disneyland-park-paris/ccdfe217af.jpg",
+"img": "Magic Kingdom18.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Piratas del Caribe (atracción)",
+"Pirates of the Caribbean"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Magic_Kingdom18.jpg",
+"qid": "Q1713564"
+},
+{
+"by": "Stéphane Gallay from Laconnex, Switzerland",
+"f": "disneyland-park-paris/278e10f8b8.jpg",
+"img": "Disneyland Steampunk (2847311763).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Discoveryland",
+"Discoveryland at Disneyland Paris"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_Steampunk_(2847311763).jpg",
+"qid": "Q3030238"
+},
+{
+"by": "Freddo",
+"f": "disneyland-park-paris/3832f7ddb4.jpg",
+"img": "Pinocchio's Daring Journey.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Pinocchio's Daring Journey",
+"Pinocchio’s Daring Journey"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pinocchio%27s_Daring_Journey.jpg",
+"qid": "Q3388788"
+},
+{
+"by": "Ellen Levy Finch",
+"f": "disneyland-park-paris/2e889f9521.jpg",
+"img": "TeacupsMadTeaParty wb.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Mad Tea Party"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TeacupsMadTeaParty_wb.jpg",
+"qid": "Q2611856"
+},
+{
+"by": "Carterhawk",
+"f": "disneyland-park-paris/49f62ccbf8.jpg",
+"img": "Dlp peter pan.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Peter Pan's Flight"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dlp_peter_pan.jpg",
+"qid": "Q2916451"
+},
+{
+"by": "Raisin Morben from near Wigan, England",
+"f": "disneyland-park-paris/8dab860760.jpg",
+"img": "CK Holliday Fantasyland (4258310247).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Disneyland Railroad",
+"Disneyland Railroad Paris"
+],
+"page": "https://commons.wikimedia.org/wiki/File:CK_Holliday_Fantasyland_(4258310247).jpg",
+"qid": "Q2192677"
+},
+{
+"by": "DimiTalen",
+"f": "disneyland-park-paris/b6fd4a15de.jpg",
+"img": "Pinocchio in the Disney Stars on Parade, Disneyland Paris, 2026.jpg",
+"lic": "CC0",
+"names": [
+"Disney Stars on Parade"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pinocchio_in_the_Disney_Stars_on_Parade,_Disneyland_Paris,_2026.jpg",
+"qid": "Q28441336"
+},
+{
+"by": "Umeumezo",
+"f": "disneyland-park-paris/b23b1fb72f.jpg",
+"img": "Alice’s Curious Labyrinth.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Alice's Curious Labyrinth"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Alice%E2%80%99s_Curious_Labyrinth.jpg",
+"qid": "Q140334965"
+},
+{
+"by": "Bytebear",
+"f": "disneyland-park-paris/a43fa138e5.jpg",
+"img": "CaseyJrCircusTrain at Disneyland.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Casey Jr Circus Train",
+"Casey Jr. Circus Train"
+],
+"page": "https://commons.wikimedia.org/wiki/File:CaseyJrCircusTrain_at_Disneyland.JPG",
+"qid": "Q2521960"
+},
+{
+"by": "Rémi Moreels",
+"f": "disneyland-park-paris/73e60d5596.jpg",
+"img": "Colonel Hathi’s Outpost Restaurant sign.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Colonel Hathi's Pizza Outpost",
+"Colonel Hathi’s Outpost Restaurant"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Colonel_Hathi%E2%80%99s_Outpost_Restaurant_sign.jpg",
+"qid": "Q5148132"
+},
+{
+"by": "Statikuz",
+"f": "disneyland-park-paris/5ab4a8ff66.jpg",
+"img": "Disneyland Star Tours The Adventures Continue Entrance.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Star Tours – The Adventures Continue",
+"Star Tours: The Adventures Continue"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_Star_Tours_The_Adventures_Continue_Entrance.jpg",
+"qid": "Q3496988"
+},
+{
+"by": "HarshLight from San Jose, CA, USA",
+"f": "disneyland-park-paris/469b8089ac.jpg",
+"img": "Star Wars Launch Bay (28099375470).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Star Wars Launch Bay"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Star_Wars_Launch_Bay_(28099375470).jpg",
+"qid": "Q22667763"
+},
+{
+"by": "Sam Howzit",
+"f": "disneyland-park-paris/2a720707de.jpg",
+"img": "Pete's Dragon Float (23560188108).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Main Street Electrical Parade"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pete%27s_Dragon_Float_(23560188108).jpg",
+"qid": "Q1754529"
+},
+{
+"by": "SixthGrave",
+"f": "disneyland-park-paris/2713f091b8.jpg",
+"img": "Ingresso Hyperspace Mountain.jpeg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Space Mountain",
+"Space Mountain: Mission 2",
+"Star Wars Hyperspace Mountain"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ingresso_Hyperspace_Mountain.jpeg",
+"qid": "Q507026"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "disneyland-park-paris/74ab5e371f.jpg",
+"img": "Disneyland-DavyCrockettcanoes-sign.jpg",
+"lic": "Public domain",
+"names": [
+"Davy Crockett's Explorer Canoes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
+"qid": "Q3019188"
+}
+]
+},
+"efteling": {
+"checked": "2026-12-20",
+"qid": "Q733234",
+"rides": [
+{
+"by": "No machine-readable author provided. Hullie assumed (based on copyright claims).",
+"f": "efteling/d4b931a346.jpg",
+"img": "Efeteling - Sprookjesbos - The Netherlands.jpg",
+"lic": "Public domain",
+"names": [
+"Fairy Tale Forest",
+"Foresta delle fiabe",
+"Märchenwald",
+"Sprookjesbos",
+"bois des contes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efeteling_-_Sprookjesbos_-_The_Netherlands.jpg",
+"qid": "Q1753796"
+},
+{
+"by": "klankbeeld",
+"f": "efteling/4f9f05e666.jpg",
+"img": "Anton Pieckplein.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Anton Pieck Platz",
+"Anton Pieck Square",
+"Anton Pieck place",
+"Anton Pieckplein"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Anton_Pieckplein.jpg",
+"qid": "Q4775954"
+},
+{
+"by": "Stefan Scheer",
+"f": "efteling/027f4b9d65.jpg",
+"img": "Efteling Entrance.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Huis van de Vijf Zintuigen",
+"Maison des cinq sens",
+"The House of the Five Senses"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Entrance.jpg",
+"qid": "Q2343379"
+},
+{
+"by": "Nationaal Archief",
+"f": "efteling/a43067e006.jpg",
+"img": "Recreatieterreinen, vliegvelden ed, recreatiecentra, zwembaden, de efteling, Bestanddeelnr 163-0989.jpg",
+"lic": "CC0",
+"names": [
+"Piscine (Efteling)",
+"Schwimmbad (Efteling)",
+"Swimming pool (Efteling)",
+"Zwembad (Efteling)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Recreatieterreinen,_vliegvelden_ed,_recreatiecentra,_zwembaden,_de_efteling,_Bestanddeelnr_163-0989.jpg",
+"qid": "Q28033271"
+},
+{
+"by": "milst1 on Flickr",
+"f": "efteling/1dc7ec7aa2.jpg",
+"img": "Efteling Bosrijk Poorthuys.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Efteling Bosrijk"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Bosrijk_Poorthuys.jpg",
+"qid": "Q13442670"
+},
+{
+"by": "Eliedion",
+"f": "efteling/247e7327e0.jpg",
+"img": "Efteling Hotel.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Efteling Hotel",
+"Efteling Wonder Hotel"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Hotel.JPG",
+"qid": "Q2709774"
+},
+{
+"by": "Thijs Kinkhorst at nl.wikipedia",
+"f": "efteling/b0c8ff61c0.jpg",
+"img": "Ind waterlelies.sized.jpg",
+"lic": "CC BY 2.5 nl",
+"names": [
+"De Indische Waterlelies",
+"Indian Water-lilies",
+"Les Nénuphars indiens"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ind_waterlelies.sized.jpg",
+"qid": "Q2124296"
+},
+{
+"by": "Nickge4",
+"f": "efteling/481e65febf.jpg",
+"img": "Eftelingmuseum.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Efteling Museum"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Eftelingmuseum.jpg",
+"qid": "Q1938001"
+},
+{
+"by": "Onderwijsgek",
+"f": "efteling/0986640e20.jpg",
+"img": "Carnaval Festival.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Carnaval Festival"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Carnaval_Festival.JPG",
+"qid": "Q1043919"
+},
+{
+"by": "Eliedion",
+"f": "efteling/6b9b81de82.jpg",
+"img": "Sprekende Papegaai.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De sprekende papegaai",
+"Le Perroquet parlant",
+"The Talking Parrot"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sprekende_Papegaai.jpg",
+"qid": "Q2139153"
+},
+{
+"by": "Nickge4",
+"f": "efteling/c411096b7e.jpg",
+"img": "Kleine boodschap.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Kleine Boodschap",
+"Roger le Messager",
+"Wee Walter Messenger"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kleine_boodschap.jpg",
+"qid": "Q3421356"
+},
+{
+"by": "Joordi",
+"f": "efteling/36688a4b63.jpg",
+"img": "Symbolica (Efteling) 20170521.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Symbolica"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Symbolica_(Efteling)_20170521.jpg",
+"qid": "Q21516609"
+},
+{
+"by": "DimiTalen",
+"f": "efteling/75696cf8c5.jpg",
+"img": "View of De Vliegende Hollander from across the pond, Efteling, 2017.jpg",
+"lic": "CC0",
+"names": [
+"De Vliegende Hollander"
+],
+"page": "https://commons.wikimedia.org/wiki/File:View_of_De_Vliegende_Hollander_from_across_the_pond,_Efteling,_2017.jpg",
+"qid": "Q636333"
+},
+{
+"by": "Hullie at Dutch Wikipedia",
+"f": "efteling/8650c83fb6.jpg",
+"img": "Efteling bootjes pagoda.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Gondoletta"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_bootjes_pagoda.JPG",
+"qid": "Q2534814"
+},
+{
+"by": "Remkoow",
+"f": "efteling/73fa589d5b.jpg",
+"img": "Trollenkoning.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"De trollenkoning",
+"Le Roi des trolls",
+"The troll king"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Trollenkoning.JPG",
+"qid": "Q2205072"
+},
+{
+"by": "Nomar at Dutch Wikipedia",
+"f": "efteling/e7b4725aae.jpg",
+"img": "Kabouterdorp.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Het kabouterdorp",
+"Le Village des lutins",
+"The Gnome Village"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kabouterdorp.JPG",
+"qid": "Q62565861"
+},
+{
+"by": "Eliedion",
+"f": "efteling/6238ba2198.jpg",
+"img": "Efteling Tafeltje dek je, ezeltje strek je en knuppel uit de zak.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Tafeltje dek je, ezeltje strek je, knuppel uit de zak"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Tafeltje_dek_je,_ezeltje_strek_je_en_knuppel_uit_de_zak.JPG",
+"qid": "Q114088934"
+},
+{
+"by": "Robin00007 at Dutch Wikipedia",
+"f": "efteling/685137408a.jpg",
+"img": "Pandadroom ingang.jpg",
+"lic": "Public domain",
+"names": [
+"PandaDroom",
+"PandaVision",
+"Pandadroom"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Pandadroom_ingang.jpg",
+"qid": "Q2127254"
+},
+{
+"by": "S. Perquin",
+"f": "efteling/60d1cab8d0.jpg",
+"img": "Wensbron Efteling (2025).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Wensbron"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wensbron_Efteling_(2025).jpg",
+"qid": "Q114839726"
+},
+{
+"by": "The Beagle",
+"f": "efteling/bd93f28499.jpg",
+"img": "Langenek Efteling1.JPG",
+"lic": "Public domain",
+"names": [
+"Langnek",
+"Long Neck",
+"Long cou"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Langenek_Efteling1.JPG",
+"qid": "Q2210281"
+},
+{
+"by": "Nickge4",
+"f": "efteling/9f9c83c7ac.jpg",
+"img": "Chinese Nachtegaal.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Chinese Nachtegaal",
+"Le Rossignol chinois",
+"The Chinese Nightingale"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Chinese_Nachtegaal.jpg",
+"qid": "Q13463243"
+},
+{
+"by": "DimiTalen",
+"f": "efteling/b5d9f3f9b8.jpg",
+"img": "Villa Volta, Efteling, 2017.jpg",
+"lic": "CC0",
+"names": [
+"Villa Volta"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Villa_Volta,_Efteling,_2017.jpg",
+"qid": "Q689602"
+},
+{
+"by": "Thea van den Heuvel",
+"f": "efteling/9ab4668897.jpg",
+"img": "Overzicht van de attractie van de Vliegende Fakir in het Sprookjesbos - Kaatsheuvel - 20400115 - RCE.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Vliegende Fakir",
+"Le Fakir volant",
+"The Flying Fakir"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Overzicht_van_de_attractie_van_de_Vliegende_Fakir_in_het_Sprookjesbos_-_Kaatsheuvel_-_20400115_-_RCE.jpg",
+"qid": "Q2414931"
+},
+{
+"by": "Thijs Kinkhorst",
+"f": "efteling/954eabdd0b.jpg",
+"img": "Efteling railroad.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Efteling Steamtrack Line",
+"Efteling Stoomtrein Maatschappij"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_railroad.jpg",
+"qid": "Q2201657"
+},
+{
+"by": "Eliedion",
+"f": "efteling/a6a62275ab.jpg",
+"img": "Fabula Entrance Winter Efteling.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Fabula"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fabula_Entrance_Winter_Efteling.jpg",
+"qid": "Q67801000"
+},
+{
+"by": "Stefan Scheer",
+"f": "efteling/cefad9ef3f.jpg",
+"img": "Efteling0151.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Pegasus"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling0151.JPG",
+"qid": "Q674369"
+},
+{
+"by": "Jeroen Kransen",
+"f": "efteling/b35bb28aa5.jpg",
+"img": "Dragon Efteling.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Draak Lichtgeraakt",
+"Le dragon",
+"The dragon"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dragon_Efteling.jpg",
+"qid": "Q2288352"
+},
+{
+"by": "Magafuzula",
+"f": "efteling/c01c1553ce.jpg",
+"img": "Vlindermolen Anton Pieckplein Efteling.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Vlindermolen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Vlindermolen_Anton_Pieckplein_Efteling.jpg",
+"qid": "Q114093333"
+},
+{
+"by": "Jasper Kroese",
+"f": "efteling/e143991f89.jpg",
+"img": "Efteling 21-7-2007 005.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Efteling Theater",
+"Efteling Theatre"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_21-7-2007_005.jpg",
+"qid": "Q2788716"
+},
+{
+"by": "Stefan Scheer",
+"f": "efteling/98e4012cfc.jpg",
+"img": "Efteling Droomvlucht.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Dreamflight",
+"Droomvlucht"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Droomvlucht.jpg",
+"qid": "Q1260226"
+},
+{
+"by": "Tim Hendriks",
+"f": "efteling/85651d825d.jpg",
+"img": "Spookslot.jpg",
+"lic": "CC BY-SA 3.0 de",
+"names": [
+"Haunted Castle",
+"Spookslot"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Spookslot.jpg",
+"qid": "Q1956913"
+},
+{
+"by": "Wim Strijbosch at Dutch Wikipedia",
+"f": "efteling/b882ad3a06.jpg",
+"img": "Kinderspoor2.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Children's Railway",
+"Kinderspoor"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kinderspoor2.JPG",
+"qid": "Q2592589"
+},
+{
+"by": "ConzNL",
+"f": "efteling/38ca7862c6.jpg",
+"img": "Aquanura Efteling 1.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Aquanura"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Aquanura_Efteling_1.jpg",
+"qid": "Q2191298"
+},
+{
+"by": "Remkoow",
+"f": "efteling/b251cb74e3.jpg",
+"img": "Magische klok.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"De magische klok",
+"L'Horloge magique",
+"The Magic Clock"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Magische_klok.JPG",
+"qid": "Q3398312"
+},
+{
+"by": "Stefan Scheer",
+"f": "efteling/869200d442.jpg",
+"img": "Fata-Morgana-Turm.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Fata Morgana"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fata-Morgana-Turm.jpg",
+"qid": "Q285356"
+},
+{
+"by": "Eliedion",
+"f": "efteling/198ef422e2.jpg",
+"img": "Efteling Kleuterhof from the sky.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Kleuterhof"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Kleuterhof_from_the_sky.jpg",
+"qid": "Q2478032"
+},
+{
+"by": "bertknot",
+"f": "efteling/729de1911a.jpg",
+"img": "De wolf en de zeven geitje Efteling 05.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"De Wolf en de Zeven Geitjes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:De_wolf_en_de_zeven_geitje_Efteling_05.jpg",
+"qid": "Q113360192"
+},
+{
+"by": "MetNL",
+"f": "efteling/9ed86e6044.jpg",
+"img": "Baron 1898 (2015).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Baron 1898"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Baron_1898_(2015).jpg",
+"qid": "Q18285730"
+},
+{
+"by": "Eliedion",
+"f": "efteling/922efce362.jpg",
+"img": "Les Habits neufs de l'empereur.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Nieuwe Kleren van de Keizer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Les_Habits_neufs_de_l%27empereur.jpg",
+"qid": "Q113360202"
+},
+{
+"by": "Sander van der Wel from Netherlands",
+"f": "efteling/90b12b1a41.jpg",
+"img": "Meisje met de zwavelstokjes (4019766289).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Het Meisje met de Zwavelstokjes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Meisje_met_de_zwavelstokjes_(4019766289).jpg",
+"qid": "Q113360203"
+},
+{
+"by": "Magafuzula",
+"f": "efteling/9936411ba1.jpg",
+"img": "Herautenplein Efteling.jpg",
+"lic": "Public domain",
+"names": [
+"De Kikkerkoning"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Herautenplein_Efteling.jpg",
+"qid": "Q113360200"
+},
+{
+"by": "S. Perquin",
+"f": "efteling/2949502b76.jpg",
+"img": "Gelaarsde Kat Sprookjesstation (2025).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Sprookjesstation"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Gelaarsde_Kat_Sprookjesstation_(2025).jpg",
+"qid": "Q122459926"
+},
+{
+"by": "Steven Lek/Steven Lek",
+"f": "efteling/bb6e6937a0.jpg",
+"img": "Swiss Bob Efteling.JPG",
+"lic": "Public domain",
+"names": [
+"Bobbaan"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Swiss_Bob_Efteling.JPG",
+"qid": "Q888394"
+},
+{
+"by": "Arch",
+"f": "efteling/75c98d64eb.jpg",
+"img": "Panorama Efteling Raveleijn.JPG",
+"lic": "Public domain",
+"names": [
+"Raveleijn"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Panorama_Efteling_Raveleijn.JPG",
+"qid": "Q2996628"
+},
+{
+"by": "Eriksw",
+"f": "efteling/3b8f3b82d6.jpg",
+"img": "Locomotief 'Aagje' in het Station Marerijk.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Marerijk",
+"Marerijk railway station",
+"Station Marerijk"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Locomotief_%27Aagje%27_in_het_Station_Marerijk.jpg",
+"qid": "Q113680831"
+},
+{
+"by": "Nationaal Archief",
+"f": "efteling/0864df42cf.jpg",
+"img": "Recreatieterreinen, vliegvelden e.d., tennisbanen, de efteling, Bestanddeelnr 163-0373.jpg",
+"lic": "CC0",
+"names": [
+"Tennispark"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Recreatieterreinen,_vliegvelden_e.d.,_tennisbanen,_de_efteling,_Bestanddeelnr_163-0373.jpg",
+"qid": "Q113680853"
+},
+{
+"by": "Laurensvanheerde",
+"f": "efteling/87b8791bd9.jpg",
+"img": "Efteling Sirocco.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Sirocco"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Sirocco.jpg",
+"qid": "Q107467625"
+},
+{
+"by": "Eliedion",
+"f": "efteling/4b7775e026.jpg",
+"img": "Efteling Carrouseltheater.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Victoriaans Theater",
+"Victorian Theater",
+"Viktorianisches Theater",
+"théâtre victorien"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Carrouseltheater.jpg",
+"qid": "Q3543106"
+},
+{
+"by": "Tuvalkin (talk · contribs)",
+"f": "efteling/30c2560645.jpg",
+"img": "Fv 8198 - 3699074338.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Radiografisch Bestuurbare Bootjes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fv_8198_-_3699074338.jpg",
+"qid": "Q2046131"
+},
+{
+"by": "Eliedion",
+"f": "efteling/6fc8d68ac6.jpg",
+"img": "Winter Efteling 3.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"'t Hijgend Hert"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Winter_Efteling_3.JPG",
+"qid": "Q59799054"
+},
+{
+"by": "Sander Perquin",
+"f": "efteling/bad774a571.jpg",
+"img": "Ton van de Venplein (2026) (2).jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Ton van de Venplein"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ton_van_de_Venplein_(2026)_(2).jpg",
+"qid": "Q120749940"
+},
+{
+"by": "Sander van der Wel from Netherlands",
+"f": "efteling/4c48361ff0.jpg",
+"img": "Assepoester (4019764677).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Assepoester"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Assepoester_(4019764677).jpg",
+"qid": "Q113360194"
+},
+{
+"by": "Eliedion",
+"f": "efteling/97db18fc36.jpg",
+"img": "Efteling AntonPieckplein - Bremer Stadsmuzikanten.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Bremer Stadsmuzikanten Fontein"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_AntonPieckplein_-_Bremer_Stadsmuzikanten.JPG",
+"qid": "Q113680841"
+},
+{
+"by": "Nickge4",
+"f": "efteling/5b42997402.jpg",
+"img": "Eftelingdiorama.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Diorama"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Eftelingdiorama.jpg",
+"qid": "Q268380"
+},
+{
+"by": "Jeroen Kransen",
+"f": "efteling/44e05cb076.jpg",
+"img": "Rumpelstiltskin Efteling.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Repelsteeltje"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Rumpelstiltskin_Efteling.jpg",
+"qid": "Q113360199"
+},
+{
+"by": "Brinkie",
+"f": "efteling/c91a67ec5f.jpg",
+"img": "Efteling Pagode.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Pagoda",
+"Pagode",
+"pagode"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Pagode.jpg",
+"qid": "Q2200466"
+},
+{
+"by": "Eliedion",
+"f": "efteling/eb6d697eff.jpg",
+"img": "Anton Pieckcarrousel Efteling.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Anton Pieckcarrousel"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Anton_Pieckcarrousel_Efteling.jpg",
+"qid": "Q122459593"
+},
+{
+"by": "Eliedion",
+"f": "efteling/85b2e59c33.jpg",
+"img": "Game Gallery Efteling.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Game Gallery"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Game_Gallery_Efteling.jpg",
+"qid": "Q2056435"
+},
+{
+"by": "S. Perquin",
+"f": "efteling/358a51507a.jpg",
+"img": "Muzikale paddenstoel (2025) (2).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Muzikale paddenstoel"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Muzikale_paddenstoel_(2025)_(2).jpg",
+"qid": "Q119410097"
+},
+{
+"by": "Eliedion",
+"f": "efteling/596bcc235d.jpg",
+"img": "Winter Efteling The Six Swans.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Zes Zwanen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Winter_Efteling_The_Six_Swans.jpg",
+"qid": "Q113360205"
+},
+{
+"by": "Eliedion",
+"f": "efteling/996bce7d5f.jpg",
+"img": "Archipel water playground.jpg",
+"lic": "CC0",
+"names": [
+"Archipel"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Archipel_water_playground.jpg",
+"qid": "Q107494569"
+},
+{
+"by": "Nickge4",
+"f": "efteling/886a7a1054.jpg",
+"img": "Sneeuwwitje 2018.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Sneeuwwitje"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sneeuwwitje_2018.jpg",
+"qid": "Q113360195"
+},
+{
+"by": "Mathijsloo",
+"f": "efteling/3f67b16985.jpg",
+"img": "Station de Oost - Efteling.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"De Oost railway station",
+"Station de Oost",
+"de Oost"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Station_de_Oost_-_Efteling.jpg",
+"qid": "Q113680830"
+},
+{
+"by": "Eric de Redelijkheid",
+"f": "efteling/34e2845b68.jpg",
+"img": "Efteling - 48113876116.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Pinokkio"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_-_48113876116.jpg",
+"qid": "Q113360193"
+},
+{
+"by": "Steven Lek",
+"f": "efteling/09d62ba579.jpg",
+"img": "Python Efteling rollercoaster 2018.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Python"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Python_Efteling_rollercoaster_2018.jpg",
+"qid": "Q15727"
+},
+{
+"by": "S. Perquin",
+"f": "efteling/5c7c99ee40.jpg",
+"img": "Stenen Kip (2025) (3).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Stenen Kip"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Stenen_Kip_(2025)_(3).jpg",
+"qid": "Q113680840"
+},
+{
+"by": "Eliedion",
+"f": "efteling/529004747f.jpg",
+"img": "EftelingRoeivijverFata.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Roeivijver",
+"Rowing Pond"
+],
+"page": "https://commons.wikimedia.org/wiki/File:EftelingRoeivijverFata.jpg",
+"qid": "Q7371944"
+},
+{
+"by": "Sander van der Wel from Netherlands",
+"f": "efteling/fcb78df14c.jpg",
+"img": "Klein Duimpje (4019765619).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Klein Duimpje"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Klein_Duimpje_(4019765619).jpg",
+"qid": "Q113360190"
+},
+{
+"by": "Eric de Redelijkheid",
+"f": "efteling/ffa801ba4e.jpg",
+"img": "Efteling - 48113968817.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Vrouw Holle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_-_48113968817.jpg",
+"qid": "Q113360198"
+},
+{
+"by": "Eric de Redelijkheid",
+"f": "efteling/b7af9d3c56.jpg",
+"img": "Efteling - 48113912178.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Raponsje"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_-_48113912178.jpg",
+"qid": "Q113360204"
+},
+{
+"by": "Eric de Redelijkheid",
+"f": "efteling/c4a2603856.jpg",
+"img": "Efteling Zeemeermin 2019.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"De Kleine Zeemeermin"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Zeemeermin_2019.jpg",
+"qid": "Q113360196"
+},
+{
+"by": "S. Perquin",
+"f": "efteling/b908d23ad0.jpg",
+"img": "Ruigrijk (2024).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Ruigrijk"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ruigrijk_(2024).jpg",
+"qid": "Q131147353"
+},
+{
+"by": "Eliedion",
+"f": "efteling/00e0858218.jpg",
+"img": "Efteling Het bruidskleed van Genoveva - gekleurde duiven.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Het bruidskleed van Genoveva"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Het_bruidskleed_van_Genoveva_-_gekleurde_duiven.JPG",
+"qid": "Q114087043"
+},
+{
+"by": "Wim Strijbosch at nl.wikipedia",
+"f": "efteling/4fd2c108c0.jpg",
+"img": "PolkaMarina1.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Polka Marina"
+],
+"page": "https://commons.wikimedia.org/wiki/File:PolkaMarina1.jpg",
+"qid": "Q2628670"
+},
+{
+"by": "Mathijsloo",
+"f": "efteling/e26f5f8df1.jpg",
+"img": "Gekroonde Eend - Efteling.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Gekroonde Eend"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Gekroonde_Eend_-_Efteling.jpg",
+"qid": "Q113680838"
+}
+]
+},
+"europa-park": {
+"checked": "2026-12-20",
+"qid": "Q159144",
+"rides": [
+{
+"by": "David Simons",
+"f": "europa-park/d4928f6266.jpg",
+"img": "P7090032.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Eurosat"
+],
+"page": "https://commons.wikimedia.org/wiki/File:P7090032.JPG",
+"qid": "Q874877"
+},
+{
+"by": "Gzen92",
+"f": "europa-park/4a03387f36.jpg",
+"img": "Boule grise (Eurosat) (Rust).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Eurosat - CanCan Coaster",
+"Eurosat – CanCan Coaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Boule_grise_(Eurosat)_(Rust).jpg",
+"qid": "Q63196746"
+},
+{
+"by": "Guigui575",
+"f": "europa-park/799fcd6e41.jpg",
+"img": "BlueFireCoaster.jpg",
+"lic": "Public domain",
+"names": [
+"Blue Fire Megacoaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BlueFireCoaster.jpg",
+"qid": "Q477897"
+},
+{
+"by": "AS",
+"f": "europa-park/17385992ca.jpg",
+"img": "Wodan et Whale Adventures.JPG",
+"lic": "CC BY 3.0",
+"names": [
+"Wodan - Timburcoaster",
+"Wodan Timbur Coaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wodan_et_Whale_Adventures.JPG",
+"qid": "Q443680"
+},
+{
+"by": "Stefan Scheer",
+"f": "europa-park/5ef20b1e63.jpg",
+"img": "Euro-Tower.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Euro-Tower"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Euro-Tower.jpg",
+"qid": "Q1374494"
+},
+{
+"by": "Stefan Scheer",
+"f": "europa-park/49e0ef5dfc.jpg",
+"img": "EuropaParkPegasus.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Pegasus"
+],
+"page": "https://commons.wikimedia.org/wiki/File:EuropaParkPegasus.jpg",
+"qid": "Q874106"
+},
+{
+"by": "VateGV",
+"f": "europa-park/8b0082bcac.jpg",
+"img": "Ba-a-a Express Europa Park (Rust).png",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Ba-a-a Express",
+"Ba-a-a-Express"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ba-a-a_Express_Europa_Park_(Rust).png",
+"qid": "Q28493695"
+},
+{
+"by": "Stefan Scheer",
+"f": "europa-park/5c1a7c8a04.jpg",
+"img": "EPSchweizerBobbahn.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Schweizer Bobbahn"
+],
+"page": "https://commons.wikimedia.org/wiki/File:EPSchweizerBobbahn.jpg",
+"qid": "Q319758"
+},
+{
+"by": "User:Coaster J",
+"f": "europa-park/b4782b852c.jpg",
+"img": "Tiroler wildwasserbahn europapark.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Tiroler Wildwasserbahn"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tiroler_wildwasserbahn_europapark.jpg",
+"qid": "Q329198"
+},
+{
+"by": "Unknown",
+"f": "europa-park/d389339d1e.jpg",
+"img": "Europa-Park Silver Star.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Silver Star"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Europa-Park_Silver_Star.jpg",
+"qid": "Q527688"
+},
+{
+"by": "Stefan Scheer",
+"f": "europa-park/49e9861a11.jpg",
+"img": "Europapark Alpenexpress.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Alpenexpress Enzian"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Europapark_Alpenexpress.jpg",
+"qid": "Q323953"
+},
+{
+"by": "Freddo",
+"f": "europa-park/d1a8100b1d.jpg",
+"img": "Snorri Touren.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Snorri Touren"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Snorri_Touren.jpg",
+"qid": "Q89535059"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "europa-park/44fcec65ae.jpg",
+"img": "Europa-Park - Zauberwelt der Diamanten (03).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Le monde magique des diamants",
+"Zauberwelt der Diamanten"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Europa-Park_-_Zauberwelt_der_Diamanten_(03).JPG",
+"qid": "Q119778760"
+},
+{
+"by": "Eliedion",
+"f": "europa-park/bc75ba2a5f.jpg",
+"img": "Madame Freudenreich Curiosités doombuggies Europa-Park.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Madame Freudenreich Curiosités"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Madame_Freudenreich_Curiosit%C3%A9s_doombuggies_Europa-Park.jpg",
+"qid": "Q141641329"
+},
+{
+"by": "Freddo",
+"f": "europa-park/dbc4428bd7.jpg",
+"img": "Piraten in Batavia 2020.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Piraten in Batavia"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Piraten_in_Batavia_2020.jpg",
+"qid": "Q821027"
+},
+{
+"by": "Stefan Scheer",
+"f": "europa-park/c323f6eeeb.jpg",
+"img": "EuropaParkAtlantica.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Atlantica SuperSplash"
+],
+"page": "https://commons.wikimedia.org/wiki/File:EuropaParkAtlantica.jpg",
+"qid": "Q319652"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "europa-park/4be2523489.jpg",
+"img": "Europa-Park - Quartier grec (05).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Abenteuer Atlantis"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Europa-Park_-_Quartier_grec_(05).JPG",
+"qid": "Q2683137"
+},
+{
+"by": "Mw007",
+"f": "europa-park/109211301c.jpg",
+"img": "Europa-Park - Piccolo Mondo 2.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Piccolo Mondo"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Europa-Park_-_Piccolo_Mondo_2.JPG",
+"qid": "Q18326449"
+},
+{
+"by": "Mw007",
+"f": "europa-park/f513a19c5b.jpg",
+"img": "Fluch der Kassandra.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Cassandra's Curse",
+"Fluch der Kassandra",
+"La malédiction de Cassandre"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fluch_der_Kassandra.jpg",
+"qid": "Q2179349"
+},
+{
+"by": "Fritz Spitzkohl",
+"f": "europa-park/d026770780.jpg",
+"img": "Arthur - Europa-Park - Außenbereich.jpg",
+"lic": "CC BY-SA 3.0 de",
+"names": [
+"Arthur"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Arthur_-_Europa-Park_-_Au%C3%9Fenbereich.jpg",
+"qid": "Q14475699"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "europa-park/f160e841d2.jpg",
+"img": "Europa-Park - Quartier scandinave (25).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Vindjammer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Europa-Park_-_Quartier_scandinave_(25).JPG",
+"qid": "Q70328775"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "europa-park/41244e81a8.jpg",
+"img": "Europa-Park - Matterhorn Blitz (01).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Matterhorn-Blitz"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Europa-Park_-_Matterhorn_Blitz_(01).JPG",
+"qid": "Q319724"
+},
+{
+"by": "Gzen92",
+"f": "europa-park/1dd1f1df3f.jpg",
+"img": "Manège flocon de neige (2).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Schlittenfahrt Schneeflöckchen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Man%C3%A8ge_flocon_de_neige_(2).jpg",
+"qid": "Q66018897"
+},
+{
+"by": "Stefan Scheer",
+"f": "europa-park/992617a7a9.jpg",
+"img": "Europapark Poseidon.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Poseidon",
+"Wasserachterbahn Poseidon"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Europapark_Poseidon.jpg",
+"qid": "Q319452"
+},
+{
+"by": "Mathijsloo",
+"f": "europa-park/59353661ea.jpg",
+"img": "Volo da Vinci.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Volo Da Vinci",
+"Volo da Vinci"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Volo_da_Vinci.jpg",
+"qid": "Q67604081"
+},
+{
+"by": "ThibautRe",
+"f": "europa-park/b7d8646f8d.jpg",
+"img": "Voltron near the observation tower (2024).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Voltron Nevara",
+"Voltron Nevera"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Voltron_near_the_observation_tower_(2024).jpg",
+"qid": "Q121359119"
+},
+{
+"by": "Gzen92",
+"f": "europa-park/c3d03eeea8.jpg",
+"img": "Château hanté.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Geisterschloss"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_hant%C3%A9.jpg",
+"qid": "Q15712685"
+},
+{
+"by": "karim",
+"f": "europa-park/f3826c2d81.jpg",
+"img": "Rafting.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Fjord Rafting"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Rafting.jpg",
+"qid": "Q2229453"
+}
+]
+},
+"flamingo-land": {
+"checked": "2026-12-20",
+"qid": "Q114525",
+"rides": [
+{
+"by": "chris 論",
+"f": "flamingo-land/84896ab52e.jpg",
+"img": "MumboJumbo-Flamingoland.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"Mumbo Jumbo"
+],
+"page": "https://commons.wikimedia.org/wiki/File:MumboJumbo-Flamingoland.jpg",
+"qid": "Q952128"
+}
+]
+},
+"gardaland": {
+"checked": "2026-12-20",
+"qid": "Q1144922",
+"rides": [
+{
+"by": "User:Caulfieldh",
+"f": "gardaland/fc0878c50d.jpg",
+"img": "Magic Mountain Gardaland.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Magic Mountain",
+"Shaman"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Magic_Mountain_Gardaland.JPG",
+"qid": "Q689084"
+},
+{
+"by": "Freddo",
+"f": "gardaland/f6bb740170.jpg",
+"img": "Oblivion1-Gardaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Oblivion",
+"Oblivion : The Black Hole",
+"Oblivion – The Black Hole",
+"Oblivion: The Black Hole"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Oblivion1-Gardaland.jpg",
+"qid": "Q18763206"
+},
+{
+"by": "Original uploader was Maza89 at it.wikipedia",
+"f": "gardaland/553617d54a.jpg",
+"img": "Piazza Gardaland Theatre-Palablù.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Palablù"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Piazza_Gardaland_Theatre-Palabl%C3%B9.jpg",
+"qid": "Q122751027"
+},
+{
+"by": "Geobia",
+"f": "gardaland/92364121a5.jpg",
+"img": "181GardalandChiesaRioBravo.JPG",
+"lic": "CC0",
+"names": [
+"Saints Aloysius Gonzaga and Philip Neri church",
+"chiesa dei Santi Luigi Gonzaga e Filippo Neri"
+],
+"page": "https://commons.wikimedia.org/wiki/File:181GardalandChiesaRioBravo.JPG",
+"qid": "Q138627199"
+},
+{
+"by": "Alex234",
+"f": "gardaland/0d4528a4d0.jpg",
+"img": "Legoland Water Park Gardaland Entrance.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Legoland Water Park",
+"Legoland Water Park Gardaland"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Legoland_Water_Park_Gardaland_Entrance.jpg",
+"qid": "Q108647000"
+},
+{
+"by": "Stefan Scheer",
+"f": "gardaland/27601d4556.jpg",
+"img": "SequoiaAdventure.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Sequoia Magic Loop"
+],
+"page": "https://commons.wikimedia.org/wiki/File:SequoiaAdventure.jpg",
+"qid": "Q962319"
+},
+{
+"by": "Christophe95",
+"f": "gardaland/faf8695962.jpg",
+"img": "Ortobruco Tour.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Ortobruco Tour"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ortobruco_Tour.JPG",
+"qid": "Q16585246"
+},
+{
+"by": "NAC",
+"f": "gardaland/3bdf608b4e.jpg",
+"img": "Fuga da Atlantide 160919.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Fuga da Atlantide"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fuga_da_Atlantide_160919.jpg",
+"qid": "Q15732841"
+},
+{
+"by": "Basilico",
+"f": "gardaland/b28735e018.jpg",
+"img": "Mammut Gardaland 2008.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Mammut"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mammut_Gardaland_2008.JPG",
+"qid": "Q1718332"
+},
+{
+"by": "Geobia",
+"f": "gardaland/d130d55c5d.jpg",
+"img": "171GardalandRamses.JPG",
+"lic": "CC0",
+"names": [
+"Ramses: Il risveglio"
+],
+"page": "https://commons.wikimedia.org/wiki/File:171GardalandRamses.JPG",
+"qid": "Q110944275"
+},
+{
+"by": "Alexdechi",
+"f": "gardaland/a703f29328.jpg",
+"img": "Flying Island.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Flying Island"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Flying_Island.jpg",
+"qid": "Q3074619"
+},
+{
+"by": "Freddo",
+"f": "gardaland/484b53c677.jpg",
+"img": "Kung Fu Panda Academy.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Kung Fu Panda Master"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Kung_Fu_Panda_Academy.jpg",
+"qid": "Q41815126"
+},
+{
+"by": "Basilico",
+"f": "gardaland/5d2bb1c6e6.jpg",
+"img": "Colorado Boat da Monorotaia Gardaland.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Colorado Boat"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Colorado_Boat_da_Monorotaia_Gardaland.JPG",
+"qid": "Q43301923"
+},
+{
+"by": "Basilico",
+"f": "gardaland/df3d6460e7.jpg",
+"img": "Junge Rapids vortice Gardaland.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Jungle Rapids"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Junge_Rapids_vortice_Gardaland.JPG",
+"qid": "Q41801864"
+},
+{
+"by": "Freddo",
+"f": "gardaland/1cb36d3d31.jpg",
+"img": "Space Vertigo-Gardaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Space Vertigo"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Space_Vertigo-Gardaland.jpg",
+"qid": "Q43102897"
+},
+{
+"by": "Stefan Scheer",
+"f": "gardaland/f3794154a1.jpg",
+"img": "BlueTornado.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Blue Tornado",
+"SLC"
+],
+"page": "https://commons.wikimedia.org/wiki/File:BlueTornado.jpg",
+"qid": "Q1137863"
+},
+{
+"by": "Basilico",
+"f": "gardaland/d0a6ee1b79.jpg",
+"img": "Raptor Gardaland 2011.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Raptor"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Raptor_Gardaland_2011.jpg",
+"qid": "Q338421"
+}
+]
+},
+"heide-park": {
+"checked": "2026-12-20",
+"qid": "Q702179",
+"rides": [
+{
+"by": "mathias.apitz",
+"f": "heide-park/4974e750f4.jpg",
+"img": "Limitheidepark.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Limit",
+"Toxic Garden"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Limitheidepark.jpg",
+"qid": "Q2202814"
+},
+{
+"by": "YanCoasterman",
+"f": "heide-park/82401a13fb.jpg",
+"img": "Krake, Heide Park 4.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Krake"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Krake,_Heide_Park_4.jpg",
+"qid": "Q291124"
+},
+{
+"by": "YanCoasterman",
+"f": "heide-park/34992a866e.jpg",
+"img": "ScreamHP.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Scream"
+],
+"page": "https://commons.wikimedia.org/wiki/File:ScreamHP.JPG",
+"qid": "Q2261496"
+},
+{
+"by": "Christophe95",
+"f": "heide-park/9c9456e13e.jpg",
+"img": "Grottenblitz.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Grottenblitz"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Grottenblitz.JPG",
+"qid": "Q2246121"
+},
+{
+"by": "TBloemink",
+"f": "heide-park/2385e687fd.jpg",
+"img": "Desert Race Heide-Park Soltau.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Desert Race"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Desert_Race_Heide-Park_Soltau.jpg",
+"qid": "Q833115"
+},
+{
+"by": "Xelacoaster",
+"f": "heide-park/01a3afbbb5.jpg",
+"img": "Heidepark-Indy-Blitz.JPG",
+"lic": "CC0",
+"names": [
+"Indy-Blitz"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Heidepark-Indy-Blitz.JPG",
+"qid": "Q1385523"
+},
+{
+"by": "Stefan Scheer",
+"f": "heide-park/ef1e9a02da.jpg",
+"img": "HePaBigLooploop.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Big Loop"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HePaBigLooploop.jpg",
+"qid": "Q859001"
+},
+{
+"by": "No machine-readable author provided. NilsKruse assumed (based on copyright claim",
+"f": "heide-park/95d1fcd220.jpg",
+"img": "Aussichtsturm im Heide-Park.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Aussichtsturm Zur Schönen Aussicht",
+"Zur Schönen Aussicht tower"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Aussichtsturm_im_Heide-Park.jpg",
+"qid": "Q780444"
+},
+{
+"by": "Fritz Spitzkohl",
+"f": "heide-park/0cc695fac7.jpg",
+"img": "Flug der Dämonen - Heide-Park - Camelback.jpg",
+"lic": "CC BY-SA 3.0 de",
+"names": [
+"Flug der Dämonen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Flug_der_D%C3%A4monen_-_Heide-Park_-_Camelback.jpg",
+"qid": "Q15047841"
+},
+{
+"by": "User:Coaster J",
+"f": "heide-park/1a2a91f00f.jpg",
+"img": "Schweizer Bobbahn Heidepark.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Schweizer Bobbahn"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Schweizer_Bobbahn_Heidepark.jpg",
+"qid": "Q636491"
+}
+]
+},
+"legoland-windsor": {
+"checked": "2026-12-20",
+"qid": "Q3047891",
+"rides": [
+{
+"by": "Alan Hunt",
+"f": "legoland-windsor/8f4e85a545.jpg",
+"img": "The Legoland Hotel - geograph.org.uk - 3938766.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Hotel Legoland"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The_Legoland_Hotel_-_geograph.org.uk_-_3938766.jpg",
+"qid": "Q135584005"
+},
+{
+"by": "Phillip Perry",
+"f": "legoland-windsor/cbf51a2939.jpg",
+"img": "The Hill Train - Legoland, Windsor - geograph.org.uk - 868561.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Le train de la colline de Legoland",
+"Legoland Hill Train"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The_Hill_Train_-_Legoland,_Windsor_-_geograph.org.uk_-_868561.jpg",
+"qid": "Q139619292"
+}
+]
+},
+"paultons-park": {
+"checked": "2026-12-20",
+"qid": "Q3372842",
+"rides": []
+},
+"thorpe-park": {
+"checked": "2026-12-20",
+"qid": "Q2301819",
+"rides": [
+{
+"by": "Sebastian Ballard",
+"f": "thorpe-park/d5de33fd79.jpg",
+"img": "Vortex - Thorpe Park - geograph.org.uk - 1294891.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Vortex"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Vortex_-_Thorpe_Park_-_geograph.org.uk_-_1294891.jpg",
+"qid": "Q7941903"
+},
+{
+"by": "Stefan Scheer",
+"f": "thorpe-park/148bfcb267.jpg",
+"img": "Thorpe Stealth.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Stealth",
+"Stealth (Thorpe Park)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Thorpe_Stealth.jpg",
+"qid": "Q2335312"
+},
+{
+"by": "Jeremy Thompson",
+"f": "thorpe-park/ca6842a882.jpg",
+"img": "Chessington World of Adventures Peeking Heights2.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Peeking Heights"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Chessington_World_of_Adventures_Peeking_Heights2.jpg",
+"qid": "Q42291380"
+},
+{
+"by": "WillMcC at English Wikipedia",
+"f": "thorpe-park/5b40183a9a.jpg",
+"img": "X-nowayout.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"The Walking Dead : The Ride",
+"The Walking Dead – The Ride",
+"The Walking Dead: The Ride",
+"X:\\ No Way Out"
+],
+"page": "https://commons.wikimedia.org/wiki/File:X-nowayout.jpg",
+"qid": "Q2597392"
+},
+{
+"by": "Mitchellh1234",
+"f": "thorpe-park/116626353c.jpg",
+"img": "The swarm, sign.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"The Swarm"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The_swarm,_sign.jpg",
+"qid": "Q1342064"
+},
+{
+"by": "Ow3s",
+"f": "thorpe-park/cca0cb0585.jpg",
+"img": "Derren Brown's Ghost Train Exterior.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Ghost Train",
+"Ghost Train (Thorpe Park)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Derren_Brown%27s_Ghost_Train_Exterior.jpg",
+"qid": "Q25304656"
+},
+{
+"by": "Stefan Scheer",
+"f": "thorpe-park/3afa2afc95.jpg",
+"img": "Thorpe Colossus.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Colossus"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Thorpe_Colossus.jpg",
+"qid": "Q287855"
+},
+{
+"by": "Jeremy Thompson",
+"f": "thorpe-park/a1547a1ffd.jpg",
+"img": "Thorpe Park flying fish 1.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Flying Fish"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Thorpe_Park_flying_fish_1.jpg",
+"qid": "Q5463415"
+},
+{
+"by": "Sebastian Ballard",
+"f": "thorpe-park/a0deee2f78.jpg",
+"img": "Off to get wet - geograph.org.uk - 1293811.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Logger's Leap"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Off_to_get_wet_-_geograph.org.uk_-_1293811.jpg",
+"qid": "Q6667363"
+},
+{
+"by": "Jeremy Thompson",
+"f": "thorpe-park/4ed8c8ce20.jpg",
+"img": "Slammer at Thorpe Park (J.Thompson) 01.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Slammer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Slammer_at_Thorpe_Park_(J.Thompson)_01.jpg",
+"qid": "Q113559291"
+},
+{
+"by": "Stefan Scheer",
+"f": "thorpe-park/1a2f663bc0.jpg",
+"img": "NemesisInferno-1.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Nemesis Inferno"
+],
+"page": "https://commons.wikimedia.org/wiki/File:NemesisInferno-1.jpg",
+"qid": "Q1977149"
+},
+{
+"by": "Suntooooth",
+"f": "thorpe-park/fc473ff6b0.jpg",
+"img": "Hyperia 2024-05-08.png",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Hyperia"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Hyperia_2024-05-08.png",
+"qid": "Q113309216"
+},
+{
+"by": "Stefan Scheer",
+"f": "thorpe-park/50b3446b15.jpg",
+"img": "Thorpe Saw-4.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Saw - The Ride",
+"Saw – The Ride"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Thorpe_Saw-4.jpg",
+"qid": "Q1690870"
+},
+{
+"by": "Alan Hunt",
+"f": "thorpe-park/0cb4b2b758.jpg",
+"img": "Thorpe Farm (geograph 2993444).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Thorpe Farm"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Thorpe_Farm_(geograph_2993444).jpg",
+"qid": "Q113559680"
+},
+{
+"by": "BenRandles",
+"f": "thorpe-park/c1e3e7138e.jpg",
+"img": "Rapids Thorpe Park 2021.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Rumba Rapids"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Rapids_Thorpe_Park_2021.jpg",
+"qid": "Q7379152"
+},
+{
+"by": "Sebastian Ballard",
+"f": "thorpe-park/7b4dd5b97a.jpg",
+"img": "Canada Creek Railway - geograph.org.uk - 1294757.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Canada Creek Railway"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Canada_Creek_Railway_-_geograph.org.uk_-_1294757.jpg",
+"qid": "Q113559643"
+}
+]
+},
+"walt-disney-studios-paris": {
+"checked": "2026-12-20",
+"qid": "Q764906",
+"rides": [
+{
+"by": "Alexf",
+"f": "walt-disney-studios-paris/afc3aa486a.jpg",
+"img": "TowerOfTerror MGM.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"The Twilight Zone Tower of Terror",
+"Tower of Terror"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TowerOfTerror_MGM.jpg",
+"qid": "Q1776103"
+},
+{
+"by": "Block1997",
+"f": "walt-disney-studios-paris/4923d7bda0.jpg",
+"img": "Sds 1.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Slinky Dog Zig-Zag Spin",
+"Slinky Dog Zigzag Spin"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sds_1.JPG",
+"qid": "Q3486711"
+},
+{
+"by": "Trifonneke",
+"f": "walt-disney-studios-paris/20959c6fb3.jpg",
+"img": "Armageddon les effets speciaux.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Armageddon - Les Effets Speciaux",
+"Armageddon : Les Effets Spéciaux",
+"Armageddon – Les Effets Speciaux"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Armageddon_les_effets_speciaux.jpg",
+"qid": "Q1816488"
+},
+{
+"by": "Benjamin D. Esham (bdesham)",
+"f": "walt-disney-studios-paris/5b8a52f92f.jpg",
+"img": "Catastrophe Canyon.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Studio Tram Tour: Behind the Magic"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Catastrophe_Canyon.jpg",
+"qid": "Q2455710"
+},
+{
+"by": "Liauzh",
+"f": "walt-disney-studios-paris/984dcd463e.jpg",
+"img": "Toy Soldiers Parachute Drop.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Toy Soldiers Parachute Drop"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toy_Soldiers_Parachute_Drop.jpg",
+"qid": "Q1108580"
+},
+{
+"by": "Jeremy Thompson from Los Angeles, California",
+"f": "walt-disney-studios-paris/92f8a934a8.jpg",
+"img": "Disney California Adventure (51242306845).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Web Slingers: A Spider-Man Adventure"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disney_California_Adventure_(51242306845).jpg",
+"qid": "Q85802593"
+},
+{
+"by": "Eden, Janine and Jim",
+"f": "walt-disney-studios-paris/558f6caea4.jpg",
+"img": "Rock 'n' Roller Coaster starring Aerosmith 11.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Rock 'n' Roller Coaster",
+"Rock 'n' Roller Coaster Starring Aerosmith",
+"Rock ’n’ Roller Coaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Rock_%27n%27_Roller_Coaster_starring_Aerosmith_11.jpg",
+"qid": "Q1502476"
+},
+{
+"by": "elisfkc2",
+"f": "walt-disney-studios-paris/45b4df5cc1.jpg",
+"img": "Ratatouille (51414590388).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Ratatouille : L'Aventure totalement toquée de Rémy",
+"Ratatouille: L’Aventure Totalement Toquée de Rémy",
+"Remy's Ratatouille Adventure"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ratatouille_(51414590388).jpg",
+"qid": "Q7295489"
+}
+]
+}
+}
+}
