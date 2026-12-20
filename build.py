@@ -902,6 +902,8 @@ ATTRIBUTION = (
     'data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p>'
     '<p>Wait times are the posted times reported by each park, sampled every few minutes. '
     'Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p>'
+    '<p class="disclaim"><strong>Disclaimer:</strong> information is gathered and processed automatically and may contain errors. '
+    'All forecasts and recommendations are for guidance only and may contain mistakes.</p>'
 )
 
 LEVELS = [(15, "quiet", "Quiet"), (25, "moderate", "Moderate"), (40, "busy", "Busy"), (10 ** 9, "vbusy", "Very busy")]
