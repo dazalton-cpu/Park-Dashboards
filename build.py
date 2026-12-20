@@ -2509,8 +2509,7 @@ def path_bbox(d):
 DASH_CSS = """
 body.dash{min-height:100vh}
 .topbar{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,#0b1f3a 0%,#123a6b 45%,#0f6e8c 78%,#0e9aa7 100%)}
-.topbar>.wrap{padding-top:env(safe-area-inset-top,0px)}
-.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;max-width:1600px}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px;max-width:1600px}
 .topbar h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .topbar h1 small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px}
 .topbar .pills{margin:0}
