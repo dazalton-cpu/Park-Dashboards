@@ -435,6 +435,10 @@ class Video:
         plt.close(self.fig)
 
 
+DISCLAIMER = ("Disclaimer: Independent site, not affiliated with any attraction. Data is collected automatically from "
+              "third-party sources and may contain errors; forecasts are guidance only. Always check official sources "
+              "before you travel.")
+CREDITS = "Queue data powered by Queue-Times.com."
 TAGLINE = "Ride performance and forecasting for theme parks\nacross UK, Europe and North America"
 
 
@@ -803,6 +807,7 @@ def ride_video(args):
         f.write(f"TITLE\n{hook} {sub}".strip() + f" | {args.ride}\n\n"
                 f"CAPTION\n{args.ride} at {park} hit a {worst}-minute posted wait at {peak_t} on {date_txt}. "
                 f"Would you wait that long?\nPlan your visit, track ride performance and forecast ride availability: {SITE}\n\n"
+                f"{DISCLAIMER}\n{CREDITS}\n\n"
                 f"HASHTAGS\n{tags}\n")
     print(f"Wrote {args.out} ({total:.0f}s, {'silent' if args.no_music else style + ' music'}, peak {worst} min at {peak_t}, {n} readings)")
 
@@ -1042,6 +1047,7 @@ def countdown_video(args):
                 f"CAPTION\n{hook.replace(chr(10), ' ')} Here are the {n} {country_short} theme parks with the "
                 f"best forecast for {date_txt}. Queue times are averages on each park's most popular rides:\n{lines}\n"
                 f"Plan your visit and maximise your day: {SITE}\n\n"
+                f"{DISCLAIMER}\n{CREDITS}\n\n"
                 f"HASHTAGS\n{args.tags or '#ThemePark #UKThemeParks #FamilyDayOut #Shorts'}\n")
     print(f"Wrote {args.out} ({total:.1f}s): " + ", ".join(f"#{i + 1} {it['label']}" for i, it in enumerate(items)))
 
