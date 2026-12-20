@@ -3259,6 +3259,8 @@ RIDE_CSS = """
 .chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .rd-periods{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 .rd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(min-width:641px){.rd-grid{grid-template-columns:repeat(var(--nt,4),minmax(0,1fr))}}
+.rd-grid .tile:last-child:nth-child(odd){grid-column:1/-1}@media(min-width:641px){.rd-grid .tile:last-child:nth-child(odd){grid-column:auto}}
 @media(max-width:640px){.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rd-grid .tile{padding:10px 12px}.rd-grid .tile .k{font-size:11px}.rd-grid .tile .v{font-size:22px}}
 .rd-tbl td.n,.rd-tbl th.n{text-align:right}.rd-tbl td,.rd-tbl th{white-space:nowrap}
 @media(max-width:640px){.rd-tbl th:nth-child(n+5),.rd-tbl td:nth-child(n+5){display:none}.rd-tbl td,.rd-tbl th{padding-left:6px;padding-right:6px}}
@@ -3319,8 +3321,7 @@ RIDE_JS = r"""
       return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">We expect ${name} to be running <b>${p}%</b> of the attraction's opening hours, from how it has behaved recently (recent days count most, planned closures excluded).${sum}${recent} Days the attraction is closed, or hasn't announced hours yet, are greyed out.</div>`+
         `<div class="mfcw">${cells}</div><div class="sub mfc-tip">Pick a day to see it hour by hour.</div><div id="mfc-day"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
-      ${tile('⏱️','Right now',nowTxt,now?'as of '+now.at+(now.day!==last?'':' local time'):'',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
-      ${tile('🎯','Queue forecast accuracy',R.qacc?R.qacc[0]+'%':'–',R.qacc?'over '+R.qacc[1]+' day'+(R.qacc[1]>1?'s':'')+' checked':'needs a few days of history',R.qacc?'tx-'+(R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'):'')}
+      ${tile('⏱️','Right now',nowTxt,(now?'as of '+now.at+(now.day!==last?'':' local time'):'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running'+'<span class="acc2">🔥 Peak wait <b>'+(t0.peak?t0.peak+' min':'–')+'</b></span>')}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',(t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run')+'<span class="acc2">🎯 Forecast accuracy '+(R.aacc?`<b class="tx-${R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'}">${R.aacc[0]}%</b> over ${R.aacc[1]} day${R.aacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase(),'','rd-dltile')}
@@ -3373,6 +3374,7 @@ RIDE_JS = r"""
           tooltip:{callbacks:{label:x=>{const av=x.dataset.yAxisID==='y2';return x.dataset.label+': '+(x.raw==null?(x.datasetIndex?'–':'not running'):x.raw+(av?'%':' min'));}}}},
           scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
             y2:{position:'right',min:0,max:100,title:{display:true,text:'% running'},grid:{display:false},border:{display:false}}}}});}
+    {const g=document.querySelector('.rd-grid');if(g)g.style.setProperty('--nt',g.children.length);}  /* one row of tiles on wide screens */
     /* Temporary delay tile: tap for minutes lost to delays in each hour, actual against forecast. Readings are every 15 minutes;
        a gap between the first and last time it ran counts as a delay. The forecast is the hours it isn't expected to run. */
     let dchart2=null;
