@@ -1065,7 +1065,7 @@ def now_html(park, m, is_latest, group=False):
         ordn = lambda n: f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
         popt = (f' · <span class="popr" title="Popularity: {ordn(rk)} most popular of {r.get("poptotal")} rides here (score {pop}/100, '
                 f'from how long its queues usually are)">👥 {ordn(rk)}</span>') if rk and pop else ""
-        ph = ride_photo(park, r["ride"])
+        ph = ride_photo(park, r["ride"], {x.get("land") for x in m["now"]} | {area(x) for x in m["now"]}, [x["ride"] for x in m["now"]])
         thumb = f'<img class="rthumb" src="../photos/{esc(ph["f"])}" alt="" loading="lazy">' if ph else ""
         name = f'{thumb}<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
         if r["state"] == "open" and closed_now:  # the park has closed: every ride is closed for the day
@@ -2276,8 +2276,12 @@ def load_map():
 _PHOTOS = None
 
 
-def ride_photo(slug, ride):
-    """A freely licensed photo for this ride (docs/photos, from photos.py), matched by name, or None."""
+def ride_photo(slug, ride, lands=(), others=()):
+    """A freely licensed photo for this ride (docs/photos, from photos.py), matched by name, or None.
+    An exact name match always wins. Otherwise the photo's name must appear as whole words in the
+    ride's name (or the other way round); the longest such name wins. A loose match is refused when the
+    name is one of the park's lands/areas (a photo of the area, not the ride), or when it also fits another
+    of the park's rides (e.g. "Nemesis" in both Nemesis Reborn and Nemesis Sub-Terra)."""
     global _PHOTOS
     if _PHOTOS is None:
         try:
@@ -2288,7 +2292,11 @@ def ride_photo(slug, ride):
     n = norm(ride)
     if len(n) < 3:
         return None
-    best = None
+    words = lambda x: " " + " ".join(re.findall(r"[a-z0-9]+", (x or "").lower().replace("’", "'").replace("'", ""))) + " "
+    w = words(ride)
+    land_n = {norm(l) for l in lands if l}
+    other_w = [words(o) for o in others if o and norm(o) != n]
+    best, best_len = None, 0
     for ph in (_PHOTOS.get(slug) or {}).get("rides", []):
         for name in ph.get("names", []):
             m = norm(name)
@@ -2296,8 +2304,15 @@ def ride_photo(slug, ride):
                 continue
             if m == n:
                 return ph
-            if best is None and min(len(m), len(n)) >= 6 and (m in n or n in m):
-                best = ph
+            if len(m) < 6 or len(n) < 6 or m in land_n:
+                continue
+            mw = words(name)
+            if not (mw in w or w in mw):
+                continue
+            if mw in w and any(mw in o for o in other_w):
+                continue
+            if len(m) > best_len:
+                best, best_len = ph, len(m)
     return best
 
 
@@ -3006,7 +3021,8 @@ def ride_history(slug, days, all_metrics, cfg):
         series = {r["ride"]: r["series"] for r in m["rides"]}
         for r in m["now"]:
             if r["ride"] in rides:
-                rides[r["ride"]]["now"] = {"state": r["state"], "wait": r["wait"], "at": m["last"], "day": last}
+                st = r["state"] if m.get("open_now") or r["state"] != "open" else "done"  # park closed now: no live queue
+                rides[r["ride"]]["now"] = {"state": st, "wait": r["wait"] if st == "open" else 0, "at": m["last"], "day": last}
         for name, ser in series.items():
             rides[name]["s0"] = {"day": last, "pts": ser}
         for r in m["rides"]:
@@ -3022,7 +3038,7 @@ def ride_history(slug, days, all_metrics, cfg):
             r["pop"] = list(pop[name])
     for name, r in rides.items():
         r["ravg"] = max((v[1] for v in r["days"].values() if v[5] == "ran"), default=0)  # worst queue seen
-        ph = ride_photo(slug, name)
+        ph = ride_photo(slug, name, {x.get("land") for x in rides.values()}, list(rides))
         if ph:
             r["photo"] = {k: ph[k] for k in ("f", "by", "lic", "page")}
     wk, fc = week_ahead(slug, days, all_metrics, n=30) if have else ([], {"rides": {}})
@@ -3062,7 +3078,7 @@ RIDE_JS = r"""
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
     $('rd-back').href='parks/'+slug+'.html';
     if(R&&R.photo){const P=R.photo;$('rd-photo').innerHTML=`<figure class="rd-ph"><img src="photos/${P.f}" alt="${name}" loading="lazy">`+
-      `<figcaption>Photo: ${P.by.replace(/</g,'&lt;')} · <a href="${P.page}" target="_blank" rel="noopener">${P.lic}</a>, via Wikimedia Commons</figcaption></figure>`;}
+      `<figcaption>Photo: ${(P.by&&!/^unknown/i.test(P.by))?P.by.replace(/</g,'&lt;'):'author named on the file page'} · <a href="${P.page}" target="_blank" rel="noopener">${P.lic}</a>, via Wikimedia Commons</figcaption></figure>`;}
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
     const RA=R?R.ravg:0;const LV=w=>!w?'quiet':!RA||RA<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/RA<=0.25?'quiet':w/RA<=0.5?'moderate':w/RA<=0.75?'busy':'vbusy', AV=p=>p>=95?'quiet':p>=85?'moderate':p>=70?'busy':'vbusy';
     const iso=d=>d.toISOString().slice(0,10), last=D.days[D.days.length-1], T=new Date(last+'T12:00:00');
