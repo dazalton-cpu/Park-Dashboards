@@ -833,6 +833,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent);text-decoration:none}
 .area-h{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line);font-weight:700;font-size:15px}.area-h:first-child{margin-top:0}.area-h span{font-weight:500;font-size:12.5px;color:var(--mute)}
 .ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.ride .rthumb{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}.ride .rthumb+.rn{flex:1;min-width:0}
 .ride .rn{font-weight:600;font-size:14px;line-height:1.25}
 .ride .rn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
 .ride .w{font-weight:800;font-size:18px;min-width:56px;text-align:center;padding:4px 8px;border-radius:10px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1064,7 +1065,9 @@ def now_html(park, m, is_latest, group=False):
         ordn = lambda n: f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
         popt = (f' · <span class="popr" title="Popularity: {ordn(rk)} most popular of {r.get("poptotal")} rides here (score {pop}/100, '
                 f'from how long its queues usually are)">👥 {ordn(rk)}</span>') if rk and pop else ""
-        name = f'<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
+        ph = ride_photo(park, r["ride"])
+        thumb = f'<img class="rthumb" src="../photos/{esc(ph["f"])}" alt="" loading="lazy">' if ph else ""
+        name = f'{thumb}<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
         if r["state"] == "open" and closed_now:  # the park has closed: every ride is closed for the day
             label, cls, tip = CLOSED_LABEL["done"]
             cells.append(f'<a class="ride shut" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></a>')
@@ -2238,6 +2241,34 @@ def load_map():
         return None
 
 
+_PHOTOS = None
+
+
+def ride_photo(slug, ride):
+    """A freely licensed photo for this ride (docs/photos, from photos.py), matched by name, or None."""
+    global _PHOTOS
+    if _PHOTOS is None:
+        try:
+            with open(os.path.join(OUT, "photos", "photos.json"), encoding="utf-8") as f:
+                _PHOTOS = json.load(f).get("parks", {})
+        except (OSError, ValueError):
+            _PHOTOS = {}
+    n = norm(ride)
+    if len(n) < 3:
+        return None
+    best = None
+    for ph in (_PHOTOS.get(slug) or {}).get("rides", []):
+        for name in ph.get("names", []):
+            m = norm(name)
+            if not m:
+                continue
+            if m == n:
+                return ph
+            if best is None and min(len(m), len(n)) >= 6 and (m in n or n in m):
+                best = ph
+    return best
+
+
 _ROWS_CACHE = {}
 
 
@@ -2957,12 +2988,17 @@ def ride_history(slug, days, all_metrics, cfg):
     for name, r in rides.items():
         if name in pop:
             r["pop"] = list(pop[name])
-    for r in rides.values():
+    for name, r in rides.items():
         r["ravg"] = max((v[1] for v in r["days"].values() if v[5] == "ran"), default=0)  # worst queue seen
+        ph = ride_photo(slug, name)
+        if ph:
+            r["photo"] = {k: ph[k] for k in ("f", "by", "lic", "page")}
     return {"park": slug, "label": park_info()[slug]["label"], "days": have, "rides": rides}
 
 
 RIDE_CSS = """
+.rd-ph{margin:14px 0 4px;max-width:560px}.rd-ph img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.rd-ph figcaption{font-size:11.5px;opacity:.85;margin-top:6px;color:#fff}.rd-ph figcaption a{color:#fff;text-decoration:underline}
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 .chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .rd-periods{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
@@ -2985,6 +3021,8 @@ RIDE_JS = r"""
     $('rd-title').textContent=name;
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
     $('rd-back').href='parks/'+slug+'.html';
+    if(R&&R.photo){const P=R.photo;$('rd-photo').innerHTML=`<figure class="rd-ph"><img src="photos/${P.f}" alt="${name}" loading="lazy">`+
+      `<figcaption>Photo: ${P.by.replace(/</g,'&lt;')} · <a href="${P.page}" target="_blank" rel="noopener">${P.lic}</a>, via Wikimedia Commons</figcaption></figure>`;}
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
     const RA=R?R.ravg:0;const LV=w=>!w?'quiet':!RA||RA<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/RA<=0.25?'quiet':w/RA<=0.5?'moderate':w/RA<=0.75?'busy':'vbusy', AV=p=>p>=95?'quiet':p>=85?'moderate':p>=70?'busy':'vbusy';
     const iso=d=>d.toISOString().slice(0,10), last=D.days[D.days.length-1], T=new Date(last+'T12:00:00');
@@ -3069,7 +3107,7 @@ RIDE_JS = r"""
 
 
 def ride_page(cfg):
-    hero = ('<span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p>'
+    hero = ('<span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p><div id="rd-photo"></div>'
             '<div class="pills"><a class="pill" href="index.html">← All attractions</a><a class="pill" id="rd-back" href="index.html">← Back to the attraction</a></div>')
     body = f'<style>{RIDE_CSS}</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
     script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + RIDE_JS + '</script>'
