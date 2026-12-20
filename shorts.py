@@ -437,9 +437,9 @@ class Video:
 
 # Short disclaimer for video descriptions (Daz, 20 Dec: shortened from the site's disclaimer and availability note)
 DISCLAIMER = ("ℹ️ Independent and not affiliated with any park. Data is collected automatically and may contain "
-              "errors, and forecasts are a guide only, so check official sources before you travel. Rides pause for "
-              "many reasons, from weather to safety checks, so availability is here to help you plan, not to score "
-              "the parks.")
+              "errors, and forecasts are a guide only, so check official sources before you travel. Parks work hard "
+              "to keep every ride running, and rides pause for reasons like weather or safety checks. Ride "
+              "availability isn't a criticism: it's here to help you get the most from your day.")
 CREDITS = "Queue data: Queue-Times.com"
 TAGLINE = "Ride performance and forecasting for theme parks\nacross UK, Europe and North America"
 
