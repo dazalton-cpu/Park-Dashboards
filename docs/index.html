@@ -7,6 +7,7 @@
 .msheet h4{margin:0 36px 8px 0}
 html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
 html.touch .tilepop .tp-x{display:block}
+html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
 
 @media (hover:none),(pointer:coarse),(max-width:640px){
  .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
@@ -338,7 +339,7 @@ body.dash{min-height:100vh}
 <div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span><div class="legend" style="margin:0 0 0 auto"><span><i class="lv-quiet"></i>Quiet</span><span><i class="lv-moderate"></i>Moderate</span><span><i class="lv-busy"></i>Busy</span><span><i class="lv-vbusy"></i>Very busy</span><span class="sub">based on average posted wait</span><span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div></div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
-<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Map: Natural Earth, drawn with d3-geo. Park Operations Dashboard · updated 20 Dec 2026, 16:02 UTC</p></footer></main><script>(function(){
+<footer><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p>Map: Natural Earth, drawn with d3-geo. Park Operations Dashboard · updated 20 Dec 2026, 16:03 UTC</p></footer></main><script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
    pages only ask on their own the very first time (or when the browser already allows it silently); a "no" is remembered. */
@@ -670,6 +671,8 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
       const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip,.fcd')&&e.target.closest('[title]');
       if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
     }
+    /* phones: a tap on a pop-up card closes it, and never reaches the buttons underneath */
+    const pp=TOUCH&&e.target.closest('.tilepop,.fcpop');if(pp){e.preventDefault();e.stopPropagation();pp.classList.remove('on');return;}
     if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot,.fcd'))return;
     closeSheet();
     if(typeof hideTip==='function')hideTip();
@@ -677,4 +680,4 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
     if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
   },true);
 })();
-</script><script>(function(){var B='20261220160216';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+</script><script>(function(){var B='20261220160333';function chk(){fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
