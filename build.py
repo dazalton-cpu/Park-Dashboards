@@ -3013,14 +3013,31 @@ def index_page(days, all_metrics, labels, cfg):
     WAIT_FLOOR = 10  # waits under this count as equal, so among quiet attractions the rating decides (Daz: small parks shouldn't win on tiny queues)
     def rec_weight(sl):
         return 1.6 - 1.2 * reputation(sl, days, all_metrics, cfg)[0] / 100  # A ~x0.4 ... G x1.6
-    def rec_score(w, sl):
-        return max(w, WAIT_FLOOR) * rec_weight(sl)
+    RH_FULL = 300  # ride-hours for the best factor, e.g. 30 rides running for 10 hours
+    _rh = {}
+    def ride_hours(sl, x):
+        """Tomorrow's opening hours x rides expected to run (ride count x forecast availability) (Daz, 20 Dec)."""
+        if (sl, x["d"]) not in _rh:
+            hrs = None
+            mm = re.match(r"(\d\d):(\d\d)\D+(\d\d):(\d\d)", x.get("hours") or "")
+            if mm:
+                a_, b_ = int(mm[1]) * 60 + int(mm[2]), int(mm[3]) * 60 + int(mm[4])
+                hrs = ((b_ - a_) % 1440) / 60 or None
+            n = reputation(sl, days, all_metrics, cfg)[1]
+            av = avail_forecast(sl, x["d"], days, all_metrics)["pct"]
+            _rh[(sl, x["d"])] = (hrs, n, av, hrs * n * av / 100 if hrs and n and av is not None else None)
+        return _rh[(sl, x["d"])]
+    def rh_factor(sl, x):
+        rh = ride_hours(sl, x)[3]
+        return 1.0 if rh is None else 1.3 - 0.6 * min(rh, RH_FULL) / RH_FULL  # x0.7 for lots of ride-hours ... x1.3 for very few
+    def rec_score(w, sl, x):
+        return max(w, WAIT_FLOOR) * rec_weight(sl) * rh_factor(sl, x)
 
     def build_kpis(open_ms, parks, where):
         scope = {r["slug"] for r in parks}
         # best for tomorrow: short forecast queues (floored at WAIT_FLOOR), weighted by rating (x0.4 best to x1.6 lowest)
         tmr = sorted(((x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x),
-                     key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1]), 1), t[0]))  # a tie goes to the shorter forecast wait
+                     key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1], t[2]), 1), t[0]))  # a tie goes to the shorter forecast wait
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
         busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
@@ -3120,7 +3137,10 @@ def index_page(days, all_metrics, labels, cfg):
         def score_txt(w, sl, x):
             sc, k = reputation(sl, days, all_metrics, cfg)[0], rec_weight(sl)
             wt = f'{w:.1f} min wait' if w >= WAIT_FLOOR else f'{WAIT_FLOOR} min (forecast {w:.1f}, short waits count as {WAIT_FLOOR})'
-            return (f'<br><span class="scoreln">Score <b>{rec_score(w, sl):.1f}</b> = {wt} × {k:.2f} rating weight (rating score {sc:.0f}/100)'
+            hrs, n, av, rh = ride_hours(sl, x)
+            rht = (f' × {rh_factor(sl, x):.2f} ride-hours ({hrs:g} h × {n} rides × {av:.0f}% forecast availability = {rh:.0f} ride-hours)' if rh is not None
+                   else ' × 1.00 ride-hours (not known yet)')
+            return (f'<br><span class="scoreln">Score <b>{rec_score(w, sl, x):.1f}</b> = {wt} × {k:.2f} rating weight (rating score {sc:.0f}/100){rht}'
                     + ('' if x["open"] is True else ', hours not published') + '</span>')
         pops.append(pop("Best attractions to visit tomorrow", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
@@ -3129,7 +3149,7 @@ def index_page(days, all_metrics, labels, cfg):
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
             '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> recommendation score = forecast average wait × rating weight, and the lowest score comes first. '
             f'Any wait under {WAIT_FLOOR} min counts as {WAIT_FLOOR} min, because a few minutes either way makes no real difference, so among quiet attractions the rating decides. '
-            'The rating weight runs from ×0.4 for a perfect rating to ×1.6 for the lowest, so smaller attractions with fewer rides and fewer guests need a clearly shorter queue to come out on top. Attractions with advertised opening hours come before ones that haven\'t published hours. '
+            'The rating weight runs from ×0.4 for a perfect rating to ×1.6 for the lowest, so smaller attractions with fewer rides and fewer guests need a clearly shorter queue to come out on top. Ride-hours (tomorrow\'s opening hours × rides × forecast availability) also count: 300 or more gives ×0.7, very few gives up to ×1.3. Attractions with advertised opening hours come before ones that haven\'t published hours. '
             f'{esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
