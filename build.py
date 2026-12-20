@@ -3387,12 +3387,19 @@ RIDE_JS = r"""
       const q=R.qfh?labs.map(t=>{const v=nf(R.qfh,t);return v==null?null:Math.round(v*(w.f||1));}):null;
       const av=labs.map(t=>{const v=nf(R.afh,t);return v!=null?Math.round(v):Math.round(R.afc);});
       const avc=c('--accent2'),sets=[];
+      /* a day we already have readings for (today): what actually happened, hour by hour, as solid lines */
+      const od=(typeof dayOpts!=='undefined'?dayOpts:[]).find(o=>o[1].day===w.d);
+      if(od&&od[1].pts.length){const by={};od[1].pts.forEach(p=>{const h=p[0].slice(0,2);const b=by[h]=by[h]||{n:0,run:0,q:[]};b.n++;if(p[1]!=null){b.run++;b.q.push(p[1]);}});
+        const qa=labs.map(t=>{const b=by[t.slice(0,2)];return b&&b.q.length?Math.round(b.q.reduce((x,y)=>x+y,0)/b.q.length):null;});
+        const aa=labs.map(t=>{const b=by[t.slice(0,2)];return b?Math.round(100*b.run/b.n):null;});
+        sets.push({label:'Queue (actual)',data:qa,borderColor:acc,borderWidth:3,fill:false,pointRadius:0,pointHoverRadius:4,tension:.3,spanGaps:false});
+        sets.push({label:'Availability (actual)',data:aa,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',stepped:'middle',spanGaps:false});}
       if(q&&q.some(v=>v!=null))sets.push({label:'Queue (forecast)',data:q,borderColor:acc,borderDash:[6,4],borderWidth:2.5,fill:false,pointRadius:0,pointHoverRadius:4,tension:.3,spanGaps:true});
       sets.push({label:'Availability (forecast)',data:av,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',stepped:'middle'});
       const qs=q?q.filter(v=>v!=null):[],pk=qs.length?Math.max(...qs):null,pkh=pk!=null?labs[q.indexOf(pk)]:'';
       const html=`<div class="fcday"><h3>${lab}</h3><div class="sub">Our forecast hour by hour${w.oc?`, attraction open ${w.oc[0]} to ${w.oc[1]}`:''}. `+
         (pk!=null?`Queues should peak around <b>${pk} min</b> at ${pkh}. `:'')+`Expected running <b>${Math.round(R.afc)}%</b> of the day.</div>`+
-        `<div class="chart" style="height:230px"><canvas></canvas></div><div class="lleg">${lineLegend(sets)}</div></div>`;
+        (od?`<div class="sub">Solid lines are what has happened so far today, hour by hour.</div>`:'')+`<div class="chart" style="height:230px"><canvas></canvas></div><div class="lleg">${lineLegend(sets)}</div></div>`;
       let box;if(matchMedia('(max-width:700px)').matches){openSheet(html,'wide');box=document.querySelector('.msheet');}
       else{box=$('mfc-day');box.innerHTML=html;}
       if(fchart)fchart.destroy();
