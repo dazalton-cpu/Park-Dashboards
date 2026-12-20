@@ -645,7 +645,7 @@ CSS = """
 .poprank{list-style:none;margin:8px 0 0;padding:0}.poprank li{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 30px;gap:8px;align-items:center;padding:6px 6px;border-bottom:1px dashed var(--line);font-size:14px}
 .poprank li.me{background:var(--soft);border-radius:8px;font-weight:700}.poprank .pr-r{color:var(--mute);font-weight:700;text-align:right}.poprank a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .poprank .pr-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.poprank .pr-b i{display:block;height:100%;background:var(--accent)}.poprank b{text-align:right}
-.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}.tile.tapme .s:after{content:' · tap for hourly';color:var(--accent);font-weight:600}
+.tile .acc2{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}.tile.tapme .s:after{content:' · tap for hourly';color:var(--accent);font-weight:600}.tile.tapme-list .s:after{content:' · tap for the full list'}
 html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
 html.touch .tilepop .tp-x{display:block}
 html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
@@ -3321,10 +3321,9 @@ RIDE_JS = r"""
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,now?'as of '+now.at+(now.day!==last?'':' local time'):'',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
       ${tile('🎯','Queue forecast accuracy',R.qacc?R.qacc[0]+'%':'–',R.qacc?'over '+R.qacc[1]+' day'+(R.qacc[1]>1?'s':'')+' checked':'needs a few days of history',R.qacc?'tx-'+(R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'):'')}
-      ${tile('🎯','Availability forecast accuracy',R.aacc?R.aacc[0]+'%':'–',R.aacc?'over '+R.aacc[1]+' day'+(R.aacc[1]>1?'s':'')+' checked':'needs a few days of history',R.aacc?'tx-'+(R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'):'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
       ${tile('🔥','Peak wait',t0.peak?t0.peak+' min':'–',shown[0][1].toLowerCase())}
-      ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
+      ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',(t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run')+'<span class="acc2">🎯 Forecast accuracy '+(R.aacc?`<b class="tx-${R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'}">${R.aacc[0]}%</b> over ${R.aacc[1]} day${R.aacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase(),'','rd-dltile')}
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':''),'','rd-poptile'):''}
     </div></section>
@@ -3403,7 +3402,7 @@ RIDE_JS = r"""
         `<span class="pr-b"><i style="width:${Math.max(3,x.pop[0])}%"></i></span><b>${x.pop[0]}</b></li>`).join('');
       openSheet(`<div class="fcday"><h3>Most popular rides at ${D.label}</h3><div class="sub">Score out of 100: each ride's average daily queue as a share of the attraction's busiest ride, averaged over the days we have. ${name} is highlighted.</div><ol class="poprank">${rows}</ol></div>`,'wide');
       const me=document.querySelector('.msheet .poprank li.me');if(me){const sh=document.querySelector('.msheet');sh.scrollTop=Math.max(0,me.offsetTop-sh.clientHeight/2);}}
-    {const pt=$('rd-poptile');if(pt){pt.classList.add('tapme');pt.addEventListener('click',e=>{e.stopPropagation();popCard();});
+    {const pt=$('rd-poptile');if(pt){pt.classList.add('tapme','tapme-list');pt.addEventListener('click',e=>{e.stopPropagation();popCard();});
       pt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();popCard();}});}}
     /* Availability tile: tap for today's hour by hour, actual against forecast, in a pop-up card */
     let achart=null;
