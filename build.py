@@ -3508,7 +3508,7 @@ RIDE_JS = r"""
       const v=h=>F[String(h).padStart(2,'0')];hs.sort((a,b)=>v(a)-v(b)||a-b);const b=hs[0];
       const peak=Math.max(...later.map(v));return {h:String(b).padStart(2,'0')+':00',w:Math.round(v(b)),peak:Math.round(peak)};})();
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
-      ${tile('⏱️','Right now',nowTxt,(stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
+      ${tile('⏱️','Right now',nowTxt,(stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'&&!stale?'tx-'+LV(now.wait):'','rd-nowtile')}
       ${tile('🕒','Best time to ride today',best&&best.h?best.h:best&&best.done?'Tomorrow':'–',best&&best.h?`forecast queue about <b>${best.w} min</b>${best.peak>best.w+4?`, against ${best.peak} min at its busiest`:''}`:best&&best.done?'its hours are over for today':'needs a few days of history, or it isn\'t open today',best&&best.h?'tx-quiet':'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running'+'<span class="acc2">🔥 Peak wait <b>'+(t0.peak?t0.peak+' min':'–')+'</b></span>')}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',(t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run')+'<span class="acc2">🎯 Forecast accuracy '+(R.aacc?`<b class="tx-${R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'}">${R.aacc[0]}%</b> over ${R.aacc[1]} day${R.aacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
@@ -3614,6 +3614,35 @@ RIDE_JS = r"""
       achart=new Chart(box.querySelector('canvas'),{data:{labels:labs,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
         plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+'%')}}},
         scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,max:100,title:{display:true,text:'% running'},grid:{color:c('--line')},border:{display:false}}}}});}
+    /* Right now tile: today's queue hour by hour, actual (bars) against our forecast (dashed line) */
+    let qchart=null;
+    function queueCard(){const o=dayOpts[0];if(!o)return;const d=o[1],F=d.fc||{};
+      const by={};(d.pts||[]).forEach(p=>{if(p[1]==null)return;const h=p[0].slice(0,2);const b=by[h]=by[h]||[0,0];b[0]+=p[1];b[1]++;});
+      const hs=[...new Set([...Object.keys(by),...Object.keys(F)])].sort();if(!hs.length)return;
+      const labs=hs.map(h=>h+':00'),act=hs.map(h=>by[h]?Math.round(by[h][0]/by[h][1]):null),fc=hs.map(h=>F[h]!=null?Math.round(F[h]):null);
+      const sets=[{type:'bar',label:'Queue (actual)',data:act,backgroundColor:act.map(v=>v==null?'transparent':c('--'+LV(v))),borderRadius:4,order:2},
+        {type:'line',label:'Queue (forecast)',data:fc,borderColor:acc,borderDash:[6,4],borderWidth:2.5,pointRadius:2,pointBackgroundColor:acc,tension:.3,spanGaps:true,order:1}];
+      /* the current position: this hour, at the live queue (or the forecast when there's no live reading) */
+      const curH=new Date().toLocaleTimeString('en-GB',{timeZone:D.tz||undefined,hour:'2-digit',hour12:false}).slice(0,2),ci=d.day===pToday?hs.indexOf(curH):-1;
+      let nowV=null;if(ci>=0){nowV=now&&!stale&&now.state==='open'?now.wait:(act[ci]!=null?act[ci]:fc[ci]);}
+      if(ci>=0&&nowV!=null){const ink=c('--ink')||'#0b1f3a';
+        sets[0].borderWidth=hs.map((h,i)=>i===ci?2.5:0);sets[0].borderColor=hs.map(()=>ink);
+        sets.push({type:'line',label:'Now ('+(now&&!stale&&now.state==='open'?'live':act[ci]!=null?'this hour so far':'forecast')+')',data:hs.map((h,i)=>i===ci?nowV:null),showLine:false,
+          pointRadius:8,pointHoverRadius:9,pointStyle:'circle',pointBackgroundColor:'#fff',pointBorderColor:ink,pointBorderWidth:3,borderColor:ink,order:0});}
+      const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
+      const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
+      const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Queue (actual hourly average, coloured by level)</span>${Object.keys(F).length?lineLegend([sets[1]]):''}${sets[2]?`<span><svg width="16" height="14" aria-hidden="true"><circle cx="8" cy="7" r="5" fill="#fff" stroke="${sets[2].borderColor}" stroke-width="2.5"/></svg>${sets[2].label}: ${curH}:00, ${nowV} min</span>`:''}</div>`;
+      const html=`<div class="fcday"><h3>${name}: queue hour by hour</h3><div class="sub">${o[0]}: the average posted queue each hour (bars) against our forecast for the day (dashed line).`+
+        (d.nodata?' No readings yet today, so only the forecast is shown.':'')+
+        (avg!=null?` Average so far <b>${avg} min</b>${fav!=null?`, against <b>${fav} min</b> forecast for the same hours`:''}.`:'')+
+        (Object.keys(F).length?'':' The forecast appears once there are earlier days to learn from.')+`</div>`+
+        `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}</div>`;
+      openSheet(html,'wide');const box=document.querySelector('.msheet');if(qchart)qchart.destroy();
+      qchart=new Chart(box.querySelector('canvas'),{data:{labels:labs,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+' min')}}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}}}}});}
+    {const nt=$('rd-nowtile');if(nt&&dayOpts.length){nt.classList.add('tapme');nt.addEventListener('click',e=>{e.stopPropagation();queueCard();});
+      nt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();queueCard();}});}}
     {const at=$('rd-avtile');if(at&&dayOpts.length){at.classList.add('tapme');at.title='';at.addEventListener('click',e=>{e.stopPropagation();availCard();});
       at.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();availCard();}});}}
     if(dayOpts.length){$('rd-daychips').innerHTML=dayOpts.length>1?dayOpts.map((o,i)=>`<button class="chipbtn" type="button">${o[0]}</button>`).join(''):'';
