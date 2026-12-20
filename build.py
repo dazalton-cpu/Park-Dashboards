@@ -650,11 +650,11 @@ ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' 
               '<link rel="manifest" href="/Park-Dashboards/manifest.webmanifest">'
               '<meta name="apple-mobile-web-app-capable" content="yes">'
               '<meta name="mobile-web-app-capable" content="yes">'
-              '<meta name="apple-mobile-web-app-title" content="Park Ops">'
+              '<meta name="apple-mobile-web-app-title" content="Park Clock">'
               '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
 
 MANIFEST = {
-    "name": "Park Operations Dashboard", "short_name": "Park Ops",
+    "name": "Theme Park Clock", "short_name": "Park Clock",
     "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, North America and Asia.",
     "id": "/Park-Dashboards/", "start_url": "/Park-Dashboards/", "scope": "/Park-Dashboards/",
     "display": "standalone", "orientation": "any", "lang": "en-GB",
