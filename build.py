@@ -1610,6 +1610,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             m = all_metrics[d][slug]
             hist.append({"d": d, "l": date.fromisoformat(d).strftime("%-d %b"), "avg": m["avg_wait"],
                          "peak": m["peak_wait"], "lv": level(m["avg_wait"])[0]})
+        body.append(avail_fc_card(slug, days, all_metrics))
         body.append(fc_card)
         body.append(f"""<section class="card" id="history"><h2>Day by day</h2>
 <div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
@@ -1705,6 +1706,37 @@ def week_ahead(slug, days, all_metrics, n=7):
         risk = sorted((v, k) for k, v in rides.items() if v < 99)[:3]
         out.append({"date": d, "state": st, "pct": pct if st == "open" else None, "lost_h": lost, "risk": risk, "hours": h})
     return out, fc
+
+
+def avail_fc_card(slug, days, all_metrics):
+    """Park page: the next 7 days' availability forecast, and the rides most likely to have delays."""
+    wk, fc = week_ahead(slug, days, all_metrics)
+    if not fc["n"]:
+        return ""
+    hc = lambda v: "quiet" if v >= 97 else "moderate" if v >= 92 else "busy" if v >= 85 else "vbusy"
+    cells, heads = "", ""
+    for i, x in enumerate(wk):
+        d = date.fromisoformat(x["date"])
+        heads += f'<div class="hm-t">{"Today" if i == 0 else d.strftime("%a<br>%-d")}</div>'
+        if x["state"] == "closed":
+            cells += '<div class="fc-c bg-none" title="Closed">–</div>'
+        elif x["state"] == "tbc":
+            cells += '<div class="fc-c bg-none" title="Hours not announced yet">TBC</div>'
+        else:
+            risk = ", ".join(f"{k} ({v:.0f}%)" for v, k in x["risk"]) or "none stand out"
+            tip = f'{d.strftime("%a %-d %b")} · forecast {x["pct"]:.0f}% of ride time running' + (
+                f' · about {x["lost_h"]:.1f} ride-hours lost' if x["lost_h"] is not None else "") + f' · most likely delays: {risk}'
+            lh = f'<small>{x["lost_h"]:.0f}h lost</small>' if x["lost_h"] is not None else ""
+            cells += f'<div class="fc-c bg-{hc(x["pct"])}" title="{esc(tip)}">{x["pct"]:.0f}%{lh}</div>'
+    live = {norm(k): v for k, v in tpw().get(slug, {}).get("live", {}).items()}
+    rides = sorted((v, k) for k, v in fc["rides"].items() if k in fc["expect"] and live.get(norm(k)) != "REFURBISHMENT")
+    rlink = lambda n: esc("../ride.html?" + urllib.parse.urlencode({"p": slug, "r": n}))
+    li = "".join(f'<li><a href="{rlink(k)}">{esc(k)}</a><span class="chip lv-{avail_level(v)}">{v:.0f}%</span></li>' for v, k in rides)
+    few = "" if fc["n"] >= 3 else " Still learning: only a few days recorded so far."
+    return f"""<section class="card" id="avail-fc"><h2>Ride availability forecast, next 7 days</h2>
+<div class="sub">The share of ride time we expect to be running each day, from how the rides have behaved recently (recent days count most). Planned closures excluded.{few}</div>
+<div class="hm-wrap"><div class="fcw"><div></div>{heads}<div class="hm-n">All rides</div>{cells}</div></div>
+<details style="margin-top:10px"><summary>Each ride's expected availability, least reliable first</summary><ul class="poplist" style="max-height:360px;overflow:auto">{li}</ul></details></section>"""
 
 
 def hrs(h):
@@ -2993,10 +3025,18 @@ def ride_history(slug, days, all_metrics, cfg):
         ph = ride_photo(slug, name)
         if ph:
             r["photo"] = {k: ph[k] for k in ("f", "by", "lic", "page")}
-    return {"park": slug, "label": park_info()[slug]["label"], "days": have, "rides": rides}
+    wk, fc = week_ahead(slug, days, all_metrics, n=30) if have else ([], {"rides": {}})
+    for name, r in rides.items():
+        if name in fc["rides"]:
+            r["afc"] = round(fc["rides"][name], 1)
+    week = [{"d": x["date"], "s": x["state"], "h": round(x["hours"], 2) if x["hours"] else None} for x in wk]
+    return {"park": slug, "label": park_info()[slug]["label"], "days": have, "rides": rides, "week": week}
 
 
 RIDE_CSS = """
+.mfcw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.mfc-h{font-size:11px;font-weight:700;color:var(--mute);text-align:center}
+.mfc{border-radius:8px;padding:5px 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1b1736;line-height:1.15}.mfc b{font-size:11px;font-weight:600;opacity:.8}.mfc span{font-size:14px;font-weight:800}.mfc small{font-size:10px;opacity:.75}.mfc.bg-none{opacity:.55;color:var(--ink)}
+@media(max-width:640px){.mfc{min-height:46px;padding:3px 2px}.mfc span{font-size:12px}.mfc small{display:none}}
 .rd-ph{margin:14px 0 4px;max-width:560px}.rd-ph img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .rd-ph figcaption{font-size:11.5px;opacity:.85;margin-top:6px;color:#fff}.rd-ph figcaption a{color:#fff;text-decoration:underline}
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
@@ -3045,6 +3085,22 @@ RIDE_JS = r"""
     if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet',done:'Closed for the day'}[now.state]||'Closed');}
     const tile=(ic,k,v,sub,cls='')=>`<div class="tile"><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
     const t0=shown[0][4];
+    const fcCard=()=>{if(!D.week||!D.week.length)return '';
+      if(R.afc==null)return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">${name} hasn't run on the attraction's recent open days (a seasonal or planned closure), so there's no forecast until it reopens.</div></section>`;
+      /* next 30 days: the attraction's advertised hours decide which days count, and how many hours the ride should run */
+      const hc=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy',p=Math.round(R.afc);
+      const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');};
+      const first=new Date(D.week[0].d+'T12:00:00'),pad=(first.getDay()+6)%7;
+      let cells='<div class="mfc-h">Mon</div><div class="mfc-h">Tue</div><div class="mfc-h">Wed</div><div class="mfc-h">Thu</div><div class="mfc-h">Fri</div><div class="mfc-h">Sat</div><div class="mfc-h">Sun</div>'+'<div></div>'.repeat(pad);
+      let tot=0,run=0,openDays=0;
+      D.week.forEach((w,i)=>{const dt=new Date(w.d+'T12:00:00'),lbl=dt.getDate()+(dt.getDate()===1||i===0?' '+dt.toLocaleDateString('en-GB',{month:'short'}):'');
+        if(w.s==='open'){openDays++;const exp=w.h?w.h*R.afc/100:null;if(w.h){tot+=w.h;run+=exp;}
+          cells+=`<div class="mfc bg-${hc(R.afc)}" title="${dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}: expected running ${p}%${w.h?` · about ${hm(exp)} of ${hm(w.h)} open`:''}"><b>${lbl}</b><span>${p}%</span>${w.h?`<small>${hm(exp)}/${hm(w.h)}</small>`:''}</div>`;}
+        else cells+=`<div class="mfc bg-none" title="${w.s==='closed'?'Attraction closed':'Hours not announced yet'}"><b>${lbl}</b><span>${w.s==='closed'?'Closed':'TBC'}</span></div>`;});
+      const recent=t0&&t0.av!=null?` Its actual availability ${shown[0][1].toLowerCase()} was <b>${Math.round(t0.av)}%</b>.`:'';
+      const sum=tot?` Over the ${openDays} open day${openDays>1?'s':''} with published hours that's about <b>${Math.round(run)} of ${Math.round(tot)} hours</b>.`:'';
+      return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">We expect ${name} to be running <b>${p}%</b> of the attraction's opening hours, from how it has behaved recently (recent days count most, planned closures excluded).${sum}${recent} Days the attraction is closed, or hasn't announced hours yet, are greyed out.</div>`+
+        `<div class="mfcw">${cells}</div></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,now?'as of '+now.at+(now.day!==last?'':' local time'):'',now&&now.state==='open'?'tx-'+LV(now.wait):'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running')}
@@ -3052,7 +3108,7 @@ RIDE_JS = r"""
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run',t0.av==null?'':'tx-'+AV(t0.av))}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase())}
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':'')):''}
-    </div></section>
+    </div></section>${fcCard()}
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Planned closures excluded. Click a period to see it day by day.</div>
