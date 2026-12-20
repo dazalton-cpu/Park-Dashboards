@@ -3007,11 +3007,17 @@ def index_page(days, all_metrics, labels, cfg):
             return None
         return x
 
+    WAIT_FLOOR = 10  # waits under this count as equal, so among quiet attractions the rating decides (Daz: small parks shouldn't win on tiny queues)
+    def rec_weight(sl):
+        return 1.6 - 1.2 * reputation(sl, days, all_metrics, cfg)[0] / 100  # A ~x0.4 ... G x1.6
+    def rec_score(w, sl):
+        return max(w, WAIT_FLOOR) * rec_weight(sl)
+
     def build_kpis(open_ms, parks, where):
         scope = {r["slug"] for r in parks}
-        # best for tomorrow: short forecast queues, weighted by reputation (a top-rated attraction's wait counts at 0.6x, the lowest at 1.4x)
+        # best for tomorrow: short forecast queues (floored at WAIT_FLOOR), weighted by rating (x0.4 best to x1.6 lowest)
         tmr = sorted(((x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x),
-                     key=lambda t: (t[2]["open"] is not True, t[0] * (1.4 - 0.8 * reputation(t[1], days, all_metrics, cfg)[0] / 100)))
+                     key=lambda t: (t[2]["open"] is not True, rec_score(t[0], t[1])))
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
         busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
@@ -3109,9 +3115,9 @@ def index_page(days, all_metrics, labels, cfg):
             return (f'rating <b>{rep_letter(sl, days, all_metrics, cfg)}</b>' + (f' ({vis[0] / 1e6:.1f}m guests a year)' if vis else '')
                     + (f', rated {st}★' if st else ''))
         def score_txt(w, sl, x):
-            sc = reputation(sl, days, all_metrics, cfg)[0]
-            k = 1.4 - 0.8 * sc / 100
-            return (f'<br><span class="scoreln">Score <b>{w * k:.1f}</b> = {w:.1f} min wait × {k:.2f} rating weight (rating score {sc:.0f}/100)'
+            sc, k = reputation(sl, days, all_metrics, cfg)[0], rec_weight(sl)
+            wt = f'{w:.1f} min wait' if w >= WAIT_FLOOR else f'{WAIT_FLOOR} min (forecast {w:.1f}, short waits count as {WAIT_FLOOR})'
+            return (f'<br><span class="scoreln">Score <b>{rec_score(w, sl):.1f}</b> = {wt} × {k:.2f} rating weight (rating score {sc:.0f}/100)'
                     + ('' if x["open"] is True else ', hours not published') + '</span>')
         pops.append(pop("Best attractions to visit tomorrow", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
@@ -3119,8 +3125,8 @@ def index_page(days, all_metrics, labels, cfg):
                + score_txt(w, sl, x))
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
             '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> recommendation score = forecast average wait × rating weight, and the lowest score comes first. '
-            'The rating weight runs from ×0.6 for a perfect rating to ×1.4 for the lowest, so a better-rated attraction can beat a slightly shorter wait, '
-            'but a much shorter wait still wins. Attractions with advertised opening hours come before ones that haven\'t published hours. '
+            f'Any wait under {WAIT_FLOOR} min counts as {WAIT_FLOOR} min, because a few minutes either way makes no real difference, so among quiet attractions the rating decides. '
+            'The rating weight runs from ×0.4 for a perfect rating to ×1.6 for the lowest, so smaller attractions with fewer rides and fewer guests need a clearly shorter queue to come out on top. Attractions with advertised opening hours come before ones that haven\'t published hours. '
             f'{esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
