@@ -723,6 +723,7 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .pill{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
 .pill:hover{background:rgba(255,255,255,.28);text-decoration:none}
+.lleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-size:12.5px;color:var(--mute)}.lleg span{display:inline-flex;align-items:center;gap:6px}
 .an-short{margin:10px 0 0;font-size:12.5px;color:var(--mute)}
 .pill.solid{background:#fff;color:#0b1f3a;border-color:#fff}
 
@@ -1170,7 +1171,8 @@ RIDE_TIP_JS = r"""
     pop.querySelector('h4').textContent=name;
     if(!d){pop.querySelector('.tp-sub').textContent='It has not run today, so there is no queue history yet.';pop.querySelector('.tp-chart').style.display='none';pop.querySelector('.tp-foot').innerHTML='';}
     else{pop.querySelector('.tp-chart').style.display='';
-      pop.querySelector('.tp-sub').textContent='Posted wait through today. Red shows when it was not running.'+(d.fc?' The dashed line is our forecast for the whole day.':'');
+      const A=hex(c('--accent')),sw=(dash,lab)=>`<span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="${A}" stroke-width="3" stroke-linecap="round"${dash?' stroke-dasharray="5 4"':''}/></svg>${lab}</span>`;
+      pop.querySelector('.tp-sub').innerHTML='Posted wait through today.<div class="lleg">'+sw(0,'Queue (actual)')+(d.fc?sw(1,'Queue (forecast)'):'')+'<span><i style="display:inline-block;width:12px;height:10px;background:'+c('--vbusy')+'55;border-radius:2px;margin-right:5px"></i>Not running</span></div>';
       const avc=d.av==null?'':d.av>=95?'quiet':d.av>=85?'moderate':d.av>=70?'busy':'vbusy';
       pop.querySelector('.tp-foot').innerHTML=`<span>Availability <b class="tx-${avc}">${d.av==null?'–':d.av+'%'}</b></span><span>Temporary delay <b>${d.down} min</b></span><span>Avg <b>${Math.round(d.avg)} min</b> · peak <b>${d.max} min</b></span>`;
       const lab=d.s.map(p=>p[0]);
@@ -1184,7 +1186,7 @@ RIDE_TIP_JS = r"""
       ch=new Chart(pop.querySelector('canvas'),{data:{labels:lab,datasets:[
         {type:'line',label:'Posted wait',data:w,borderColor:hex(c('--accent')),borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,
          backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,hex(c('--accent'))):'transparent'},
-        ...(fcl?[{type:'line',label:'Forecast',data:fcl,borderColor:c('--busy'),borderDash:[5,4],borderWidth:2,pointRadius:0,tension:.3,spanGaps:true,fill:false}]:[]),
+        ...(fcl?[{type:'line',label:'Forecast',data:fcl,borderColor:hex(c('--accent')),borderDash:[5,4],borderWidth:2,pointRadius:0,tension:.3,spanGaps:true,fill:false}]:[]),
         {type:'bar',label:'Not running',data:w.map((v,i)=>v==null&&i>=off&&i-off<d.s.length?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
         options:{maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label==='Not running'?'Not running':x.raw==null?null:x.dataset.label+': '+x.raw+' min'}}},
           scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(top/5)*5,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}}}}}});}
@@ -3281,7 +3283,7 @@ RIDE_JS = r"""
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':'')):''}
     </div></section>
     <section class="card"><h2>Queue times through the day</h2><div class="sub" id="rd-daysub"></div>
-      <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div></section>${hourCard()}${fcCard()}
+      <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div><div class="lleg" id="rd-leg"></div></section>${hourCard()}${fcCard()}
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Planned closures excluded. Click a period to see it day by day.</div>
       <div class="tablewrap"><table class="rd-tbl"><thead><tr><th>Period</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Availability</th><th class="n">Temporary delay</th><th class="n">Days ran</th><th class="n">Shut all day</th><th class="n">Planned closure</th></tr></thead><tbody id="rd-rows"></tbody></table></div>
       <div id="rd-trend" style="display:none"><h3 style="margin:18px 0 6px">Day by day</h3><div class="chart" style="height:240px"><canvas id="rd-days"></canvas></div></div></section>`;
@@ -3291,6 +3293,7 @@ RIDE_JS = r"""
       `<td class="n">${s.ran}</td><td class="n">${s.shut||''}</td><td class="n">${s.plan||''}</td></tr>`;}).join('');
     /* through-the-day chart: today and yesterday */
     const acc=hex(c('--accent')),grey=c('--mute');
+    function lineLegend(sets){return sets.map(s=>`<span><svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="${s.borderColor}" stroke-width="3" stroke-linecap="round"${s.borderDash?` stroke-dasharray="${s.borderDash.join(' ')}"`:''}/></svg>${s.label}</span>`).join('');}
     const pToday=new Date().toLocaleDateString('en-CA',{timeZone:D.tz||undefined}),dLab=d=>d===pToday?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
     const dayOpts=[];if(R.s0)dayOpts.push([dLab(R.s0.day),R.s0]);if(R.s1)dayOpts.push([dLab(R.s1.day),R.s1]);
     let dchart=null;
@@ -3301,10 +3304,10 @@ RIDE_JS = r"""
       const fc=o[1].fc||null,labs=o[1].pts.map(p=>p[0]);
       if(fc&&labs.length){const lastH=+labs[labs.length-1].slice(0,2);Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));}
       const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
-      const sets=[{label:'Actual',data:act,
+      const sets=[{label:'Queue (actual)',data:act,
         borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}];
       const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return Math.round(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return Math.round(F[b]);};
-      if(fc)sets.push({label:'Forecast',data:labs.map(t=>nf(fc,t)),borderColor:c('--busy'),borderDash:[6,4],borderWidth:2.5,
+      if(fc)sets.push({label:'Queue (forecast)',data:labs.map(t=>nf(fc,t)),borderColor:acc,borderDash:[6,4],borderWidth:2.5,
         fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
       /* availability through the day: actual (share of readings it was running, hour by hour) while there is data, then the forecast */
       const ah={};o[1].pts.forEach(p=>{const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
@@ -3315,13 +3318,14 @@ RIDE_JS = r"""
       const avc=c('--accent2');
       sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
-      $('rd-daysub').textContent+=fc?' The dashed line is the forecast we made from earlier days for the whole day, allowing for weekends and holidays, so you can see how close it was (hours we had not seen before use the nearest hour).':' A forecast line appears once there are earlier days to learn from.';
+      $('rd-daysub').textContent+=fc?' Forecasts were made from earlier days for the whole day, allowing for weekends and holidays, so you can see how close they were (hours we had not seen before use the nearest hour).':' A queue forecast line appears once there are earlier days to learn from.';
       const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const f=nf(fc,labs[i]);if(v!=null&&f!=null){qa+=Math.abs(f-v);qt+=v;}});
         avA.forEach((v,i)=>{if(v!=null&&avF&&avF[i]!=null){ae+=Math.abs(avF[i]-v);an++;}});
         const p=[];if(qt>0)p.push('queue '+Math.max(0,Math.round(100*(1-qa/qt)))+'%');if(an)p.push('availability '+Math.max(0,Math.round(100-ae/an))+'%');return p.length?' Forecast accuracy this day: '+p.join(', ')+'.':'';})();
-      $('rd-daysub').textContent+=' The teal lines (right axis) are availability: solid is the share of each hour it was running, dashed is what we forecast.'+accTxt;
+      $('rd-daysub').textContent+=' Blue is the queue (left axis) and teal is availability, the share of each hour it was running (right axis). Solid lines are what happened, dashed lines are our forecast.'+accTxt;
+      $('rd-leg').innerHTML=lineLegend(sets);
       dchart=new Chart($('rd-day'),{type:'line',data:{labels:labs,datasets:sets},
-        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'bottom',labels:{usePointStyle:true,pointStyle:'line',boxWidth:18,padding:14}},
+        options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},
           tooltip:{callbacks:{label:x=>{const av=x.dataset.yAxisID==='y2';return x.dataset.label+': '+(x.raw==null?(x.datasetIndex?'–':'not running'):x.raw+(av?'%':' min'));}}}},
           scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
             y2:{position:'right',min:0,max:100,title:{display:true,text:'% running'},grid:{display:false},border:{display:false}}}}});}
