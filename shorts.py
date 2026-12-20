@@ -11,8 +11,10 @@ The site address shown in the video comes from SHORTS_URL when set.
 Needs matplotlib and ffmpeg. Reads data/parks.db (python db.py pull), or the file named by --db or PARKS_DB.
 """
 import argparse
+import html
 import json
 import math
+import re
 import os
 import sqlite3
 import subprocess
@@ -20,9 +22,11 @@ import sys
 import tempfile
 import textwrap
 import wave
-from datetime import date
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import matplotlib
+import matplotlib.colors
 
 matplotlib.use("Agg")
 import matplotlib.patheffects as pe  # noqa: E402
@@ -32,14 +36,16 @@ from matplotlib.collections import PolyCollection  # noqa: E402
 from matplotlib.patches import Arc, Circle, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHANNEL = "INSIDE THE ATTRACTIONS"
+CHANNEL = "THEME PARK AI"
 SITE = os.environ.get("SHORTS_URL", "tinyurl.com/ParkDashboards")
 W, H, FPS = 1080, 1920, 30
 
 # The site's dark theme and queue colours (build.py)
-BG, CARD, INK, MUTE, LINE = "#0f0d1c", "#1a1730", "#efedfb", "#a29dc2", "#2c2848"
-ACCENT, WARM, PINK = "#6d3cf5", "#ff8a3d", "#d43fd0"
-QUIET, MODERATE, BUSY, VBUSY, OFF = "#18b07b", "#e7b416", "#f2762e", "#e5384f", "#4a4566"
+# The site's brand (assets/icon.svg, og-image): navy to blue to teal, white text, teal accents
+BG, CARD, INK, MUTE, LINE = "#0b1f3a", "#14345c", "#ffffff", "#a9bdd4", "#1f4470"
+ACCENT, WARM, PINK = "#5eead4", "#5eead4", "#0e9aa7"
+NAVY, BLUE, TEAL = "#0b1f3a", "#14467d", "#0e9aa7"
+QUIET, MODERATE, BUSY, VBUSY, OFF = "#18b07b", "#e7b416", "#f2762e", "#e5384f", "#3b5878"
 
 
 def band(wait, worst):
@@ -432,36 +438,73 @@ class Video:
 TAGLINE = "Ride performance and forecasting for theme parks\nacross UK, Europe and North America"
 
 
+_IMG = {}
+
+
+def _img(name):
+    """Brand images from assets/, loaded once."""
+    if name not in _IMG:
+        f = os.path.join(ROOT, "assets", name)
+        _IMG[name] = plt.imread(f) if os.path.exists(f) else None
+    return _IMG[name]
+
+
+_GRAD = None
+
+
+def backdrop(fig):
+    """The site's navy-to-blue-to-teal gradient, top to bottom (as in the logo and og-image)."""
+    global _GRAD
+    if _GRAD is None:
+        y = np.linspace(0, 1, 96)[:, None, None]
+        c = [np.array(matplotlib.colors.to_rgb(x)) for x in (NAVY, BLUE, TEAL)]
+        g = np.where(y < .6, c[0] + (c[1] - c[0]) * (y / .6), c[1] + (c[2] - c[1]) * ((y - .6) / .4))
+        x = np.linspace(0, 1, 54)[None, :, None]
+        _GRAD = np.clip(g * (1 - .18 * x) * .82, 0, 1)  # a little darker so white text and charts pop
+    ax = fig.add_axes([0, 0, 1, 1], zorder=-5)
+    ax.imshow(_GRAD, aspect="auto", interpolation="bilinear")
+    ax.axis("off")
+
+
 def header(fig, date_txt=None, alpha=1.0):
-    fig.text(.5, .962, CHANNEL, ha="center", va="center", color=ACCENT, fontsize=26, fontweight="bold",
+    logo = _img("icon-192.png")
+    if logo is not None:
+        lx = fig.add_axes([.315, .9455, .052, .0293], zorder=5)
+        lx.imshow(logo, alpha=alpha)
+        lx.axis("off")
+    fig.text(.385, .961, CHANNEL, ha="left", va="center", color=INK, fontsize=30, fontweight="bold",
              alpha=alpha, zorder=5)
-    fig.patches.append(Rectangle((.38, .946), .24, .004, transform=fig.transFigure, color=WARM, alpha=alpha,
-                                 zorder=5))
     if date_txt:
-        fig.patches.append(FancyBboxPatch((.29, .905), .42, .028, boxstyle="round,pad=0,rounding_size=.014",
-                                          transform=fig.transFigure, color=CARD, alpha=.9 * alpha, zorder=5))
-        fig.text(.5, .919, date_txt.upper(), ha="center", va="center", color=INK, fontsize=21,
+        fig.patches.append(FancyBboxPatch((.27, .9), .46, .03, boxstyle="round,pad=0,rounding_size=.015",
+                                          transform=fig.transFigure, color=ACCENT, alpha=alpha, zorder=5))
+        fig.text(.5, .915, date_txt.upper(), ha="center", va="center", color=NAVY, fontsize=21,
                  fontweight="bold", alpha=alpha, zorder=6)
 
 
-def end_card(fig, a, date_txt):
-    fig.patch.set_facecolor(BG)
-    for i, c in enumerate([ACCENT, PINK, WARM]):
-        fig.patches.append(Rectangle((.2 + i * .2, .71), .2, .012, transform=fig.transFigure, color=c, alpha=a))
-    fig.text(.5, .615, "INSIDE THE\nATTRACTIONS", ha="center", va="center", color=INK, fontsize=78,
-             fontweight="bold", alpha=a, linespacing=1.05)
+def end_card(fig, a, date_txt, follow="Follow for more ride stories"):
+    backdrop(fig)
+    hero = _img("hero-art.png")
+    if hero is not None:
+        hx = fig.add_axes([0, .02, 1, .19], zorder=1)
+        hx.imshow(hero, alpha=a * .8)
+        hx.axis("off")
+    logo = _img("icon-512.png")
+    if logo is not None:
+        lx = fig.add_axes([.39, .735, .22, .124], zorder=2)
+        lx.imshow(logo, alpha=a)
+        lx.axis("off")
+    fig.text(.5, .66, CHANNEL, ha="center", va="center", color=INK, fontsize=84, fontweight="bold", alpha=a)
     for i, (line, col) in enumerate([("Plan your visit", QUIET), ("Track ride performance", MODERATE),
                                      ("Forecast ride availability", BUSY), ("Maximise your day", VBUSY)]):
         b = ease((a - .2 - i * .15) / .5) if a < 1 else 1
-        fig.text(.2, .49 - i * .042, "●", ha="center", va="center", color=col, fontsize=30, alpha=b)
-        fig.text(.24, .49 - i * .042, line, ha="left", va="center", color=INK, fontsize=36, fontweight="bold",
+        fig.text(.2, .575 - i * .042, "●", ha="center", va="center", color=col, fontsize=30, alpha=b)
+        fig.text(.24, .575 - i * .042, line, ha="left", va="center", color=INK, fontsize=36, fontweight="bold",
                  alpha=b)
-    fig.patches.append(FancyBboxPatch((.12, .28), .76, .06, boxstyle="round,pad=0,rounding_size=.025",
+    fig.patches.append(FancyBboxPatch((.12, .355), .76, .06, boxstyle="round,pad=0,rounding_size=.025",
                                       transform=fig.transFigure, color=ACCENT, alpha=a))
-    fig.text(.5, .31, SITE, ha="center", va="center", color="white", fontsize=38, fontweight="bold", alpha=a)
-    fig.text(.5, .245, "Follow for more ride stories", ha="center", va="center", color=WARM, fontsize=30,
-             fontweight="bold", alpha=a)
-    fig.text(.5, .205, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=24, alpha=a)
+    fig.text(.5, .385, SITE, ha="center", va="center", color=NAVY, fontsize=38, fontweight="bold", alpha=a)
+    fig.text(.5, .32, follow, ha="center", va="center", color=ACCENT, fontsize=30, fontweight="bold", alpha=a)
+    fig.text(.5, .285, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=24, alpha=a)
 
 
 class Globe:
@@ -476,9 +519,9 @@ class Globe:
     def draw(self, ax, lon0, lat0, cx, cy, r):
         lon0, lat0 = math.radians(lon0), math.radians(lat0)
         sl0, cl0 = math.sin(lat0), math.cos(lat0)
-        ax.add_patch(Circle((cx, cy), r * 1.06, color=ACCENT, alpha=.18, lw=0))
-        ax.add_patch(Circle((cx, cy), r * 1.02, color=ACCENT, alpha=.25, lw=0))
-        ax.add_patch(Circle((cx, cy), r, color="#151233", lw=0))
+        ax.add_patch(Circle((cx, cy), r * 1.06, color=ACCENT, alpha=.12, lw=0))
+        ax.add_patch(Circle((cx, cy), r * 1.02, color=ACCENT, alpha=.18, lw=0))
+        ax.add_patch(Circle((cx, cy), r, color="#0a2547", lw=0))
         polys = []
         for ring in self.rings:
             lon, lat = ring[:, 0] - lon0, ring[:, 1]
@@ -497,7 +540,7 @@ class Globe:
             if px.max() < -200 or px.min() > W + 200 or py.max() < -200 or py.min() > H + 200:
                 continue
             polys.append(np.column_stack([px, py]))
-        ax.add_collection(PolyCollection(polys, facecolor="#3b3566", edgecolor="#6f68a8", linewidths=1.2))
+        ax.add_collection(PolyCollection(polys, facecolor="#1c4c7c", edgecolor="#5eead4", linewidths=1.0, alpha=.95))
 
 
 def park_location(slug, cfg, latlon):
@@ -690,7 +733,7 @@ def ride_video(args):
             frac = min(max(shown - i, 0), 1) if not in_peak else 1
             if op:
                 hi = best_i if in_best else peak_i
-                c = "#3a3558" if in_peak and i != hi else QUIET if in_best else band(w, worst)
+                c = "#2f5480" if in_peak and i != hi else QUIET if in_best else band(w, worst)
                 ax.bar(i, w * ease(frac), width=.8, color=c)
             else:
                 ax.bar(i, top * .04, width=.8, color=OFF)
@@ -712,6 +755,7 @@ def ride_video(args):
         if t >= s_end:
             end_card(fig, min((t - s_end) / 1.2, 1), date_txt)
             return
+        backdrop(fig)
         if photo is not None:
             bg = fig.add_axes([0, 0, 1, 1], zorder=-1)
             bg.imshow(photo, aspect="auto", interpolation="bilinear")
@@ -763,6 +807,210 @@ def ride_video(args):
     print(f"Wrote {args.out} ({total:.0f}s, {'silent' if args.no_music else style + ' music'}, peak {worst} min at {peak_t}, {n} readings)")
 
 
+# Approximate park locations for the map pin, where config.json has no entrance point
+PARK_LATLON = {
+    "alton-towers": (52.9874, -1.8865), "chessington": (51.3477, -0.3189), "legoland-windsor": (51.4632, -0.6497),
+    "paultons-park": (50.9486, -1.5525), "flamingo-land": (54.2094, -0.8086), "thorpe-park": (51.4045, -0.5135),
+    "drayton-manor": (52.6136, -1.7128), "blackpool-pleasure-beach": (53.7915, -3.0555),
+    "europa-park": (48.2660, 7.7220), "efteling": (51.6496, 5.0437), "phantasialand": (50.7990, 6.8790),
+    "parc-asterix": (49.1340, 2.5710), "gardaland": (45.4550, 10.7140), "liseberg": (57.6950, 11.9920),
+    "toverland": (51.3970, 5.9840), "plopsaland-belgium": (51.0800, 2.5980), "legoland-billund": (55.7360, 9.1260),
+    "legoland-deutschland": (48.4240, 10.2990), "portaventura-park": (41.0870, 1.1570),
+}
+
+COUNTRY_VIEW = {  # globe centre (lat, lon) and zoom radius in pixels for the countdown map
+    "United Kingdom": (53.6, -2.6, 5600), "Germany": (51.0, 10.0, 4200), "France": (46.6, 2.4, 3600),
+    "Netherlands": (52.2, 5.4, 9000), "Belgium": (50.7, 4.5, 10000), "Spain": (40.2, -3.6, 3800),
+    "Italy": (42.5, 12.5, 3400),
+}
+
+
+def tomorrow_ranking(country, n=5):
+    """The site's 'Best attractions to visit tomorrow' list for one country, read from the built home page
+    (docs/index.html), so the video always matches the site."""
+    cfg = load_config()
+    in_country = {sl for sl, p in cfg.items() if p.get("country", "United Kingdom") == country}
+    page = open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8").read()
+    for blk in re.findall(r"Best attractions to visit tomorrow</h4><ul class=\"poplist\">(.*?)</ul>", page, re.S):
+        items = []
+        for li in re.findall(r"<li>(.*?)</li>", blk, re.S):
+            slug = re.search(r'href="parks/([^".]+)\.html"', li).group(1)
+            sub = html.unescape(re.sub("<.*?>", "", re.search(r"class=sub>(.*?)</div>", li, re.S).group(1)))
+            wait = re.search(r'chip[^>]*>(\d+) min', li)
+            hours = re.search(r"open (\d\d:\d\d–\d\d:\d\d)", sub)
+            rating = re.search(r"rating (\w)", sub)
+            items.append({"slug": slug, "label": cfg.get(slug, {}).get("label", slug),
+                          "wait": int(wait.group(1)) if wait else None,
+                          "hours": hours.group(1) if hours else "Hours to be confirmed",
+                          "rating": rating.group(1) if rating else "", "holiday": "School holidays" in sub})
+        if items and all(i["slug"] in in_country for i in items):
+            return items[:n]
+    sys.exit(f"No tomorrow ranking for {country} in docs/index.html (build the site first)")
+
+
+def countdown_video(args):
+    """Top-N countdown of the best attractions to visit tomorrow in one country, hopping a pin around the map."""
+    cfg = load_config()
+    items = tomorrow_ranking(args.country, args.top)
+    n = len(items)
+    tz = ZoneInfo(cfg[items[0]["slug"]].get("tz", "Europe/London"))
+    day = date.fromisoformat(args.day) if args.day else (datetime.now(tz) + timedelta(days=1)).date()
+    date_txt = day.strftime("%A %-d %B %Y")
+    when = f"on {day.strftime('%A %-d %B')}" if args.say_date else "tomorrow"
+    hook = args.hook or f"Looking for something to do\nwith your family {when}?"
+    country_short = {"United Kingdom": "UK"}.get(args.country, args.country)
+    title = f"Top {n} {country_short} theme parks\nto visit {day.strftime('%A %-d %B')}"
+    for it in items:
+        it["loc"] = PARK_LATLON.get(it["slug"]) or park_location(it["slug"], cfg, None)
+    lat_c, lon_c, r_map = COUNTRY_VIEW.get(args.country, (items[0]["loc"][0], items[0]["loc"][1], 4000))
+    globe = Globe()
+    cx, cy = W / 2, H * .5
+    R_PARK = 16000  # zoom on each park (about 150 km across the screen)
+
+    T_INTRO, T_EACH, T_END = 4.0, 4.0, 4.5
+    s_count = T_INTRO
+    s_end = s_count + n * T_EACH
+    total = s_end + T_END
+
+    def project(lat, lon, lat0, lon0, r):
+        la, lo, la0, lo0 = map(math.radians, (lat, lon, lat0, lon0))
+        x = math.cos(la) * math.sin(lo - lo0)
+        y = math.cos(la0) * math.sin(la) - math.sin(la0) * math.cos(la) * math.cos(lo - lo0)
+        return cx + r * x, cy + r * y
+
+    def map_axes(fig):
+        ax = fig.add_axes([0, 0, 1, 1], zorder=1)
+        ax.set_xlim(0, W)
+        ax.set_ylim(0, H)
+        ax.axis("off")
+        ax.patch.set_alpha(0)
+        return ax
+
+    def pin(ax, x, y, a, big=False, label=None):
+        s = 1.4 if big else 1.0
+        ax.add_patch(Circle((x, y), 11 * s, color=ACCENT, alpha=a, zorder=4))
+        ax.add_patch(Polygon([[x - 24 * s, y + 38 * s], [x + 24 * s, y + 38 * s], [x, y - 2]], color=VBUSY,
+                             alpha=a, zorder=5))
+        ax.add_patch(Circle((x, y + 52 * s), 28 * s, color=VBUSY, alpha=a, zorder=5))
+        if label:
+            ax.text(x, y + 52 * s, label, ha="center", va="center", color="white", fontsize=26 * s,
+                    fontweight="bold", alpha=a, zorder=6)
+
+    def stroke(w=8):
+        return [pe.withStroke(linewidth=w, foreground=NAVY)]
+
+    def draw(fig, t):
+        if t >= s_end:
+            end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow="Follow for tomorrow's top 5")
+            return
+        backdrop(fig)
+        ax = map_axes(fig)
+        if t < s_count:  # spin the globe and fly in to the country
+            u = min(max((t - .3) / 3.0, 0), 1)
+            u = u * u * (3 - 2 * u)
+            lon0 = -70 + (lon_c + 70) * u
+            lat0 = 20 + (lat_c - 20) * u
+            r = 420 + (r_map - 420) * u ** 2.6
+            globe.draw(ax, lon0, lat0, cx, cy, r)
+            header(fig)
+            fig.text(.5, .84, hook, ha="center", va="center", color=INK, fontsize=50, fontweight="bold",
+                     linespacing=1.2, alpha=ease(t / .5), zorder=6, path_effects=stroke(10))
+            fig.text(.5, .22, title, ha="center", va="center", color=ACCENT, fontsize=50, fontweight="bold",
+                     linespacing=1.2, alpha=ease((t - 1.6) / .5), zorder=6, path_effects=stroke(10))
+            return
+        k = min(int((t - s_count) / T_EACH), n - 1)  # 0 shows #n, the last shows #1
+        tt = t - s_count - k * T_EACH
+        rank = n - k
+        it = items[rank - 1]
+        # camera: glide from the last park (or the country view) to this one, pulling out a little on the way
+        la0, lo0, r0 = (lat_c, lon_c, r_map) if k == 0 else (*items[rank]["loc"], R_PARK)
+        la1, lo1 = it["loc"]
+        u = min(tt / .8, 1)
+        u = u * u * (3 - 2 * u)
+        cam_lat, cam_lon = la0 + (la1 - la0) * u, lo0 + (lo1 - lo0) * u
+        cam_r = (r0 + (R_PARK - r0) * u) * (1 - .4 * math.sin(math.pi * u) * (k > 0))
+        globe.draw(ax, cam_lon, cam_lat, cx, cy, cam_r)
+        header(fig, date_txt)
+        # parks already counted down stay as small numbered dots
+        for j in range(k):
+            rr = n - j
+            x, y = project(*items[rr - 1]["loc"], cam_lat, cam_lon, cam_r)
+            ax.add_patch(Circle((x, y), 26, color=NAVY, alpha=.85, zorder=3))
+            ax.add_patch(Circle((x, y), 26, fill=False, ec=ACCENT, lw=3, zorder=3))
+            ax.text(x, y, str(rr), ha="center", va="center", color=ACCENT, fontsize=22, fontweight="bold", zorder=3)
+        x, y = project(*it["loc"], cam_lat, cam_lon, cam_r)
+        drop = ease((tt - .7) / .4)
+        for q in range(2):  # pulse rings
+            ph = ((max(tt - .7, 0) + q * .5) % 1.0)
+            ax.add_patch(Circle((x, y), 20 + 110 * ph, fill=False, ec=ACCENT, lw=4, alpha=(1 - ph) * drop, zorder=3))
+        pin(ax, x, y + (1 - drop) * 260, drop, big=rank == 1, label=str(rank))
+        # rank and name
+        a = ease((tt - .1) / .4)
+        big = 1 + .15 * math.sin(min(tt / .5, 1) * math.pi)
+        fig.text(.5, .835, f"#{rank}", ha="center", va="center", color=ACCENT, fontsize=120 * big,
+                 fontweight="bold", alpha=a, zorder=6, path_effects=stroke(12))
+        name = "\n".join(textwrap.wrap(it["label"], 22))
+        fig.text(.5, .745, name, ha="center", va="center", color=INK, fontsize=54 if "\n" not in name else 46,
+                 fontweight="bold", alpha=ease((tt - .45) / .4), zorder=6, linespacing=1.1, path_effects=stroke(10))
+        # stats card
+        b = ease((tt - .9) / .4)
+        fig.patches.append(FancyBboxPatch((.07, .205), .86, .135, boxstyle="round,pad=0,rounding_size=.03",
+                                          transform=fig.transFigure, color=NAVY, alpha=.88 * b, zorder=5))
+        stats = [("Forecast queue", f"{it['wait']} min" if it["wait"] is not None else "–",
+                  band(it["wait"] or 0, 60) if it["wait"] is not None else MUTE),
+                 ("Open", it["hours"].replace("Hours to be confirmed", "TBC"), INK),
+                 ("Rating", it["rating"] or "–", ACCENT)]
+        for i, (lab, val, col) in enumerate(stats):
+            xx = .2 + i * .3
+            fig.text(xx, .295, lab.upper(), ha="center", va="center", color=MUTE, fontsize=20, fontweight="bold",
+                     alpha=b, zorder=6)
+            fig.text(xx, .248, val, ha="center", va="center", color=col, fontsize=40 if len(val) < 8 else 30,
+                     fontweight="bold", alpha=ease((tt - 1.1 - i * .15) / .35), zorder=6)
+        if rank == 1 and tt > 1.0:  # a little celebration for number one
+            for q in range(14):
+                ang = q / 14 * 2 * math.pi
+                d = 60 + 260 * ease((tt - 1.0) / .9)
+                ax.add_patch(Circle((x + d * math.cos(ang), y + 52 * 1.4 + d * math.sin(ang)), 9,
+                                    color=[ACCENT, MODERATE, "white"][q % 3], alpha=max(0, 1 - (tt - 1.0) / 1.3), zorder=4))
+
+    if args.stills:
+        fig = plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor=BG)
+        for ts in args.stills.split(","):
+            fig.clf()
+            draw(fig, float(ts))
+            fig.savefig(os.path.splitext(args.out)[0] + f"-{ts}s.png", dpi=50, facecolor=BG)
+        print(f"Total {total:.1f}s")
+        return
+
+    silent = args.out if args.no_music else os.path.splitext(args.out)[0] + ".silent.mp4"
+    v = Video(silent)
+    for f in range(int(total * FPS)):
+        v.frame(draw, f / FPS)
+    v.close()
+    if not args.no_music:
+        reveals = [s_count + i * T_EACH for i in range(n)]
+        hits = [1.6] + reveals + [s_end]
+        with tempfile.TemporaryDirectory() as tmp:
+            wav = os.path.join(tmp, "score.wav")
+            # hits[-2] is #1's reveal: the riser, drum fill and key change all land there
+            write_wav(wav, score(total, hits, 0, 0, s_count - 1.2, reveals[-1], not args.no_drums))
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", wav, "-c:v", "copy",
+                            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", args.out],
+                           check=True)
+        os.remove(silent)
+
+    lines = "\n".join(f"#{n - i} {items[n - 1 - i]['label']} – forecast queue {items[n - 1 - i]['wait']} min, "
+                      ("hours to be confirmed" if items[n - 1 - i]['hours'].startswith("Hours") else f"open {items[n - 1 - i]['hours']}")
+                      for i in range(n))
+    with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:
+        f.write(f"TITLE\nTop {n} {country_short} theme parks to visit {day.strftime('%A %-d %B')}\n\n"
+                f"CAPTION\n{hook.replace(chr(10), ' ')} Here are the {n} {country_short} theme parks with the "
+                f"best forecast for {date_txt}, from short queues and park ratings:\n{lines}\n"
+                f"Plan your visit and maximise your day: {SITE}\n\n"
+                f"HASHTAGS\n{args.tags or '#ThemePark #UKThemeParks #FamilyDayOut #Shorts'}\n")
+    print(f"Wrote {args.out} ({total:.1f}s): " + ", ".join(f"#{i + 1} {it['label']}" for i, it in enumerate(items)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="kind", required=True)
@@ -787,8 +1035,19 @@ def main():
     r.add_argument("--stills", help="comma-separated times in seconds: save PNG frames instead of a video")
     r.add_argument("--db", help="path to parks.db")
     r.add_argument("--out", required=True, help="output .mp4 path")
+    c = sub.add_parser("countdown", help="top 5 attractions to visit tomorrow in one country, from the site's ranking")
+    c.add_argument("--country", default="United Kingdom")
+    c.add_argument("--top", type=int, default=5)
+    c.add_argument("--day", help="date shown (default: tomorrow in the parks' time zone)")
+    c.add_argument("--say-date", action="store_true", help="hook says 'on Monday 21 December' instead of 'tomorrow'")
+    c.add_argument("--hook", help="opening line (default: 'Looking for something to do with your family tomorrow?')")
+    c.add_argument("--tags", help="hashtags for the caption file")
+    c.add_argument("--no-drums", action="store_true")
+    c.add_argument("--no-music", action="store_true")
+    c.add_argument("--stills", help="comma-separated times in seconds: save PNG frames instead of a video")
+    c.add_argument("--out", required=True)
     args = ap.parse_args()
-    ride_video(args)
+    countdown_video(args) if args.kind == "countdown" else ride_video(args)
 
 
 if __name__ == "__main__":
