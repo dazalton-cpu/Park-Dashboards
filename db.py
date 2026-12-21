@@ -32,12 +32,13 @@ import shutil
 import sqlite3
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
 DB_PATH = os.environ.get("PARKS_DB", os.path.join(DATA, "parks.db"))
 RELEASE_TAG = "database"
+KEEP_DAYS = 730  # keep two years of readings, to keep the database small (Daz, 21 Dec); older days are deleted
 ASSET = "parks.db.gz"
 BACKUP_ASSET = "parks-backup.db.gz"  # the database as it was at the start of each UTC day
 CACHE_FILES = ["cache/met_cache.json", "cache/parks_resolved.json", "cache/themeparks_wiki.json",
@@ -358,6 +359,33 @@ def turso_push():
 
 
 
+def cutoff_day():
+    """The oldest day kept: anything before this is deleted."""
+    return (datetime.now(timezone.utc).date() - timedelta(days=KEEP_DAYS)).isoformat()
+
+
+def prune():
+    """Delete readings older than KEEP_DAYS, locally and on Turso. Does nothing until there is data that old."""
+    cut = cutoff_day()
+    old = "SELECT id FROM samples WHERE day < ?"
+    stmts = [(f"DELETE FROM queues WHERE sample IN ({old})", [cut]),
+             (f"DELETE FROM weather WHERE sample IN ({old})", [cut]),
+             ("DELETE FROM samples WHERE day < ?", [cut]),
+             ("DELETE FROM hours WHERE date < ?", [cut])]
+    c = conn()
+    if not c.execute("SELECT 1 FROM samples WHERE day < ? LIMIT 1", (cut,)).fetchone() \
+            and not c.execute("SELECT 1 FROM hours WHERE date < ? LIMIT 1", (cut,)).fetchone():
+        return
+    n = c.execute("SELECT COUNT(*) FROM samples WHERE day < ?", (cut,)).fetchone()[0]
+    for q, a in stmts:
+        c.execute(q, a)
+    c.commit()
+    c.execute("VACUUM")
+    if turso_enabled():
+        turso(stmts)
+    print(f"Pruned {n} samples from before {cut} (keeping {KEEP_DAYS} days)")
+
+
 # ---------- keeping the file on the GitHub release ----------
 
 def _gh(*args, check=True):
@@ -407,6 +435,7 @@ def pull():
 
 
 def push():
+    prune()
     turso_push()
     store_files()
     c = conn()
@@ -458,6 +487,8 @@ if __name__ == "__main__":
     elif cmd == "turso-push":  # send everything Turso is missing (first load)
         turso_catch_up()
         turso_push()
+    elif cmd == "prune":
+        prune()
     elif cmd == "stats":
         stats()
     else:

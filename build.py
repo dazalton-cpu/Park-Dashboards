@@ -4056,6 +4056,11 @@ def main():
     labels = park_labels()
     days = db.days()
     os.makedirs(os.path.join(OUT, "days"), exist_ok=True)
+    # day pages older than the two years of data we keep (db.KEEP_DAYS) are removed too
+    _cut = (date.today() - timedelta(days=730)).isoformat()
+    for f in glob.glob(os.path.join(OUT, "days", "????-??-??.html")) + glob.glob(os.path.join(OUT, "availability", "????-??-??.html")):
+        if os.path.basename(f)[:10] < _cut:
+            os.remove(f)
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
 
     all_metrics = {d: analyse_day(d, cfg) for d in days}
