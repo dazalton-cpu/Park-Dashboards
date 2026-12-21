@@ -1,4 +1,4 @@
-# Park Operations Dashboard (UK & Europe)
+# Theme Park Clock
 
 Free, automatic, day-stamped dashboards of theme park queue times and weather.
 

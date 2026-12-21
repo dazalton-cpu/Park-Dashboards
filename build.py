@@ -650,11 +650,11 @@ ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' 
               '<link rel="manifest" href="/Park-Dashboards/manifest.webmanifest">'
               '<meta name="apple-mobile-web-app-capable" content="yes">'
               '<meta name="mobile-web-app-capable" content="yes">'
-              '<meta name="apple-mobile-web-app-title" content="Park Ops">'
+              '<meta name="apple-mobile-web-app-title" content="Park Clock">'
               '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
 
 MANIFEST = {
-    "name": "Park Operations Dashboard", "short_name": "Park Ops",
+    "name": "Theme Park Clock", "short_name": "Park Clock",
     "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, North America and Asia.",
     "id": "/Park-Dashboards/", "start_url": "/Park-Dashboards/", "scope": "/Park-Dashboards/",
     "display": "standalone", "orientation": "any", "lang": "en-GB",
@@ -2633,6 +2633,19 @@ body.dash{min-height:100vh}
 .topbar h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .topbar h1 small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px}
 .topbar .pills{margin:0}
+.topbar h1{flex-wrap:wrap;row-gap:8px}
+.brand{display:inline-flex;align-items:center;gap:11px;white-space:nowrap}
+.brand img{width:44px;height:44px;border-radius:11px;box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.18)}
+.bname{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}.bname b{color:#5eead4;font-weight:800}
+.navb{display:inline-flex;align-items:center;gap:6px}.navsel{position:relative;cursor:pointer}
+.navsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+@media (max-width:700px){.topbar .navrow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;width:100%}
+  .topbar .navrow>*{margin:0;min-width:0}
+  .navb{flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border-radius:14px;text-align:center}
+  .navb .ni{font-size:22px;line-height:1}.navb .nl{font-size:11.5px;font-weight:700;line-height:1.15;white-space:normal}
+  .topbar .navrow .homechip{flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border-radius:14px;text-align:center;white-space:normal;overflow:hidden}
+  .topbar .navrow .homechip .ni{font-size:22px;line-height:1}.topbar .navrow .homechip .nl{font-size:11.5px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.topbar .navrow .homechip .hx{display:none}}
+@media (max-width:700px){.topbar h1{flex-direction:column;align-items:flex-start}.bname{font-size:25px}.brand img{width:40px;height:40px}}
 .topbar select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
 .topbar select option{color:#0f1e33}
 .dash main.wrap{margin-top:0;max-width:1600px;padding-top:14px}
@@ -3270,11 +3283,11 @@ def index_page(days, all_metrics, labels, cfg):
 
     options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
-    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink"><img src="favicon.svg" alt="" width="34" height="34" style="border-radius:9px;vertical-align:middle;margin-right:4px">{esc(title)}</a> <small>UK, Europe, N. America &amp; Asia</small></h1>
-<div class="pills">{f'<a class="pill" href="days/{latest}.html">Today in full</a>' if latest else ''}
-<a class="pill" href="day.html">🏠 Your day</a>
-<a class="pill" href="availability/index.html">🛠️ Ride availability</a>
-<select id="dayjump" aria-label="Open a past day"><option value="">📅 Past days</option>{options}</select></div></div></header>
+    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink brand" aria-label="{esc(title)} home"><img src="favicon.svg" alt="" width="44" height="44"><span class="bname">{esc(title.rsplit(" ", 1)[0]) + " <b>" + esc(title.rsplit(" ", 1)[-1]) + "</b>" if " " in title else esc(title)}</span></a> <small>UK, Europe, N. America &amp; Asia</small></h1>
+<div class="pills navrow">{f'<a class="pill navb" href="days/{latest}.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
+<a class="pill navb" href="day.html"><span class="ni">🏠</span><span class="nl">Your day</span></a>
+<a class="pill navb" href="availability/index.html"><span class="ni">🛠️</span><span class="nl">Ride availability</span></a>
+<label class="pill navb navsel"><span class="ni">📅</span><span class="nl">Past days</span><select id="dayjump" aria-label="Open a past day"><option value="">Past days</option>{options}</select></label></div></div></header>
 <main class="wrap">
 <div class="cbar"><span class="cbar-l">🌍 Country</span><div class="chips onerow">{''.join(chips)}</div></div>
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
@@ -3877,7 +3890,7 @@ function paint(){let c=document.getElementById('homechip');
   if(!h){if(c)c.remove();return;}
   if(!c){c=document.createElement('a');c.id='homechip';c.className='homechip';
     const t=document.querySelector('.topbar .pills')||document.querySelector('.hero .wrap');if(!t)return;t.prepend(c);}
-  c.href=base+'day.html?p='+encodeURIComponent(h.slug);c.innerHTML='🏠 <b></b> · Your day →';c.querySelector('b').textContent=h.label;}
+  c.href=base+'day.html?p='+encodeURIComponent(h.slug);c.innerHTML='<span class="ni">🏠</span> <span class="nl"><b></b></span><span class="hx"> · Your day →</span>';c.querySelector('b').textContent=h.label;}
 paint();
 /* the plain "Your day" link isn't needed once the chip shows; nor the chip on the Your day page itself */
 if(h)document.querySelectorAll('a.pill[href$="day.html"]').forEach(a=>a.style.display='none');
