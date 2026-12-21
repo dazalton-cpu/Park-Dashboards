@@ -15,6 +15,7 @@ import math
 from zoneinfo import ZoneInfo
 import os
 import re
+import time
 import statistics
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
@@ -2719,7 +2720,7 @@ body.dash{min-height:100vh}
 .poplist .sub{font-size:12px}
 .kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;line-height:1.3}
 .kpi .v{font-size:20px;font-weight:800;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
-.kpi .s .estl{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#0f766e;background:rgba(20,184,166,.13);border-radius:999px;padding:2px 8px;margin:5px 0 0}.kpi .s .estl.lv2{color:#1166b3;background:rgba(17,102,179,.11)}.kpi .s .klbox{display:block;width:100%;box-sizing:border-box;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px 8px;margin-top:6px}.kpi .s .kl{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:5px 0;border-top:1px solid var(--line)}.kpi .s .kl:first-child{border-top:0}.kpi .s .kn{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;min-width:0;overflow:hidden}.kpi .s .kn .kt{overflow:hidden}.kpi .s .kn i{flex:none}.kpi .s .kn i{font-style:normal;font-size:13px;width:16px;text-align:center}.kpi .s .kl b{color:var(--ink);font-size:12.5px;font-weight:700;text-align:right;flex:none;white-space:nowrap}.kpi .s .kl b.kw{flex:1 1 auto;white-space:normal;min-width:0;overflow-wrap:break-word;line-height:1.25}@media(min-width:1000px){.kpi .s .kn .kt{display:none}.kpi .s .klbox{padding:2px 8px}}.kpi .s .ko{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}.kpi .s .ko:first-child{border-top:0;margin-top:2px}.kpi .s .ko>span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi .s .ko b{color:var(--ink);white-space:nowrap}.kpi .s .kmore{display:block;white-space:nowrap;margin-top:7px;font-size:12.5px}
+.kpi .s .estl{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#0f766e;background:rgba(20,184,166,.13);border-radius:999px;padding:2px 8px;margin:5px 0 0}.kpi .s .estl.lv2{color:#1166b3;background:rgba(17,102,179,.11)}.kpi .s .klbox{display:block;width:100%;box-sizing:border-box;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px 8px;margin-top:6px}.kpi .s .kl{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:5px 0;border-top:1px solid var(--line)}.kpi .s .kl:first-child{border-top:0}.kpi .s .kn{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;min-width:0;overflow:hidden}.kpi .s .kn .kt{overflow:hidden}.kpi .s .kn i{flex:none}.kpi .s .kn i{font-style:normal;font-size:13px;width:16px;text-align:center}.kpi .s .kl b{color:var(--ink);font-size:12.5px;font-weight:700;text-align:right;flex:none;white-space:nowrap}.kpi .s .kl b.kw{flex:1 1 auto;white-space:normal;min-width:0;overflow-wrap:break-word;line-height:1.25}@media(min-width:1000px){.kpi .s .kn .kt{display:none}.kpi .s .klbox{padding:2px 8px}}.kpi .s .ko{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}.kpi .s .ko:first-child{border-top:0;margin-top:2px}.kpi .s .ko>span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi .s .ko b{color:var(--ink);white-space:nowrap}.kpi .s .knx{min-width:0;font-size:12px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:normal;word-break:normal;hyphens:auto}.kpi .s .estl+.klbox{margin-top:5px}.kpi .s .kmore{display:block;white-space:nowrap;margin-top:7px;font-size:12.5px}
 .kpi .s{font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:2px}
 .panes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .pane{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -2963,6 +2964,9 @@ function bestLocal(){
     `<div class="pr"><span class="chip lv-${r.x.lv}" title="Expected average queue time">${Math.round(r.x.w)} min avg</span></div></li>`).join('')+'</ul>'+
     `<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> from your location we take the drive time (OpenStreetMap, typical traffic), the time you'd have in the park before it closes, and roughly how many rides that buys at the expected average queue time. A long drive, a short visit or busy queues all count against an attraction, along with how many rides are expected to run. More than 5 hours' drive, or under 2 hours in the park, isn't counted. <a href="forecast/index.html">All forecasts →</a></p>`;
 }
+/* 'Next to open' countdowns stay current between rebuilds */
+function tickOpen(){const n=Date.now();document.querySelectorAll('[data-at]').forEach(b=>{const m=Math.round((+b.dataset.at-n)/60000);b.textContent=m<=0?'opening now':m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`;});}
+tickOpen();setInterval(tickOpen,30000);
 let ringAnim=null;
 function highlight(slug){
   const dot=slug&&svg.querySelector(`.dot[data-slug="${slug}"]`);
@@ -3207,6 +3211,35 @@ def index_page(days, all_metrics, labels, cfg):
     def kinfo(tag, rows, live=False, more=""):
         return (f'<span class="estl{" lv2" if live else ""}">{tag}</span>' + (f'<span class="klbox">{"".join(rows)}</span>' if rows else "") + more)
 
+    def open_card(open_ms, parks):
+        later, closed = opening_status(parks, open_ms)
+        dur = lambda m: f"{m // 60} h {m % 60:02d}" if m >= 60 else f"{m} min"
+        rows = [krow("🕘", "Opening later", len(later), "", "Opening later today"), krow("🌙", "Closed today", closed)]
+        nxt = "".join(f'<span class="kl" title="Opens {t} local time"><span class="knx">{esc(labels.get(sl, sl))}</span><b data-at="{int(time.time() * 1000) + m * 60000}">{dur(m)}</b></span>'
+                      for m, sl, t in later[:3])
+        return kinfo("Live", rows, True) + (f'<span class="estl">Next to open</span><span class="klbox">{nxt}</span>' if nxt else "")
+
+    def opening_status(parks, open_ms):
+        """For the 'open now' card: how many open later today, how many are closed today, and the next few to open."""
+        open_sl = {sl for sl, _ in open_ms}
+        later, closed = [], 0
+        for r in parks:
+            sl = r["slug"]
+            if sl in open_sl:
+                continue
+            tomorrow_fc(r)  # fills the cache
+            now = park_now(sl, r.get("tz"))
+            x = next((d for d in _fcache[sl]["days"] if d["d"] == now.date().isoformat()), None)
+            mm = re.match(r"(\d\d):(\d\d)", (x or {}).get("hours") or "")
+            if x and x["open"] is True and mm:
+                mins = int(mm[1]) * 60 + int(mm[2]) - (now.hour * 60 + now.minute)
+                if mins > 0:
+                    later.append((mins, sl, x["hours"][:5]))
+                    continue
+            closed += 1
+        later.sort()
+        return later, closed
+
     def build_kpis(open_ms, parks, where):
         scope = {r["slug"] for r in parks}
         # best for tomorrow: short forecast queues (floored at WAIT_FLOOR), weighted by rating (x0.4 best to x1.6 lowest)
@@ -3241,7 +3274,7 @@ def index_page(days, all_metrics, labels, cfg):
         tk = lambda u: f'<a class="kmore" href="{esc(u)}" target="_blank" rel="noopener" title="Official website">🎟️ Buy tickets →</a>'
         kpis = [
             ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(parks)}</span>",
-             kinfo(L, [], True)),
+             open_card(open_ms, parks)),
             ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>' if avg_now is not None else "No rides open",
              "across open attractions" if avg_now is not None else "every attraction is closed right now"),
             ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
@@ -3251,7 +3284,7 @@ def index_page(days, all_metrics, labels, cfg):
             ("Longest queue now", f'{longest[2]} min' if longest else "–",
              f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
             ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>',
-             kinfo(L, [krow("🏰", "Open", n_open)], True)),
+             kinfo(L, [krow("🏰", "Open attractions", n_open)], True) if n_open else "no attractions open right now"),
             ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
              (f'<span class="ko"><span>Actual today</span><b class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</b></span>'
               + (f'<span class="ko"><span>Forecast today</span><b class="tx-{avail_level(avail_fc)}">{fmt(avail_fc, "%", 0)}</b></span>' if avail_fc is not None else "")
