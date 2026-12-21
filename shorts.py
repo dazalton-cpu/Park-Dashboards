@@ -1065,7 +1065,7 @@ def countdown_video(args):
                          for it in items[:4])
     with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:  # Daz's posted description is the template
         f.write(f"TITLE\nTop {n} {country_short} theme parks to visit {day.strftime('%A %-d %B')}\n\n"
-                f"DESCRIPTION\n{hook.replace(chr(10), ' ')} Here are the top {n} {country_short} theme parks to visit "
+                f"DESCRIPTION\nBeat the queues tomorrow 🎢 Here's the rundown of the top {n} {country_short} theme parks to visit "
                 f"on {date_txt}, ranked by forecast queues, opening hours and forecast ride availability.\n\n"
                 + (f"📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: "
                    f"{SITE}\n\n" if SITE else "")
