@@ -3324,9 +3324,9 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="pills navrow">{f'<a class="pill navb" href="days/{latest}.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
 <a class="pill navb" href="day.html"><span class="ni">🏠</span><span class="nl">Your day</span></a>
 <a class="pill navb" href="availability/index.html"><span class="ni">🛠️</span><span class="nl nlsm">Ride performance</span></a>
-<a class="pill navb" href="{YOUTUBE_URL}" target="_blank" rel="noopener" title="See our latest analysis on YouTube"><span class="ni">▶️</span><span class="nl">YouTube</span></a>
 <label class="pill navb navsel"><span class="ni">📅</span><span class="nl">Past days</span><select id="dayjump" aria-label="Open a past day"><option value="">Past days</option>{options}</select></label>
-<button type="button" class="pill navb instb" title="Add Theme Park Clock to your Home Screen"><span class="ni">📲</span><span class="nl">Add to Home Screen</span></button></div></div></header>
+<button type="button" class="pill navb instb" title="Add Theme Park Clock to your Home Screen"><span class="ni">📲</span><span class="nl">Add to Home Screen</span></button>
+<a class="pill navb" href="{YOUTUBE_URL}" target="_blank" rel="noopener" title="See our latest analysis on YouTube"><span class="ni">▶️</span><span class="nl">YouTube</span></a></div></div></header>
 <main class="wrap">
 <div class="cbar"><span class="cbar-l">🌍 Country</span><div class="chips onerow">{''.join(chips)}</div></div>
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
