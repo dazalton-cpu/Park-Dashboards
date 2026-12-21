@@ -3242,8 +3242,8 @@ def index_page(days, all_metrics, labels, cfg):
         kpis = [
             ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(parks)}</span>",
              kinfo(L, [], True)),
-            ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>',
-             "across open attractions"),
+            ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>' if avg_now is not None else "No rides open",
+             "across open attractions" if avg_now is not None else "every attraction is closed right now"),
             ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
              kinfo(L, [krow("⏳", "Avg queue", fmt(busiest[1]["timeline"][-1]["avg"], " min", 0) if busiest else "–")], True)),
             ("Quietest attraction now", esc(labels.get(quietest[0], quietest[0])) if quietest else "–",
