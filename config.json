@@ -174,5 +174,17 @@
     "Norway": ["2026-12-25", "2026-12-26", "2027-01-01"]
   },
 
+  "websites_note": "Official sites for ticket links where Wikidata has none or the wrong one.",
+  "websites": {
+    "disneyland-park-california": "https://disneyland.disney.go.com/destinations/disneyland/",
+    "six-flags-qiddiya-city": "https://sixflagsqiddiyacity.com/en",
+    "peppa-pig-theme-park": "https://www.peppapigthemepark.com/florida/",
+    "six-flags-america": "https://www.sixflags.com/america",
+    "parc-du-petit-prince": "https://www.parcdupetitprince.com/",
+    "parque-de-atracciones-madrid": "https://www.parquedeatracciones.es/",
+    "universal-studios-beijing": "https://www.universalbeijingresort.com/en",
+    "lotte-world": "https://adventure.lotteworld.com/eng/main/index.do"
+  },
+
   "weather_min_refresh_minutes": 30
 }
