@@ -134,14 +134,27 @@ def visitors(ent):
     return best
 
 
+def website(ent):
+    """The attraction's official website (Wikidata P856), preferred value first, or None."""
+    cl = [c for c in ent.get("claims", {}).get("P856", []) if c.get("rank") != "deprecated"]
+    cl.sort(key=lambda c: c.get("rank") != "preferred")
+    for c in cl:
+        v = (c.get("mainsnak", {}).get("datavalue") or {}).get("value")
+        if isinstance(v, str) and v.startswith(("http://", "https://")):
+            return v.replace("http://", "https://", 1)
+    return None
+
+
 def update_visitors(man):
     """Fill in annual visitor numbers for parks whose Wikidata item we know (refreshed with the weekly photo check)."""
-    todo = {slug: rec["qid"] for slug, rec in man["parks"].items() if rec.get("qid") and rec.get("visitors_checked") != rec.get("checked")}
+    todo = {slug: rec["qid"] for slug, rec in man["parks"].items()
+            if rec.get("qid") and (rec.get("visitors_checked") != rec.get("checked") or "website" not in rec)}
     if not todo:
         return False
     ents = entities(sorted(set(todo.values())), props="claims")
     for slug, qid in todo.items():
         man["parks"][slug]["visitors"] = visitors(ents.get(qid, {}))
+        man["parks"][slug]["website"] = website(ents.get(qid, {}))
         man["parks"][slug]["visitors_checked"] = man["parks"][slug].get("checked")
     print(f"photos: visitor numbers for {sum(1 for s in todo if man['parks'][s]['visitors'])} of {len(todo)} parks")
     return True

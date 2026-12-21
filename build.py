@@ -1702,6 +1702,21 @@ def rep_letter(sl, days, all_metrics, cfg):
     return next(l for l, cut in (("A", 85), ("B", 70), ("C", 55), ("D", 40), ("E", 25), ("F", 10), ("G", -1)) if sc >= cut)
 
 
+_SITES = None
+def official_site(sl, cfg):
+    """The attraction's official website (for tickets): config "websites" first, else Wikidata P856 via photos.py."""
+    global _SITES
+    if (cfg.get("websites") or {}).get(sl):
+        return cfg["websites"][sl]
+    if _SITES is None:
+        try:
+            with open(os.path.join(OUT, "photos", "photos.json"), encoding="utf-8") as f:
+                _SITES = {k: v.get("website") for k, v in json.load(f).get("parks", {}).items()}
+        except (OSError, ValueError):
+            _SITES = {}
+    return _SITES.get(sl)
+
+
 def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
@@ -1709,6 +1724,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     pills = ['<a class="pill" href="../index.html">← All attractions</a>',
              f'<select aria-label="Go to another attraction" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another attraction</option>{jump}</select>',
              f'<a class="pill" href="../day.html?p={esc(slug)}">🏠 Plan my day here</a>']
+    if official_site(slug, cfg):
+        pills.append(f'<a class="pill" href="{esc(official_site(slug, cfg))}" target="_blank" rel="noopener">🎟️ Tickets (official site)</a>')
     if have:
         last = have[-1]
         m = all_metrics[last][slug]
@@ -2935,7 +2952,8 @@ function bestLocal(){
   tile.querySelector('.s').innerHTML=`<span class="kl"><span>Forecast wait</span><b class="tx-${top.x.lv}">${Math.round(top.x.w)} min</b></span>`+
     `<span class="kl"><span>Drive</span><b>${dtxt(top.s)}</b></span>`+
     `<span class="kl"><span>In the park</span><b>${hm(top.start)}–${hm(top.c)} (${top.inH.toFixed(1)} h)</b></span>`+
-    `<span class="kl"><span>Rides you could do</span><b>about ${Math.round(top.rides)}</b></span>`;
+    `<span class="kl"><span>Rides you could do</span><b>about ${Math.round(top.rides)}</b></span>`+
+    (top.b.u?`<a href="${E(top.b.u)}" target="_blank" rel="noopener" style="display:block;margin-top:6px">🎟️ Tickets (official site) →</a>`:'');
   const pop=tile.querySelector('.pop');
   if(pop)pop.innerHTML=`<h4>Best attractions to visit ${day}, from where you are</h4><ul class="poplist">`+L.slice(0,10).map((r,i)=>
     `<li><div><div class="pl">${i+1}. <a href="parks/${E(r.s)}.html">${E(r.b.l)}</a></div><div class="sub">${dtxt(r.s)} drive · in the park ${hm(r.start)}–${hm(r.c)} (${r.inH.toFixed(1)} h) · about ${Math.round(r.rides)} rides</div></div>`+
@@ -3226,7 +3244,8 @@ def index_page(days, all_metrics, labels, cfg):
               + '<a href="availability/index.html" style="display:block;margin-top:6px">all attractions →</a>') if latest else "no data yet"),
             (f"Best attraction to visit {when}", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
              (f'<span class="kl"><span>Forecast wait</span><b class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</b></span>'
-              + (f'<span class="kl"><span>Open</span><b>{tmr[0][2]["hours"]}</b></span>' if tmr[0][2]["hours"] else "")) if tmr else f"no forecast for {when} yet"),
+              + (f'<span class="kl"><span>Open</span><b>{tmr[0][2]["hours"]}</b></span>' if tmr[0][2]["hours"] else "")
+              + (f'<a href="{esc(official_site(tmr[0][1], cfg))}" target="_blank" rel="noopener" style="display:block;margin-top:6px">🎟️ Tickets (official site) →</a>' if official_site(tmr[0][1], cfg) else "")) if tmr else f"no forecast for {when} yet"),
         ]
         # ---- larger detail cards shown when hovering (or tapping) a summary tile
         def li(left, right, sub=""):
@@ -3401,7 +3420,7 @@ def index_page(days, all_metrics, labels, cfg):
             if not x or x["open"] is not True or not x["wait"] or not f["has_history"] or not x["hours"]:
                 return None
             return {"w": x["wait"], "h": x["hours"], "lv": x["lv"], "k": round(rec_weight(sl) * rh_factor(sl, x), 3)}
-        best_in[sl] = {"c": r["country"], "tz": r.get("tz"), "l": r["label"],
+        best_in[sl] = {"c": r["country"], "tz": r.get("tz"), "l": r["label"], "u": official_site(sl, cfg),
                        "t": _pack(now.date().isoformat()), "m": _pack((now.date() + timedelta(days=1)).isoformat())}
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};const BESTIN={json.dumps(best_in)};'
               f'const MAPVIEW={json.dumps(view)};const REPLINE="";const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
