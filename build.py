@@ -3994,10 +3994,17 @@ function wirePicker(){const L=$('dp-list');
   $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
   const g=$('dp-chg');if(g)g.onclick=()=>{L.hidden=!L.hidden;if(!L.hidden)$('dp-q').focus();};
   const c=$('dp-clr');if(c)c.onclick=()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);};
-  $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};}
+  $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};
+  const here=QTGeo.cached&&QTGeo.cached(3*3600000);if(here)sortNear(here);}
 function nearest(p){let best=null;for(const q of PARKS){if(q.lat==null)continue;const d=metres(p,[q.lat,q.lon]);if(!best||d<best[0])best=[d,q];}return best;}
+function sortNear(p){const L=document.querySelector('.dp-opts');if(!L)return;
+  const km=x=>x.lat==null?1e9:metres(p,[x.lat,x.lon])/1000,by={};PARKS.forEach(x=>by[x.s]=x);
+  const bs=[...L.querySelectorAll('.dp-o')];bs.sort((a,b)=>km(by[a.dataset.s])-km(by[b.dataset.s]));
+  bs.forEach(b=>{const x=by[b.dataset.s],d=km(x);b.querySelector('span').textContent=x.c+(d<1e8?` · ${d<10?d.toFixed(1):Math.round(d).toLocaleString('en-GB')} km`:'');L.appendChild(b);});
+  L.scrollTop=0;}
 function locate(manual){QTGeo.get(p=>{
-    const n=nearest(p);if(n&&n[0]<NEAR_M){choose(n[1].s,true);}else if(manual)$('dp-locmsg').textContent=n?`You're not at an attraction right now (nearest: ${n[1].l}, ${n[0]<10000?(n[0]/1000).toFixed(1):Math.round(n[0]/1000)} km). Pick one from the list.`:'';},
+    sortNear(p);
+    const n=nearest(p);if(n&&n[0]<NEAR_M){choose(n[1].s,true);}else if(manual){const Lst=$('dp-list');if(Lst)Lst.hidden=false;}if(!(n&&n[0]<NEAR_M)&&manual)$('dp-locmsg').textContent=n?`You're not at an attraction right now (nearest: ${n[1].l}, ${n[0]<10000?(n[0]/1000).toFixed(1):Math.round(n[0]/1000)} km). The list below is now sorted nearest first.`:'';},
     {ask:!!manual},()=>{if(manual)$('dp-locmsg').textContent='Location was not allowed. Pick your attraction from the list.';});}
 function choose(slug,auto){const p=PARKS.find(x=>x.s===slug);if(!p)return;QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug));render(slug);}
 function heat(hours,rows,cell,nowH){const head='<div></div>'+hours.map(h=>`<div class="hm-t${h===nowH?' now':''}">${h}:00</div>`).join('');
