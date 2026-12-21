@@ -643,11 +643,15 @@ def analyse_day(day, cfg=None):
 
 # ---------- HTML ----------
 
+# Public address of the site (custom domain on GitHub Pages, served from the domain root)
+SITE_URL = "https://themeparkclock.co.uk"
+BASE = "/"
+
 _ICON_SVG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "icon.svg"), encoding="utf-8").read().strip()
 ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + urllib.parse.quote(_ICON_SVG) + '">'
-              '<link rel="apple-touch-icon" href="/Park-Dashboards/icon-180.png">'
+              '<link rel="apple-touch-icon" href="' + BASE + 'icon-180.png">'
               # Installable web app: opens full screen from the home screen
-              '<link rel="manifest" href="/Park-Dashboards/manifest.webmanifest">'
+              '<link rel="manifest" href="' + BASE + 'manifest.webmanifest">'
               '<meta name="apple-mobile-web-app-capable" content="yes">'
               '<meta name="mobile-web-app-capable" content="yes">'
               '<meta name="apple-mobile-web-app-title" content="Park Clock">'
@@ -656,7 +660,7 @@ ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' 
 MANIFEST = {
     "name": "Theme Park Clock", "short_name": "Park Clock",
     "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, North America and Asia.",
-    "id": "/Park-Dashboards/", "start_url": "/Park-Dashboards/", "scope": "/Park-Dashboards/",
+    "id": BASE, "start_url": BASE, "scope": BASE,
     "display": "standalone", "orientation": "any", "lang": "en-GB",
     "background_color": "#f1f5f9", "theme_color": "#0b1f3a",
     "icons": [
@@ -955,7 +959,7 @@ BUILD_ID = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 # Always show the latest build: on open, and whenever the app comes back to the screen, compare this
 # page's build with docs/version.json and reload if a newer one has been published.
 FRESH_JS = ("<script>(function(){var B='" + BUILD_ID + "';function chk(){"
-            "fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})"
+            "fetch('" + BASE + "version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})"
             ".then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;"
             "if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);"
             "chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});"
@@ -1002,7 +1006,7 @@ def page(title, hero, body, cfg, script="", body_class=""):
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}<style>{CSS}{HOME_CSS}</style></head>
+<title>{esc(title)}</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}<style>{CSS}{HOME_CSS}</style></head>
 <body class="{body_class}"><header class="hero"><div class="hero-art" aria-hidden="true">{HERO_ART}</div><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
@@ -3305,7 +3309,7 @@ def index_page(days, all_metrics, labels, cfg):
               f'const MAPVIEW={json.dumps(view)};const REPLINE={json.dumps(REP_LINE)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
+<title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
 
 
