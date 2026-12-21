@@ -85,6 +85,32 @@ def load_photo(path):
     return img[::step, ::step]
 
 
+PHOTO_DIR = os.path.join(ROOT, "assets", "park-photos")
+
+
+def park_photo(slug, aspect):
+    """A freely licensed photo of the park (assets/park-photos/<slug>.jpg, credited in credits.json),
+    cropped a little wider than `aspect` (width/height) so it can pan. Returns (image, credit) or (None, None)."""
+    f = os.path.join(PHOTO_DIR, slug + ".jpg")
+    try:
+        with open(os.path.join(PHOTO_DIR, "credits.json")) as fh:
+            c = json.load(fh).get(slug)
+    except OSError:
+        c = None
+    if not c or not os.path.exists(f):
+        return None, None
+    img = plt.imread(f)
+    h, w = img.shape[:2]
+    want = aspect * 1.12
+    if w / h > want:
+        nw = int(h * want)
+        img = img[:, (w - nw) // 2:(w - nw) // 2 + nw]
+    else:
+        nh = int(w / want)
+        img = img[(h - nh) // 3:(h - nh) // 3 + nh]
+    return img, f"Photo: {c['author']}, {c['licence']} (Wikimedia Commons)"
+
+
 def best_window(db, park, day, daytime):
     """Minutes-of-day window for the 'plan your day' tip, based on the park's advertised hours that day:
     from 30 minutes after opening to an hour before closing. Parks that open in the morning stop at 19:00,
@@ -902,8 +928,10 @@ def countdown_video(args):
     hook = args.hook or f"Looking for something to do\nwith your family {when}?"
     country_short = {"United Kingdom": "UK"}.get(args.country, args.country)
     title = f"Top {n} {country_short} theme parks\nto visit {day.strftime('%A %-d %B')}"
+    PH_Y0, PH_H = .405, .29  # photo band between the park name and the rides card
     for it in items:
         it["loc"] = PARK_LATLON.get(it["slug"]) or park_location(it["slug"], cfg, None)
+        it["photo"], it["credit"] = (None, None) if args.no_photos else park_photo(it["slug"], W / (H * PH_H))
     lat_c, lon_c, r_map = COUNTRY_VIEW.get(args.country, (items[0]["loc"][0], items[0]["loc"][1], 4000))
     globe = Globe()
     cx, cy = W / 2, H * .5
@@ -986,6 +1014,23 @@ def countdown_video(args):
             ph = ((max(tt - .7, 0) + q * .5) % 1.0)
             ax.add_patch(Circle((x, y), 20 + 110 * ph, fill=False, ec=ACCENT, lw=4, alpha=(1 - ph) * drop, zorder=3))
         pin(ax, x, y + (1 - drop) * 260, drop, big=rank == 1, label=str(rank))
+        # a real photo of the park slides in once the pin has landed
+        if it.get("photo") is not None:
+            pa = ease((tt - 1.2) / .45)
+            if pa > 0:
+                img = it["photo"]
+                ih, iw = img.shape[:2]
+                vw = int(iw / 1.12)
+                x0 = int((iw - vw) * min(max((tt - 1.2) / (T_EACH - 1.2), 0), 1))  # slow pan
+                pax = fig.add_axes([0, PH_Y0, 1, PH_H], zorder=4)
+                pax.imshow(img[:, x0:x0 + vw], aspect="auto", alpha=pa, interpolation="bilinear")
+                pax.axis("off")
+                fig.patches.append(Rectangle((0, PH_Y0 + PH_H - .003), 1, .006, transform=fig.transFigure,
+                                             color=ACCENT, alpha=pa, zorder=5))
+                fig.patches.append(Rectangle((0, PH_Y0 - .003), 1, .006, transform=fig.transFigure,
+                                             color=ACCENT, alpha=pa, zorder=5))
+                fig.text(.985, PH_Y0 + .012, it["credit"], ha="right", va="bottom", color="white", fontsize=15,
+                         alpha=.9 * pa, zorder=6, path_effects=[pe.withStroke(linewidth=4, foreground="black")])
         # rank and name
         a = ease((tt - .1) / .4)
         big = 1 + .15 * math.sin(min(tt / .5, 1) * math.pi)
@@ -1070,7 +1115,9 @@ def countdown_video(args):
                 + (f"📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: "
                    f"{SITE}\n\n" if SITE else "")
                 + f"🔔 Like and follow {CHANNEL.title()} for tomorrow's top {n}.\n\n"
-                f"{DISCLAIMER}\n\n{CREDITS}\n\n"
+                f"{DISCLAIMER}\n\n{CREDITS}\n"
+                + "".join(f"{it['label']} photo: {it['credit'][7:]}\n" for it in items if it.get("credit"))
+                + "\n"
                 f"{args.tags or '#ThemePark #UKThemeParks #FamilyDayOut'} {park_tags} #Shorts\n\n"
                 f"(For your notes, not the description) The countdown with average queues on each park's most "
                 f"popular rides:\n{lines}\n")
@@ -1105,6 +1152,7 @@ def main():
     c.add_argument("--country", default="United Kingdom")
     c.add_argument("--top", type=int, default=5)
     c.add_argument("--day", help="date shown (default: tomorrow in the parks' time zone)")
+    c.add_argument("--no-photos", action="store_true", help="leave out the park photos")
     c.add_argument("--say-date", action="store_true", help="hook says 'on Monday 21 December' instead of 'tomorrow'")
     c.add_argument("--hook", help="opening line (default: 'Looking for something to do with your family tomorrow?')")
     c.add_argument("--tags", help="hashtags for the caption file")
