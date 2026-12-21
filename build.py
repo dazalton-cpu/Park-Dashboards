@@ -1723,7 +1723,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     rl = rep_letter(slug, days, all_metrics, cfg)
     rep_why = (f"Rating {rl} ({rsc}/100), A is best. " + REP_LINE
                + (f" Guest numbers: {rvis[0] / 1e6:.1f} million a year (Wikidata)." if rvis else " Guest numbers not found yet, so it uses the other measures."))
-    rep_badge = f'<span class="repb rep-{rl}" title="{esc(rep_why)}">⭐ Rating <b>{rl}</b></span>'
+    rep_badge = ""  # the rating is used internally only and never shown (Daz, 21 Dec)
     hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)} {rep_badge}</h1>'
             f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
     p = info.get(slug, {})
@@ -1743,7 +1743,6 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
              ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
     if have:
         facts.append(("Last recorded", nice_date(have[-1], False)))
-    facts.append(("Rating", f'<span class="repm rep-{rl}" style="margin:0">{rl}</span> <span class="sub">{rsc}/100</span>'))
     # advertised opening hours (ThemeParks.wiki), in the park's local time
     ss = park_schedule_status(slug, p.get("tz"))
     if p.get("tz"):
@@ -1771,7 +1770,6 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             rows_h.append(f'<dt>{"Today" if i == 0 else d.strftime("%a %-d %b")}</dt><dd>{v}</dd>')
         hours_html = ('<h3 style="margin-top:12px">🕘 Opening hours</h3><dl>' + "".join(rows_h) + '</dl>'
                       '<p class="sub" style="margin:4px 0 0;font-size:12px">Advertised hours, local time. The calendar below has the rest of the season.</p>')
-    hours_html += f'<p class="sub" style="margin:8px 0 0;font-size:12px">⭐ {esc(REP_LINE)}</p>'
     map_card = (f'<div class="lbcard minimap">{mini_map(slug, info, labels)}<div class="facts"><h3>📍 Location</h3><dl>'
                 + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) + '</dl>' + hours_html + '<dl>' +
                 f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a> '
@@ -2860,7 +2858,7 @@ function renderList(){
       (a==null?'<span class="pv-n sub">–</span>':`<span class="pv-n tx-${LVQ(a)}">${a}</span><small>mins</small>`)+'</div>';};
     const val=p.open?`<small class="pv-k pv-t">Average queues today</small><div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div>`:(p.nolive?`<span class="badge lv-none" style="font-size:11px" title="Advertised open now, but the live feeds show no rides running today">No live data</span>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`);
     return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
-      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${p.rl?`<div class="prate"><span class="rec-h">Rating:</span> <span class="repm rep-${p.rl}" title="Rating ${p.rl}: ${REPLINE}">${p.rl}</span> <span class="sub">${{A:'excellent',B:'very good',C:'good',D:'fair',E:'average',F:'below average',G:'low'}[p.rl]||''}</span></div>`:''}${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
+      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${false&&p.rl?`<div class="prate"><span class="rec-h">Rating:</span> <span class="repm rep-${p.rl}" title="Rating ${p.rl}: ${REPLINE}">${p.rl}</span> <span class="sub">${{A:'excellent',B:'very good',C:'good',D:'fair',E:'average',F:'below average',G:'low'}[p.rl]||''}</span></div>`:''}${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
   document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Attraction</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
     ps2.map(p=>`<tr><td><a href="parks/${p.slug}.html"><strong>${p.label}</strong></a></td>`+HIST.rows[p.slug].map((v,i)=>v==null?'<td class="n sub">–</td>':
@@ -3078,7 +3076,7 @@ def index_page(days, all_metrics, labels, cfg):
                "top": [[r["ride"], r["wait"], ride_level(r["wait"], r.get("ravg"))] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
                "ka": today_kind_avgs(m) if is_open else {}, "tz": p.get("tz"),
-               "rep": reputation(slug, days, all_metrics, cfg)[0], "rl": rep_letter(slug, days, all_metrics, cfg),
+               "rep": reputation(slug, days, all_metrics, cfg)[0], "rl": None,
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
                "asof": m["last"] if m else None}
         ss = park_schedule_status(slug, p.get("tz"))
@@ -3108,6 +3106,18 @@ def index_page(days, all_metrics, labels, cfg):
             return None
         return x
 
+    def today_preopen_fc(r):
+        """Today's crowd forecast, but only between local midnight and the attraction's advertised opening time
+        (Daz, 21 Dec: open the site early and see the best place to go today, not tomorrow)."""
+        sl = r["slug"]
+        tomorrow_fc(r)  # fills the cache
+        f = _fcache[sl]
+        now = park_now(sl, r.get("tz"))
+        x = next((d for d in f["days"] if d["d"] == now.date().isoformat()), None)
+        if not x or x["open"] is not True or not x["wait"] or not f["has_history"] or not x["hours"]:
+            return None
+        return x if now.strftime("%H:%M") < x["hours"][:5] else None
+
     WAIT_FLOOR = 10  # waits under this count as equal, so among quiet attractions the rating decides (Daz: small parks shouldn't win on tiny queues)
     def rec_weight(sl):
         return 1.6 - 1.2 * reputation(sl, days, all_metrics, cfg)[0] / 100  # A ~x0.4 ... G x1.6
@@ -3134,8 +3144,13 @@ def index_page(days, all_metrics, labels, cfg):
     def build_kpis(open_ms, parks, where):
         scope = {r["slug"] for r in parks}
         # best for tomorrow: short forecast queues (floored at WAIT_FLOOR), weighted by rating (x0.4 best to x1.6 lowest)
-        tmr = sorted(((x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x),
-                     key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1], t[2]), 1), t[0]))  # a tie goes to the shorter forecast wait
+        # before opening time, "best to visit today" among attractions that haven't opened yet; otherwise tomorrow
+        when = "today"
+        cands = [(x["wait"], r["slug"], x) for r in parks for x in [today_preopen_fc(r)] if x]
+        if not cands:
+            when = "tomorrow"
+            cands = [(x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x]
+        tmr = sorted(cands, key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1], t[2]), 1), t[0]))  # a tie goes to the shorter forecast wait
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
         busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
@@ -3172,10 +3187,9 @@ def index_page(days, all_metrics, labels, cfg):
               + (f'<span class="kl"><span>Forecast today</span><b class="tx-{avail_level(avail_fc)}">{fmt(avail_fc, "%", 0)}</b></span>' if avail_fc is not None else "")
               + (f'<span class="kl"><span>Vs forecast</span><b>{avail_pct - avail_fc:+.0f} pts</b></span>' if avail_pct is not None and avail_fc is not None else "")
               + '<a href="availability/index.html" style="display:block;margin-top:6px">all attractions →</a>') if latest else "no data yet"),
-            ("Best attraction to visit tomorrow", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
-             (f'<span class="kl"><span>Rating</span><span class="repm rep-{rep_letter(tmr[0][1], days, all_metrics, cfg)}" style="margin:0">{rep_letter(tmr[0][1], days, all_metrics, cfg)}</span></span>'
-              f'<span class="kl"><span>Forecast wait</span><b class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</b></span>'
-              + (f'<span class="kl"><span>Open</span><b>{tmr[0][2]["hours"]}</b></span>' if tmr[0][2]["hours"] else "")) if tmr else "no forecast for tomorrow yet"),
+            (f"Best attraction to visit {when}", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
+             (f'<span class="kl"><span>Forecast wait</span><b class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</b></span>'
+              + (f'<span class="kl"><span>Open</span><b>{tmr[0][2]["hours"]}</b></span>' if tmr[0][2]["hours"] else "")) if tmr else f"no forecast for {when} yet"),
         ]
         # ---- larger detail cards shown when hovering (or tapping) a summary tile
         def li(left, right, sub=""):
@@ -3230,8 +3244,7 @@ def index_page(days, all_metrics, labels, cfg):
             for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
         def rep_txt(sl):
             sc, n, t, st, vis = reputation(sl, days, all_metrics, cfg)
-            return (f'rating <b>{rep_letter(sl, days, all_metrics, cfg)}</b>' + (f' ({vis[0] / 1e6:.1f}m guests a year)' if vis else '')
-                    + (f', rated {st}★' if st else ''))
+            return f'{vis[0] / 1e6:.1f}m guests a year' if vis else ''  # the rating itself is never shown (Daz, 21 Dec)
         def score_txt(w, sl, x):
             sc, k = reputation(sl, days, all_metrics, cfg)[0], rec_weight(sl)
             wt = f'{w:.1f} min wait' if w >= WAIT_FLOOR else f'{WAIT_FLOOR} min (forecast {w:.1f}, short waits count as {WAIT_FLOOR})'
@@ -3240,15 +3253,14 @@ def index_page(days, all_metrics, labels, cfg):
                    else ' × 1.00 ride-hours (not known yet)')
             return (f'<br><span class="scoreln">Score <b>{rec_score(w, sl, x):.1f}</b> = {wt} × {k:.2f} rating weight (rating score {sc:.0f}/100){rht}'
                     + ('' if x["open"] is True else ', hours not published') + '</span>')
-        pops.append(pop("Best attractions to visit tomorrow", [
+        pops.append(pop(f"Best attractions to visit {when}", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
-               rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else "")
-               + score_txt(w, sl, x))
-            for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
-            '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> recommendation score = forecast average wait × rating weight, and the lowest score comes first. '
-            f'Any wait under {WAIT_FLOOR} min counts as {WAIT_FLOOR} min, because a few minutes either way makes no real difference, so among quiet attractions the rating decides. '
-            'The rating weight runs from ×0.4 for a perfect rating to ×1.6 for the lowest, so smaller attractions with fewer rides and fewer guests need a clearly shorter queue to come out on top. Ride-hours (tomorrow\'s opening hours × rides × forecast availability) also count: 300 or more gives ×0.7, very few gives up to ×1.3. Attractions with advertised opening hours come before ones that haven\'t published hours. '
-            f'{esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
+               " · ".join(t for t in [rep_txt(sl), f'open {x["hours"]}' if x["hours"] else "hours not published"] if t) + (f' · {", ".join(x["why"])}' if x.get("why") else "")
+               )
+            for i, (w, sl, x) in enumerate(tmr[:12], 1)], f"No attraction has a forecast for {when} yet.",
+            '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> shortest forecast average queue first, adjusted for how many rides '
+            'are expected to run (opening hours × rides × forecast availability) and each attraction\'s track record. Attractions with advertised '
+            'opening hours come before ones that haven\'t published hours. <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
@@ -3336,12 +3348,12 @@ def index_page(days, all_metrics, labels, cfg):
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
-<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="rep">⭐ Rating</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
+<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
 <footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
-              f'const MAPVIEW={json.dumps(view)};const REPLINE={json.dumps(REP_LINE)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
+              f'const MAPVIEW={json.dumps(view)};const REPLINE='';const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
