@@ -1741,6 +1741,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         lead = f"{lvname} {when}: average posted wait {fmt(m['avg_wait'],' min',0)}, peaking at {fmt(m['peak_wait'],' min',0)}."
         if not m.get("open_now"):
             lead = f"Park closed right now. Last open {when}: average posted wait {fmt(m['avg_wait'],' min',0)}."
+        if m.get("frozen") and when == "today":
+            lead = ("No live data right now. This attraction's feed has been sending the same readings for hours, "
+                    "so we can't tell whether it's open. Check the official website before you go.")
     else:
         lead = "Park closed. Queue times will appear here when the park opens."
     rsc, rn, rt, rst, rvis = reputation(slug, days, all_metrics, cfg)
@@ -1759,10 +1762,19 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                 "This usually means the park's own app isn't sending updates; queue times will appear as soon as it does.")
         hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)} {rep_badge}</h1>'
                 f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
+    # The collector runs every 15 minutes (often later), so a page built just before opening would say "closed" for a
+    # while after the gates open. From the advertised opening time the browser says it's opening (Daz, 21 Dec).
+    _adv = advertised_hours().get((slug, _today))
+    if _adv and _adv[3].tzinfo and not (have and all_metrics[have[-1]][slug].get("open_now")) and not nolive:
+        _o, _c = int(_adv[3].timestamp() * 1000), int(_adv[4].timestamp() * 1000)
+        hero += ('<script>(function(){const n=Date.now(),o=' + str(_o) + ',c=' + str(_c) + ';if(n<o||n>=c)return;'
+                 'const l=document.querySelector(".hero .lead");if(l)l.textContent="Open now (advertised ' + _adv[0] + '–' + _adv[1]
+                 + '). Live queue times will appear within about 15 minutes.";'
+                 'document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("pstat");if(b){b.className="badge lv-quiet";b.textContent="Open now";}});})();</script>')
     status = ('<span class="badge lv-quiet" style="font-size:11px">Open now</span>' if have
               and all_metrics[have[-1]][slug].get("open_now") else
-              '<span class="badge lv-none" style="font-size:11px">No live data</span>' if nolive else
-              '<span class="badge lv-none" style="font-size:11px">Park closed</span>')
+              '<span class="badge lv-none" style="font-size:11px">No live data</span>' if nolive or (have and all_metrics[have[-1]][slug].get("frozen")) else
+              '<span class="badge lv-none" style="font-size:11px" id="pstat">Park closed</span>')
     facts = [("Status", status), ("Country", esc(country_of(p)) if p else "–"),
              ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
     if have:
@@ -4251,6 +4263,7 @@ def main():
             m["open_now"] = False  # Daz's rule: past the advertised close (plus 20 min), the park is closed whatever the feeds say
         if m["open_now"] and not (adv and adv[3].tzinfo and adv[3] <= now <= adv[4]) and frozen_feed(slug, d_last, now):
             m["open_now"] = False  # every reading for 2 hours identical: the feed has frozen (common overnight on Queue-Times)
+            m["frozen"] = not adv  # no published hours either, so the page can't say open or closed (Daz, 21 Dec: Petit Prince)
         if m["open_now"] and adv and adv[3].tzinfo and now < adv[3]:
             m["open_now"] = False  # before the advertised opening (early entry for hotel guests etc.): not open to the public yet
         if m["open_now"]:
