@@ -2679,7 +2679,7 @@ body.dash{min-height:100vh}
 @media (max-width:700px){.topbar .navrow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;width:100%}
   .topbar .navrow>*{margin:0;min-width:0}
   .navb{flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border-radius:14px;text-align:center}
-  .navb .ni{font-size:22px;line-height:1}.navb .nl{font-size:11.5px;font-weight:700;line-height:1.15;white-space:normal}
+  .navb .ni{font-size:22px;line-height:1}.navb .nl{font-size:11.5px;font-weight:700;line-height:1.15;white-space:normal}.navb .nlsm{font-size:9.5px;letter-spacing:-.02em}
   .topbar .navrow .homechip{flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border-radius:14px;text-align:center;white-space:normal;overflow:hidden}
   .topbar .navrow .homechip .ni{font-size:22px;line-height:1}.topbar .navrow .homechip .nl{font-size:11.5px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.topbar .navrow .homechip .hx{display:none}}
 @media (max-width:700px){.topbar h1{flex-direction:column;align-items:flex-start}.bname{font-size:25px}.brand img{width:40px;height:40px}}
@@ -3323,7 +3323,7 @@ def index_page(days, all_metrics, labels, cfg):
     body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink brand" aria-label="{esc(title)} home"><img src="favicon.svg" alt="" width="44" height="44"><span class="bname">{esc(title.rsplit(" ", 1)[0]) + " <b>" + esc(title.rsplit(" ", 1)[-1]) + "</b>" if " " in title else esc(title)}</span></a> <small>UK, Europe, N. America &amp; Asia</small></h1>
 <div class="pills navrow">{f'<a class="pill navb" href="days/{latest}.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
 <a class="pill navb" href="day.html"><span class="ni">🏠</span><span class="nl">Your day</span></a>
-<a class="pill navb" href="availability/index.html"><span class="ni">🛠️</span><span class="nl">Ride availability</span></a>
+<a class="pill navb" href="availability/index.html"><span class="ni">🛠️</span><span class="nl nlsm">Ride performance</span></a>
 <a class="pill navb" href="{YOUTUBE_URL}" target="_blank" rel="noopener" title="See our latest analysis on YouTube"><span class="ni">▶️</span><span class="nl">YouTube</span></a>
 <label class="pill navb navsel"><span class="ni">📅</span><span class="nl">Past days</span><select id="dayjump" aria-label="Open a past day"><option value="">Past days</option>{options}</select></label>
 <button type="button" class="pill navb instb" title="Add Theme Park Clock to your Home Screen"><span class="ni">📲</span><span class="nl">Add to Home Screen</span></button></div></div></header>
