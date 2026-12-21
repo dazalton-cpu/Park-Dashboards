@@ -3205,7 +3205,7 @@ def index_page(days, all_metrics, labels, cfg):
         return f'<span class="kl"{t}><span class="kn"><i>{icon}</i><span class="kt">{label}</span></span><b class="{cls}">{val}</b></span>'
 
     def kinfo(tag, rows, live=False, more=""):
-        return (f'<span class="estl{" lv2" if live else ""}">{tag}</span><span class="klbox">{"".join(rows)}</span>{more}')
+        return (f'<span class="estl{" lv2" if live else ""}">{tag}</span>' + (f'<span class="klbox">{"".join(rows)}</span>' if rows else "") + more)
 
     def build_kpis(open_ms, parks, where):
         scope = {r["slug"] for r in parks}
@@ -3241,7 +3241,7 @@ def index_page(days, all_metrics, labels, cfg):
         tk = lambda u: f'<a class="kmore" href="{esc(u)}" target="_blank" rel="noopener">🎟️ Tickets (official site) →</a>'
         kpis = [
             ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(parks)}</span>",
-             kinfo(L, [krow("📍", "", where)], True)),
+             kinfo(L, [], True)),
             ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>',
              "across open attractions"),
             ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
