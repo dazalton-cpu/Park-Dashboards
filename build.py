@@ -3355,7 +3355,7 @@ def index_page(days, all_metrics, labels, cfg):
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
               f'const MAPVIEW={json.dumps(view)};const REPLINE='';const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en-GB"><head><meta charset="utf-8">{DAY_REDIRECT_JS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}</body></html>"""
 
@@ -3946,6 +3946,15 @@ paint();
 /* the plain "Your day" link isn't needed once the chip shows; nor the chip on the Your day page itself */
 if(h)document.querySelectorAll('a.pill[href$="day.html"]').forEach(a=>a.style.display='none');
 })();</script>"""
+
+
+# Once a visitor has picked an attraction in "Your day" (qt_home, which expires at local midnight), opening the site
+# (a fresh visit or the home-screen app) goes straight to that page. Links inside the site still reach the home page,
+# because those visits come from our own pages (Daz, 21 Dec).
+DAY_REDIRECT_JS = ("<script>(function(){try{var h=JSON.parse(localStorage.getItem('qt_home')||'null');"
+                   "if(!h||!(h.exp>Date.now())||location.hash)return;"
+                   "var r=document.referrer;if(r&&r.indexOf(location.origin)===0)return;"
+                   "location.replace('day.html?p='+encodeURIComponent(h.slug));}catch(e){}})();</script>")
 
 
 HOME_CSS = (".homechip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#fff;color:#0f1e33!important;"
