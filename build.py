@@ -3967,7 +3967,7 @@ DAYP_CSS = """
 #dp-list{margin-top:10px}#dp-q{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .dp-opts{margin-top:8px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
 .dp-o{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
-.dp-o span{color:var(--mute);font-size:13px;flex:none}.dp-o.on{background:color-mix(in srgb,var(--accent) 12%,var(--card))}.dp-o:last-child{border-bottom:0}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.dp-o span{color:var(--mute);font-size:13px;flex:none}.dp-o.on{background:color-mix(in srgb,var(--accent) 12%,var(--card))}.dp-o:last-child{border-bottom:0}.dp-opts:not(.q) .dp-o.dp-far{display:none!important}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
 .dp-status{font-size:15px}.dp-hh .fc-c.now{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}
 .dp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dp-tabs button[disabled]{opacity:.45}
 .fcw.dph{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
@@ -3991,7 +3991,7 @@ function picker(cur){const p=PARKS.find(x=>x.s===cur);
   `<div class="sub" id="dp-locmsg" style="margin-top:6px"></div>`;}
 function wirePicker(){const L=$('dp-list');
   L.addEventListener('click',ev=>{const b=ev.target.closest('.dp-o');if(b){ev.preventDefault();choose(b.dataset.s,false);}});
-  $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
+  $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelector('.dp-opts').classList.toggle('q',!!q);L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
   const g=$('dp-chg');if(g)g.onclick=()=>{L.hidden=!L.hidden;if(!L.hidden)$('dp-q').focus();};
   const c=$('dp-clr');if(c)c.onclick=()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);};
   $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};
@@ -4001,6 +4001,11 @@ function sortNear(p){const L=document.querySelector('.dp-opts');if(!L)return;
   const km=x=>x.lat==null?1e9:metres(p,[x.lat,x.lon])/1000,by={};PARKS.forEach(x=>by[x.s]=x);
   const bs=[...L.querySelectorAll('.dp-o')];bs.sort((a,b)=>km(by[a.dataset.s])-km(by[b.dataset.s]));
   bs.forEach(b=>{const x=by[b.dataset.s],d=km(x);b.querySelector('span').textContent=x.c+(d<1e8?` · ${d<10?d.toFixed(1):Math.round(d).toLocaleString('en-GB')} km`:'');L.appendChild(b);});
+  // only the visitor's own country (the country of the nearest attraction), with a link to show the rest (Daz, 21 Dec)
+  const cc=bs.length?by[bs[0].dataset.s].c:null;let all=false;
+  let t=document.getElementById('dp-allc');if(!t){t=document.createElement('button');t.type='button';t.id='dp-allc';t.className='chipbtn';t.style.margin='8px 0 0';L.after(t);}
+  const apply=()=>{bs.forEach(b=>b.classList.toggle('dp-far',!all&&by[b.dataset.s].c!==cc));t.textContent=all?`Only show ${cc}`:'Show all countries';};
+  t.onclick=()=>{all=!all;apply();};apply();
   L.scrollTop=0;}
 function locate(manual){QTGeo.get(p=>{
     sortNear(p);
