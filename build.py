@@ -643,11 +643,15 @@ def analyse_day(day, cfg=None):
 
 # ---------- HTML ----------
 
+# Public address of the site (custom domain on GitHub Pages, served from the domain root)
+SITE_URL = "https://themeparkclock.co.uk"
+BASE = "/"
+
 _ICON_SVG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "icon.svg"), encoding="utf-8").read().strip()
 ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + urllib.parse.quote(_ICON_SVG) + '">'
-              '<link rel="apple-touch-icon" href="/Park-Dashboards/icon-180.png">'
+              '<link rel="apple-touch-icon" href="' + BASE + 'icon-180.png">'
               # Installable web app: opens full screen from the home screen
-              '<link rel="manifest" href="/Park-Dashboards/manifest.webmanifest">'
+              '<link rel="manifest" href="' + BASE + 'manifest.webmanifest">'
               '<meta name="apple-mobile-web-app-capable" content="yes">'
               '<meta name="mobile-web-app-capable" content="yes">'
               '<meta name="apple-mobile-web-app-title" content="Park Clock">'
@@ -656,7 +660,7 @@ ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' 
 MANIFEST = {
     "name": "Theme Park Clock", "short_name": "Park Clock",
     "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, North America and Asia.",
-    "id": "/Park-Dashboards/", "start_url": "/Park-Dashboards/", "scope": "/Park-Dashboards/",
+    "id": BASE, "start_url": BASE, "scope": BASE,
     "display": "standalone", "orientation": "any", "lang": "en-GB",
     "background_color": "#f1f5f9", "theme_color": "#0b1f3a",
     "icons": [
@@ -894,7 +898,39 @@ a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent
 
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
 footer p{margin:6px 0}
+.linkb{background:none;border:0;padding:0;font:inherit;color:var(--accent,#1166b3);font-weight:700;cursor:pointer;text-align:left}
+.installed .instb,.installed .instline{display:none!important}
+.inststeps{margin:0 0 6px;padding-left:22px;font-size:15px;line-height:1.5}.inststeps li{margin:6px 0}
+.shico{display:inline-block;border:1.5px solid currentColor;border-radius:4px;padding:0 4px;font-size:12px;line-height:16px}
+button.pill{font-family:inherit;cursor:pointer}
+.instchip{font-size:12px;font-weight:700;letter-spacing:.02em;color:#fff;background:rgba(20,184,166,.9);border:0;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
+.ytline{font-weight:600;color:var(--ink,#0f172a)}.ytline a{color:#c4302b;font-weight:700}.ytline .yti{color:#c4302b}
 """
+
+YOUTUBE_URL = "https://www.youtube.com/@themeparkclock"
+YT_LINE = ('<p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. '
+           f'<a href="{YOUTUBE_URL}" target="_blank" rel="noopener">Click here</a>.</p>')
+
+INSTALL_LINE = ('<p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> '
+                'Add Theme Park Clock to your Home Screen</button></p>')
+# "Add to Home Screen": Android/desktop Chrome get the browser's own install prompt; iPhone/iPad get the steps
+# (Safari has no install API). Hidden once the site is opened from the home screen.
+INSTALL_JS = r"""<script>(function(){
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(standalone){document.documentElement.classList.add('installed');return;}
+var dp=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;});
+addEventListener('appinstalled',function(){document.documentElement.classList.add('installed');});
+var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function steps(){
+ var h='<h3 style="margin:2px 30px 10px 0">📲 Add to your Home Screen</h3>';
+ if(ios)h+='<ol class="inststeps"><li>Tap the <b>Share</b> button <span class="shico" aria-hidden="true">⬆︎</span> in the browser bar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Theme Park Clock then opens full screen like an app.</li></ol>';
+ else if(/Android/.test(ua))h+='<ol class="inststeps"><li>Tap the browser menu <b>⋮</b> (top right).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b> or <b>Add</b>.</li></ol>';
+ else h+='<ol class="inststeps"><li>In Chrome or Edge, click the <b>install</b> icon at the right of the address bar, or open the menu and choose <b>Install Theme Park Clock</b>.</li><li>On your phone, open this site and use <b>Add to Home Screen</b>.</li></ol>';
+ return h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.instb');if(!b)return;e.preventDefault();
+ if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;});return;}
+ if(window.openSheet)openSheet(steps());});
+})();</script>"""
 
 ATTRIBUTION = (
     '<p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> '
@@ -955,7 +991,7 @@ BUILD_ID = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 # Always show the latest build: on open, and whenever the app comes back to the screen, compare this
 # page's build with docs/version.json and reload if a newer one has been published.
 FRESH_JS = ("<script>(function(){var B='" + BUILD_ID + "';function chk(){"
-            "fetch('/Park-Dashboards/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})"
+            "fetch('" + BASE + "version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})"
             ".then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;"
             "if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);"
             "chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});"
@@ -1002,11 +1038,11 @@ def page(title, hero, body, cfg, script="", body_class=""):
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}<style>{CSS}{HOME_CSS}</style></head>
+<title>{esc(title)}</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}<style>{CSS}{HOME_CSS}</style></head>
 <body class="{body_class}"><header class="hero"><div class="hero-art" aria-hidden="true">{HERO_ART}</div><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
-<footer>{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
-{HOME_JS}{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
+<footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
+{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}</body></html>"""
 
 
 # Shared chart helpers (plain JS, no Python formatting)
@@ -2634,6 +2670,7 @@ body.dash{min-height:100vh}
 .topbar h1 small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:999px}
 .topbar .pills{margin:0}
 .topbar h1{flex-wrap:wrap;row-gap:8px}
+.badgerow{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{display:inline-flex;align-items:center;gap:11px;white-space:nowrap}
 .brand img{width:44px;height:44px;border-radius:11px;box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.18)}
 .bname{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}.bname b{color:#5eead4;font-weight:800}
@@ -2642,7 +2679,7 @@ body.dash{min-height:100vh}
 @media (max-width:700px){.topbar .navrow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;width:100%}
   .topbar .navrow>*{margin:0;min-width:0}
   .navb{flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border-radius:14px;text-align:center}
-  .navb .ni{font-size:22px;line-height:1}.navb .nl{font-size:11.5px;font-weight:700;line-height:1.15;white-space:normal}
+  .navb .ni{font-size:22px;line-height:1}.navb .nl{font-size:11.5px;font-weight:700;line-height:1.15;white-space:normal}.navb .nlsm{font-size:9.5px;letter-spacing:-.02em}
   .topbar .navrow .homechip{flex-direction:column;justify-content:center;gap:3px;padding:8px 4px;border-radius:14px;text-align:center;white-space:normal;overflow:hidden}
   .topbar .navrow .homechip .ni{font-size:22px;line-height:1}.topbar .navrow .homechip .nl{font-size:11.5px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.topbar .navrow .homechip .hx{display:none}}
 @media (max-width:700px){.topbar h1{flex-direction:column;align-items:flex-start}.bname{font-size:25px}.brand img{width:40px;height:40px}}
@@ -3286,8 +3323,10 @@ def index_page(days, all_metrics, labels, cfg):
     body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink brand" aria-label="{esc(title)} home"><img src="favicon.svg" alt="" width="44" height="44"><span class="bname">{esc(title.rsplit(" ", 1)[0]) + " <b>" + esc(title.rsplit(" ", 1)[-1]) + "</b>" if " " in title else esc(title)}</span></a> <small>UK, Europe, N. America &amp; Asia</small></h1>
 <div class="pills navrow">{f'<a class="pill navb" href="days/{latest}.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
 <a class="pill navb" href="day.html"><span class="ni">🏠</span><span class="nl">Your day</span></a>
-<a class="pill navb" href="availability/index.html"><span class="ni">🛠️</span><span class="nl">Ride availability</span></a>
-<label class="pill navb navsel"><span class="ni">📅</span><span class="nl">Past days</span><select id="dayjump" aria-label="Open a past day"><option value="">Past days</option>{options}</select></label></div></div></header>
+<a class="pill navb" href="availability/index.html"><span class="ni">🛠️</span><span class="nl nlsm">Ride performance</span></a>
+<label class="pill navb navsel"><span class="ni">📅</span><span class="nl">Past days</span><select id="dayjump" aria-label="Open a past day"><option value="">Past days</option>{options}</select></label>
+<button type="button" class="pill navb instb" title="Add Theme Park Clock to your Home Screen"><span class="ni">📲</span><span class="nl">Add to Home Screen</span></button>
+<a class="pill navb" href="{YOUTUBE_URL}" target="_blank" rel="noopener" title="See our latest analysis on YouTube"><span class="ni">▶️</span><span class="nl">YouTube</span></a></div></div></header>
 <main class="wrap">
 <div class="cbar"><span class="cbar-l">🌍 Country</span><div class="chips onerow">{''.join(chips)}</div></div>
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
@@ -3300,13 +3339,13 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="rep">⭐ Rating</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
-<footer>{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
+<footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
               f'const MAPVIEW={json.dumps(view)};const REPLINE={json.dumps(REP_LINE)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://dazalton-cpu.github.io/Park-Dashboards/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
-<style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{FRESH_JS}</body></html>"""
+<title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
+<style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}</body></html>"""
 
 
 # ---------- ride drill-down ----------

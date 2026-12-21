@@ -24,6 +24,8 @@ Free, automatic, day-stamped dashboards of theme park queue times and weather.
 
 Your site will then be at `https://<your-username>.github.io/park-dashboards/`, and it updates itself every 15 minutes while parks are open.
 
+The live site uses the custom domain **https://themeparkclock.co.uk** (`docs/CNAME`; DNS on Cloudflare). If you fork this without a custom domain, delete `docs/CNAME` and set `BASE` in `build.py` to `/<repo-name>/`.
+
 ## Choosing parks
 
 Edit `config.json`:
