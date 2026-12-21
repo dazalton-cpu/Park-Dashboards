@@ -3353,7 +3353,7 @@ def index_page(days, all_metrics, labels, cfg):
 </div>
 <footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
-              f'const MAPVIEW={json.dumps(view)};const REPLINE='';const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
+              f'const MAPVIEW={json.dumps(view)};const REPLINE="";const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">{DAY_REDIRECT_JS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
