@@ -3279,7 +3279,7 @@ def index_page(days, all_metrics, labels, cfg):
             ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(parks)}</span>",
              open_card(open_ms, parks)),
             ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>' if avg_now is not None else "No rides open",
-             "across open attractions" if avg_now is not None else "every attraction is closed right now"),
+             "across open attractions" if avg_now is not None else "All attractions closed"),
             ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
              kinfo(L, [krow("⏳", "Avg queue", fmt(busiest[1]["timeline"][-1]["avg"], " min", 0) if busiest else "–")], True)),
             ("Quietest attraction now", esc(labels.get(quietest[0], quietest[0])) if quietest else "–",
