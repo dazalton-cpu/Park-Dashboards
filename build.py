@@ -3287,7 +3287,7 @@ def index_page(days, all_metrics, labels, cfg):
             ("Longest queue now", f'{longest[2]} min' if longest else "–",
              f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
             ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>',
-             kinfo(L, [krow("🏰", "Open attractions", n_open)], True) if n_open else "no attractions open right now"),
+             kinfo(L, [krow("🏰", "Open attractions", n_open)], True) if n_open else "All attractions closed"),
             ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
              (f'<span class="ko"><span>Actual today</span><b class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</b></span>'
               + (f'<span class="ko"><span>Forecast today</span><b class="tx-{avail_level(avail_fc)}">{fmt(avail_fc, "%", 0)}</b></span>' if avail_fc is not None else "")
