@@ -2895,7 +2895,7 @@ function loadDrive(){
   // except as the start point of this one routing request.
   if(!here)return;
   try{const c=JSON.parse(localStorage.getItem('qt_drive')||'null');
-    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02&&c.v===2){DRIVE=c.d;renderList();return;}}catch(e){}  /* refetch if an attraction was added since */
+    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02&&c.v===2){DRIVE=c.d;renderList();bestLocal();return;}}catch(e){}  /* refetch if an attraction was added since */
   const pts=[here].concat(PARKS.map(p=>[p.lat,p.lon]));
   const url='https://router.project-osrm.org/table/v1/driving/'+pts.map(q=>q[1].toFixed(5)+','+q[0].toFixed(5)).join(';')+'?sources=0&annotations=duration,distance';
   fetch(url).then(r=>r.json()).then(j=>{if(j.code!=='Ok')return;
@@ -2903,7 +2903,44 @@ function loadDrive(){
       /* the free router sometimes snaps an unreachable place (across the sea, another continent) to a nearby road: keep only routes at least as long as the straight line */
       const km=dist(here[0],here[1],p.lat,p.lon);if(m/1000>=km*0.95&&m/1000<=km*4+5&&s>=60)DRIVE[p.slug]={s,m};});
     try{localStorage.setItem('qt_drive',JSON.stringify({t:Date.now(),h:here,d:DRIVE,v:2}));}catch(e){}
-    renderList();}).catch(()=>{});
+    renderList();bestLocal();}).catch(()=>{});
+}
+/* Best attraction to visit, using your location (Daz, 21 Dec): how long you'd get in the park after driving there,
+   and roughly how many rides that time buys at the forecast queue. Today's opening hours if there's still a
+   worthwhile visit left (2+ hours in the park), otherwise tomorrow's (leaving in time for opening). */
+function parkMin(tz){try{const t=new Date().toLocaleTimeString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).split(':');return +t[0]*60+ +t[1];}catch(e){return null;}}
+function hm(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function bestLocal(){
+  if(!here||!Object.keys(DRIVE).length)return;
+  const tile=[...document.querySelectorAll('#kpis .kpi')].find(k=>/^Best attraction/.test((k.querySelector('.k')||{}).textContent||''));if(!tile)return;
+  const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const calc=(when)=>{const out=[];
+    for(const [s,b] of Object.entries(BESTIN)){
+      if(country!=='All'&&b.c!==country)continue;const x=b[when],dr=DRIVE[s];if(!x||!dr)continue;
+      const dh=dr.s/3600;if(dh>5)continue;  /* more than 5 hours' drive each way isn't a day out */
+      const mm=x.h.match(/(\\d\\d):(\\d\\d)\\D+(\\d\\d):(\\d\\d)/);if(!mm)continue;
+      const o=+mm[1]*60+ +mm[2];let c=+mm[3]*60+ +mm[4];if(c<=o)c+=1440;
+      let start=o;
+      if(when==='t'){const n=parkMin(b.tz);if(n==null)continue;start=Math.max(o,n+dr.s/60);}
+      const inH=(c-start)/60;if(inH<2)continue;
+      const rides=inH*60/(Math.max(x.w,5)+5);  /* a queue plus ~5 min walking and riding each */
+      const v=rides/x.k*inH/(inH+2*dh);  /* fewer rides, a weaker attraction or a long drive all count against it */
+      out.push({s,b,x,dh,start,c,inH,rides,v});}
+    return out.sort((a,b)=>b.v-a.v);};
+  let when='t',L=calc('t');if(!L.length){when='m';L=calc('m');}
+  if(!L.length)return;
+  const day=when==='t'?'today':'tomorrow',top=L[0],dtxt=s=>fmtDrive(DRIVE[s].s);
+  tile.querySelector('.k').textContent=`Best attraction to visit ${day}`;
+  tile.querySelector('.v').innerHTML=`<a href="parks/${E(top.s)}.html" style="color:inherit">${E(top.b.l)}</a>`;
+  tile.querySelector('.s').innerHTML=`<span class="kl"><span>Forecast wait</span><b class="tx-${top.x.lv}">${Math.round(top.x.w)} min</b></span>`+
+    `<span class="kl"><span>Drive</span><b>${dtxt(top.s)}</b></span>`+
+    `<span class="kl"><span>In the park</span><b>${hm(top.start)}–${hm(top.c)} (${top.inH.toFixed(1)} h)</b></span>`+
+    `<span class="kl"><span>Rides you could do</span><b>about ${Math.round(top.rides)}</b></span>`;
+  const pop=tile.querySelector('.pop');
+  if(pop)pop.innerHTML=`<h4>Best attractions to visit ${day}, from where you are</h4><ul class="poplist">`+L.slice(0,10).map((r,i)=>
+    `<li><div><div class="pl">${i+1}. <a href="parks/${E(r.s)}.html">${E(r.b.l)}</a></div><div class="sub">${dtxt(r.s)} drive · in the park ${hm(r.start)}–${hm(r.c)} (${r.inH.toFixed(1)} h) · about ${Math.round(r.rides)} rides</div></div>`+
+    `<div class="pr"><span class="chip lv-${r.x.lv}">${Math.round(r.x.w)} min</span></div></li>`).join('')+'</ul>'+
+    `<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> from your location we take the drive time (OpenStreetMap, typical traffic), the time you'd have in the park before it closes, and roughly how many rides that buys at the forecast average queue. A long drive, a short visit or busy queues all count against an attraction, along with how many rides are expected to run. More than 5 hours' drive, or under 2 hours in the park, isn't counted. <a href="forecast/index.html">All forecasts →</a></p>`;
 }
 let ringAnim=null;
 function highlight(slug){
@@ -2986,7 +3023,7 @@ function renderMap(){
   const r=TOUCH?7:country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',el.classList.contains('off')?r-1.5:r));
   touchDots();
 }
-function pick(c,auto){country=c;if(!auto){try{localStorage.setItem('qt_country',c);}catch(e){}}renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;}
+function pick(c,auto){country=c;if(!auto){try{localStorage.setItem('qt_country',c);}catch(e){}}renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;bestLocal();}
   document.getElementById('listtitle').textContent=c==='All'?'Visitor Attractions':`Visitor Attractions in ${c}`;
   if(!auto)history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
 document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
@@ -3352,7 +3389,21 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
 <footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
-    script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
+    # inputs for re-ranking "best attraction to visit" in the browser once the visitor's location and drive times are known
+    best_in = {}
+    for r in parks:
+        sl = r["slug"]
+        tomorrow_fc(r)
+        f = _fcache[sl]
+        now = park_now(sl, r.get("tz"))
+        def _pack(d):
+            x = next((y for y in f["days"] if y["d"] == d), None)
+            if not x or x["open"] is not True or not x["wait"] or not f["has_history"] or not x["hours"]:
+                return None
+            return {"w": x["wait"], "h": x["hours"], "lv": x["lv"], "k": round(rec_weight(sl) * rh_factor(sl, x), 3)}
+        best_in[sl] = {"c": r["country"], "tz": r.get("tz"), "l": r["label"],
+                       "t": _pack(now.date().isoformat()), "m": _pack((now.date() + timedelta(days=1)).isoformat())}
+    script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};const BESTIN={json.dumps(best_in)};'
               f'const MAPVIEW={json.dumps(view)};const REPLINE="";const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">{DAY_REDIRECT_JS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
