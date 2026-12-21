@@ -2950,7 +2950,10 @@ function bestLocal(){
       if(when==='t'){const n=parkMin(b.tz);if(n==null)continue;start=Math.max(o,n+dr.s/60);}
       const inH=(c-start)/60;if(inH<2)continue;
       const rides=inH*60/(Math.max(x.w,5)+5);  /* a queue plus ~5 min walking and riding each */
-      const v=rides/x.k*inH/(inH+2*dh);  /* fewer rides, a weaker attraction or a long drive all count against it */
+      /* driving that eats into the park's day beyond 1.5 h counts three times (Daz, 21 Dec: a nearby park should win unless
+         a far one is clearly better, or it's early enough that you'd still arrive around opening time) */
+      const lostH=(start-o)/60,de=dh+2*Math.max(0,Math.min(dh,lostH)-1.5);
+      const v=rides/x.k*inH/(inH+2*de);  /* fewer rides, a weaker attraction or a long drive all count against it */
       out.push({s,b,x,dh,start,c,inH,rides,v});}
     return out.sort((a,b)=>b.v-a.v);};
   let when='t',L=calc('t');if(!L.length){when='m';L=calc('m');}
@@ -2968,7 +2971,7 @@ function bestLocal(){
   if(pop)pop.innerHTML=`<h4>Best attractions to visit ${day}, from where you are</h4><ul class="poplist">`+L.slice(0,10).map((r,i)=>
     `<li><div><div class="pl">${i+1}. <a href="parks/${E(r.s)}.html">${E(r.b.l)}</a></div><div class="sub">${dtxt(r.s)} drive · in the park ${hm(r.start)}–${hm(r.c)} (${r.inH.toFixed(1)} h) · about ${Math.round(r.rides)} rides</div></div>`+
     `<div class="pr"><span class="chip lv-${r.x.lv}" title="Expected average queue time">${Math.round(r.x.w)} min avg</span></div></li>`).join('')+'</ul>'+
-    `<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> from your location we take the drive time (OpenStreetMap, typical traffic), the time you'd have in the park before it closes, and roughly how many rides that buys at the expected average queue time. A long drive, a short visit or busy queues all count against an attraction, along with how many rides are expected to run. More than 5 hours' drive, or under 2 hours in the park, isn't counted. <a href="forecast/index.html">All forecasts →</a></p>`;
+    `<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> from your location we take the drive time (OpenStreetMap, typical traffic), the time you'd have in the park before it closes, and roughly how many rides that buys at the expected average queue time. A long drive, a short visit or busy queues all count against an attraction, and a drive that eats more than 1½ hours into the park's day counts much more heavily (setting off early enough to arrive near opening time avoids that), along with how many rides are expected to run. More than 5 hours' drive, or under 2 hours in the park, isn't counted. <a href="forecast/index.html">All forecasts →</a></p>`;
 }
 /* 'Next to open' countdowns stay current between rebuilds */
 function tickOpen(){const n=Date.now();document.querySelectorAll('[data-at]').forEach(b=>{const m=Math.round((+b.dataset.at-n)/60000);b.textContent=m<=0?'opening now':m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`;});}
