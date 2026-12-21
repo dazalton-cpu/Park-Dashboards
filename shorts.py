@@ -37,7 +37,9 @@ from matplotlib.patches import Arc, Circle, FancyBboxPatch, Polygon, Rectangle  
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHANNEL = "THEME PARK CLOCK"
-SITE = os.environ.get("SHORTS_URL", "tinyurl.com/ParkDashboards")
+# No site link in videos for now (Daz, 20 Dec): set SHORTS_URL (e.g. tinyurl.com/ParkDashboards) to show one again
+SITE = os.environ.get("SHORTS_URL", "")
+CTA = "Like and follow for more"
 W, H, FPS = 1080, 1920, 30
 
 # The site's dark theme and queue colours (build.py)
@@ -451,7 +453,18 @@ def _img(name):
     """Brand images from assets/, loaded once."""
     if name not in _IMG:
         f = os.path.join(ROOT, "assets", name)
-        _IMG[name] = plt.imread(f) if os.path.exists(f) else None
+        img = plt.imread(f) if os.path.exists(f) else None
+        if img is not None and name.startswith("channel-logo"):  # rounded-square app-icon corners
+            h, w = img.shape[:2]
+            if img.shape[2] == 3:
+                img = np.dstack([img, np.ones((h, w))])
+            img = img.copy()
+            r = .18 * w
+            yy, xx = np.mgrid[0:h, 0:w]
+            cx = np.clip(xx, r, w - 1 - r)
+            cy = np.clip(yy, r, h - 1 - r)
+            img[..., 3] *= ((xx - cx) ** 2 + (yy - cy) ** 2 <= r * r)
+        _IMG[name] = img
     return _IMG[name]
 
 
@@ -473,7 +486,7 @@ def backdrop(fig):
 
 
 def header(fig, date_txt=None, alpha=1.0):
-    logo = _img("icon-192.png")
+    logo = _img("channel-logo-192.png")
     if logo is not None:
         lx = fig.add_axes([.275, .9455, .052, .0293], zorder=5)
         lx.imshow(logo, alpha=alpha)
@@ -494,12 +507,12 @@ def end_card(fig, a, date_txt, follow="Follow for more ride stories"):
         hx = fig.add_axes([0, .02, 1, .19], zorder=1)
         hx.imshow(hero, alpha=a * .8)
         hx.axis("off")
-    logo = _img("icon-512.png")
+    logo = _img("channel-logo.png")
     if logo is not None:
         lx = fig.add_axes([.39, .735, .22, .124], zorder=2)
         lx.imshow(logo, alpha=a)
         lx.axis("off")
-    fig.text(.5, .66, CHANNEL, ha="center", va="center", color=INK, fontsize=70, fontweight="bold", alpha=a)
+    fig.text(.5, .66, CHANNEL, ha="center", va="center", color=INK, fontsize=62, fontweight="bold", alpha=a)
     for i, (line, col) in enumerate([("Plan your visit", QUIET), ("Track ride performance", MODERATE),
                                      ("Forecast ride availability", BUSY), ("Maximise your day", VBUSY)]):
         b = ease((a - .2 - i * .15) / .5) if a < 1 else 1
@@ -508,7 +521,8 @@ def end_card(fig, a, date_txt, follow="Follow for more ride stories"):
                  alpha=b)
     fig.patches.append(FancyBboxPatch((.12, .355), .76, .06, boxstyle="round,pad=0,rounding_size=.025",
                                       transform=fig.transFigure, color=ACCENT, alpha=a))
-    fig.text(.5, .385, SITE, ha="center", va="center", color=NAVY, fontsize=38, fontweight="bold", alpha=a)
+    fig.text(.5, .385, SITE or "Like & follow", ha="center", va="center", color=NAVY, fontsize=38 if SITE else 44,
+             fontweight="bold", alpha=a)
     fig.text(.5, .32, follow, ha="center", va="center", color=ACCENT, fontsize=30, fontweight="bold", alpha=a)
     fig.text(.5, .285, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=24, alpha=a)
 
@@ -808,7 +822,9 @@ def ride_video(args):
     with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:
         f.write(f"TITLE\n{hook} {sub}".strip() + f" | {args.ride}\n\n"
                 f"CAPTION\n{args.ride} at {park} hit a {worst}-minute posted wait at {peak_t} on {date_txt}. "
-                f"Would you wait that long?\nPlan your visit, track ride performance and forecast ride availability: {SITE}\n\n"
+                f"Would you wait that long?\n"
+                + (f"Plan your visit, track ride performance and forecast ride availability: {SITE}\n" if SITE else "")
+                + f"👍 {CTA}!\n\n"
                 f"{DISCLAIMER}\n{CREDITS}\n\n"
                 f"HASHTAGS\n{tags}\n")
     print(f"Wrote {args.out} ({total:.0f}s, {'silent' if args.no_music else style + ' music'}, peak {worst} min at {peak_t}, {n} readings)")
@@ -927,7 +943,7 @@ def countdown_video(args):
 
     def draw(fig, t):
         if t >= s_end:
-            end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow="Follow for tomorrow's top 5")
+            end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow="for tomorrow's top 5")
             return
         backdrop(fig)
         ax = map_axes(fig)
@@ -1044,13 +1060,20 @@ def countdown_video(args):
         + ("" if not it.get("top_rides") else " – average queues: "
            + ", ".join(f"{r} {a} min" for r, a in it["top_rides"]))
         for i, it in ((i, items[n - 1 - i]) for i in range(n)))
-    with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:
+    park_tags = " ".join("#" + re.sub(r"[^A-Za-z0-9]", "", it["label"].replace("World of Adventures", "")
+                                         .replace("LEGOLAND", "Legoland").title().replace(" ", ""))
+                         for it in items[:4])
+    with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:  # Daz's posted description is the template
         f.write(f"TITLE\nTop {n} {country_short} theme parks to visit {day.strftime('%A %-d %B')}\n\n"
-                f"CAPTION\n{hook.replace(chr(10), ' ')} Here are the {n} {country_short} theme parks with the "
-                f"best forecast for {date_txt}. Queue times are averages on each park's most popular rides:\n{lines}\n"
-                f"Plan your visit and maximise your day: {SITE}\n\n"
-                f"{DISCLAIMER}\n{CREDITS}\n\n"
-                f"HASHTAGS\n{args.tags or '#ThemePark #UKThemeParks #FamilyDayOut #Shorts'}\n")
+                f"DESCRIPTION\n{hook.replace(chr(10), ' ')} Here are the top {n} {country_short} theme parks to visit "
+                f"on {date_txt}, ranked by forecast queues, opening hours and forecast ride availability.\n\n"
+                + (f"📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: "
+                   f"{SITE}\n\n" if SITE else "")
+                + f"🔔 Like and follow {CHANNEL.title()} for tomorrow's top {n}.\n\n"
+                f"{DISCLAIMER}\n\n{CREDITS}\n\n"
+                f"{args.tags or '#ThemePark #UKThemeParks #FamilyDayOut'} {park_tags} #Shorts\n\n"
+                f"(For your notes, not the description) The countdown with average queues on each park's most "
+                f"popular rides:\n{lines}\n")
     print(f"Wrote {args.out} ({total:.1f}s): " + ", ".join(f"#{i + 1} {it['label']}" for i, it in enumerate(items)))
 
 
