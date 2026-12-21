@@ -2987,7 +2987,7 @@ function bestLocal(){
 }
 /* 'Next to open' countdowns stay current between rebuilds */
 function tickOpen(){const n=Date.now();document.querySelectorAll('[data-at]').forEach(b=>{const m=Math.round((+b.dataset.at-n)/60000);b.textContent=m<=0?'opening now':m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`;});}
-tickOpen();setInterval(tickOpen,30000);
+tickOpen();setInterval(tickOpen,30000);addEventListener('pageshow',tickOpen);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickOpen();});
 let ringAnim=null;
 function highlight(slug){
   const dot=slug&&svg.querySelector(`.dot[data-slug="${slug}"]`);
