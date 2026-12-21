@@ -3332,7 +3332,7 @@ def index_page(days, all_metrics, labels, cfg):
             '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> shortest expected average queue time first, adjusted for how many rides '
             'are expected to run (opening hours × rides × forecast availability) and each attraction\'s track record. Attractions with advertised '
             'opening hours come before ones that haven\'t published hours. <a href="forecast/index.html">All forecasts →</a></p>'))
-        order = [0, 7, 6, 5, 2, 3, 1, 4]  # Daz 21 Dec: open, best, availability, delays, busiest, quietest, average wait, longest queue
+        order = [0, 7, 6, 5, 2, 3, 4, 1]  # Daz 21 Dec: open, best, availability, delays, busiest, quietest, longest queue, average wait
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
                            for (k, v, s), pp in zip(kpis, pops))
