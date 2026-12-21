@@ -2776,6 +2776,8 @@ body.dash{min-height:100vh}
   .prow .pn{white-space:normal}.kpi .v{white-space:normal;font-size:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .kpi .s{white-space:normal}}
 .sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
+.sortbtns{display:flex;gap:6px;flex-wrap:nowrap;min-width:0}.sortbtns .chipbtn{white-space:nowrap}
+@media (max-width:700px){.sortlbl{display:none}.sortbtns{width:100%}.sortbtns .chipbtn{flex:1 1 0;min-width:0;padding:6px 4px;font-size:12.5px;text-align:center}}
 .hist td,.hist th{padding:6px 8px}
 .best{font-size:12.5px;margin-top:3px;color:var(--ink);line-height:1.35}
 .best .rec-h{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:1px}.best .rec{display:block}.best .rec-i{display:inline-block;width:20px}
@@ -3404,7 +3406,7 @@ def index_page(days, all_metrics, labels, cfg):
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
-<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
+<div class="sortbar" id="sortbar"><span class="sortlbl">Sort:</span><span class="sortbtns"><button class="chipbtn on" data-s="near" title="Nearest first">📍 Nearest</button><button class="chipbtn" data-s="busy" title="Busiest first">🔥 Busiest</button><button class="chipbtn" data-s="quiet" title="Quietest first">🌿 Quietest</button><button class="chipbtn" data-s="az" title="A to Z">🔤 A–Z</button></span><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
 <footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
