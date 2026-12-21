@@ -2719,7 +2719,7 @@ body.dash{min-height:100vh}
 .poplist .sub{font-size:12px}
 .kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;line-height:1.3}
 .kpi .v{font-size:20px;font-weight:800;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
-.kpi .s .kl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}.kpi .s .kl:first-child{border-top:0;margin-top:2px}.kpi .s .kl>span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi .s .kl b{color:var(--ink);white-space:nowrap}
+.kpi .s .kl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}.kpi .s .kl:first-child{border-top:0;margin-top:2px}.kpi .s .estl{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);margin-top:2px}.kpi .s .estl+.kl{border-top:0}.kpi .s .kl>span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi .s .kl b{color:var(--ink);white-space:nowrap}
 .kpi .s{font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:2px}
 .panes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .pane{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -2951,16 +2951,15 @@ function bestLocal(){
   const day=when==='t'?'today':'tomorrow',top=L[0],dtxt=s=>fmtDrive(DRIVE[s].s);
   tile.querySelector('.k').textContent=`Best attraction to visit ${day}`;
   tile.querySelector('.v').innerHTML=`<a href="parks/${E(top.s)}.html" style="color:inherit">${E(top.b.l)}</a>`;
-  tile.querySelector('.s').innerHTML=`<span class="kl"><span>Forecast wait</span><b class="tx-${top.x.lv}">${Math.round(top.x.w)} min</b></span>`+
-    `<span class="kl"><span>Drive</span><b>${dtxt(top.s)}</b></span>`+
-    `<span class="kl"><span>In the park</span><b>${hm(top.start)}–${hm(top.c)} (${top.inH.toFixed(1)} h)</b></span>`+
-    `<span class="kl"><span>Rides you could do</span><b>about ${Math.round(top.rides)}</b></span>`+
+  tile.querySelector('.s').innerHTML=`<span class="estl">Estimated</span><span class="kl"><span title="Expected average queue time">⏳</span><b class="tx-${top.x.lv}">${Math.round(top.x.w)} min avg queue</b></span>`+
+    `<span class="kl"><span title="Drive from where you are">🚗</span><b>${dtxt(top.s)}</b></span>`+
+    `<span class="kl"><span title="Rides you could do">🎢</span><b>about ${Math.round(top.rides)} rides</b></span>`+
     (top.b.u?`<a href="${E(top.b.u)}" target="_blank" rel="noopener" style="display:block;margin-top:6px">🎟️ Tickets (official site) →</a>`:'');
   const pop=tile.querySelector('.pop');
   if(pop)pop.innerHTML=`<h4>Best attractions to visit ${day}, from where you are</h4><ul class="poplist">`+L.slice(0,10).map((r,i)=>
     `<li><div><div class="pl">${i+1}. <a href="parks/${E(r.s)}.html">${E(r.b.l)}</a></div><div class="sub">${dtxt(r.s)} drive · in the park ${hm(r.start)}–${hm(r.c)} (${r.inH.toFixed(1)} h) · about ${Math.round(r.rides)} rides</div></div>`+
-    `<div class="pr"><span class="chip lv-${r.x.lv}">${Math.round(r.x.w)} min</span></div></li>`).join('')+'</ul>'+
-    `<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> from your location we take the drive time (OpenStreetMap, typical traffic), the time you'd have in the park before it closes, and roughly how many rides that buys at the forecast average queue. A long drive, a short visit or busy queues all count against an attraction, along with how many rides are expected to run. More than 5 hours' drive, or under 2 hours in the park, isn't counted. <a href="forecast/index.html">All forecasts →</a></p>`;
+    `<div class="pr"><span class="chip lv-${r.x.lv}" title="Expected average queue time">${Math.round(r.x.w)} min avg</span></div></li>`).join('')+'</ul>'+
+    `<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> from your location we take the drive time (OpenStreetMap, typical traffic), the time you'd have in the park before it closes, and roughly how many rides that buys at the expected average queue time. A long drive, a short visit or busy queues all count against an attraction, along with how many rides are expected to run. More than 5 hours' drive, or under 2 hours in the park, isn't counted. <a href="forecast/index.html">All forecasts →</a></p>`;
 }
 let ringAnim=null;
 function highlight(slug){
@@ -3245,8 +3244,8 @@ def index_page(days, all_metrics, labels, cfg):
               + (f'<span class="kl"><span>Vs forecast</span><b>{avail_pct - avail_fc:+.0f} pts</b></span>' if avail_pct is not None and avail_fc is not None else "")
               + '<a href="availability/index.html" style="display:block;margin-top:6px">all attractions →</a>') if latest else "no data yet"),
             (f"Best attraction to visit {when}", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
-             (f'<span class="kl"><span>Forecast wait</span><b class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</b></span>'
-              + (f'<span class="kl"><span>Open</span><b>{tmr[0][2]["hours"]}</b></span>' if tmr[0][2]["hours"] else "")
+             (f'<span class="estl">Estimated</span><span class="kl"><span title="Expected average queue time">⏳</span><b class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min avg queue", 0)}</b></span>'
+              + (f'<span class="kl"><span title="Opening hours">🕘</span><b>{tmr[0][2]["hours"]}</b></span>' if tmr[0][2]["hours"] else "")
               + (f'<a href="{esc(official_site(tmr[0][1], cfg))}" target="_blank" rel="noopener" style="display:block;margin-top:6px">🎟️ Tickets (official site) →</a>' if official_site(tmr[0][1], cfg) else "")) if tmr else f"no forecast for {when} yet"),
         ]
         # ---- larger detail cards shown when hovering (or tapping) a summary tile
@@ -3316,7 +3315,7 @@ def index_page(days, all_metrics, labels, cfg):
                " · ".join(t for t in [rep_txt(sl), f'open {x["hours"]}' if x["hours"] else "hours not published"] if t) + (f' · {", ".join(x["why"])}' if x.get("why") else "")
                )
             for i, (w, sl, x) in enumerate(tmr[:12], 1)], f"No attraction has a forecast for {when} yet.",
-            '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> shortest forecast average queue first, adjusted for how many rides '
+            '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> shortest expected average queue time first, adjusted for how many rides '
             'are expected to run (opening hours × rides × forecast availability) and each attraction\'s track record. Attractions with advertised '
             'opening hours come before ones that haven\'t published hours. <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
