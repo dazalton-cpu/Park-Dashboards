@@ -270,7 +270,8 @@ def classify_closures(days, all_metrics, cfg):
                 end = min(adv[4], last_ts + timedelta(minutes=step))
                 a["advertised"] = f"{adv[0]}–{adv[1]}"
                 a["advertised_h"] = adv[2]
-                a["park_hours"] = round(max(step / 60, (end - start).total_seconds() / 3600), 2)
+                # before the advertised opening nothing is owed yet (readings then are rides testing), so nothing is counted
+                a["park_hours"] = round(max(step / 60, (end - start).total_seconds() / 3600), 2) if last_ts >= adv[3] else 0.0
                 a["possible_h"] = round(a["rides"] * a["park_hours"], 1)
             a["allday_h"] = round(len(unpl) * a["park_hours"], 1)
             a["possible_h"] = round(a["possible_h"] + a["allday_h"], 1)
@@ -542,12 +543,16 @@ def analyse_day(day, cfg=None):
         park_open_n = {t: sum(1 for r in samples[t] if r["is_open"] == "1") for t in ts_sorted}
         peak_open_n = max(park_open_n.values(), default=0) or 1
         adv = advertised_hours().get((park, day))
+        # readings before the advertised opening (rides testing, early entry) don't count towards availability (Daz, 21 Dec:
+        # UK showed 18% before any park had opened)
+        open_at = adv[3] if adv and adv[3].tzinfo else None
+        pre = {t for t in ts_sorted if open_at is not None and datetime.fromisoformat(t) < open_at}
         for (rid, name, land), obs in rides.items():
             open_idx = [i for i, o in enumerate(obs) if o[1]]
             if not open_idx:
                 continue  # never opened today (seasonal, refurbishment) - not a breakdown
             first, last = open_idx[0], open_idx[-1]
-            down_samples = sum(1 for o in obs[first:last + 1] if not o[1])
+            down_samples = sum(1 for o in obs[first:last + 1] if not o[1] and o[0] not in pre)
             # closed after its last opening while the park was still in full swing: that's a delay too (otherwise a ride
             # that is down right now wouldn't show until it reopened). Once the park starts winding down (fewer than 75% of
             # its rides running, or within 45 minutes of the advertised close) it counts as closed for the day instead.
@@ -558,10 +563,11 @@ def analyse_day(day, cfg=None):
                 if winding:
                     closed_from = loc[o[0]]
                     break
-                down_samples += 1
+                if o[0] not in pre:
+                    down_samples += 1
             waits = [o[2] for o in obs if o[1] and o[2] > 0]
-            n_possible = len(ts_sorted)              # every sample while the park was operating
-            n_open = len(open_idx)
+            n_possible = len(ts_sorted) - len(pre)   # every sample while the park was operating (from its advertised opening)
+            n_open = sum(1 for i in open_idx if obs[i][0] not in pre)
             ride_stats.append({
                 "ride": name, "land": land,
                 "avg": round(statistics.mean(waits), 1) if waits else 0,
@@ -3278,7 +3284,7 @@ def index_page(days, all_metrics, labels, cfg):
         kpis = [
             ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(parks)}</span>",
              open_card(open_ms, parks)),
-            ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>' if avg_now is not None else "No rides open",
+            ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>' if avg_now is not None else "–",
              "across open attractions" if avg_now is not None else "All attractions closed"),
             ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
              (kinfo(L, [krow("⏳", "Avg queue", fmt(busiest[1]["timeline"][-1]["avg"], " min", 0))], True) if busiest else "All attractions closed")),
