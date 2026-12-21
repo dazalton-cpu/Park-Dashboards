@@ -111,6 +111,23 @@ def park_photo(slug, aspect):
     return img, f"Photo: {c['author']}, {c['licence']} (Wikimedia Commons)"
 
 
+def next_forecast_day(country, day, cfg):
+    """The next date after `day` when at least one of the country's parks is advertised open (so Christmas Day,
+    when everything is shut, is skipped). Falls back to the day after `day` if no schedule says so."""
+    opens = set()
+    for slug, p in cfg.items():
+        if (p.get("country") or "United Kingdom") != country:  # UK parks carry no country
+            continue
+        try:
+            with open(os.path.join(ROOT, "docs", "rides", slug + ".json")) as fh:
+                week = json.load(fh).get("week") or []
+        except (OSError, ValueError):
+            continue
+        opens.update(w["d"] for w in week if w.get("s") == "open" and w.get("oc"))  # with published hours
+    later = sorted(d for d in opens if d > day.isoformat())
+    return date.fromisoformat(later[0]) if later else day + timedelta(days=1)
+
+
 def best_window(db, park, day, daytime):
     """Minutes-of-day window for the 'plan your day' tip, based on the park's advertised hours that day:
     from 30 minutes after opening to an hour before closing. Parks that open in the morning stop at 19:00,
@@ -549,8 +566,10 @@ def end_card(fig, a, date_txt, follow="Follow for more ride stories"):
                                       transform=fig.transFigure, color=ACCENT, alpha=a))
     fig.text(.5, .385, SITE or "Like & follow", ha="center", va="center", color=NAVY, fontsize=38 if SITE else 44,
              fontweight="bold", alpha=a)
-    fig.text(.5, .32, follow, ha="center", va="center", color=ACCENT, fontsize=30, fontweight="bold", alpha=a)
-    fig.text(.5, .285, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=24, alpha=a)
+    two = "\n" in follow
+    fig.text(.5, .305 if two else .32, follow, ha="center", va="center", color=ACCENT, fontsize=30,
+             fontweight="bold", alpha=a, linespacing=1.25)
+    fig.text(.5, .252 if two else .285, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=24, alpha=a)
 
 
 class Globe:
@@ -927,6 +946,8 @@ def countdown_video(args):
     when = f"on {day.strftime('%A %-d %B')}" if args.say_date else "tomorrow"
     hook = args.hook or f"Looking for something to do\nwith your family {when}?"
     country_short = {"United Kingdom": "UK"}.get(args.country, args.country)
+    nxt = next_forecast_day(args.country, day, cfg)  # next video covers this day, posted the day before
+    check_back = f"Check back {(nxt - timedelta(days=1)).strftime('%A %-d %b')}\nfor {nxt.strftime('%A %-d %b')}'s top {n}"
     title = f"Top {n} {country_short} theme parks\nto visit {day.strftime('%A %-d %B')}"
     PH_Y0, PH_H = .405, .29  # photo band between the park name and the rides card
     for it in items:
@@ -971,7 +992,7 @@ def countdown_video(args):
 
     def draw(fig, t):
         if t >= s_end:
-            end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow="for tomorrow's top 5")
+            end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow=check_back)
             return
         backdrop(fig)
         ax = map_axes(fig)
@@ -1114,7 +1135,8 @@ def countdown_video(args):
                 f"on {date_txt}, ranked by forecast queues, opening hours and forecast ride availability.\n\n"
                 + (f"📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: "
                    f"{SITE}\n\n" if SITE else "")
-                + f"🔔 Like and follow {CHANNEL.title()} for tomorrow's top {n}.\n\n"
+                + f"🔔 Like and follow {CHANNEL.title()}, and check back on {(nxt - timedelta(days=1)).strftime('%A %-d %B')} "
+                  f"for the top {n} for {nxt.strftime('%A %-d %B')}.\n\n"
                 f"{DISCLAIMER}\n\n{CREDITS}\n"
                 + "".join(f"{it['label']} photo: {it['credit'][7:]}\n" for it in items if it.get("credit"))
                 + "\n"
