@@ -2,13 +2,18 @@ name: Make today's availability reel
 
 # Best ride availability over the last week (availability_reel.py): Europe, the USA and the world's top rides take turns.
 # Started by the collector (collect.yml) from 9am UK time, for posting around midday. Saves to the "reels" release;
-# youtube.yml uploads from there, always as private. Reads only the site's published pages, never the database.
+# youtube.yml uploads from there, always as private. The availability reels read only the site's published pages.
+# On Sundays (UK) and Mondays (USA) it makes the biggest queues reel instead (biggest_queues.py), which reads the database.
 
 on:
   workflow_dispatch:
     inputs:
       kinds:
         description: "Make these instead of the one whose turn it is: europe, america, rides (comma separated)"
+        required: false
+        default: ""
+      day:
+        description: "Day the reel is posted (YYYY-MM-DD). Empty = today."
         required: false
         default: ""
       test:
@@ -43,9 +48,22 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-inter > /dev/null
           pip install -q matplotlib numpy pillow
           fc-cache -f > /dev/null
+      - name: "Sundays and Mondays: download the database for the biggest queues reel (read only, never uploaded)"
+        continue-on-error: true  # without it an availability reel is made instead
+        env:
+          DAY: ${{ inputs.day }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        run: |
+          case "$(TZ=Europe/London date -d "${DAY:-now}" +%u)" in
+            7|1) python db.py pull ;;
+            *) echo "Not needed today" ;;
+          esac
       - name: Make the reels
         env:
           KINDS: ${{ inputs.kinds }}
+          DAY: ${{ inputs.day }}
         run: python availability_reel.py daily --out reels
       - name: Keep a test's reels with the run
         if: ${{ inputs.test }}
