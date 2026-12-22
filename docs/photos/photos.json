@@ -2806,8 +2806,8 @@
 "website": "https://disneyland.disney.go.com/destinations/disney-california-adventure/"
 },
 "disneyland-park-california": {
-"checked": "2026-12-20",
-"qid": "Q2313567",
+"checked": "2026-12-22",
+"qid": "Q181185",
 "rides": [
 {
 "by": "user:matanya",
@@ -2822,39 +2822,236 @@
 "qid": "Q1713564"
 },
 {
-"by": "Stéphane Gallay from Laconnex, Switzerland",
-"f": "disneyland-park-california/278e10f8b8.jpg",
-"img": "Disneyland Steampunk (2847311763).jpg",
-"lic": "CC BY 2.0",
+"by": "User:Jonnyboyca",
+"f": "disneyland-park-california/810074260b.jpg",
+"img": "Disneyland-NewOrleansSquare 01.jpg",
+"lic": "Public domain",
 "names": [
-"Discoveryland",
-"Discoveryland at Disneyland Paris"
+"New Orleans Square"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Disneyland_Steampunk_(2847311763).jpg",
-"qid": "Q3030238"
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-NewOrleansSquare_01.jpg",
+"qid": "Q2917588"
 },
 {
-"by": "Freddo",
-"f": "disneyland-park-california/3832f7ddb4.jpg",
-"img": "Pinocchio's Daring Journey.jpg",
+"by": "elisfkc from Orlando, FL, United States",
+"f": "disneyland-park-california/f519c217eb.jpg",
+"img": "Millennium Falcon Panorama (48512183287).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Star Wars Galaxy's Edge",
+"Star Wars: Galaxy's Edge"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Millennium_Falcon_Panorama_(48512183287).jpg",
+"qid": "Q67002373"
+},
+{
+"by": "CrispyCream27",
+"f": "disneyland-park-california/f9380fb379.jpg",
+"img": "Sleeping Beauty Castle 2019.jpg",
 "lic": "CC BY-SA 4.0",
 "names": [
-"Pinocchio's Daring Journey",
-"Pinocchio’s Daring Journey"
+"Castillo de la Bella Durmiente",
+"Kasteel van Doornroosje",
+"Sleeping Beauty Castle",
+"castello della Bella Addormentata",
+"château de la Belle au bois dormant"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Pinocchio%27s_Daring_Journey.jpg",
-"qid": "Q3388788"
+"page": "https://commons.wikimedia.org/wiki/File:Sleeping_Beauty_Castle_2019.jpg",
+"qid": "Q2746222"
 },
 {
-"by": "Ellen Levy Finch",
-"f": "disneyland-park-california/2e889f9521.jpg",
-"img": "TeacupsMadTeaParty wb.jpg",
+"by": "SolarSurfer",
+"f": "disneyland-park-california/33072b9b66.jpg",
+"img": "Roger Rabbit's Car Toon Spin.JPG",
+"lic": "Public domain",
+"names": [
+"Roger Rabbit's Car Toon Spin"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Roger_Rabbit%27s_Car_Toon_Spin.JPG",
+"qid": "Q3439399"
+},
+{
+"by": "Carterhawk",
+"f": "disneyland-park-california/9e94abd0c1.jpg",
+"img": "Dlp innoventions.jpg",
 "lic": "CC BY-SA 3.0",
 "names": [
-"Mad Tea Party"
+"Innoventions"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:TeacupsMadTeaParty_wb.jpg",
-"qid": "Q2611856"
+"page": "https://commons.wikimedia.org/wiki/File:Dlp_innoventions.jpg",
+"qid": "Q13581047"
+},
+{
+"by": "AlexBellamey",
+"f": "disneyland-park-california/7a50e21798.jpg",
+"img": "HalloweenScreams.png",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Halloween Screams"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HalloweenScreams.png",
+"qid": "Q5643118"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/151a536a7f.jpg",
+"img": "Tomorrowland.JPG",
+"lic": "Public domain",
+"names": [
+"Tomorrowland"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tomorrowland.JPG",
+"qid": "Q49986414"
+},
+{
+"by": "Mxreb0",
+"f": "disneyland-park-california/41db6f5b3b.jpg",
+"img": "Club 33, Disney Land.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Club 33"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Club_33,_Disney_Land.jpg",
+"qid": "Q258517"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "disneyland-park-california/b2e86ec9e7.jpg",
+"img": "Disneyland-Storybookland-1.jpg",
+"lic": "Public domain",
+"names": [
+"Storybook Land Canal",
+"Storybook Land Canal Boats"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-Storybookland-1.jpg",
+"qid": "Q3499909"
+},
+{
+"by": "Brent Schmidt from Ft Sill, USA",
+"f": "disneyland-park-california/90891572c1.jpg",
+"img": "Great Moments with Mr. Lincoln (exterior view).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Great Moments with Mr. Lincoln"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Great_Moments_with_Mr._Lincoln_(exterior_view).jpg",
+"qid": "Q2364739"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/9797e2e315.jpg",
+"img": "Alice in Wonderland Dark Ride.JPG",
+"lic": "Public domain",
+"names": [
+"Alice in Wonderland",
+"Alice in Wonderland (Disneyland)",
+"Alice in Wonderland (attraction)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Alice_in_Wonderland_Dark_Ride.JPG",
+"qid": "Q2836727"
+},
+{
+"by": "Photo by ARICAD",
+"f": "disneyland-park-california/0e873b0ee3.jpg",
+"img": "TDL Splash Mountain.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Splash Mountain"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TDL_Splash_Mountain.jpg",
+"qid": "Q2492971"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/0b6db537a3.jpg",
+"img": "Adventureland Entrance.JPG",
+"lic": "Public domain",
+"names": [
+"Adventureland",
+"Adventureland at Disneyland"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Adventureland_Entrance.JPG",
+"qid": "Q50180234"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "disneyland-park-california/762dd43cad.jpg",
+"img": "Disneyland-GadgetsGoCoaster-sign.jpg",
+"lic": "Public domain",
+"names": [
+"Gadget's Go Coaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-GadgetsGoCoaster-sign.jpg",
+"qid": "Q3094227"
+},
+{
+"by": "Boris Dzhingarov",
+"f": "disneyland-park-california/6536fd124b.jpg",
+"img": "Disneyland park - Anaheim Los Angeles California USA (9894752425).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Frontierland",
+"Frontierland at Disneyland"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_park_-_Anaheim_Los_Angeles_California_USA_(9894752425).jpg",
+"qid": "Q50179619"
+},
+{
+"by": "Gene Spesard",
+"f": "disneyland-park-california/3746e35a13.jpg",
+"img": "Monorail, PeopleMover and Submarines, Disneyland, 1979.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"PeopleMover"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Monorail,_PeopleMover_and_Submarines,_Disneyland,_1979.jpg",
+"qid": "Q2907508"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/9db18a838a.jpg",
+"img": "Haunted Mansion Holiday Sign.JPG",
+"lic": "Public domain",
+"names": [
+"Haunted Mansion Holiday"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Haunted_Mansion_Holiday_Sign.JPG",
+"qid": "Q11338480"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/b0bec7db2f.jpg",
+"img": "The Sailing Ship Columbia.jpg",
+"lic": "Public domain",
+"names": [
+"Sailing Ship Columbia"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The_Sailing_Ship_Columbia.jpg",
+"qid": "Q3461623"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "disneyland-park-california/169f57dd87.jpg",
+"img": "Disneyland-MAWP ridevehicle.jpg",
+"lic": "Public domain",
+"names": [
+"Many Adventures of Winnie the Pooh",
+"The Many Adventures of Winnie the Pooh"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-MAWP_ridevehicle.jpg",
+"qid": "Q2785728"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/43784266f3.jpg",
+"img": "The Golden Horseshoe.JPG",
+"lic": "Public domain",
+"names": [
+"Golden Horseshoe",
+"Golden Horseshoe Saloon"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The_Golden_Horseshoe.JPG",
+"qid": "Q3110082"
 },
 {
 "by": "Carterhawk",
@@ -2868,62 +3065,164 @@
 "qid": "Q2916451"
 },
 {
-"by": "Raisin Morben from near Wigan, England",
-"f": "disneyland-park-california/8dab860760.jpg",
-"img": "CK Holliday Fantasyland (4258310247).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Disneyland Railroad",
-"Disneyland Railroad Paris"
-],
-"page": "https://commons.wikimedia.org/wiki/File:CK_Holliday_Fantasyland_(4258310247).jpg",
-"qid": "Q2192677"
-},
-{
-"by": "DimiTalen",
-"f": "disneyland-park-california/b6fd4a15de.jpg",
-"img": "Pinocchio in the Disney Stars on Parade, Disneyland Paris, 2026.jpg",
-"lic": "CC0",
-"names": [
-"Disney Stars on Parade"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Pinocchio_in_the_Disney_Stars_on_Parade,_Disneyland_Paris,_2026.jpg",
-"qid": "Q28441336"
-},
-{
-"by": "Umeumezo",
-"f": "disneyland-park-california/b23b1fb72f.jpg",
-"img": "Alice’s Curious Labyrinth.jpg",
+"by": "ARICAD",
+"f": "disneyland-park-california/ec39f28dac.jpg",
+"img": "Snow White's Adventures at TDL.jpg",
 "lic": "CC BY-SA 3.0",
 "names": [
-"Alice's Curious Labyrinth"
+"Blanche-Neige et les Sept Nains",
+"Snow White's Enchanted Wish",
+"Snow White's Scary Adventures",
+"Snow White's Scary Ride"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Alice%E2%80%99s_Curious_Labyrinth.jpg",
-"qid": "Q140334965"
+"page": "https://commons.wikimedia.org/wiki/File:Snow_White%27s_Adventures_at_TDL.jpg",
+"qid": "Q3487196"
 },
 {
-"by": "Bytebear",
-"f": "disneyland-park-california/a43fa138e5.jpg",
-"img": "CaseyJrCircusTrain at Disneyland.JPG",
+"by": "Boris Dzhingarov",
+"f": "disneyland-park-california/59403d61da.jpg",
+"img": "Chip and Dale Treehouse, Toontown, Disneyland Park.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Chip 'n Dale Treehouse"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Chip_and_Dale_Treehouse,_Toontown,_Disneyland_Park.jpg",
+"qid": "Q68061595"
+},
+{
+"by": "Elf (Ellen Levy Finch)",
+"f": "disneyland-park-california/5ab8f5ed53.jpg",
+"img": "DlandBandAndRR wb.jpg",
 "lic": "CC BY-SA 4.0",
 "names": [
-"Casey Jr Circus Train",
-"Casey Jr. Circus Train"
+"Disneyland Band"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:CaseyJrCircusTrain_at_Disneyland.JPG",
-"qid": "Q2521960"
+"page": "https://commons.wikimedia.org/wiki/File:DlandBandAndRR_wb.jpg",
+"qid": "Q69401997"
 },
 {
-"by": "Rémi Moreels",
-"f": "disneyland-park-california/73e60d5596.jpg",
-"img": "Colonel Hathi’s Outpost Restaurant sign.jpg",
-"lic": "CC BY 4.0",
+"by": "Ken Lund from Reno, Nevada, USA",
+"f": "disneyland-park-california/29067fc392.jpg",
+"img": "Entrance to Disneyland Dream Suite, New Orleans Square, Disneyland, Anaheim, California (17192780128).jpg",
+"lic": "CC BY-SA 2.0",
 "names": [
-"Colonel Hathi's Pizza Outpost",
-"Colonel Hathi’s Outpost Restaurant"
+"Disneyland Dream Suite"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Colonel_Hathi%E2%80%99s_Outpost_Restaurant_sign.jpg",
-"qid": "Q5148132"
+"page": "https://commons.wikimedia.org/wiki/File:Entrance_to_Disneyland_Dream_Suite,_New_Orleans_Square,_Disneyland,_Anaheim,_California_(17192780128).jpg",
+"qid": "Q14681841"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "disneyland-park-california/791f067a65.jpg",
+"img": "Disneyland-BTR entrance.jpg",
+"lic": "Public domain",
+"names": [
+"Big Thunder Ranch"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-BTR_entrance.jpg",
+"qid": "Q4906540"
+},
+{
+"by": "Orange County Archives from Orange County, California, United States of America",
+"f": "disneyland-park-california/8daaf42ed2.jpg",
+"img": "Monsanto Plastics Home of the Future, Disneyland, 1958 (15364290924).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Monsanto House of the Future",
+"maison du Futur de Monsanto"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Monsanto_Plastics_Home_of_the_Future,_Disneyland,_1958_(15364290924).jpg",
+"qid": "Q3280008"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "disneyland-park-california/2812d67e53.jpg",
+"img": "Disneyland-Gallerysign.jpg",
+"lic": "Public domain",
+"names": [
+"The Disney Gallery"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-Gallerysign.jpg",
+"qid": "Q3520641"
+},
+{
+"by": "Reedy",
+"f": "disneyland-park-california/4301c3d2be.jpg",
+"img": "TWA's corporate Moonliner II replica at NAHM side 2013-03-16.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"TWA Moonliner"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TWA%27s_corporate_Moonliner_II_replica_at_NAHM_side_2013-03-16.JPG",
+"qid": "Q7672529"
+},
+{
+"by": "Boris Dzhingarov",
+"f": "disneyland-park-california/6ada765dfc.jpg",
+"img": "Disneyland park - Anaheim Los Angeles California USA (9894303366).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"La Grotte de Blanche-Neige",
+"Snow White Grotto"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_park_-_Anaheim_Los_Angeles_California_USA_(9894303366).jpg",
+"qid": "Q7548349"
+},
+{
+"by": "DearCatastropheWaitress at English Wikipedia",
+"f": "disneyland-park-california/29312c8d1c.jpg",
+"img": "Mickey's Country House.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Mickey's House and Meet Mickey"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mickey%27s_Country_House.jpg",
+"qid": "Q6838553"
+},
+{
+"by": "Elf (Ellen Levy Finch)",
+"f": "disneyland-park-california/5ab8f5ed53.jpg",
+"img": "DlandBandAndRR wb.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Disneyland Marching Band"
+],
+"page": "https://commons.wikimedia.org/wiki/File:DlandBandAndRR_wb.jpg",
+"qid": "Q68410396"
+},
+{
+"by": "Dave Q from flickr.com - https://www.flickr.com/photos/goodspeed/",
+"f": "disneyland-park-california/bea58bce9b.jpg",
+"img": "HK Disneyland tree house by Dave Q.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Tarzan's Treehouse"
+],
+"page": "https://commons.wikimedia.org/wiki/File:HK_Disneyland_tree_house_by_Dave_Q.jpg",
+"qid": "Q3309271"
+},
+{
+"by": "No machine-readable author provided. Elf assumed (based on copyright claims).",
+"f": "disneyland-park-california/e2db08e214.jpg",
+"img": "DisneylandTarzanTreehouse wb.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Adventureland Treehouse",
+"Adventureland Treehouse inspired by Walt Disney’s Swiss Family Robinson"
+],
+"page": "https://commons.wikimedia.org/wiki/File:DisneylandTarzanTreehouse_wb.jpg",
+"qid": "Q124477993"
+},
+{
+"by": "Elf (Ellen Levy Finch)",
+"f": "disneyland-park-california/8b2ff5629c.jpg",
+"img": "SubmarinesOnTrack wb.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Submarine Voyage"
+],
+"page": "https://commons.wikimedia.org/wiki/File:SubmarinesOnTrack_wb.jpg",
+"qid": "Q3502595"
 },
 {
 "by": "Statikuz",
@@ -2938,15 +3237,105 @@
 "qid": "Q3496988"
 },
 {
-"by": "HarshLight from San Jose, CA, USA",
-"f": "disneyland-park-california/469b8089ac.jpg",
-"img": "Star Wars Launch Bay (28099375470).jpg",
+"by": "SolarSurfer",
+"f": "disneyland-park-california/5cd2a10ea9.jpg",
+"img": "Space Mountain Top Platform.JPG",
+"lic": "Public domain",
+"names": [
+"Space Mountain"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Space_Mountain_Top_Platform.JPG",
+"qid": "Q7572427"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/834022c26d.jpg",
+"img": "Temple of the Forbidden Eye.JPG",
+"lic": "Public domain",
+"names": [
+"Indiana Jones Adventure",
+"Indiana Jones Adventure: Temple of the Forbidden Eye"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Temple_of_the_Forbidden_Eye.JPG",
+"qid": "Q3150108"
+},
+{
+"by": "Hallidie1873",
+"f": "disneyland-park-california/63dd7b2cb0.jpg",
+"img": "Disneyland 200707 Number5 NewOrleansSquare.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Disneyland Railroad"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_200707_Number5_NewOrleansSquare.jpg",
+"qid": "Q3030511"
+},
+{
+"by": "Jeremy Thompson",
+"f": "disneyland-park-california/e904c802cc.jpg",
+"img": "Star Wars Galaxy's Edge - Milk Stand.jpg",
 "lic": "CC BY 2.0",
 "names": [
-"Star Wars Launch Bay"
+"Milk Stand"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Star_Wars_Launch_Bay_(28099375470).jpg",
-"qid": "Q22667763"
+"page": "https://commons.wikimedia.org/wiki/File:Star_Wars_Galaxy%27s_Edge_-_Milk_Stand.jpg",
+"qid": "Q76570007"
+},
+{
+"by": "User101002",
+"f": "disneyland-park-california/e3f455a13a.jpg",
+"img": "Dlp matterhorn.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Matterhorn Bobsleds"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Dlp_matterhorn.jpg",
+"qid": "Q1849003"
+},
+{
+"by": "Jedi94",
+"f": "disneyland-park-california/6e858b1244.jpg",
+"img": "Runaway Railway Chinese Theater.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Mickey & Minnie's Runaway Railway"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Runaway_Railway_Chinese_Theater.jpg",
+"qid": "Q33082878"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/4c11315f0a.jpg",
+"img": "Mr Toad's Wild Ride.JPG",
+"lic": "Public domain",
+"names": [
+"El paseo salvaje del Sr. Toad",
+"Mr. Toad's Wild Ride"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mr_Toad%27s_Wild_Ride.JPG",
+"qid": "Q2777174"
+},
+{
+"by": "ljpelletier",
+"f": "disneyland-park-california/70f48bae45.jpg",
+"img": "Disneyland Pirate Ship.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Chicken of the Sea Pirate Ship and Restaurant"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland_Pirate_Ship.jpg",
+"qid": "Q67944808"
+},
+{
+"by": "Jeremy Thompson",
+"f": "disneyland-park-california/b32d4c6ba1.jpg",
+"img": "Alien Pizza Planet (Disneyland) 1.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Alien Pizza Planet"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Alien_Pizza_Planet_(Disneyland)_1.jpg",
+"qid": "Q7305590"
 },
 {
 "by": "Sam Howzit",
@@ -2960,17 +3349,181 @@
 "qid": "Q1754529"
 },
 {
-"by": "SixthGrave",
-"f": "disneyland-park-california/2713f091b8.jpg",
-"img": "Ingresso Hyperspace Mountain.jpeg",
-"lic": "CC BY-SA 4.0",
+"by": "HarshLight",
+"f": "disneyland-park-california/1cc294d645.jpg",
+"img": "Fantasmic! Evil Queen spell.jpg",
+"lic": "CC BY 2.0",
 "names": [
-"Space Mountain",
-"Space Mountain: Mission 2",
-"Star Wars Hyperspace Mountain"
+"Fantasmic!"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Ingresso_Hyperspace_Mountain.jpeg",
-"qid": "Q507026"
+"page": "https://commons.wikimedia.org/wiki/File:Fantasmic!_Evil_Queen_spell.jpg",
+"qid": "Q2915444"
+},
+{
+"by": "HarshLight",
+"f": "disneyland-park-california/4cd3ce8f30.jpg",
+"img": "Stage Door Cafe - 5623246723.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Stage Door Café"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Stage_Door_Cafe_-_5623246723.jpg",
+"qid": "Q76781113"
+},
+{
+"by": "Sam Howzit",
+"f": "disneyland-park-california/64b937d300.jpg",
+"img": "Blue Bayou (27825793881).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Blue Bayou Restaurant"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Blue_Bayou_(27825793881).jpg",
+"qid": "Q4928862"
+},
+{
+"by": "The original uploader was AmericaSings at English Wikipedia.",
+"f": "disneyland-park-california/d9789c80df.jpg",
+"img": "SleepingBeautyCastle50th.JPG",
+"lic": "Public domain",
+"names": [
+"Happiest Homecoming on Earth"
+],
+"page": "https://commons.wikimedia.org/wiki/File:SleepingBeautyCastle50th.JPG",
+"qid": "Q3127155"
+},
+{
+"by": "HarshLight from San Jose, CA, USA",
+"f": "disneyland-park-california/10e68d3373.jpg",
+"img": "View from the Omnibus (28303198001).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Jolly Holiday Bakery Cafe"
+],
+"page": "https://commons.wikimedia.org/wiki/File:View_from_the_Omnibus_(28303198001).jpg",
+"qid": "Q68806227"
+},
+{
+"by": "HarshLight from San Jose, CA, USA",
+"f": "disneyland-park-california/f3bce82e3d.jpg",
+"img": "View from the Omnibus (28303201041).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Gibson Girl Ice Cream Parlor"
+],
+"page": "https://commons.wikimedia.org/wiki/File:View_from_the_Omnibus_(28303201041).jpg",
+"qid": "Q68812968"
+},
+{
+"by": "HarshLight from San Jose, CA, USA",
+"f": "disneyland-park-california/c7df67f294.jpg",
+"img": "It's a small world (28317874165).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"It's a Small World"
+],
+"page": "https://commons.wikimedia.org/wiki/File:It%27s_a_small_world_(28317874165).jpg",
+"qid": "Q137529132"
+},
+{
+"by": "Theme Park Tourist",
+"f": "disneyland-park-california/68eaa5c4cb.jpg",
+"img": "Toontown (28804712955).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Gag Factory - Toontown Five & Dime"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toontown_(28804712955).jpg",
+"qid": "Q68805031"
+},
+{
+"by": "Theme Park Tourist",
+"f": "disneyland-park-california/ea86cfdbf7.jpg",
+"img": "Toontown (28727527151).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Roger Rabbit"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toontown_(28727527151).jpg",
+"qid": "Q68753277"
+},
+{
+"by": "Albaum at English Wikipedia",
+"f": "disneyland-park-california/51e3c7d4ee.jpg",
+"img": "AmericaSingsExterior.jpg",
+"lic": "Public domain",
+"names": [
+"America Sings"
+],
+"page": "https://commons.wikimedia.org/wiki/File:AmericaSingsExterior.jpg",
+"qid": "Q2842820"
+},
+{
+"by": "SolarSurfer",
+"f": "disneyland-park-california/6499831459.jpg",
+"img": "The Bootstrappers.JPG",
+"lic": "Public domain",
+"names": [
+"The Bootstrappers"
+],
+"page": "https://commons.wikimedia.org/wiki/File:The_Bootstrappers.JPG",
+"qid": "Q69440577"
+},
+{
+"by": "Theme Park Tourist",
+"f": "disneyland-park-california/7579d1dfa9.jpg",
+"img": "Toontown (28804722425).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Clarabelle's"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toontown_(28804722425).jpg",
+"qid": "Q68805671"
+},
+{
+"by": "Theme Park Tourist",
+"f": "disneyland-park-california/9eb3c8e696.jpg",
+"img": "Toontown (28727557391).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Jolly Trolley"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toontown_(28727557391).jpg",
+"qid": "Q68754956"
+},
+{
+"by": "Theme Park Tourist",
+"f": "disneyland-park-california/78d3d62f45.jpg",
+"img": "Main Street USA (28186987464).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Town Square Cannons"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Main_Street_USA_(28186987464).jpg",
+"qid": "Q68590364"
+},
+{
+"by": "elisfkc from Orlando, FL, United States",
+"f": "disneyland-park-california/9c49c3ce66.jpg",
+"img": "Rise of the Resistance Entrance (48512194827).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Star Wars: Rise of the Resistance"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Rise_of_the_Resistance_Entrance_(48512194827).jpg",
+"qid": "Q64512455"
+},
+{
+"by": "ClonedPickle",
+"f": "disneyland-park-california/f1024035fe.jpg",
+"img": "Disneylandfireworks.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Remember... Dreams Come True",
+"Remember...Dreams come true"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneylandfireworks.jpg",
+"qid": "Q3424485"
 },
 {
 "by": "User:Jonnyboyca",
@@ -2984,12 +3537,7 @@
 "qid": "Q3019188"
 }
 ],
-"visitors": [
-10800000,
-2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.disneylandparis.com/"
+"visitors": null
 },
 "disneyland-park-paris": {
 "checked": "2026-12-20",
@@ -8751,24 +9299,22 @@
 "website": "https://www.liseberg.se"
 },
 "lotte-world": {
-"checked": "2026-12-20",
-"qid": "Q109458312",
+"checked": "2026-12-22",
+"qid": "Q494668",
 "rides": [
 {
-"by": "그루터기",
-"f": "lotte-world/b77cda34da.jpg",
-"img": "Giant Digger, Lotte World Adventure Busan, c. June 2022,.jpg",
-"lic": "Public domain",
+"by": "Casonkdean",
+"f": "lotte-world/4627e41e3e.jpg",
+"img": "Lotte world monorail map.png",
+"lic": "CC BY-SA 4.0",
 "names": [
-"Giant Digger"
+"World Monorail"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Giant_Digger,_Lotte_World_Adventure_Busan,_c._June_2022,.jpg",
-"qid": "Q135966997"
+"page": "https://commons.wikimedia.org/wiki/File:Lotte_world_monorail_map.png",
+"qid": "Q106152934"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": null
+"visitors": null
 },
 "magic-kingdom": {
 "checked": "2026-12-20",
@@ -9858,9 +10404,56 @@
 "rides": []
 },
 "parque-de-atracciones-madrid": {
-"checked": "2026-12-20",
-"qid": null,
-"rides": []
+"checked": "2026-12-22",
+"qid": "Q587612",
+"rides": [
+{
+"by": "User:Coaster J",
+"f": "parque-de-atracciones-madrid/1953be3070.jpg",
+"img": "Abismo pda.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Abismo"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Abismo_pda.JPG",
+"qid": "Q321477"
+},
+{
+"by": "User:Coaster J",
+"f": "parque-de-atracciones-madrid/91a5fc5c49.jpg",
+"img": "Tarantula PdAdM.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"La Tarántula",
+"Tarántula"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tarantula_PdAdM.JPG",
+"qid": "Q1799169"
+},
+{
+"by": "Freddo",
+"f": "parque-de-atracciones-madrid/9e32023f4a.jpg",
+"img": "TNT Tren de la Mina - Parque de Atracciones de Madrid.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"TNT El Tren de la Mina"
+],
+"page": "https://commons.wikimedia.org/wiki/File:TNT_Tren_de_la_Mina_-_Parque_de_Atracciones_de_Madrid.jpg",
+"qid": "Q137709877"
+},
+{
+"by": "Freddo",
+"f": "parque-de-atracciones-madrid/37b22ffacd.jpg",
+"img": "Vertigo - Parque de Atracciones de Madrid.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Vertigo"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Vertigo_-_Parque_de_Atracciones_de_Madrid.jpg",
+"qid": "Q137557166"
+}
+],
+"visitors": null
 },
 "parque-warner-madrid": {
 "checked": "2026-12-20",
