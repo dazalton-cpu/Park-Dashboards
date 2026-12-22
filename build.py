@@ -1834,19 +1834,19 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
               ('<span class="badge lv-none" style="font-size:11px" id="pstat">Not yet open today</span>' if have and (new_day_status(slug, all_metrics[have[-1]][slug]) or {}).get("state") == "before" else
                '<span class="badge lv-none" style="font-size:11px" id="pstat">Closed today</span>' if have and new_day_status(slug, all_metrics[have[-1]][slug]) else
                '<span class="badge lv-none" style="font-size:11px" id="pstat">Park closed</span>'))
-    facts = [("Status", status), ("Country", esc(country_of(p)) if p else "–"),
+    facts = [("Country", esc(country_of(p)) if p else "–"),
              ("Days recorded", str(len(have))), ]
     if have:
         facts.append(("Last recorded", nice_date(have[-1], False)))
     # advertised opening hours (ThemeParks.wiki), in the park's local time
     ss = park_schedule_status(slug, p.get("tz"))
     if p.get("tz"):
-        facts.insert(1, ("🕘 Local time", f'<span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>'))  # shown next to the opening hours (Daz, 22 Dec)
+        facts.insert(0, ("🕘 Local time", f'<span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>'))  # shown next to the opening hours (Daz, 22 Dec)
     hours_html = ""
     if ss.get("known"):
-        facts.insert(1, ("📅 Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
+        facts.insert(0, ("📅 Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
         if ss.get("state") != "open" and ss.get("next"):
-            facts.insert(2, ("Next opening", esc(ss["next"])))
+            facts.insert(1, ("Next opening", esc(ss["next"])))
         sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
         last_pub = max(sched) if sched else ""
         try:
@@ -1874,9 +1874,11 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                  f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p>'
                  f'{hours_html}'
                  + (f'<a class="sfl" href="{esc(site)}" target="_blank" rel="noopener">🎟️ Tickets (official site)<span>→</span></a>' if site else ""))
-    lt = f' · local time <span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>' if p.get("tz") else ""
-    info_sub = (f'Open {esc(ss["hours"])}{lt}' if ss.get("hours") and not (have and all_metrics[have[-1]][slug].get("frozen")) else
-                "Closed today" + (f' · opens {esc(ss["next"])}' if ss.get("next") else "") if ss.get("known") else "Hours, map and tickets")
+    # status and local time show on the closed card (Daz, 22 Dec)
+    lt = f'Local time <span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>' if p.get("tz") else ""
+    frozen = have and all_metrics[have[-1]][slug].get("frozen")
+    info_sub = " · ".join(x for x in (lt, f'today {esc(ss["hours"])}' if ss.get("hours") and not frozen else
+                                      f'opens {esc(ss["next"])}' if ss.get("next") else "") if x) or "Hours, map and tickets"
     more_sel = f'<select class="pc-go" aria-label="Go to another attraction" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another attraction</option>{jump}</select>'
     # small crowd forecast card, always open; a tap opens the month (Daz, 22 Dec)
     crowd = ('<section class="card pc-crowd" id="forecast" role="button" tabindex="0" aria-label="Crowd forecast, see the month"><div class="fc7-h"><span>📅 Crowd forecast</span><b>See the month ›</b></div>'
@@ -1918,13 +1920,13 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         early = bool(nd) and title == "Today"  # only rides testing before the gates open: no averages yet
         if early:
             q_sub = f'Rides open at {nd["hours"][:5]}' if nd["state"] == "before" else "Closed today"
-        body.append(fold("info", "ℹ️", "Park information", info_sub + (f' · {sec["weather"]}' if title == "Today" and sec["weather"] != "–" and not lt else ""), info_body))
+        body.append(fold("info", "ℹ️", f"Park information {status}", info_sub, info_body + more_sel))
         td = fc["days"][0] if fc else {}
         if title == "Today" and live_now and td.get("open"):  # what we forecast for today, next to how it's going
             crowd = crowd.replace("</section>", f'<div class="pc-fa">Today: <b>{level(lm["avg_wait"])[1].lower()}</b> so far, forecast <b>{esc({"quiet": "quiet", "moderate": "moderate", "busy": "busy", "vbusy": "very busy"}.get(td["lv"], ""))}</b></div></section>')
         body.append(crowd)
         af, act = avail_forecast(slug, last, days, all_metrics), lm["avail"]["pct"]
-        a_sub = "Ride availability and past days"
+        a_sub = "Forecast for the next 7 days"
         if act is not None and not early:
             a_sub = f"Rides running {when_l} {act:.0f}%" + (f", forecast {af['pct']:.0f}%" if af["n"] else "")
         # order (Daz, 22 Dec): queue times, best time to ride, next 5 rides, queues through the day
@@ -1934,6 +1936,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing",
                          '<div class="dpl-lite"><div class="dpl-box" id="dayplan"></div></div><button type="button" class="showall" id="dplmore" hidden>Show hour by hour</button>'))
         body.append(fold("next5", "🗺️", "Your next 5 rides", "Shortest walk and queue from where you are" if live_now else "Appears while the attraction is open", planner))
+        av_card = avail_fc_card(slug, days, all_metrics)
+        if av_card:  # its own card (Daz, 22 Dec)
+            body.append(fold("avail", "🛠️", "Ride availability", a_sub, av_card))
         if sec["qheat"] and not early:
             body.append(fold("qday", "🌡️", "Queues through the day", f"Every ride {when_l}, quiet to busy", sec["qheat"]))
         rows = []
@@ -1951,19 +1956,18 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             m = all_metrics[d][slug]
             hist.append({"d": d, "l": date.fromisoformat(d).strftime("%-d %b"), "avg": m["avg_wait"],
                          "peak": m["peak_wait"], "lv": level(m["avg_wait"])[0]})
-        body.append(fold("more", "📊", "More about this attraction", a_sub,
-                         sub_fold("Ride availability, next 7 days", avail_fc_card(slug, days, all_metrics)) +
-                         f"""<details class="sf" id="history"><summary>Past days</summary>
-<div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
+        davg = [all_metrics[d][slug]["avg_wait"] for d in have if all_metrics[d][slug]["avg_wait"]]
+        p_sub = f'{len(have)} day{"s" if len(have) != 1 else ""} recorded' + (f', average queue {statistics.mean(davg):.0f} min' if davg else "")
+        body.append(fold("history", "📊", "Past days", p_sub, f"""<div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
 <div class="chart" style="height:240px"><canvas id="hist"></canvas></div>
 <div class="tablewrap"><table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Quietest</th>
 <th>Busiest ride</th><th class="n">Temporary delays</th><th class="n">Rides available</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
-<tbody>{''.join(rows)}</tbody></table></div></details>""" + more_sel))
+<tbody>{''.join(rows)}</tbody></table></div>"""))
     else:
-        body.append(fold("info", "ℹ️", "Park information", info_sub, info_body))
+        body.append(fold("info", "ℹ️", f"Park information {status}", info_sub, info_body + more_sel))
         body.append(crowd)
         body.append('<section class="card"><h2>⏱️ Queue times</h2><p class="sub">No queue times recorded yet. '
-                    'Most UK parks close for winter, so this page will fill in once the park reopens.</p>' + more_sel + '</section>')
+                    'Most UK parks close for winter, so this page will fill in once the park reopens.</p></section>')
         body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing", '<div id="dayplan"></div>'))
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'

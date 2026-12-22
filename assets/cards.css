@@ -43,3 +43,4 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 /* ride pages share the short header; the photo is a slim strip under it (22 Dec) */
 .rp .rd-ph{margin:0 0 12px;max-width:none}.rp .rd-ph img{height:150px;max-height:none;box-shadow:var(--shadow)}.rp .rd-ph figcaption,.rp .rd-ph figcaption a{color:var(--mute);opacity:1}.rp .rd-ph figcaption{font-size:11px;margin-top:4px}
 .rp #rd>.card:first-child{margin-top:0}@media(min-width:800px){.rp .rd-ph img{height:220px}}
+.pc-t .badge{vertical-align:2px;margin-left:4px;padding:3px 9px}
