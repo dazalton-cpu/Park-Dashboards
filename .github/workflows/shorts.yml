@@ -2,7 +2,7 @@ name: Make tomorrow's reels
 
 # Makes the "top 5 to visit tomorrow" reel and one UK park's timeline reel (parks take turns) each evening and saves them to the "reels" release, where
 # youtube.yml picks them up and uploads them to the channel as private videos.
-# It's started by the collector (collect.yml) from about 9pm UK time, because GitHub's own schedule
+# It's started by the collector (collect.yml) from about 6pm UK time (Daz, 22 Dec), because GitHub's own schedule
 # doesn't fire reliably in this repository; the schedule below is only a backup. It never commits
 # anything or uploads the database, so it can't disturb the collector.
 # Countries: UK only for now (Daz, 22 Dec). To add the USA again, add "United States" to COUNTRIES.
@@ -20,7 +20,7 @@ on:
         required: false
         default: false
   schedule:
-    - cron: "20 21 * * *"
+    - cron: "20 18 * * *"
 
 permissions:
   contents: write
