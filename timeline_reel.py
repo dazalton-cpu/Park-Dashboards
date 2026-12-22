@@ -673,21 +673,19 @@ def confetti(fr, t):
 
 def words(P, label, day):
     """Title, description and tags for YouTube, in the same style as the top 5 reel."""
-    plan, first = P["plan"], P["plan"][0]
+    plan = P["plan"]
     tag = "".join(ch for ch in label.replace("World of Adventures", "").title() if ch.isalnum())
     title = f"Which ride first at {label}? Forecast for {day:%A %-d %B}"
     if len(title) > 100:
         title = f"{label}: forecast ride times, {day:%A %-d %B}"
-    lines = "\n".join(f"{hm(p['at'])} {p['n']} ({str(p['wait']) + ' min forecast queue' if p['wait'] else 'no queue expected'}"
-                      + (f", {p['avh']}% likely running" if p["avh"] is not None else "") + ")" for p in plan)
-    credit = "; ".join(sorted({p["photo"][1] for p in plan if p["photo"]}))
     tags = ["ThemePark", "UKThemeParks", tag, "QueueTimes", "FamilyDayOut", "Shorts"]
-    text_ = (f"Going to {label} on {day:%A %-d %B %Y}? 🎢 Start with {first['n']} at {hm(first['at'])}, then follow the "
-             f"day hour by hour. Here are our forecast best times to join the queue for {len(plan)} of the most popular rides:\n\n{lines}\n\n"
-             f"🔔 Like, share and follow {shorts.CHANNEL.title()} for tomorrow's best ride times.\n\n{shorts.DISCLAIMER}\n\n{shorts.CREDITS}\n"
-             + (f"Photos: {credit} (Wikimedia Commons)\n" if credit else "") + (shorts.sound_credits() + "\n" if shorts.sound_credits() else "") + "\n" + " ".join("#" + x for x in tags))
+    text_ = shorts.describe(
+        f"Going to {label} on {day:%A %-d %B %Y}? 🎢 Watch our forecast of which popular ride to head for first, and the best time "
+        "to join each queue.",
+        f"Like, share and follow {shorts.CHANNEL.title()} for tomorrow's best ride times.",
+        [p["photo"][1] for p in plan if p["photo"]], " ".join("#" + x for x in tags))
     clean = lambda x: x.replace("<", "").replace(">", "")
-    return {"title": clean(title)[:100], "description": clean(text_), "tags": tags, "date": day.isoformat(),
+    return {"title": clean(title)[:100], "description": text_, "tags": tags, "date": day.isoformat(),
             "country": "United Kingdom", "parks": [label]}
 
 

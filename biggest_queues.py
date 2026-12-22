@@ -364,28 +364,18 @@ class Reel:
 def words(reel, day):
     """Title, description and tags for YouTube."""
     c, s, items = reel.country, SHORT.get(reel.country, reel.country), reel.items
-    tags = ["ThemePark", f"{s.replace(' ', '')}ThemeParks", "QueueTimes"]
-    for it in items:
-        t = re.sub(r"[^A-Za-z0-9]", "", it["park"].replace("World of Adventures", "").replace("LEGOLAND", "Legoland").title())
-        if t not in tags and len(tags) < 7:
-            tags.append(t)
-    tags.append("Shorts")
-    lines = "\n".join(
-        f"#{i + 1} {it['name']}, {it['park']}: {it['wait']} min on {date.fromisoformat(it['day']):%A %-d %B} at {it['at']} ("
-        + (f"we forecast {it['show_fc']} min, {it['acc']}% accurate" if it["acc"] is not None else "no forecast for that hour yet")
-        + ")" for i, it in enumerate(items))
-    credit = "; ".join(sorted({it["credit"] for it in items if it["credit"]}))
-    rule = "one ride per park" if reel.cap == 1 else f"up to {reel.cap} rides per park"
-    text = (f"How long would you queue for one ride? 🎢 These are the {len(items)} biggest queues in {THE.get(c, c)} from {reel.dates}, "
-            f"with {rule}, and how close our forecasts came:\n\n{lines}\n\n"
-            "Queues are the longest times the parks advertised. Accuracy compares our forecast for that ride and hour, made from "
-            "earlier days, with the queue advertised.\n\n"
-            f"🔔 Like, share and follow {shorts.CHANNEL.title()} for next week's top {len(items)}.\n\n{shorts.DISCLAIMER}\n\n{shorts.CREDITS}\n"
-            + (f"Photos: {credit} (Wikimedia Commons)\n" if credit else "")
-            + (shorts.sound_credits() + "\n" if shorts.sound_credits() else "") + "\n" + " ".join("#" + x for x in tags))
+    hashtags = f"#ThemePark #{s.replace(' ', '')}ThemeParks #QueueTimes #Shorts"
+    tags = [h[1:] for h in hashtags.split()]
+    parks = {re.sub(r"[^A-Za-z0-9]", "", it["park"].replace("World of Adventures", "").replace("LEGOLAND", "Legoland").title())
+             for it in items}
+    text = shorts.describe(
+        f"How long would you queue for one ride? 🎢 Count down the {len(items)} biggest queues in {THE.get(c, c)} from {reel.dates}, and "
+        "see how close our forecasts came.\n\nQueues are the longest times the parks advertised.",
+        f"Like, share and follow {shorts.CHANNEL.title()} for next week's top {len(items)}.",
+        [it["credit"] for it in items], hashtags)
     clean = lambda x: x.replace("<", "").replace(">", "")
     return {"title": clean(f"Top {len(items)} biggest theme park queues in {THE.get(c, c)}, {reel.dates}")[:100],
-            "description": clean(text), "tags": tags, "date": day.isoformat(), "country": c,
+            "description": text, "tags": tags + sorted(parks), "date": day.isoformat(), "country": c,
             "parks": list(dict.fromkeys(it["park"] for it in items))}
 
 
