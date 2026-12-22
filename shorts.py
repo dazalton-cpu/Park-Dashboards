@@ -1505,10 +1505,10 @@ def countdown_video(args):
         say(fig, .5, .78, "The full rundown", 56, fg="#0a0a23", bg=POP[2], a=a)
         say(fig, .5, .725, date_txt, 34, fg=INK, a=a)
         top, rh = .675, .075  # inside the area YouTube leaves clear (Daz, 22 Dec)
-        fig.patches.append(FancyBboxPatch((.05, top - rh * n - .07), .77, rh * n + .1,
+        fig.patches.append(FancyBboxPatch((.17, top - rh * n - .07), .66, rh * n + .1,
                                           boxstyle="round,pad=0,rounding_size=.03", transform=fig.transFigure,
                                           color="white", alpha=.95 * a, zorder=3))
-        for x, txt, ha in ((.16, "ATTRACTION", "left"), (.56, "OPEN", "center"), (.81, "FORECASTED\nAVERAGE QUEUE*", "right")):
+        for x, txt, ha in ((.27, "ATTRACTION", "left"), (.6, "OPEN", "center"), (.815, "FORECASTED\nAVERAGE QUEUE*", "right")):
             fig.text(x, top - .005, txt, ha=ha, va="center", color="#5b6475", fontsize=15, fontweight="bold", linespacing=1.1,
                      alpha=a, zorder=4)
         for r in range(n):
@@ -1519,23 +1519,23 @@ def countdown_video(args):
             y = top - .05 - r * rh
             dx = .3 * (1 - b)
             col = POP[r % len(POP)]
-            fig.patches.append(Ellipse((.1 + dx, y), .075, .075 * W / H, transform=fig.transFigure, color=col,
+            fig.patches.append(Ellipse((.22 + dx, y), .065, .065 * W / H, transform=fig.transFigure, color=col,
                                        alpha=b, zorder=4))
-            fig.text(.1 + dx, y, f"#{r + 1}", ha="center", va="center", color="#0a0a23", fontsize=26,
+            fig.text(.22 + dx, y, f"#{r + 1}", ha="center", va="center", color="#0a0a23", fontsize=22,
                      fontweight="bold", alpha=b, zorder=5)
             name = it["label"].replace(" World of Adventures", "")
-            fig.text(.16 + dx, y, name if len(name) <= 14 else name[:13].rstrip() + "…", ha="left", va="center",
-                     color=NAVY, fontsize=26, fontweight="bold", alpha=b, zorder=5)
+            fig.text(.27 + dx, y, name if len(name) <= 14 else name[:13].rstrip() + "…", ha="left", va="center",
+                     color=NAVY, fontsize=21, fontweight="bold", alpha=b, zorder=5)
             hrs = it["hours"] if not it["hours"].startswith("Hours") else "TBC"
-            fig.text(.56 + dx, y, hrs.replace("–", "-"), ha="center", va="center", color=NAVY, fontsize=20,
+            fig.text(.615 + dx, y, hrs.replace("–", "-"), ha="center", va="center", color=NAVY, fontsize=17,
                      alpha=b, zorder=5)
             if it.get("wait") is not None:
-                fig.patches.append(FancyBboxPatch((.745 - .055 + dx, y - .015), .11, .03,
+                fig.patches.append(FancyBboxPatch((.755 - .05 + dx, y - .014), .10, .028,
                                                   boxstyle="round,pad=0,rounding_size=.016", transform=fig.transFigure,
                                                   color=col, alpha=b, zorder=4))
-                fig.text(.745 + dx, y, f"{it['wait']} min", ha="center", va="center", color="#0a0a23",
-                         fontsize=22, fontweight="bold", alpha=b, zorder=5)
-        fig.text(.44, top - rh * n - .045, "*across all of the attraction's rides", ha="center",
+                fig.text(.755 + dx, y, f"{it['wait']} min", ha="center", va="center", color="#0a0a23",
+                         fontsize=19, fontweight="bold", alpha=b, zorder=5)
+        fig.text(.5, top - rh * n - .045, "*across all of the attraction's rides", ha="center",
                  va="center", color="#5b6475", fontsize=19, alpha=a, zorder=5)
 
     def draw(fig, t):
@@ -1592,7 +1592,7 @@ def countdown_video(args):
             if q > 0 and tt - t_ph - q * seg < .25:  # quick crossfade from the previous photo
                 show_photo(fig, photos[q - 1][0], 1, alpha=1 - (tt - t_ph - q * seg) / .25, z=1.5)
             shade(fig)
-            fig.text(.06, .555, photos[q][1], ha="left", va="center", color="white", fontsize=15, alpha=.9, zorder=6,
+            fig.text(.5, .555, photos[q][1], ha="center", va="center", color="white", fontsize=15, alpha=.9, zorder=6,
                      path_effects=[pe.withStroke(linewidth=3, foreground="black")])
         header(fig, date_txt)
         # rank badge and park name
@@ -1611,29 +1611,29 @@ def countdown_video(args):
         top = it.get("top_rides") or []
         h_card = .08 + .05 * max(len(top), 1)
         y0 = .29  # clear of YouTube's channel name/caption (bottom) and buttons (right), Daz 22 Dec
-        fig.patches.append(FancyBboxPatch((.05, y0), .77, h_card, boxstyle="round,pad=0,rounding_size=.03",
+        fig.patches.append(FancyBboxPatch((.17, y0), .66, h_card, boxstyle="round,pad=0,rounding_size=.03",
                                           transform=fig.transFigure, color="white", alpha=.96 * b, zorder=7))
-        fig.patches.append(FancyBboxPatch((.05, y0 + h_card - .045), .77, .045, boxstyle="round,pad=0,rounding_size=.02",
+        fig.patches.append(FancyBboxPatch((.17, y0 + h_card - .045), .66, .045, boxstyle="round,pad=0,rounding_size=.02",
                                           transform=fig.transFigure, color=col, alpha=b, zorder=7))
         ytop = y0 + h_card - .0225
-        fig.text(.08, ytop, "MOST POPULAR RIDES", ha="left", va="center", color="#0a0a23", fontsize=20,
+        fig.text(.2, ytop, "MOST POPULAR RIDES", ha="left", va="center", color="#0a0a23", fontsize=17,
                  fontweight="bold", alpha=b, zorder=8)
-        fig.text(.80, ytop, "AVERAGE QUEUE", ha="right", va="center", color="#0a0a23", fontsize=20,
+        fig.text(.80, ytop, "AVERAGE QUEUE", ha="right", va="center", color="#0a0a23", fontsize=17,
                  fontweight="bold", alpha=b, zorder=8)
         for i, (ride, avg) in enumerate(top):
             yy = ytop - .05 * (i + 1) - .006
             a2 = ease((tt - .9 - i * .18) / .3)
-            nm = ride if len(ride) <= 20 else ride[:19].rstrip() + "…"  # leaves room for "NN min avg"
-            fig.text(.08, yy, nm, ha="left", va="center", color="#0a0a23", fontsize=28, fontweight="bold",
+            nm = ride if len(ride) <= 19 else ride[:18].rstrip() + "…"  # leaves room for "NN min avg"
+            fig.text(.2, yy, nm, ha="left", va="center", color="#0a0a23", fontsize=23, fontweight="bold",
                      alpha=a2, zorder=8)
-            fig.text(.80, yy, f"{avg} min avg", ha="right", va="center", color="white", fontsize=26,
+            fig.text(.80, yy, f"{avg} min avg", ha="right", va="center", color="white", fontsize=23,
                      fontweight="bold", alpha=a2, zorder=9,
                      bbox=dict(boxstyle="round,pad=0.3,rounding_size=0.6", fc=band(avg, 60), ec="none", alpha=a2))
         if not top:
-            fig.text(.44, ytop - .05, "Not enough ride data yet", ha="center", va="center", color="#555",
+            fig.text(.5, ytop - .05, "Not enough ride data yet", ha="center", va="center", color="#555",
                      fontsize=28, alpha=b, zorder=8)
         hours = it["hours"]
-        say(fig, .44, y0 - .035, f"Open {hours}" if not hours.startswith("Hours") else "Opening hours not yet published",
+        say(fig, .5, y0 - .035, f"Open {hours}" if not hours.startswith("Hours") else "Opening hours not yet published",
             30, fg="#0a0a23", bg=col, a=b)
         if rank == 1 and tt > .9:  # confetti for number one
             for q in range(26):
