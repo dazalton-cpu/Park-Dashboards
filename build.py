@@ -1014,7 +1014,7 @@ ATTRIBUTION = (
     '<ul class="srcs" aria-label="Our other sources">' + "".join(f"<li><b>{k}:</b> {v}</li>" for k, v in SOURCES) + '</ul>'
     '<p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts '
     'are guidance only. Always check official sources before you travel.</p>'
-    f'<p><a href="{BASE}privacy.html">Privacy</a></p>'
+    f'<p><a href="{BASE}privacy.html">Privacy</a> · <a href="{BASE}terms.html">Terms</a></p>'
 )
 
 LEVELS = [(15, "quiet", "Quiet"), (25, "moderate", "Moderate"), (40, "busy", "Busy"), (10 ** 9, "vbusy", "Very busy")]
@@ -4722,6 +4722,26 @@ information about visitors or viewers. YouTube's use of data is covered by the
     return page("Privacy · " + cfg.get("site_title", ""), hero, body, cfg)
 
 
+def terms_page(cfg):
+    """docs/terms.html: the site's disclaimer as a page of its own, because Google's app setup asks for a terms link."""
+    hero = ('<h1>Terms of use</h1>'
+            '<div class="pills"><a class="pill" href="index.html">← All attractions</a></div>')
+    body = f"""<section class="card"><h2>Using Theme Park Clock</h2>
+<p>Theme Park Clock is a free, independent guide to help you plan your day. You're welcome to use it for that.</p>
+<h2>A guide only</h2>
+<p>Queue times, opening hours, ride availability and forecasts are collected automatically or estimated. They are shared in good faith,
+but they may contain errors or be out of date. Always check official sources before you travel.</p>
+<p>We accept no responsibility for decisions made using this site or our videos. Nothing here limits any rights you have by law.</p>
+<h2>Not affiliated with any attraction</h2>
+<p>We are not connected to, or endorsed by, any attraction shown here. Names and trademarks belong to their owners. Parks work hard to
+keep every ride running, and our availability figures are there to help you plan, not to criticise.</p>
+<h2>Data and photos</h2>
+<p>These come from the sources listed at the bottom of every page and remain covered by those sources' own terms and licences.</p>
+<h2>Privacy</h2>
+<p>See our <a href="privacy.html">privacy page</a>. Last changed 22 December 2026.</p></section>"""
+    return page("Terms of use · " + cfg.get("site_title", ""), hero, body, cfg)
+
+
 def main():
     cfg = load_config()
     PARK_TZ.update({p["slug"]: p.get("tz") for p in (cfg.get("parks") if isinstance(cfg.get("parks"), list) else [])})
@@ -4823,6 +4843,8 @@ def main():
             json.dump(ride_history(slug, days, all_metrics, cfg), f, separators=(",", ":"))
     with open(os.path.join(OUT, "privacy.html"), "w", encoding="utf-8") as f:
         f.write(privacy_page(cfg))
+    with open(os.path.join(OUT, "terms.html"), "w", encoding="utf-8") as f:
+        f.write(terms_page(cfg))
     with open(os.path.join(OUT, "ride.html"), "w", encoding="utf-8") as f:
         f.write(ride_page(cfg))
     os.makedirs(os.path.join(OUT, "day"), exist_ok=True)
