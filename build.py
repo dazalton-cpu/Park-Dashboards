@@ -3968,7 +3968,7 @@ RIDE_CSS = """
 .rd-tbl tr.on td{background:var(--soft);font-weight:700}
 .rd-tbl tr{cursor:pointer}
 .rb-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 4px}.rb-v b{font-size:28px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}.rb-v span{font-size:15px;font-weight:600}
-#rd-best .dpl-q .rb-past{opacity:.35}.rb-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rb-h h2{margin-top:0}
+#rd-best .dpl-q .rb-past{opacity:.35}.rb-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rb-h h2{margin-top:0}.rb-h h2.rb-low{font-size:17px;line-height:1.35}.rb-h .mk{flex:none}
 .rq{display:grid;gap:3px;margin-top:12px;align-items:center}.rq-t{font-size:11px;font-weight:600;color:var(--mute);text-align:center}.rq-n{font-size:12.5px;font-weight:700;white-space:nowrap;padding-right:6px}
 .rq-c{height:38px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#0f1e33;min-width:0;overflow:hidden}.rq-c.hm-down{color:#fff}.rq-f{font-weight:500;color:var(--mute)}.rq-fc{border:2px solid var(--line);color:var(--ink);font-weight:600}.bd-quiet{border-color:var(--quiet)}.bd-moderate{border-color:var(--moderate)}.bd-busy{border-color:var(--busy)}.bd-vbusy{border-color:var(--vbusy)}.rq-c.rq-x{background:var(--soft);border:1px dashed var(--line)}
 @media(max-width:640px){.rq{gap:2px}.rq-c{height:32px;font-size:10.5px;border-radius:4px}.rq-fc{border-width:1.5px}.rq-t{font-size:9.5px}.rq-n{font-size:11px;padding-right:3px}}
@@ -4060,30 +4060,33 @@ RIDE_JS = r"""
     const bestCard=()=>{const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       if(!BD)return `<section class="card" id="rd-best"><h2>🕒 Best time to ride</h2><p class="sub">${R.afc==null?`${E(name)} hasn't run on the attraction's recent open days, so there's no best time until it reopens.`:'There isn\'t enough queue history, or no opening day has been announced yet, so we can\'t pick a best time.'}</p>${heat()}</section>`;
       const r=BD,Q=r.quiet,qv=v=>R5(v)?`about ${R5(v)} min`:'little or no queue',pc=t=>(100*(t-r.a)/(r.z-r.a)).toFixed(2)+'%',wid=m=>(100*m/(r.z-r.a)).toFixed(2)+'%';
-      const plan=`<a href="day.html?p=${slug}#dayplan">Best time to ride</a> list for the whole attraction`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
-      let head,body;
+      const plan=`<a href="day.html?p=${slug}">daily plan</a> for the whole attraction`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
+      /* kept clean and simple (Daz, 22 Dec): one short line under the time, the rest in the fold at the bottom */
+      let head,body,brief,low=0;const bz=m=>r.peak&&r.peak.v>=m+5?`Busiest around ${hm(r.peak.s)}, about ${R5(r.peak.v)} min`:'';
       if(slot){const p=PR.all[slotI-1],n=PR.all[slotI+1],isTop=PR.top.some(x=>x.r.n===name);
         head=`<b>${hm(slot.at)}</b><span>${slot.wait?`expect to queue about ${slot.wait} min`:'expect to walk on'}, and be off by ${hm(slot.rideEnd)}</span>`;
+        brief=[`🚶 ${slot.walk} min walk`,bz(slot.wait)].filter(Boolean).join(' · ');
         body=`🚶 ${slot.walk} min from ${p?`${E(p.r.n)} (off by ${hm(p.rideEnd)})`:PR.me?'where you are':'the entrance'}${n?`. Next: ${E(n.r.n)} at <b>${hm(n.at)}</b>, ${n.walk} min away`:''}.`+
-          (Q&&Q.v<=slot.wait-6?` Its shortest queue on its own is around ${hm(Q.s)} (${qv(Q.v)}), but this time fits a route with every ride at a different time.`:'')+
-          (r.peak&&r.peak.v>=slot.wait+5?` Busiest around ${hm(r.peak.s)} (about ${R5(r.peak.v)} min).`:'');
-        body+=isTop?` This is also its time in the ${plan}.`:'';}
+          (Q&&Q.v<=slot.wait-6?` Its shortest queue on its own is around ${hm(Q.s)} (${qv(Q.v)}), but this time fits a route with every ride at a different time.`:'');
+        body+=isTop?` This is also its time in your ${plan}.`:'';}
       else{const goFirst=Prof.list(slug,'fav').length?'your starred rides and the most popular':'the most popular',why=!PR?'':Prof.has(slug,'no',name)?'You\'ve excluded it from your plan, so it has no time in today\'s route. Tap ✕ again to put it back. ':PR.skip(name)?'You\'ve ticked it as ridden, so it has no time in today\'s route. Tap ✓ again to put it back. ':!DR?'It isn\'t part of the timed route round the rides. ':PR.now!=null?`It isn't in the timed route, because there isn't room for every ride in the time left today and ${goFirst} go first. `:
           `It isn't in the timed route, because there isn't room for every ride in one day and ${goFirst} go first. `;
-        head=r.peak&&r.peak.v<5?'<b>Any time</b><span>little or no queue is expected</span>':`<b>${hm(Q.s)}–${hm(Math.min(Q.e,r.z-30))}</b><span>${r.td&&r.H.some(x=>x.past)?'the quietest time left today':'usually its quietest time'}, ${qv(Q.v)}</span>`;
-        body=why+(r.peak&&r.peak.v>=Q.v+5?`Busiest around ${hm(r.peak.s)} (about ${R5(r.peak.v)} min).`:'');}
-      const one=r.td&&TS,past=one&&heatRows().find(x=>x.s.day!==PT),ph={};if(past)for(const h in past.H){const v=past.H[h].filter(x=>x!=null);if(v.length)ph[h]=v.reduce((x,y)=>x+y,0)/v.length;}
-      /* today: one heat map with what happened, the forecast, the best time and the last day's queues (Daz, 22 Dec) */
-      if(one)return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2>🕒 ${slot?'Best time to ride':'Quietest time to ride'} today</h2>${Marks.row(slug,name)}</div><div class="sub">${wd(r.w.d)} · ${DP.est?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`+
-        `<div class="rb-v">${head}</div><p class="sub">${late}${body}</p>${DayPlan.rideStrips(TS,DP,nH*60+nM,slot?slot.at:Q&&!(r.peak&&r.peak.v<5)?Q.s:null,past?{l:dayName(past.s.day),q:ph}:null)}`+
-        `<p class="rd-note">Queue is in minutes, to the nearest 5, and running is the share of each hour the ride is open. Solid boxes are what happened and pale ones are our forecast. Green is a short queue for this ride and red is close to its longest. Striped boxes are temporary delays.</p></section>`;
-      return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2>🕒 ${slot?'Best time to ride':'Quietest time to ride'} ${r.td?'today':'on '+wd(r.w.d)}</h2>${Marks.row(slug,name)}</div><div class="sub">${r.td?wd(r.w.d)+' · ':''}${DP&&DP.est||!(r.w.oc&&r.w.oc[0])?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`+
-        `<div class="rb-v">${head}</div><p class="sub">${late}${body}</p>`+
+        head=r.peak&&r.peak.v<5?'<b>Any time</b><span>little or no queue is expected</span>':`<b>${hm(Q.s)}–${hm(Math.min(Q.e,r.z-30))}</b><span>${R5(Q.v)?`expect to queue ${qv(Q.v)}`:'expect to walk on'}</span>`;low=!(r.peak&&r.peak.v<5);
+        const own=/^You've/.test(why);body=own?'':why;brief=(own?why:'')+bz(Q.v);}
+      const key='Queue is in minutes, to the nearest 5, and availability is the share of each hour the ride is open. Green is a short queue for this ride and red is close to its longest.',fold=t=>`<details class="dpl-how"><summary>How this is worked out</summary><p class="sub dpl-f">${[body,t].filter(Boolean).join(' ')}</p></details>`,line=late+brief?`<p class="sub">${late}${brief}</p>`:'';
+      const dt=`<div class="sub">${wd(r.w.d)} · ${(r.td&&TS?DP.est:DP&&DP.est||!(r.w.oc&&r.w.oc[0]))?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`; /* the date goes under the time when the heading leads into it */
+      const one=r.td&&TS,past=one&&heatRows().find(x=>x.s.day!==PT),ph={},pv={};if(past)for(const h in past.H){const v=past.H[h].filter(x=>x!=null);pv[h]=Math.round(100*v.length/past.H[h].length);if(v.length)ph[h]=v.reduce((x,y)=>x+y,0)/v.length;}
+      /* today: one heat map with what happened, the forecast, the best time and the last day's queues and availability (Daz, 22 Dec) */
+      if(one)return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2${low?' class="rb-low"':''}>🕒 ${low?'Queue expected to be lower at:':(slot?'Best':'Quietest')+' time to ride today'}</h2>${Marks.row(slug,name)}</div>${low?'':dt}`+
+        `<div class="rb-v">${head}</div>${low?dt:''}${line}${DayPlan.rideStrips(TS,DP,nH*60+nM,slot?slot.at:Q&&!(r.peak&&r.peak.v<5)?Q.s:null,past?{l:dayName(past.s.day),q:ph,v:pv}:null)}`+
+        `<p class="rd-note">Solid is actual, pale is forecast, striped is a delay.</p>${fold(key)}</section>`;
+      return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2${low?' class="rb-low"':''}>🕒 ${low?'Queue expected to be lower at:':(slot?'Best':'Quietest')+' time to ride'+(r.td?' today':'')}</h2>${Marks.row(slug,name)}</div>${low?'':dt}`+
+        `<div class="rb-v">${head}</div>${low?dt:''}${line}`+
         `<div class="dpl"><div class="dpl-ax" aria-hidden="true">${r.H.map(x=>`<span style="left:${pc(x.s)};width:${wid(x.e-x.s)}">${x.e-x.s<25?'':p2(x.h%24)+'<em>'+hm(x.s).slice(2)+'</em>'}</span>`).join('')}</div>`+
         `<div class="dpl-q">${r.H.map(x=>`<span class="${x.v==null?'bg-none':'bg-'+LV(R5(x.v))}${x.past?' rb-past':''}" style="left:${pc(x.s)};width:${wid(x.e-x.s)}" title="${hm(x.s)} · ${x.v==null?'no forecast':'about '+R5(x.v)+' min'}">${x.v==null?'':R5(x.v)}</span>`).join('')}</div>`+
         (slot?`<div class="dpl-l"><i class="wk" style="left:${pc(slot.at-slot.walk)};width:${wid(slot.walk)}"></i><i class="qu" style="left:${pc(slot.at)};width:${wid(slot.wait)}"></i><i class="ri" style="left:${pc(slot.at+slot.wait)};width:${wid(slot.rideEnd-slot.at-slot.wait)}"></i></div></div>`+
           `<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span></div>`:'</div>')+
-        `<p class="rd-note">The top row is the hour of the day, and the coloured boxes are the forecast queue in minutes${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}</p>${heat()}</section>`;};
+        fold(`The top row is the hour of the day, and the coloured boxes are the forecast queue in minutes${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}`)+`${heat()}</section>`;};
     /* this ride's actual queues, hour by hour: one row a day (Daz, 22 Dec: moved here from the attraction page) */
     const TS=DP&&DP.day===PT&&(DP.rides||[]).find(r=>r.n===name); /* today's hours for this ride, for the accuracy scores (Daz, 22 Dec) */
     const heatRows=()=>[R.s0,R.s1].filter(s=>s&&s.pts&&s.pts.some(p=>p[1]!=null)).map(s=>{
@@ -4162,7 +4165,7 @@ RIDE_JS = r"""
         options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},
           tooltip:{callbacks:{label:x=>{const av=x.dataset.yAxisID==='y2';return x.dataset.label+': '+(x.raw==null?(x.datasetIndex?'–':'not running'):x.raw+(av?'%':' min'));}}}},
           scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
-            y2:{position:'right',min:0,max:100,title:{display:true,text:'% running'},grid:{display:false},border:{display:false}}}}});}
+            y2:{position:'right',min:0,max:100,title:{display:true,text:'availability %'},grid:{display:false},border:{display:false}}}}});}
     {const g=document.querySelector('.rd-grid');if(g)g.style.setProperty('--nt',g.children.length);}  /* one row of tiles on wide screens */
     /* Temporary delay tile: tap for minutes lost to delays in each hour, actual against forecast. Readings are every 15 minutes;
        a gap between the first and last time it ran counts as a delay. The forecast is the hours it isn't expected to run. */
@@ -4212,7 +4215,7 @@ RIDE_JS = r"""
       openSheet(html,'wide');const box=document.querySelector('.msheet');if(achart)achart.destroy();
       achart=new Chart(box.querySelector('canvas'),{data:{labels:labs,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
         plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+'%')}}},
-        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,max:100,title:{display:true,text:'% running'},grid:{color:c('--line')},border:{display:false}}}}});}
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{min:0,max:100,title:{display:true,text:'availability %'},grid:{color:c('--line')},border:{display:false}}}}});}
     /* Right now tile: today's queue hour by hour, actual (bars) against our forecast (dashed line) */
     let qchart=null;
     function queueCard(){const o=dayOpts[0];if(!o)return;const d=o[1],F=d.fc||{};
@@ -4280,7 +4283,7 @@ RIDE_JS = r"""
         options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},
           tooltip:{callbacks:{label:x=>x.dataset.label+': '+(x.raw==null?'–':x.raw+(x.dataset.yAxisID==='y2'?'%':' min'))}}},
           scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
-            y2:{position:'right',min:0,max:100,title:{display:true,text:'% running'},grid:{display:false},border:{display:false}}}}});}
+            y2:{position:'right',min:0,max:100,title:{display:true,text:'availability %'},grid:{display:false},border:{display:false}}}}});}
     document.querySelectorAll('.mfc-go').forEach(el=>{const go=()=>showFcDay(+el.dataset.i);el.addEventListener('click',go);
       el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});
     /* day-by-day chart for the chosen period, once there is more than one day */
