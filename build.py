@@ -1924,7 +1924,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             crowd = crowd.replace("</section>", f'<div class="pc-fa">Today: <b>{level(lm["avg_wait"])[1].lower()}</b> so far, forecast <b>{esc({"quiet": "quiet", "moderate": "moderate", "busy": "busy", "vbusy": "very busy"}.get(td["lv"], ""))}</b></div></section>')
         body.append(crowd)
         af, act = avail_forecast(slug, last, days, all_metrics), lm["avail"]["pct"]
-        a_sub = "Ride availability and past days"
+        a_sub = "Forecast for the next 7 days"
         if act is not None and not early:
             a_sub = f"Rides running {when_l} {act:.0f}%" + (f", forecast {af['pct']:.0f}%" if af["n"] else "")
         # order (Daz, 22 Dec): queue times, best time to ride, next 5 rides, queues through the day
@@ -1934,6 +1934,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing",
                          '<div class="dpl-lite"><div class="dpl-box" id="dayplan"></div></div><button type="button" class="showall" id="dplmore" hidden>Show hour by hour</button>'))
         body.append(fold("next5", "🗺️", "Your next 5 rides", "Shortest walk and queue from where you are" if live_now else "Appears while the attraction is open", planner))
+        av_card = avail_fc_card(slug, days, all_metrics)
+        if av_card:  # its own card (Daz, 22 Dec)
+            body.append(fold("avail", "🛠️", "Ride availability", a_sub, av_card))
         if sec["qheat"] and not early:
             body.append(fold("qday", "🌡️", "Queues through the day", f"Every ride {when_l}, quiet to busy", sec["qheat"]))
         rows = []
@@ -1951,8 +1954,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             m = all_metrics[d][slug]
             hist.append({"d": d, "l": date.fromisoformat(d).strftime("%-d %b"), "avg": m["avg_wait"],
                          "peak": m["peak_wait"], "lv": level(m["avg_wait"])[0]})
-        body.append(fold("more", "📊", "More about this attraction", a_sub,
-                         sub_fold("Ride availability, next 7 days", avail_fc_card(slug, days, all_metrics)) +
+        body.append(fold("more", "📊", "More about this attraction", "Past days and other attractions",
                          f"""<details class="sf" id="history"><summary>Past days</summary>
 <div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
 <div class="chart" style="height:240px"><canvas id="hist"></canvas></div>
