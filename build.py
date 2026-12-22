@@ -1669,29 +1669,38 @@ MINI_CSS = """
 
 
 PROFILE_JS = """
-const Prof={load(){try{return JSON.parse(localStorage.getItem('qt_profile')||'{}')}catch(e){return {}}},
+/* The visitor's choices for each attraction, on this device only: stars, ridden, left out, the ride they've locked in ('go') and
+   the one they last got off ('at'). They all reset once the attraction closes (Daz, 22 Dec): 'x' is when. A choice made in the
+   evening is for the next opening day, so it lasts until that day's closing time. */
+window.dpEnds=window.dpEnds||{}; /* attraction -> closing time of the day being planned, filled in by the plan */
+const Prof={load(){let o;try{o=JSON.parse(localStorage.getItem('qt_profile')||'{}')||{};}catch(e){return {};}
+    let old=0;for(const p in o){if(!o[p].x){o[p].x=this.end(p);old=1;}else if(Date.now()>=o[p].x)delete o[p];}
+    if(old)this.save(o);return o;},
+  end(p){if(window.dpEnds[p]>Date.now())return window.dpEnds[p];const d=new Date();if(d.getHours()>=2)d.setDate(d.getDate()+1);d.setHours(2,0,0,0);return +d;}, /* closing time not known: 02:00, when the site's new day starts */
   save(o){try{localStorage.setItem('qt_profile',JSON.stringify(o));}catch(e){}},
+  edit(p,f){const o=this.load();f(o[p]=o[p]||{x:this.end(p)});this.save(o);},
   list(p,k){const o=this.load();return (o[p]&&o[p][k])||[];},has(p,k,n){return this.list(p,k).includes(n);},
-  toggle(p,k,n){const o=this.load();o[p]=o[p]||{};const l=o[p][k]||[];const i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);o[p][k]=l;this.save(o);},
-  clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);},
-  /* the one ride they're heading for ('go') and the one they last got off ('at'), for today only (Daz, 22 Dec) */
-  day(){return new Date(Date.now()-72e5).toLocaleDateString('en-CA');}, /* a new day starts at 02:00, as some attractions stay open past midnight */
-  today(p,k){const v=(this.load()[p]||{})[k];return v&&v.d===this.day()?v:null;},
-  mark(p,k,n,a){const o=this.load();o[p]=o[p]||{};if(n)o[p][k]={n,a,d:this.day()};else delete o[p][k];this.save(o);}};
+  toggle(p,k,n){this.edit(p,v=>{const l=v[k]||[],i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);v[k]=l;});},
+  clear(p,k){this.edit(p,v=>{v[k]=[];});},
+  one(p,k){return (this.load()[p]||{})[k]||null;},
+  mark(p,k,n,a){this.edit(p,v=>{if(n)v[k]={n,a};else delete v[k];});}};
 const R5=v=>Math.round(v/5+1e-7)*5; /* a queue as visitors see it: 5-minute steps, like posted queues (same as r5 in build.py) */
 const FAV_BONUS=10; /* a favourite is worth about 10 minutes of queue */
 /* ★ and ✓ buttons for the ride cards (Daz, 22 Dec). Every card on the page is worked out again after a tap. */
 const Marks={e:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
   btn(k,p,n,on,t,c,x){return `<button type="button" class="${x||'mk-b'}" data-mk="${k}" data-p="${this.e(p)}" data-n="${this.e(n)}"${x?'':` aria-pressed="${on}"`} title="${t}" aria-label="${this.e(n)}: ${t}">${c}</button>`;},
   row(p,n){const f=Prof.has(p,'fav',n),r=Prof.has(p,'ridden',n);
-    return '<span class="mk">'+this.btn('fav',p,n,f,f?'starred, tap to remove the star':'star it to give it priority','★')+this.btn('ridden',p,n,r,r?'ridden, tap to undo':'tick it off once ridden','✓')+'</span>';},
-  undo(p){const l=Prof.list(p,'ridden');return l.length?'<div class="mk-u"><span>✓ Ridden, tap to put back:</span>'+l.map(n=>this.btn('ridden',p,n,true,'put it back',this.e(n)+' ↩','chipbtn')).join('')+
-    (l.length>1?this.btn('clear',p,'All rides',true,'put them all back','Put all back','chipbtn'):'')+'</div>':'';},
+    return '<span class="mk">'+this.btn('fav',p,n,f,f?'starred, tap to remove the star':'star it to give it priority','★')+this.btn('ridden',p,n,r,r?'ridden, tap to undo':'tick it off once ridden','✓')+this.no(p,n)+'</span>';},
+  no(p,n){const x=Prof.has(p,'no',n);return this.btn('no',p,n,x,x?'excluded from your plan, tap to put it back':'exclude it from your plan','✕');},
+  undo(p){return this.back(p,'ridden','✓ Ridden')+this.back(p,'no','✕ Excluded');},
+  back(p,k,t){const l=Prof.list(p,k);return l.length?`<div class="mk-u"><span>${t}, tap to put back:</span>`+l.map(n=>this.btn(k,p,n,true,'put it back',this.e(n)+' ↩','chipbtn')).join('')+
+    (l.length>1?this.btn('clear-'+k,p,'All rides',true,'put them all back','Put all back','chipbtn'):'')+'</div>':'';},
   changed(){if(window.myRidesChanged)window.myRidesChanged();else if(window.dayPlanAgain)window.dayPlanAgain();
     if(window.rideAgain)window.rideAgain();(window.dplBoxes||[]).forEach(f=>f());}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;e.preventDefault();
-  const {mk,p,n}=b.dataset,box=b.closest('#dayplan,.dpl-box,#rd-best');if(mk==='clear')Prof.clear(p,'ridden');else Prof.toggle(p,mk,n);
-  const g=Prof.today(p,'go');if(mk==='ridden'&&g&&g.n===n){Prof.mark(p,'go');Prof.mark(p,'at',n);} /* the next ride is planned from here */
+  const {mk,p,n}=b.dataset,box=b.closest('#dayplan,.dpl-box,#rd-best');if(mk.startsWith('clear-'))Prof.clear(p,mk.slice(6));else{Prof.toggle(p,mk,n);
+    const o={no:'fav',fav:'no'}[mk];if(o&&Prof.has(p,mk,n)&&Prof.has(p,o,n))Prof.toggle(p,o,n);} /* a ride can't be starred and left out at once */
+  const g=Prof.one(p,'go');if(mk==='ridden'&&g&&g.n===n){Prof.mark(p,'go');Prof.mark(p,'at',n);}if(mk==='no'&&g&&g.n===n)Prof.mark(p,'go'); /* the next ride is planned from here */
   Marks.changed();
   if(!b.isConnected){const q=box&&box.isConnected?box:document,t=[...q.querySelectorAll('.mk [data-mk]')].find(x=>x.dataset.mk===mk&&x.dataset.n===n);if(t)t.focus({preventScroll:true});}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;e.preventDefault();
@@ -1710,7 +1719,7 @@ MYRIDES_JS = """
   function paint(){
     cells.forEach(a=>{const n=a.dataset.r;a.classList.toggle('is-fav',Prof.has(P,'fav',n));a.classList.toggle('is-ridden',Prof.has(P,'ridden',n));});
     const f=Prof.list(P,'fav').length,r=Prof.list(P,'ridden').length;
-    bar.innerHTML=`<span class="sub"><strong>My rides:</strong> tap <b>★</b> to favourite a ride (your plan fits favourites in first) or <b>✓</b> once you've ridden it (it won't be recommended again). Saved on this device only.</span>`+
+    bar.innerHTML=`<span class="sub"><strong>My rides:</strong> tap <b>★</b> to favourite a ride (your plan fits favourites in first) or <b>✓</b> once you've ridden it (it won't be recommended again). Saved on this device only, and reset when the attraction closes.</span>`+
       `<span class="mybtns">${f?`<button class="chipbtn" data-clr="fav">Clear favourites (${f})</button>`:''}${r?`<button class="chipbtn" data-clr="ridden">Clear ridden (${r})</button>`:''}</span>`;
     bar.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{Prof.clear(P,b.dataset.clr);Marks.changed();}));
   }
@@ -1718,7 +1727,7 @@ MYRIDES_JS = """
   cells.forEach(a=>{const k=document.createElement('span');k.className='rk';
     k.innerHTML='<i class="kf" title="Favourite: give this ride priority">★</i><i class="kr" title="Ridden: stop recommending it">✓</i>';const rn=a.querySelector('.rn');const sm=rn&&rn.querySelector('small');if(sm)rn.insertBefore(k,sm);else(rn||a).appendChild(k);
     k.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const w=e.target.closest('i');if(!w)return;
-      Prof.toggle(P,w.classList.contains('kf')?'fav':'ridden',a.dataset.r);Marks.changed();});});
+      const kf=w.classList.contains('kf');Prof.toggle(P,kf?'fav':'ridden',a.dataset.r);if(kf&&Prof.has(P,'fav',a.dataset.r)&&Prof.has(P,'no',a.dataset.r))Prof.toggle(P,'no',a.dataset.r);Marks.changed();});});
   update();
 })();
 """
@@ -3083,7 +3092,7 @@ function renderList(){
 function bestRide(rides,kind,slug){
   // rides: [name, wait, kind, typical]. Best = shortest wait, small bonus when below usual.
   const NOPICK=/(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express|main street vehicles|omnibus)/i;
-  let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!r[4]&&!NOPICK.test(r[0])&&!(slug&&Prof.has(slug,'ridden',r[0])));
+  let c=rides.filter(r=>(kind==='all'?r[2]!=='show':r[2]===kind)&&!r[4]&&!NOPICK.test(r[0])&&!(slug&&(Prof.has(slug,'ridden',r[0])||Prof.has(slug,'no',r[0]))));
   if(!c.length)return null;
   const pool=c.slice();  /* every open ride of this type: the shortest queue wins */
   const sc=r=>r[1]-0.3*Math.max(0,r[3]-r[1])-0.15*(r[5]||0)-(slug&&Prof.has(slug,'fav',r[0])?FAV_BONUS:0);  /* short queue, below usual, popular */pool.sort((a,b)=>sc(a)-sc(b)||a[1]-b[1]);
@@ -4013,7 +4022,7 @@ RIDE_JS = r"""
           (Q&&Q.v<=slot.wait-6?` Its shortest queue on its own is around ${hm(Q.s)} (${qv(Q.v)}), but this time fits a route with every ride at a different time.`:'')+
           (r.peak&&r.peak.v>=slot.wait+5?` Busiest around ${hm(r.peak.s)} (about ${R5(r.peak.v)} min).`:'');
         body+=isTop?` This is also its time in the ${plan}.`:'';}
-      else{const goFirst=Prof.list(slug,'fav').length?'your starred rides and the most popular':'the most popular',why=!PR?'':PR.skip(name)?'You\'ve ticked it as ridden, so it has no time in today\'s route. Tap ✓ again to put it back. ':!DR?'It isn\'t part of the timed route round the rides. ':PR.now!=null?`It isn't in the timed route, because there isn't room for every ride in the time left today and ${goFirst} go first. `:
+      else{const goFirst=Prof.list(slug,'fav').length?'your starred rides and the most popular':'the most popular',why=!PR?'':Prof.has(slug,'no',name)?'You\'ve excluded it from your plan, so it has no time in today\'s route. Tap ✕ again to put it back. ':PR.skip(name)?'You\'ve ticked it as ridden, so it has no time in today\'s route. Tap ✓ again to put it back. ':!DR?'It isn\'t part of the timed route round the rides. ':PR.now!=null?`It isn't in the timed route, because there isn't room for every ride in the time left today and ${goFirst} go first. `:
           `It isn't in the timed route, because there isn't room for every ride in one day and ${goFirst} go first. `;
         head=r.peak&&r.peak.v<5?'<b>Any time</b><span>little or no queue is expected</span>':`<b>${hm(Q.s)}–${hm(Math.min(Q.e,r.z-30))}</b><span>${r.td&&r.H.some(x=>x.past)?'the quietest time left today':'usually its quietest time'}, ${qv(Q.v)}</span>`;
         body=why+(r.peak&&r.peak.v>=Q.v+5?`Busiest around ${hm(r.peak.s)} (about ${R5(r.peak.v)} min).`:'');}
@@ -4342,6 +4351,7 @@ def day_plan(slug, p, days, all_metrics, cfg):
     if all(r.get("u") for r in rides):
         return {"msg": "This attraction's feed hasn't shown any queues yet, so we can't tell which rides are most popular."}
     out = {"slug": slug, "label": p["label"], "tz": tz, "day": day, "L": nice_date(day), "o": o, "c": c, "est": est, "n": fc["n"],
+           "end": int((datetime.combine(date.fromisoformat(day), datetime.min.time(), now.tzinfo) + timedelta(minutes=c)).timestamp() * 1000),
            "start": p.get("entrance") or [p.get("lat"), p.get("lon")], "rides": rides}
     if live:
         out["live"] = int(lm["last"][:2]) * 60 + int(lm["last"][3:5])
@@ -4350,7 +4360,7 @@ def day_plan(slug, p, days, all_metrics, cfg):
 
 DPL_CSS = _asset("dayplan.css")
 DPL_JS = _asset("dayplan.js") + """
-window.dpRidden=(p,n)=>Prof.has(p,'ridden',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpMarks=Marks;window.dpHead=p=>Prof.today(p,'go');window.dpAt=p=>(Prof.today(p,'at')||{}).n;
+window.dpSkip=(p,n)=>Prof.has(p,'ridden',n)||Prof.has(p,'no',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpMarks=Marks;window.dpHead=p=>Prof.one(p,'go');window.dpAt=p=>(Prof.one(p,'at')||{}).n;
 /* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
    readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
 function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};try{o.kind=localStorage.getItem('qt_dpk')||'';}catch(e){}
