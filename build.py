@@ -3921,11 +3921,11 @@ RIDE_JS = r"""
         body=why+(r.peak&&r.peak.v>=Q.v+5?`Busiest around ${hm(r.peak.s)} (about ${Math.round(r.peak.v)} min).`:'');}
       return `<section class="card" id="rd-best" data-route="${slot?1:0}"><h2>🕒 ${slot?'Best time to ride':'Quietest time to ride'} ${r.td?'today':'on '+wd(r.w.d)}</h2><div class="sub">${r.td?wd(r.w.d)+' · ':''}${DP&&DP.est||!(r.w.oc&&r.w.oc[0])?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`+
         `<div class="rb-v">${head}</div><p class="sub">${late}${body}</p>`+
-        `<div class="dpl"><div class="dpl-ax" aria-hidden="true">${r.H.map(x=>`<span style="left:${pc(x.s)};width:${wid(x.e-x.s)}">${x.e-x.s<45?'':p2(x.h%24)}</span>`).join('')}</div>`+
+        `<div class="dpl"><div class="dpl-ax" aria-hidden="true">${r.H.map(x=>`<span style="left:${pc(x.s)};width:${wid(x.e-x.s)}">${x.e-x.s<25?'':p2(x.h%24)+'<em>'+hm(x.s).slice(2)+'</em>'}</span>`).join('')}</div>`+
         `<div class="dpl-q">${r.H.map(x=>`<span class="${x.v==null?'bg-none':'bg-'+LV(Math.round(x.v))}${x.past?' rb-past':''}" style="left:${pc(x.s)};width:${wid(x.e-x.s)}" title="${hm(x.s)} · ${x.v==null?'no forecast':'about '+Math.round(x.v)+' min'}">${x.v==null?'':Math.round(x.v)}</span>`).join('')}</div>`+
         (slot?`<div class="dpl-l"><i class="wk" style="left:${pc(slot.at-slot.walk)};width:${wid(slot.walk)}"></i><i class="qu" style="left:${pc(slot.at)};width:${wid(slot.wait)}"></i><i class="ri" style="left:${pc(slot.at+slot.wait)};width:${wid(slot.rideEnd-slot.at-slot.wait)}"></i></div></div>`+
           `<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span></div>`:'</div>')+
-        `<p class="rd-note">Numbers are the forecast queue in minutes for each hour${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}</p></section>`;};
+        `<p class="rd-note">The top row is the hour of the day, and the coloured boxes are the forecast queue in minutes${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}</p></section>`;};
     /* this ride's actual queues, hour by hour: one row a day (Daz, 22 Dec: moved here from the attraction page) */
     const heatCard=()=>{const rows=[R.s0,R.s1].filter(s=>s&&s.pts&&s.pts.some(p=>p[1]!=null)).map(s=>{
         /* hours after midnight belong to the evening before, so they go at the end of the row */

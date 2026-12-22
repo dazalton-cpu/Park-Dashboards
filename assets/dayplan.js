@@ -83,9 +83,9 @@ function render(el,D,opt){
   const span=D.c-D.o,pc=x=>(100*(x-D.o)/span).toFixed(2)+'%',hrs=[];
   for(let h=Math.floor(D.o/60);h*60<D.c;h++)hrs.push(h);
   const cw=h=>{const a=Math.max(D.o,h*60),b=Math.min(D.c,h*60+60);return `left:${pc(a)};width:${(100*(b-a)/span).toFixed(2)}%`;};
-  const axis='<div class="dpl-ax" aria-hidden="true">'+hrs.map(h=>`<span style="${cw(h)}">${Math.min(D.c,h*60+60)-Math.max(D.o,h*60)<45?'':String(h%24).padStart(2,'0')}</span>`).join('')+'</div>';
+  const axis='<div class="dpl-ax" aria-hidden="true">'+hrs.map(h=>`<span style="${cw(h)}">${Math.min(D.c,h*60+60)-Math.max(D.o,h*60)<25?'':String(h%24).padStart(2,'0')+`<em>${hm(Math.max(D.o,h*60)).slice(2)}</em>`}</span>`).join('')+'</div>'; // on every ride's strip (Daz, 22 Dec)
   const nowl=live?`<i class="dpl-now" style="left:${pc(t)}"></i>`:'';
-  const strip=x=>{const r=x.r;return '<div class="dpl-tr"><div class="dpl-q">'+hrs.map(h=>{const v=r.x.includes(h)?null:r.h[h];
+  const strip=x=>{const r=x.r;return '<div class="dpl-tr">'+axis+'<div class="dpl-q">'+hrs.map(h=>{const v=r.x.includes(h)?null:r.h[h];
       return `<span class="${v==null?'bg-none':'bg-'+LV(v,r.ra)}" style="${cw(h)}" title="${E(r.n)} · ${hm(h*60)} · ${v==null?'not expected to be running':'about '+Math.round(v)+' min'}">${v==null?'':Math.round(v)}</span>`;}).join('')+'</div>'+
     `<div class="dpl-l" title="${E(`${r.n}: join ${hm(x.at)}, off by ${hm(x.rideEnd)}`)}"><i class="wk" style="left:${pc(x.at-x.walk)};width:${(100*x.walk/span).toFixed(2)}%"></i>`+
     `<i class="qu" style="left:${pc(x.at)};width:${(100*x.wait/span).toFixed(2)}%"></i><i class="ri" style="left:${pc(x.at+x.wait)};width:${(100*(x.rideEnd-x.at-x.wait)/span).toFixed(2)}%"></i>${nowl}</div></div>`;};
@@ -104,8 +104,8 @@ function render(el,D,opt){
   el.innerHTML=`<h2>🗓️ Day plan: best times for the top ${n>1?n:''} rides</h2>
 <div class="sub"><b>${E(D.L)}</b> · ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b> (${dur(span)}). ${head}</div>
 ${live?`<div class="chips dpl-m"><button type="button" class="chipbtn${mode==='now'?' on':''}" data-m="now">⏱️ Rest of today</button><button type="button" class="chipbtn${mode==='day'?' on':''}" data-m="day">🗓️ Whole day</button></div>`:''}
-${n?`<div class="dpl">${axis}<ol>${rows}</ol></div>
-<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span><span>Numbers: forecast queue (min) in each hour</span></div>`:''}
+${n?`<div class="dpl"><ol>${rows}</ol></div>
+<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span><span>Top row: hour of the day. Coloured boxes: forecast queue (min) in that hour</span></div>`:''}
 ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
 <p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${mode==="now"&&D.live!=null&&t-D.live<=45?`the live queues at ${hm(D.live)} and `:''}the queue forecast. Each slot allows for the walk, the forecast queue, the ride and at least 5 minutes spare, so rides don't overlap. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Check height limits and opening times with the attraction.</p>`;
   el.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{el.dataset.mode=b.dataset.m;render(el,D,opt);}));

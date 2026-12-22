@@ -6,16 +6,17 @@
 .dpl-n a{font-weight:700;color:var(--ink);text-decoration:none}.dpl-n a:hover{text-decoration:underline}
 .dpl-h small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.5}.dpl-h small span:not(:first-child){white-space:nowrap}
 .dpl-p{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap;padding-top:3px}
-.dpl-ax,.dpl-q,.dpl-l{position:relative}.dpl-ax{height:18px}.dpl-q{height:20px}.dpl-l{height:12px;margin-top:3px;background:var(--soft);border-radius:4px}
+.dpl-ax,.dpl-q,.dpl-l{position:relative}.dpl-ax{height:16px}.dpl-q{height:20px}.dpl-l{height:12px;margin-top:3px;background:var(--soft);border-radius:4px}
 .dpl-ax span,.dpl-q span{position:absolute;top:0;box-sizing:border-box}
 .dpl-ax span{font-size:11px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.dpl-ax span{white-space:nowrap}.dpl-ax em{font-style:normal}.dpl ol>li:first-child{border-top:0}
 .dpl-q span{height:20px;line-height:20px;text-align:center;font-size:11px;font-weight:700;color:#0f1e33;border-right:2px solid var(--card);border-radius:4px;overflow:hidden}
 .dpl-q .bg-none{background:var(--soft)}
 .dpl-l i{position:absolute;top:0;height:12px;min-width:2px}
 .dpl .wk,.dpl-k .wk{background:var(--mute)}.dpl .qu,.dpl-k .qu{background:var(--accent2)}.dpl .ri,.dpl-k .ri{background:var(--accent)}
 .dpl-l .dpl-now{width:2px;background:var(--ink);top:-3px;height:18px}
 .dpl-k{margin:6px 0 0}.dpl-k i{border-radius:3px}.dpl-f{font-size:12px;margin:8px 0 0}
-@media(max-width:640px){.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}.dpl-h{column-gap:9px}.dpl-t{font-size:17px}.dpl-h small{font-size:12.5px}}
+@media(max-width:640px){.dpl-ax em{display:none}.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}.dpl-h{column-gap:9px}.dpl-t{font-size:17px}.dpl-h small{font-size:12.5px}}
 .dpl-box{margin:16px 0}.dpl-box h2{margin-top:0}.dpl-d{margin-top:14px}.dpl-d>.dpl-box{margin-top:8px}
 .dpl-m .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.dpl-m .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .dpl-box+.planner{margin-bottom:16px}
