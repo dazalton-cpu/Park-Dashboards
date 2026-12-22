@@ -34,6 +34,7 @@ import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 from PIL import Image
 
+import availability_reel
 import build
 import db
 import shorts
@@ -130,7 +131,8 @@ def ride_photo_file(it):
     """(path, photo details) of a free photo of this very ride, or None."""
     ph = build.ride_photo(it["slug"], it["ride"], [it["land"]], it["others"])
     f = ph and os.path.join(ROOT, "docs", "photos", ph["f"])
-    return (f, ph) if f and os.path.exists(f) and ph.get("lic") else None
+    ok = f and os.path.exists(f) and ph.get("lic") and ph["f"] not in availability_reel.SKIP_PHOTOS
+    return (f, ph) if ok else None
 
 
 def photo(it, used):
@@ -142,11 +144,12 @@ def photo(it, used):
         by = re.sub(r"[^\w .,'&()-]", "", ph.get("by") or "", flags=re.A).strip() or "Wikimedia Commons"
         img, credit, other = shorts._cover(Image.open(f), shorts.PHOTO_SIZE), f"Photo: {by}, {ph['lic']}", None
     else:
-        spare = [(i, c) for i, c in shorts.park_photos(it["slug"], k=8) if i.tobytes() not in used]
+        spare = [(i, c, f"Shown: {ride}") for i, c, ride in availability_reel.photos(it["slug"], k=8)]
+        spare = [x for x in spare if x[0].tobytes() not in used] or [
+            (i, c, f"Elsewhere at {it['park']}") for i, c in shorts.park_photos(it["slug"], k=8) if i.tobytes() not in used]
         if not spare:
             return None, None, None
-        img, credit = max(spare, key=lambda x: x[0].mean())
-        other = f"Elsewhere at {it['park']}"
+        img, credit, other = max(spare, key=lambda x: x[0].mean())
     used.add(img.tobytes())
     return img, credit.replace("Photo: ", ""), other
 
