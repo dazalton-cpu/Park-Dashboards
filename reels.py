@@ -8,7 +8,8 @@
 The home page only ranks tomorrow once every park in a country has opened, so `make` rebuilds the site's pages
 locally (never committed) with the clock moved to late evening, then reads that ranking. Countries come from the
 COUNTRIES environment variable (comma separated, default "United Kingdom"). The day is DAY (YYYY-MM-DD) or
-tomorrow in UK time. A country whose parks are all closed that day (Christmas Day, say) gets no reel.
+tomorrow in UK time. No videos on the evenings of 25 and 26 December, or when a country's parks are all closed the
+next day (Daz, 22 Dec): see open_parks(). youtube_upload.py keeps to the same two dates.
 
 Handover to youtube.yml (agreed 22 Dec): release tag "reels", assets "<id>.mp4" then "<id>.json" (uploaded last;
 {title, description, tags, date}). youtube.yml adds "<id>.youtube.json" once uploaded. Old reels are deleted a
@@ -28,6 +29,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 TAG = "reels"
 KEEP_DAYS = 7
 SHORT = {"United Kingdom": "uk", "United States": "usa"}
+NO_VIDEO_EVENINGS = {(12, 25), (12, 26)}  # (month, day)
 
 
 def reel_id(country, day):
@@ -56,10 +58,29 @@ def build_pages_for(day):
     build.main()
 
 
+def open_parks(country, day):
+    """The country's parks that may have a video about `day`, which is made the evening before. None on 25 and 26 December.
+    Only published opening hours count: the site estimates hours for parks that publish none, even on Christmas Day."""
+    evening = day - timedelta(days=1)
+    if (evening.month, evening.day) in NO_VIDEO_EVENINGS:
+        return []
+    sys.path.insert(0, ROOT)
+    import build
+    import shorts
+    hours = build.advertised_hours()
+    return [s for s, p in shorts.load_config().items()
+            if (p.get("country") or "United Kingdom") == country and (s, day.isoformat()) in hours]
+
+
 def make(out):
     day = date.fromisoformat(os.environ["DAY"]) if os.environ.get("DAY") else uk_today() + timedelta(days=1)
     countries = [c.strip() for c in os.environ.get("COUNTRIES", "United Kingdom").split(",") if c.strip()]
     os.makedirs(out, exist_ok=True)
+    for c in [c for c in countries if not open_parks(c, day)]:
+        print(f"::notice::No videos for {c} about {day}: 25 or 26 December, or no park says it's open that day")
+        countries.remove(c)
+    if not countries:
+        return
     build_pages_for(day)
     made = 0
     for country in countries:
@@ -70,6 +91,8 @@ def make(out):
             made += 1
         else:
             print(f"::notice::No reel for {country} on {day} (all parks closed, or no forecast yet)")
+    if "United Kingdom" not in countries:
+        return
     try:  # a problem here must never hold back the top 5
         made += make_timeline(out, day)
     except Exception as e:
@@ -83,7 +106,7 @@ def make_timeline(out, day):
     import shorts
     import timeline_reel
     cfg = shorts.load_config()
-    uk = [s for s, p in cfg.items() if (p.get("country") or "United Kingdom") == "United Kingdom"]
+    uk = open_parks("United Kingdom", day)
     frozen = shorts.frozen_parks(uk, cfg)
     ready = {}
     for slug in uk:

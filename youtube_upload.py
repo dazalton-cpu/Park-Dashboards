@@ -8,6 +8,7 @@ The nightly reel job leaves each reel on this repository's "reels" release as tw
   <id>.mp4    the video
   <id>.json   {"title": ..., "description": ..., "tags": [...], "date": "YYYY-MM-DD"}
 The date is the day the reel is about. Reels whose date has passed are never uploaded.
+Nothing at all is uploaded on 25 and 26 December (Daz, 22 Dec).
 
 Before a reel is sent, <id>.youtube.json is added to the release. GitHub refuses a second file with
 the same name, so a reel can't go up twice, even if two runs overlap. If an upload breaks off in a
@@ -42,6 +43,7 @@ UPLOAD_SCOPES = {"https://www.googleapis.com/auth/youtube.upload", "https://www.
 RELEASE_TAG = "reels"
 MARKER = ".youtube.json"
 CATEGORY = "19"  # Travel & Events
+NO_UPLOAD_DAYS = {(12, 25), (12, 26)}  # (month, day); the same as NO_VIDEO_EVENINGS in reels.py
 KEYS = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
 
 
@@ -216,6 +218,11 @@ def main():
         return 1
     if args.check:
         print("The Google sign-in works and allows uploads. Nothing uploaded.")
+        return 0
+
+    today = datetime.now(ZoneInfo("Europe/London")).date()
+    if (today.month, today.day) in NO_UPLOAD_DAYS:
+        print("No videos on 25 and 26 December. Nothing uploaded.")
         return 0
 
     release, assets = get_release(os.environ["GITHUB_REPOSITORY"])
