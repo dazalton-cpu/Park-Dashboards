@@ -144,6 +144,12 @@
   "scheduled_closures": {},
   "attraction_overrides": {},
   "ride_types": {},
+  "ride_minutes_note": "Approximate minutes on the ride itself, for rides far from the usual length for their type (used by the day plan).",
+  "ride_minutes": {
+    "disneys-hollywood-studios": {"Star Wars: Rise of the Resistance": 18},
+    "disneyland-park-california": {"Star Wars: Rise of the Resistance": 18},
+    "disneys-animal-kingdom": {"Kilimanjaro Safaris": 20}
+  },
   "thrill_min_height_cm": {"europa-park": null},
 
   "calendar_note": "Approximate school holidays and public holidays used by the crowd forecast. Edit freely; dates are inclusive.",
