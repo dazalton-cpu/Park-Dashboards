@@ -222,10 +222,7 @@
    "img": "Legoland Windsor, L-Drivers.png",
    "ok": true
   },
-  "The Dragon": {
-   "img": "LLW Dragon Coaster.jpg",
-   "ok": true
-  },
+  "The Dragon": null,
   "DUPLO® Dino Coaster": {
    "img": "Duplo Dino Coaster - geograph.org.uk - 8239362.jpg",
    "ok": true
@@ -2290,7 +2287,8 @@
   ],
   "legoland-windsor": [
    "Junior driving school, Legoland - geograph.org.uk - 422133.jpg",
-   "Windsor , Legoland Driving School - geograph.org.uk - 1250166.jpg"
+   "Windsor , Legoland Driving School - geograph.org.uk - 1250166.jpg",
+   "LLW Dragon Coaster.jpg"
   ],
   "paultons-park": [
    "Peppa Pig World Level Crossing (1).jpg"
