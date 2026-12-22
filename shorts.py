@@ -810,18 +810,20 @@ CREDITS = "Data: Queue-Times.com and ThemeParks.wiki"
 
 # Daz's wording (22 Dec)
 FOLLOW = "Like, share and follow. Visit themeparkclock.co.uk for more information"
+COVERAGE = ("📊 We only include parks and attractions where data is published. Any without published data are not included in our "
+            "figures or forecasting models.")
 
 
 def describe(question, does, photo_credits, hashtags, sounds=True):
     """The YouTube description for every kind of reel, in Daz's wording (22 Dec): an opening question, then "We use publicly
-    available data to <does>" (only say "forecast" where it is one), then the follow line, disclaimer and credits.
+    available data to <does>" (only say "forecast" where it is one), then the follow line, what's included, disclaimer and credits.
     It mustn't give away what's in the video: no rankings, winners, rides, queues, times or percentages. So photo credits
     are one A to Z list with no park names, because a list by park would show the ranking, and park hashtags are only for
     reels that name the park in the title.
     photo_credits = "photographer, licence" strings; several can be joined with "; "."""
     people = sorted({c.strip() for x in photo_credits if x for c in x.split(";") if c.strip()}, key=str.casefold)
     heard = sound_credits() if sounds else ""
-    text = (f"{question}\n\n🎢 We use publicly available data to {does}\n\n🔔 {FOLLOW}\n\n{DISCLAIMER}\n\n{CREDITS}\n"
+    text = (f"{question}\n\n🎢 We use publicly available data to {does}\n\n🔔 {FOLLOW}\n\n{COVERAGE}\n\n{DISCLAIMER}\n\n{CREDITS}\n"
             + (f"Photos: {'; '.join(people)} (Wikimedia Commons)\n" if people else "")
             + (heard + "\n" if heard else "") + f"\n{hashtags}")
     text = re.sub("[<>]", "", text)
