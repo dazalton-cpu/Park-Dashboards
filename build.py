@@ -905,6 +905,7 @@ a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent
 
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
 footer p{margin:6px 0}
+.srcs{list-style:none;margin:6px 0 10px;padding:0}.srcs li{margin:3px 0}.srcs b{color:var(--ink);font-weight:600}
 .linkb{background:none;border:0;padding:0;font:inherit;color:var(--accent,#1166b3);font-weight:700;cursor:pointer;text-align:left}
 .installed .instb,.installed .instline{display:none!important}
 .inststeps{margin:0 0 6px;padding-left:22px;font-size:15px;line-height:1.5}.inststeps li{margin:6px 0}
@@ -939,15 +940,27 @@ document.addEventListener('click',function(e){var b=e.target.closest('.instb');i
  if(window.openSheet)openSheet(steps());});
 })();</script>"""
 
+# Every source the site uses, listed in every footer (Daz, 22 Dec: "It's important to recognise sources"). Queue-Times' terms
+# need the linked words "Powered by Queue-Times.com"; the CC BY, CC BY-SA and OpenStreetMap licences need a credit too.
+SOURCES = [
+    ("Weather", '<a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> '
+                '(The Norwegian Meteorological Institute), CC BY 4.0'),
+    ("Ride capacities", '<a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, '
+                        '<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>'),
+    ("Ride photos", '<a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page'),
+    ("Visitor numbers", '<a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, '
+                        '<a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index'),
+    ("Official website links", '<a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>'),
+    ("Drive times", '<a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © '
+                    '<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>'),
+    ("Maps", '<a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>'),
+]
 ATTRIBUTION = (
-    '<p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> '
-    '· <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> '
-    '· Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">'
-    'data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p>'
-    '<p>Wait times are the posted times reported by each park, sampled every few minutes. '
-    'Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p>'
-    '<p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected '
-    'automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p>'
+    '<p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and '
+    '<a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p>'
+    '<ul class="srcs" aria-label="Our other sources">' + "".join(f"<li><b>{k}:</b> {v}</li>" for k, v in SOURCES) + '</ul>'
+    '<p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts '
+    'are guidance only. Always check official sources before you travel.</p>'
 )
 
 LEVELS = [(15, "quiet", "Quiet"), (25, "moderate", "Moderate"), (40, "busy", "Busy"), (10 ** 9, "vbusy", "Very busy")]
@@ -2965,7 +2978,7 @@ body.dash{min-height:100vh}
   .dash main.wrap{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
   .panes{flex:1;min-height:0}
   .dash footer{margin-top:8px;padding:6px 0 8px;border-top:0}
-  .dash footer p{display:inline;margin:0 8px 0 0}
+  .dash footer p,.dash .srcs,.dash .srcs li{display:inline;margin:0 8px 0 0}
 }
 @media(max-width:999px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.panes{grid-template-columns:1fr}.mapbox{height:420px;flex:none}.list{max-height:none}}
 """
@@ -3642,7 +3655,7 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="sortbar" id="sortbar"><span class="sortlbl">Sort:</span><span class="sortbtns"><button class="chipbtn on" data-s="near" title="Nearest first">📍 Nearest</button><button class="chipbtn" data-s="busy" title="Busiest first">🔥 Busiest</button><button class="chipbtn" data-s="quiet" title="Quietest first">🌿 Quietest</button><button class="chipbtn" data-s="az" title="A to Z">🔤 A–Z</button></span><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
-<footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
+<footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>{esc(title)} · updated {built}</p></footer></main>"""
     # inputs for re-ranking "best attraction to visit" in the browser once the visitor's location and drive times are known
     best_in = {}
     for r in parks:
