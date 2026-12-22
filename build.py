@@ -1879,8 +1879,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     crowd = ('<section class="card pc-crowd" id="forecast" role="button" tabindex="0" aria-label="Crowd forecast, see the month"><div class="fc7-h"><span>📅 Crowd forecast</span><b>See the month ›</b></div>'
              '<div class="fc7" id="fc7"></div></section>') if fc else ""
 
-    def fold(cid, icon, title, sub, inner):
-        return (f'<details class="card pc" id="{cid}"><summary><span class="pc-i" aria-hidden="true">{icon}</span><span class="pc-t"><b>{title}</b>'
+    def fold(cid, icon, title, sub, inner):  # the day plan starts open (Daz, 22 Dec)
+        return (f'<details class="card pc" id="{cid}"{" open" if cid == "plan" else ""}><summary><span class="pc-i" aria-hidden="true">{icon}</span><span class="pc-t"><b>{title}</b>'
                 f'<small>{sub}</small></span><span class="pc-a" aria-hidden="true"></span></summary><div class="pc-b">{inner}</div></details>')
 
     def sub_fold(title, inner):

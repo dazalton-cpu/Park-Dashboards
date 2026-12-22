@@ -2,8 +2,8 @@
 (function(){
   const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   /* the page reloads itself when new readings arrive, so remember which cards were open during this visit */
-  const K='qt_cards_'+SLUG,cards=all('details.pc');let open=[];try{open=JSON.parse(sessionStorage.getItem(K)||'[]');}catch(e){}
-  cards.forEach(d=>{if(open.includes(d.id))d.open=true;
+  const K='qt_cards_'+SLUG,cards=all('details.pc');let open=null;try{open=JSON.parse(sessionStorage.getItem(K));}catch(e){}
+  cards.forEach(d=>{if(open)d.open=open.includes(d.id);
     d.addEventListener('toggle',()=>{try{sessionStorage.setItem(K,JSON.stringify(cards.filter(x=>x.open).map(x=>x.id)));}catch(e){}});});
   /* one line on each closed card, taken from what is inside it so the two always agree */
   const line=(id,fn)=>{const c=$('#'+id);if(!c)return;const s=c.querySelector('summary small'),base=s.innerHTML,box=c.querySelector('.pc-b');
