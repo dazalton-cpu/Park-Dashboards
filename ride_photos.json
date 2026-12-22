@@ -426,11 +426,7 @@
    "img": "Pirates of the Caribbean Disneyland Paris.JPG",
    "ok": true
   },
-  "Star Tours: The Adventures Continue*": null,
-  "Indiana Jones™ and the Temple of Peril": {
-   "img": "Indiana Jones Ride (5977432575).jpg",
-   "ok": false
-  }
+  "Star Tours: The Adventures Continue*": null
  },
  "walt-disney-studios-paris": {
   "Crush's Coaster": {
@@ -568,14 +564,6 @@
   "Monorail": {
    "img": "Volk van Laaf monorail 1.JPG",
    "ok": true
-  },
-  "Ravenring": {
-   "img": "Ravenring bouwwerkzaamheden (2026) (4).jpg",
-   "ok": false
-  },
-  "ravenring": {
-   "img": "Ravenring bouwwerkzaamheden (2026) (4).jpg",
-   "ok": false
   }
  },
  "toverland": {
@@ -1768,7 +1756,7 @@
   },
   "Star Tower": {
    "img": "California's Great Adventure - Star Tower entrance sign (3993).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "hersheypark": {
@@ -2145,18 +2133,6 @@
   "Lost Kingdom Adventure": {
    "img": "Lost Kingdom Adventure 11282010849 (5269569407).jpg",
    "ok": true
-  },
-  "LEGO® City: Deep Sea Adventure": {
-   "img": "DC in Lego (8291269019).jpg",
-   "ok": false
-  },
-  "LEGO® NINJAGO® The Ride": {
-   "img": "DC in Lego (8291269019).jpg",
-   "ok": false
-  },
-  "LEGO® Technic Coaster": {
-   "img": "DC in Lego (8291269019).jpg",
-   "ok": false
   }
  },
  "legoland-florida": {
@@ -2199,22 +2175,6 @@
   "Cypress Gardens": {
    "img": "Cypress Gardens Legoland Florida 2.jpg",
    "ok": true
-  },
-  "LEGO® Ferrari Build & Race Experience": {
-   "img": "Lego Factory, Legoland, Florida. (6496952511).jpg",
-   "ok": false
-  },
-  "LEGO® NINJAGO® The Ride": {
-   "img": "Lego Factory, Legoland, Florida. (6496952511).jpg",
-   "ok": false
-  },
-  "LEGO® Wave Pool (Water Park)": {
-   "img": "Lego Factory, Legoland, Florida. (6496952511).jpg",
-   "ok": false
-  },
-  "THE LEGO® MOVIE™ Masters of Flight": {
-   "img": "Lego Factory, Legoland, Florida. (6496952511).jpg",
-   "ok": false
   }
  },
  "legoland-new-york": {
@@ -2237,22 +2197,6 @@
   "The Dragon's Apprentice": {
    "img": "Dragon's Apprentice (Legoland New York) 1.jpg",
    "ok": true
-  },
-  "LEGO® Factory Adventure Ride": {
-   "img": "Professor Brick Model Lego Factory Adventure Ride.jpg",
-   "ok": true
-  },
-  "LEGO®  Ferrari Build & Race": {
-   "img": "Professor Brick Model Lego Factory Adventure Ride.jpg",
-   "ok": false
-  },
-  "LEGO® Friends": {
-   "img": "Professor Brick Model Lego Factory Adventure Ride.jpg",
-   "ok": false
-  },
-  "LEGO® NINJAGO® The Ride": {
-   "img": "Professor Brick Model Lego Factory Adventure Ride.jpg",
-   "ok": false
   }
  },
  "michigans-adventure": {
@@ -2365,7 +2309,8 @@
    "Indiana Jones Ride (5977403379).jpg",
    "Massifs végétaux Pays des Contes de Fées.jpg",
    "Indiana Jones Ride (5977411889).jpg",
-   "Indiana Jones Ride (5977416501).jpg"
+   "Indiana Jones Ride (5977416501).jpg",
+   "Indiana Jones Ride (5977432575).jpg"
   ],
   "europa-park": [
    "1 Voletarium en oct 2026 (2).jpg"
@@ -2384,7 +2329,8 @@
    "Kindervreugd vanaf monorail.jpg",
    "Ravenring bouwwerkzaamheden (2026) (1).jpg",
    "Ravenring bouwwerkzaamheden (2026) (2).jpg",
-   "Ravenring bouwwerkzaamheden (2026) (3).jpg"
+   "Ravenring bouwwerkzaamheden (2026) (3).jpg",
+   "Ravenring bouwwerkzaamheden (2026) (4).jpg"
   ],
   "movie-park-germany": [
    "Movie-Park-Studio-Tour-New-York-Szene.jpg"
@@ -2459,18 +2405,21 @@
    "Old-fashioned roses line the walkways by a Lego toddler play area called Duplo Playtown.jpg",
    "DC in Lego (8291266565).jpg",
    "DC in Lego (8291267391).jpg",
-   "DC in Lego (8291268237).jpg"
+   "DC in Lego (8291268237).jpg",
+   "DC in Lego (8291269019).jpg"
   ],
   "legoland-florida": [
    "Cypress Gardens (40063572660).jpg",
    "Lego F1 (6921518609).jpg",
    "Lego Factory Legoland Florida 2.jpg",
-   "Lego Factory Legoland Florida.jpg"
+   "Lego Factory Legoland Florida.jpg",
+   "Lego Factory, Legoland, Florida. (6496952511).jpg"
   ],
   "legoland-new-york": [
    "Lego Factory Adventure Ride Vehicles.jpg",
    "Lego Factory Adventure Ride Loading Area.jpg",
-   "Legoland New York Lego City Statue Of Liberty.jpg"
+   "Legoland New York Lego City Statue Of Liberty.jpg",
+   "Professor Brick Model Lego Factory Adventure Ride.jpg"
   ],
   "michigans-adventure": [
    "Loop close-up with the carousel behind, Corkscrew, June 2002 - ThrillZing.jpg",
@@ -2478,19 +2427,22 @@
   ],
   "silver-dollar-city": [
    "Fire in the Hole (Silver Dollar City) 1.jpg",
-   "Fire in the Hole (Silver Dollar City) 2.jpg"
+   "Fire in the Hole (Silver Dollar City) 2.jpg",
+   "Fire in the Hole at Silver Dollar City (exterior).JPG"
   ],
   "dorney-park": [
    "1975 - Tilting Ferris Wheel - Dorne Park - Postcard - Allentown PA.jpg",
    "1964 Dorney Park Scrambler.jpg",
    "1930 - The Whip - Dorney Park - Allentown PA.jpg",
    "1944 Dorney Park Zephyr.jpg",
-   "1936 - Dorney Park Zephyr - Dorney Park - Allentown PA.jpg"
+   "1936 - Dorney Park Zephyr - Dorney Park - Allentown PA.jpg",
+   "1936 - Zephyr - Dorney Park - Allentown PA.jpg"
   ],
   "seaworld-orlando": [
    "Sea World Sky Tower Panorama.jpg",
    "Super Grover's Box Car Derby (SeaWorld Orlando) 1.jpg",
-   "The Park Entrance gate at SeaWorld Orlando with the Sky Tower behind it, SeaWorld Orlando, March 2021 - ThrillZing.jpg"
+   "The Park Entrance gate at SeaWorld Orlando with the Sky Tower behind it, SeaWorld Orlando, March 2021 - ThrillZing.jpg",
+   "Mako's track and a train above the midway near the entrance with the Sky Tower behind, SeaWorld Orlando, March 2021 - ThrillZing.jpg"
   ],
   "six-flags-fiesta-texas": [
    "Joker Carnival of Chaos (Six Flags Fiesta Texas) 1.jpg",
@@ -2530,7 +2482,8 @@
    "The High in the Sky Seuss Trolley Train Ride, Universal Islands of Adventure (5180727301).jpg",
    "Frog Choir (41525208450).jpg",
    "The Amazing Adventures of Spider-Man at Universal Islands of Adventure.jpg",
-   "Frog Choir (41525208710).jpg"
+   "Frog Choir (41525208710).jpg",
+   "Frog Choir (43334648891).jpg"
   ],
   "universal-studios-florida": [
    "Revenge of the Mummy ride (6952715059).jpg"
@@ -2543,7 +2496,8 @@
    "Tokyo DisneySea Lost River Delta View2 201306.jpg"
   ],
   "magic-kingdom": [
-   "Big Thunder Mountain Railroad (29420440523).jpg"
+   "Big Thunder Mountain Railroad (29420440523).jpg",
+   "Big Thunder Mountain Railroad (29963904051).jpg"
   ],
   "shanghai-disneyland": [
    "Buzz Lightyear Planet Rescue (28998292243).jpg",
@@ -2563,14 +2517,45 @@
    "Canada's Wonderland Whirlwinds.jpg"
   ],
   "legoland-japan": [
-   "Lego Potato 20170621.jpg"
+   "Lego Potato 20170621.jpg",
+   "LEGO Coin locker (32666344504).jpg"
   ],
   "universal-studios-beijing": [
    "Ollivanders, Universal Studios Beijing (53686363775).jpg"
   ],
   "hong-kong-disneyland": [
    "Ant-Man and The Wasp Nano Battle! (Hong Kong Disneyland) 1.jpg",
-   "Frozen Ever After (Hong Kong Disneyland) 1.jpg"
+   "Frozen Ever After (Hong Kong Disneyland) 1.jpg",
+   "Ant-Man and The Wasp Nano Battle! (Hong Kong Disneyland) 1.jpg",
+   "HKDLSnowflakeCinderellaCarousel.JPG",
+   "Frozen Ever After (Hong Kong Disneyland) 1.jpg",
+   "Hyperspace Mountain (Hong Kong Disneyland) 1.jpg",
+   "Disneyland-TarzansTreehouse.jpg"
+  ],
+  "disneyland-park-california": [
+   "Autopia Car (24023935496).jpg",
+   "Disneyland Monorail Beam 2013.JPG",
+   "Disneyland Railroad (28299433401).jpg",
+   "Millennium Falcon (48512181162).jpg",
+   "Main Street Opera House 2026.jpg",
+   "Walt Disney's Carousel of Progress (29419641154).jpg",
+   "Jambalaya Jazz (33631282833).jpg",
+   "Dapper Dans (27765484834).jpg"
+  ],
+  "tokyo-disneyland": [
+   "Tokyo Disneyland The Happy Ride with Baymax (53440870822).jpg"
+  ],
+  "epcot": [
+   "Journey Into Imagination with Figment 3.jpg"
+  ],
+  "ocean-park-hong-kong": [
+   "Arctic Blast Brightened the West Florida Shelf (1201861 - oli2 20260203).jpg",
+   "HK Ocean Park Tower view Ocean Theatre The Abyss Eagle Crazy Galleon Dragon Ferris Wheel Sep-2012.JPG",
+   "HK Ocean Park Tower view Sept-2012.JPG"
+  ],
+  "everland": [
+   "EverlandBallHouse.jpg",
+   "Everland lost valley.jpg"
   ]
  },
  "silver-dollar-city": {
@@ -2625,10 +2610,6 @@
   "Tom & Huck's RiverBlast": {
    "img": "Tom & Huck's RiverBlast.jpg",
    "ok": true
-  },
-  "Fire In The Hole": {
-   "img": "Fire in the Hole at Silver Dollar City (exterior).JPG",
-   "ok": false
   }
  },
  "six-flags-america": {
@@ -2765,10 +2746,6 @@
   "Woodstock Express": {
    "img": "Woodstock Express (Dorney Park) 1.jpg",
    "ok": true
-  },
-  "Zephyr": {
-   "img": "1936 - Zephyr - Dorney Park - Allentown PA.jpg",
-   "ok": false
   }
  },
  "seaworld-orlando": {
@@ -2787,10 +2764,6 @@
   "Sunny Day Carousel": {
    "img": "Sunny Day Carousel at SeaWorld Orlando.jpg",
    "ok": true
-  },
-  "Sky Tower": {
-   "img": "Mako's track and a train above the midway near the entrance with the Sky Tower behind, SeaWorld Orlando, March 2021 - ThrillZing.jpg",
-   "ok": false
   }
  },
  "seaworld-san-diego": {
@@ -3104,7 +3077,7 @@
   },
   "THE FLASH™: Vertical Velocity": {
    "img": "The Flash Vertical Velocity Six Flags Great America 2025.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "six-flags-great-escape": {
@@ -3128,113 +3101,81 @@
  "disneyland-park-california": {
   "Star Wars: Rise of the Resistance": {
    "img": "Star Wars Rise of the Resistance 02.jpg",
-   "ok": false
+   "ok": true
   },
   "Mickey & Minnie's Runaway Railway": {
    "img": "Mickey & Minnie's Runaway Railway (Disneyland) 2.jpg",
-   "ok": false
+   "ok": true
   },
   "Pirates of the Caribbean": {
    "img": "Pirates of the Caribbean Redhead 2012.jpg",
-   "ok": false
+   "ok": true
   },
   "Mickey's House and Meet Mickey Mouse": null,
   "Fantasmic!": {
    "img": "Fantasmic! (14838626130).jpg",
-   "ok": false
+   "ok": true
   },
   "Snow White's Enchanted Wish": null,
   "\"it's a small world\" Holiday": {
    "img": "\"it's a small world\" holiday (27682838523).jpg",
-   "ok": false
+   "ok": true
   },
   "Astro Orbitor": {
    "img": "Astro Orbitor at Disneyland.jpg",
-   "ok": false
-  },
-  "Autopia": {
-   "img": "Autopia Car (24023935496).jpg",
-   "ok": false
+   "ok": true
   },
   "Big Thunder Mountain Railroad": {
    "img": "Big Thunder Mountain Railroad (Disneyland) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Buzz Lightyear Astro Blasters": {
    "img": "Buzz Lightyear Astro Blasters (27766043663).jpg",
-   "ok": false
+   "ok": true
   },
   "Casey Jr. Circus Train": {
    "img": "CaseyJrCircusTrain at Disneyland.JPG",
-   "ok": false
-  },
-  "Disneyland Monorail": {
-   "img": "Disneyland Monorail Beam 2013.JPG",
-   "ok": false
-  },
-  "Disneyland Railroad - Mickey's Toontown": {
-   "img": "Disneyland Railroad (28299433401).jpg",
-   "ok": false
+   "ok": true
   },
   "Jungle Cruise": {
    "img": "Jungle Cruise.jpg",
-   "ok": false
+   "ok": true
   },
   "King Arthur Carrousel": {
    "img": "King Arthur Carrousel, Mary Poppins on Jingles.jpg",
-   "ok": false
+   "ok": true
   },
   "Mad Tea Party": {
    "img": "TeacupsMadTeaParty wb.jpg",
-   "ok": false
+   "ok": true
   },
   "Main Street Cinema": {
    "img": "Disneyland-MainStreetCinema full.jpg",
-   "ok": false
+   "ok": true
   },
   "Main Street Vehicles": {
    "img": "Disneyland Main Street Vehicles.jpg",
-   "ok": false
+   "ok": true
   },
   "Mark Twain Riverboat": {
    "img": "MarkTwainRiverboat50th DL.jpg",
    "ok": false
   },
-  "Millennium Falcon: Smugglers Run": {
-   "img": "Millennium Falcon (48512181162).jpg",
-   "ok": false
-  },
-  "Opera House - Walt Disney - A Magical Life": {
-   "img": "Main Street Opera House 2026.jpg",
-   "ok": false
-  },
   "Pinocchio's Daring Journey": {
    "img": "Pinocchio's Daring Journey, Disneyland (8711273553).jpg",
-   "ok": false
+   "ok": true
   },
   "Tiana's Bayou Adventure": {
    "img": "Tiana's Bayou Adventure Disneyland - 54392205288.jpg",
-   "ok": false
-  },
-  "Walt Disney - A Magical Life": {
-   "img": "Walt Disney's Carousel of Progress (29419641154).jpg",
-   "ok": false
+   "ok": true
   },
   "Walt Disney's Enchanted Tiki Room": {
    "img": "Walt Disney's Enchanted Tiki Room.JPG",
-   "ok": false
+   "ok": true
   },
   "A Christmas Fantasy Parade": {
    "img": "A Christmas Fantasy Parade (34852647053).jpg",
-   "ok": false
-  },
-  "Jambalaya Jazz": {
-   "img": "Jambalaya Jazz (33631282833).jpg",
-   "ok": false
-  },
-  "The Dapper Dans": {
-   "img": "Dapper Dans (27765484834).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "disneys-hollywood-studios": {
@@ -3334,77 +3275,73 @@
  "tokyo-disneyland": {
   "Peter Pan's Flight": {
    "img": "Peter Pan's Flight Tokyo Disneyland - 5886483675.jpg",
-   "ok": false
+   "ok": true
   },
   "Pirates of the Caribbean": {
    "img": "Pirates of the Caribbean (Tokyo Disneyland) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Star Tours: The Adventures Continue": {
    "img": "Star Tours – The Adventures Continue (Tokyo Disneyland) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Mickey's House and Meet Mickey": null,
   "Gadget's Go Coaster": {
    "img": "Gadget's Go Coaster - Tokyo Disneyland.jpg",
-   "ok": false
+   "ok": true
   },
   "Stitch Encounter": null,
   "Pinocchio's Daring Journey": {
    "img": "Pinocchio's Daring Journey (Tokyo Disneyland) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Alice's Tea Party": {
    "img": "Alice's Tea Party.JPG",
-   "ok": false
+   "ok": true
   },
   "Big Thunder Mountain": {
    "img": "BigThunderMountain05.jpg",
-   "ok": false
+   "ok": true
   },
   "Castle Carrousel": {
    "img": "Castle Carrousel, Tokyo Disneyland (53427693914).jpg",
-   "ok": false
+   "ok": true
   },
   "Cinderella's Fairy Tale Hall": {
    "img": "Cinderella's Fairy Tale Hall, Tokyo Disneyland (53426440022).jpg",
-   "ok": false
+   "ok": true
   },
   "Country Bear Theater": {
    "img": "TDL Country Bear Theater.jpg",
-   "ok": false
+   "ok": true
   },
   "Dumbo The Flying Elephant": {
    "img": "Dumbo the Flying Elephant TDL.JPG",
-   "ok": false
+   "ok": true
   },
   "Jungle Cruise: Wildlife Expeditions": {
    "img": "Jungle Cruise (Tokyo Disneyland) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Mark Twain Riverboat": {
    "img": "Mark Twain Riverboat TDL.JPG",
-   "ok": false
+   "ok": true
   },
   "Mickey's PhilharMagic": {
    "img": "Tokyo Disneyland Mickey's PhilharMagic (53441962758).jpg",
-   "ok": false
+   "ok": true
   },
   "Roger Rabbit's Car Toon Spin": {
    "img": "Roger Rabbit's Car Toon Spin TDL.JPG",
-   "ok": false
+   "ok": true
   },
   "Snow White's Adventures": {
    "img": "Snow White's Adventures (Tokyo Disneyland) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Swiss Family Treehouse": {
    "img": "Swiss Family Treehouse.jpg",
-   "ok": false
-  },
-  "The Happy Ride with Baymax": {
-   "img": "Tokyo Disneyland The Happy Ride with Baymax (53440870822).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "magic-kingdom": {
@@ -3479,10 +3416,6 @@
   "Under the Sea - Journey of The Little Mermaid": {
    "img": "Under the Sea Journey of the Little Mermaid - Magic Kingdom.jpg",
    "ok": true
-  },
-  "Big Thunder Mountain Railroad": {
-   "img": "Big Thunder Mountain Railroad (29963904051).jpg",
-   "ok": false
   }
  },
  "shanghai-disneyland": {
@@ -3529,77 +3462,57 @@
   },
   "Buzz Lightyear Planet Rescue": {
    "img": "Buzz Lightyear Planet Rescue (29541309371).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "hong-kong-disneyland": {
   "The Many Adventures of Winnie the Pooh": {
    "img": "The Many Adventures of Winnie the Pooh (attraction).jpg",
-   "ok": false
-  },
-  "Ant-Man and The Wasp: Nano Battle!": {
-   "img": "Ant-Man and The Wasp Nano Battle! (Hong Kong Disneyland) 1.jpg",
-   "ok": false
-  },
-  "Cinderella Carousel": {
-   "img": "HKDLSnowflakeCinderellaCarousel.JPG",
-   "ok": false
+   "ok": true
   },
   "Duffy and Friends Play House": {
    "img": "The Duffy and Friends Play House, Hong Kong Disneyland 2023.jpg",
-   "ok": false
+   "ok": true
   },
   "Dumbo the Flying Elephant": {
    "img": "HK Disneyland 小飛象 Dumbo the Flying Elephant Oct-2013 Kiddie Plane Ride.JPG",
-   "ok": false
+   "ok": true
   },
   "Fantasy Gardens": {
    "img": "HKDL Fantasy Gardens Fountain 2005.jpg",
-   "ok": false
-  },
-  "Frozen Ever After – Presented by Blue Cross": {
-   "img": "Frozen Ever After (Hong Kong Disneyland) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Geyser Gulch": {
    "img": "Geyser Gulch.JPG",
-   "ok": false
-  },
-  "Hyperspace Mountain": {
-   "img": "Hyperspace Mountain (Hong Kong Disneyland) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Iron Man Tech Showcase - Presented by Stark Industries": {
    "img": "Iron Man Tech Showcase.jpg",
-   "ok": false
+   "ok": true
   },
   "Jungle River Cruise": {
    "img": "Jungle river cruise.jpg",
-   "ok": false
+   "ok": true
   },
   "Liki Tikis": {
    "img": "HKDL Liki Tikis 2007.jpg",
-   "ok": false
+   "ok": true
   },
   "Mad Hatter Tea Cups": {
    "img": "HKDL Mad Hatter Tea Cups 2012.jpg",
-   "ok": false
+   "ok": true
   },
   "Main Street Vehicles": {
    "img": "Hong Kong Disneyland Main Street Vehicles Taxi.jpg",
-   "ok": false
+   "ok": true
   },
   "Mickey's PhilharMagic": {
    "img": "HKDL Mickey's PhilharMagic 2005.jpg",
-   "ok": false
+   "ok": true
   },
   "RC Racer": {
    "img": "RC Racer 2.jpg",
-   "ok": false
-  },
-  "Tarzan's Treehouse": {
-   "img": "Disneyland-TarzansTreehouse.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "universal-studios-japan": {
@@ -3674,7 +3587,7 @@
   },
   "Jurassic Park - The Ride in the Dark": {
    "img": "Jurassic Park The Ride (Universal Studios Japan).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "epcot": {
@@ -3682,35 +3595,31 @@
   "Soarin' Across America": null,
   "Gallery of Arts and History": {
    "img": "Gallery of Arts and History (32301485933).jpg",
-   "ok": false
-  },
-  "Journey Into Imagination With Figment": {
-   "img": "Journey Into Imagination with Figment 3.jpg",
-   "ok": false
+   "ok": true
   },
   "Living with the Land – Glimmering Greenhouses": {
    "img": "Living with the Land 03.jpg",
-   "ok": false
+   "ok": true
   },
   "Project Tomorrow: Inventing the Wonders of the Future": {
    "img": "Project Tomorrow Spaceship Earth Epcot Center (2541179925).jpg",
-   "ok": false
+   "ok": true
   },
   "Remy's Ratatouille Adventure": {
    "img": "Remy's Ratatouille Adventure2.jpg",
-   "ok": false
+   "ok": true
   },
   "Test Track": {
    "img": "IngangTestTrack.JPG",
-   "ok": false
+   "ok": true
   },
   "The American Adventure": {
    "img": "The American Adventure (23860686278).jpg",
-   "ok": false
+   "ok": true
   },
   "The Seas with Nemo & Friends": {
    "img": "The Seas with Nemo & Friends (28062982961).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "disneys-animal-kingdom": {
@@ -3786,7 +3695,7 @@
   },
   "Goliath": {
    "img": "Goliath (Six Flags Magic Mountain) 2.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "six-flags-new-england": {
@@ -4148,11 +4057,7 @@
   },
   "The Amazing Adventures of Spider-Man®": {
    "img": "Amazing Adventures of Spider-Man ride vehicle IOA.jpg",
-   "ok": false
-  },
-  "Frog Choir": {
-   "img": "Frog Choir (43334648891).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "universal-studios-florida": {
@@ -4475,10 +4380,6 @@
   "The Secret Chamber of Amset-ra": {
    "img": "The Secret Chamber of Amset-ra (33383048581).jpg",
    "ok": true
-  },
-  "LEGO ® Factory Tour": {
-   "img": "LEGO Coin locker (32666344504).jpg",
-   "ok": false
   }
  },
  "parc-asterix": {
@@ -4574,117 +4475,93 @@
   }
  },
  "ocean-park-hong-kong": {
-  "Arctic Blast": {
-   "img": "Arctic Blast Brightened the West Florida Shelf (1201861 - oli2 20260203).jpg",
-   "ok": false
-  },
   "Cable Car (The Summit)": {
    "img": "Ocean Park Cable Car 110 22-06-2019.jpg",
-   "ok": false
+   "ok": true
   },
   "Cable Car (The Waterfront)": {
    "img": "Ocean Park Cable Car 110 22-06-2019.jpg",
-   "ok": false
-  },
-  "Crazy Galleon": {
-   "img": "HK Ocean Park Tower view Ocean Theatre The Abyss Eagle Crazy Galleon Dragon Ferris Wheel Sep-2012.JPG",
-   "ok": false
+   "ok": true
   },
   "Emerald Trail": {
    "img": "Emerald Trail (7987406701).jpg",
-   "ok": false
-  },
-  "Ferris Wheel": {
-   "img": "HK Ocean Park Tower view Ocean Theatre The Abyss Eagle Crazy Galleon Dragon Ferris Wheel Sep-2012.JPG",
-   "ok": false
+   "ok": true
   },
   "Flying Swing": {
    "img": "Hong Kong Ocean Park Flying Swing.jpg",
-   "ok": false
+   "ok": true
   },
   "Giant Panda Adventure": {
    "img": "Giant panda (Ailuropoda melanoleuca), Giant Panda Habitat, Ocean Park Hong Kong - 20130808-01.jpg",
-   "ok": false
+   "ok": true
   },
   "Ocean Express (The Summit)": {
    "img": "Ocean Express Summit Station 22-06-2025(2).jpg",
-   "ok": false
+   "ok": true
   },
   "Ocean Express (The Waterfront)": {
    "img": "Ocean Express Waterfront Station 22-06-2025(1).jpg",
-   "ok": false
-  },
-  "Ocean Park Tower": {
-   "img": "HK Ocean Park Tower view Sept-2012.JPG",
-   "ok": false
+   "ok": true
   },
   "Old Hong Kong": {
    "img": "Streets of Old Hong Kong, Ocean Park (Hong Kong).jpg",
-   "ok": false
+   "ok": true
   },
   "Pacific Pier": {
    "img": "Pacific Pier.jpg",
-   "ok": false
+   "ok": true
   },
   "Sea Jelly Spectacular": {
    "img": "Sea Jelly spectacular (7987425748).jpg",
-   "ok": false
+   "ok": true
   },
   "The Rapids": {
    "img": "The Rapids (7987472448).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "everland": {
   "Amazon Express": {
    "img": "Everland amazon express.jpg",
-   "ok": false
-  },
-  "Ball House": {
-   "img": "EverlandBallHouse.jpg",
-   "ok": false
-  },
-  "Lost Valley": {
-   "img": "Everland lost valley.jpg",
-   "ok": false
+   "ok": true
   },
   "Magic Cookie House": {
    "img": "Everland magic cookie house.jpg",
-   "ok": false
+   "ok": true
   },
   "Magic Swing": {
    "img": "Everland magic swing.jpg",
-   "ok": false
+   "ok": true
   },
   "Space Tour (4D Attraction)": {
    "img": "Everland space tour.jpg",
-   "ok": false
+   "ok": true
   },
   "Thunder Falls": {
    "img": "Everland thunder falls.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "lotte-world": {
   "Atlantis": {
    "img": "Atlantis Adventure 2011 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Comet Express": {
    "img": "Comet Express 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Fantasy Dream": {
    "img": "Fantasy Dream at Lotte World.jpg",
-   "ok": false
+   "ok": true
   },
   "French Revolution": {
    "img": "French Revolution at Lotte World.jpg",
-   "ok": false
+   "ok": true
   },
   "Gyro Drop": {
    "img": "Lotte gyro drop.jpg",
-   "ok": false
+   "ok": true
   }
  }
 }
