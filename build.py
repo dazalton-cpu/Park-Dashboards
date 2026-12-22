@@ -1675,7 +1675,7 @@ const Prof={load(){try{return JSON.parse(localStorage.getItem('qt_profile')||'{}
   toggle(p,k,n){const o=this.load();o[p]=o[p]||{};const l=o[p][k]||[];const i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);o[p][k]=l;this.save(o);},
   clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);},
   /* the one ride they're heading for ('go') and the one they last got off ('at'), for today only (Daz, 22 Dec) */
-  day(){return new Date().toLocaleDateString('en-CA');},
+  day(){return new Date(Date.now()-72e5).toLocaleDateString('en-CA');}, /* a new day starts at 02:00, as some attractions stay open past midnight */
   today(p,k){const v=(this.load()[p]||{})[k];return v&&v.d===this.day()?v:null;},
   mark(p,k,n,a){const o=this.load();o[p]=o[p]||{};if(n)o[p][k]={n,a,d:this.day()};else delete o[p][k];this.save(o);}};
 const R5=v=>Math.round(v/5+1e-7)*5; /* a queue as visitors see it: 5-minute steps, like posted queues (same as r5 in build.py) */
