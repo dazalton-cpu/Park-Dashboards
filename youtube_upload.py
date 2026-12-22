@@ -2,6 +2,7 @@
 
   python youtube_upload.py           upload the waiting reels
   python youtube_upload.py --again ID   upload a reel that was remade after it had already gone up
+  python youtube_upload.py --again ID --deleted VIDEO   upload it again because Daz deleted that YouTube video
   python youtube_upload.py --check   only test that the Google sign-in works; uploads nothing
 
 The nightly reel job leaves each reel on this repository's "reels" release as two files:
@@ -19,6 +20,8 @@ again: look in YouTube Studio, and delete the file from the release to retry.
 
 --again works only when the video on the release is newer than the one already sent, and only once per
 video file. It can't remove the old video from YouTube: delete that in YouTube Studio.
+With --deleted the video needn't be newer. It works once for each deleted YouTube video. Our sign-in can't look at the
+channel, so only use it when Daz has said that video is gone.
 
 There is deliberately no option to publish: Daz watches each reel in YouTube Studio and makes it
 public there.
@@ -206,7 +209,7 @@ def send_reel(token, release, assets, reel_id, marker_name):
 
 
 def sent_on(assets, day):
-    """How many different reels were sent for the first time on `day` (UK). Markers of remade reels (<id>.<number>...) don't count."""
+    """How many different reels were sent for the first time on `day` (UK). Markers of reels sent again (<id>.<something>...) don't count."""
     return sum(1 for n, a in assets.items() if n.endswith(MARKER) and "." not in n[:-len(MARKER)]
                and datetime.fromisoformat(a["created_at"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/London")).date() == day)
 
@@ -215,7 +218,11 @@ def main():
     ap = argparse.ArgumentParser(description="Upload finished reels to YouTube as private videos.")
     ap.add_argument("--check", action="store_true", help="only test the Google sign-in")
     ap.add_argument("--again", metavar="ID", help="upload this remade reel, although an earlier version went up")
+    ap.add_argument("--deleted", metavar="VIDEO", help="with --again: YouTube id of the earlier upload Daz has deleted")
     args = ap.parse_args()
+    if args.deleted and not (args.again and re.fullmatch(r"[\w-]{11}", args.deleted)):
+        print("::error::--deleted needs --again and an 11-character YouTube video id.")
+        return 1
 
     missing = [k for k in KEYS if not os.environ.get(k, "").strip()]
     if missing:
@@ -242,10 +249,11 @@ def main():
         if not video or args.again + ".json" not in assets or not sent:
             print(f"::error::{args.again} isn't a finished reel that has been sent before.")
             return 1
-        if video["updated_at"] <= sent["updated_at"]:
+        if not args.deleted and video["updated_at"] <= sent["updated_at"]:
             print(f"::error::{args.again} hasn't been remade since it was sent.")
             return 1
-        waiting = {args.again: f"{args.again}.{video['id']}{MARKER}"}
+        version = f"deleted-{args.deleted}" if args.deleted else video["id"]
+        waiting = {args.again: f"{args.again}.{version}{MARKER}"}
     else:
         waiting = {n[:-5]: n[:-5] + MARKER for n in sorted(assets)
                    if n.endswith(".json") and not n.endswith(MARKER)

@@ -40,7 +40,7 @@ T_HOOK, T_FIRST, T_STOP, T_LIST, T_END = 2.5, 4.6, 4.05, 7.0, 3.5  # 33.8 s with
 # YouTube covers part of a Short while it plays (measured on Daz's iPhone, 22 Dec): icons above y=250, the channel name
 # and title below y=1500, the like and share buttons right of x=900 from y=1010 down, and about 40 px cropped off each side.
 # All text stays clear of those; only scenery goes under them.
-MID, MID_W = 478, 836  # centre and width of anything below y=1010
+MID, MID_W = W // 2, 730  # centre and width of anything below y=1010: in the middle (Daz) and still clear of the buttons
 T_HIT = 1.3  # how long a ride's best time stays lit before the next ride
 
 
@@ -460,7 +460,7 @@ class Reel:
         return Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3].copy())
 
     # rides: photo, the ride's own heat map scrolling through the day, and its best time, all on one screen (Daz, 22 Dec)
-    CW, LEFT, VIEW, HEAD_X = 204, 78, 800, 370  # width of an hour, left edge and width of the window, where "now" sits
+    CW, LEFT, VIEW, HEAD_X = 174, 192, 696, 450  # width of an hour, left edge and width of the window, where "now" sits
     TOP, HQ, HA = 990, 156, 100  # top of the heat map card, heights of the queue and the availability cells
 
     def strip(self, p):
@@ -564,7 +564,7 @@ class Reel:
                 d = ImageDraw.Draw(fr, "RGBA")
                 d.line([x, y0 + 40, x, y0 + ph - 14], fill=INK, width=14)
                 d.line([x, y0 + 40, x, y0 + ph - 16], fill=HOT, width=8)
-            put(fr, pill(hm(p["at"] if lit else now // 5 * 5), 52, WHITE, HOT, border=5), min(max(x, 145), MID + MID_W / 2 - 85), y0 + 28)
+            put(fr, pill(hm(p["at"] if lit else now // 5 * 5), 52, WHITE, HOT, border=5), min(max(x, MID - MID_W / 2 + 85), MID + MID_W / 2 - 85), y0 + 28)
             if lit:
                 put(fr, self.ticket(i), 735, 852, scale=pop(t - hit + .06, .32))
                 if i == 0:
@@ -673,21 +673,19 @@ def confetti(fr, t):
 
 def words(P, label, day):
     """Title, description and tags for YouTube, in the same style as the top 5 reel."""
-    plan, first = P["plan"], P["plan"][0]
+    plan = P["plan"]
     tag = "".join(ch for ch in label.replace("World of Adventures", "").title() if ch.isalnum())
     title = f"Which ride first at {label}? Forecast for {day:%A %-d %B}"
     if len(title) > 100:
         title = f"{label}: forecast ride times, {day:%A %-d %B}"
-    lines = "\n".join(f"{hm(p['at'])} {p['n']} ({str(p['wait']) + ' min forecast queue' if p['wait'] else 'no queue expected'}"
-                      + (f", {p['avh']}% likely running" if p["avh"] is not None else "") + ")" for p in plan)
-    credit = "; ".join(sorted({p["photo"][1] for p in plan if p["photo"]}))
     tags = ["ThemePark", "UKThemeParks", tag, "QueueTimes", "FamilyDayOut", "Shorts"]
-    text_ = (f"Going to {label} on {day:%A %-d %B %Y}? 🎢 Start with {first['n']} at {hm(first['at'])}, then follow the "
-             f"day hour by hour. Here are our forecast best times to join the queue for {len(plan)} of the most popular rides:\n\n{lines}\n\n"
-             f"🔔 Like, share and follow {shorts.CHANNEL.title()} for tomorrow's best ride times.\n\n{shorts.DISCLAIMER}\n\n{shorts.CREDITS}\n"
-             + (f"Photos: {credit} (Wikimedia Commons)\n" if credit else "") + (shorts.sound_credits() + "\n" if shorts.sound_credits() else "") + "\n" + " ".join("#" + x for x in tags))
+    text_ = shorts.describe(
+        f"Going to {label} on {day:%A %-d %B %Y}? 🎢 Watch our forecast of which popular ride to head for first, and the best time "
+        "to join each queue.",
+        f"Like, share and follow {shorts.CHANNEL.title()} for tomorrow's best ride times.",
+        [p["photo"][1] for p in plan if p["photo"]], " ".join("#" + x for x in tags))
     clean = lambda x: x.replace("<", "").replace(">", "")
-    return {"title": clean(title)[:100], "description": clean(text_), "tags": tags, "date": day.isoformat(),
+    return {"title": clean(title)[:100], "description": text_, "tags": tags, "date": day.isoformat(),
             "country": "United Kingdom", "parks": [label]}
 
 
