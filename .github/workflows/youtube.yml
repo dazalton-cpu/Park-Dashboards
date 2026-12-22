@@ -1,8 +1,8 @@
-name: Upload reels to YouTube (private)
+name: Upload reels to YouTube
 
 # Started by the nightly reel job once its videos are on the "reels" release, by the collector when a
 # reel had to wait for room, or by hand.
-# Videos always go up as private; see youtube_upload.py.
+# Videos always go up as private; three kinds are scheduled to turn public at set times. See youtube_upload.py.
 on:
   workflow_dispatch:
     inputs:

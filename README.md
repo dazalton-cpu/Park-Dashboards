@@ -37,7 +37,9 @@ If a named park isn't covered by Queue-Times, the run logs a warning and skips i
 
 ## YouTube uploads
 The nightly job leaves finished reels on the "reels" release, and `youtube.yml` uploads them to the channel as
-**private**. Watch each one in YouTube Studio and make it public there. It needs the repository secrets
+**private**. The UK top parks reel turns public by itself at 5:30pm the evening before, the ride timeline at 7am on the day
+and the UK availability reel at 9am on Saturdays (UK time). Watch or stop them in YouTube Studio before then. Any other reel is only uploaded on request and
+stays private until it's made public there. It needs the repository secrets
 `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and `YOUTUBE_REFRESH_TOKEN`; without them it does nothing.
 See `youtube_upload.py` for the details.
 
