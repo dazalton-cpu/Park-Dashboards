@@ -98,15 +98,25 @@ const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h} h${
 const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
 function localNow(tz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz||undefined,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
   return {day:`${p.year}-${p.month}-${p.day}`,t:+p.hour*60+ +p.minute};}
+/* How close this morning's forecast has been so far today, for one ride (Daz, 22 Dec). Only hours that have finished count, and a
+   score needs two of them. Queue: 100% minus the average miss as a share of the actual queue, where a queue under 15 min counts as 15
+   so a miss of a minute or two isn't a big one. Running: 100% minus the average gap in percentage points. */
+function score(r,t){
+  const a=r.a||{},mf=r.mf||{},ar=r.ar||{},af=r.af||{},ends=h=>(+h+1)*60<=t,sum=(l,f)=>l.reduce((s,h)=>s+f(h),0);
+  const both=(x,y)=>Object.keys(x).filter(h=>ends(h)&&x[h]!=null&&y[h]!=null),q=both(a,mf),v=both(ar,af),pc=x=>Math.max(0,Math.round(x));
+  return {q:q.length<2?null:pc(100*(1-sum(q,h=>Math.abs(a[h]-mf[h]))/sum(q,h=>Math.max(a[h],15)))),dq:q.length?sum(q,h=>a[h]-mf[h])/q.length:0,
+    v:v.length<2?null:pc(100-sum(v,h=>Math.abs(ar[h]-af[h]))/v.length),dv:v.length?sum(v,h=>ar[h]-af[h])/v.length:0};}
+function scores(r,t){
+  if(!Object.keys(r.ar||{}).length)return ''; // nothing recorded yet today
+  const s=score(r,t),dq=r5(Math.abs(s.dq)),dv=Math.round(Math.abs(s.dv)),LQ=v=>v>=80?'quiet':v>=65?'moderate':v>=50?'busy':'vbusy',LA=v=>v>=90?'quiet':v>=80?'moderate':v>=70?'busy':'vbusy';
+  if(s.q==null&&s.v==null)return '<div class="acw"><div class="act">🎯 <b>Forecast accuracy</b> appears after 2 full hours</div></div>';
+  const box=(l,v,c,n)=>`<div class="acu"><span>${l}</span><b class="${v==null?'ac-none':'bg-'+c(v)}">${v==null?'–':v+'%'}</b><small>${v==null?'needs 2 full hours':n}</small></div>`;
+  return `<div class="acw"><div class="act">🎯 <b>Forecast accuracy so far today</b></div>${box('⏳ Queue',s.q,LQ,dq?`${dq} min ${s.dq>0?'longer':'shorter'} than forecast`:'as forecast')}${box('🛠️ Running',s.v,LA,dv?`${dv}% ${s.dv>0?'more':'less'} than forecast`:'as forecast')}</div>`;}
 /* Under each ride, hour by hour (Daz, 22 Dec): one strip for the queue and one for how much of the hour the ride runs. Left of the
    "now" line is what actually happened, in solid colour; right of it is our forecast, in pale boxes. The best time is marked below. */
 function strips(x,D,hrs,X){
   const r=x.r,a=r.a||{},ar=r.ar||{},mf=r.mf||{},af=r.af||{},fq=h=>r.x.includes(h)?null:ar[h]!=null&&mf[h]!=null?mf[h]:r.h[h]; // hours gone by keep the morning's forecast, so the comparison is fair
-  const done=hrs.filter(h=>ar[h]!=null),both=done.filter(h=>a[h]!=null&&mf[h]!=null),avg=(l,f)=>l.reduce((s,h)=>s+f(h),0)/l.length;
-  const dq=both.length?r5(Math.abs(avg(both,h=>a[h]-mf[h])))*Math.sign(avg(both,h=>a[h]-mf[h])):null,dh=done.filter(h=>af[h]!=null),da=dh.length?Math.round(avg(dh,h=>ar[h]-af[h])):null;
-  const so=[dq==null?'':`queue <b>${dq?`${Math.abs(dq)} min ${dq>0?'longer':'shorter'}`:'the same'}</b>`,
-    da==null?'':`running <b>${Math.abs(da)<1?'the same':`${Math.abs(da)}% ${da>0?'more':'less'}`}</b>`].filter(Boolean).join(', ');
-  const note=so?`<div class="dpl-so">Against forecast: ${so}</div>`:'';
+  const done=hrs.filter(h=>ar[h]!=null),avg=(l,f)=>l.reduce((s,h)=>s+f(h),0)/l.length;
   const all=hrs.flatMap(h=>[a[h],fq(h)]).filter(v=>v!=null);
   if(all.length&&Math.max(...all)<7.5){const f=hrs.filter(h=>af[h]!=null);
     return `<div class="dpl-so">Queue 5 min or less all day, actual and forecast${f.length?`. Forecast to run <b>${Math.round(avg(f,h=>af[h]))}%</b> of the time${done.length?`, <b>${Math.round(avg(done,h=>ar[h]))}%</b> so far`:''}`:''}.</div>`;}
@@ -120,7 +130,7 @@ function strips(x,D,hrs,X){
     row('⏳','q',(h,i)=>{const p=i<last,v=p?a[h]:r.x.includes(h)?null:r.h[h];return v==null?(p?`<i class="hm-down" title="${T(h)}not running"></i>`:`<i class="no" title="${T(h)}not expected to be running"></i>`):
       cell(h,`${p?'bg':'fc-p bd'}-${LV(r5(v),r.ra)}${h===bh?' b':''}`,r5(v),`${p?'actual':'forecast'} queue ${r5(v)} min`);})+
     row('🛠️','v',(h,i)=>{const p=i<last,v=p?ar[h]:af[h];return v==null?'<i class="no"></i>':cell(h,`${p?'bg':'fc-p bd'}-${AV(v)}`,v,`${p?'ran':'forecast to run'} ${v}% of the hour`);})+
-    (last&&last<N?'<em class="nl"></em>':'')+`<div class="dpl-bt"><s>▲ ${x.pin||x.next?'go now':'best'}</s></div></div>${note}`;}
+    (last&&last<N?'<em class="nl"></em>':'')+`<div class="dpl-bt"><s>▲ ${x.pin||x.next?'go now':'best'}</s></div></div>${scores(r,X.t)}`;}
 /* One list (Daz, 22 Dec): the ride to go to now, then the most popular rides at their best times, with other rides for the gaps. */
 function render(el,D,opt){
   if(!el||!D)return;opt=opt||{};
@@ -155,9 +165,9 @@ function render(el,D,opt){
 ${stopped}${rows?`<div class="dpl-k"><span>⏳ queue, minutes</span><span>🛠️ running, % of the hour</span></div><div class="dpl"><ol>${rows}</ol></div>`:''}
 ${undo}${M&&n?'<p class="sub mk-t"><b>★</b> give it priority · <b>✓</b> ridden · '+(now!=null?'<b>🔓</b> lock it in as your next ride, tap again to undo · ':'')+'<b>✕</b> exclude it. Everything resets when the attraction closes.</p>':''}
 ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
-<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. For hours gone by, the forecast is the one made that morning. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Check height limits and opening times with the attraction.</p></details>`;
+<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the running score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Check height limits and opening times with the attraction.</p></details>`;
   el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
 }
-root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,render};
+root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,score,scores,render};
 if(typeof module!=='undefined')module.exports=root.DayPlan;
 })(typeof window!=='undefined'?window:globalThis);
