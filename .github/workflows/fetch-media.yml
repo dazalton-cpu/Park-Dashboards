@@ -1,0 +1,30 @@
+name: Fetch reel media for review (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "Commons file names, separated by |"
+        required: true
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Get the code
+        run: git clone --depth 1 "https://github.com/${{ github.repository }}.git" .
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Download and make review copies
+        env:
+          FILES: ${{ inputs.files }}
+        run: python3 tools/fetch_media.py "$FILES" media_out
+      - name: Save them to the "media-candidates" release
+        run: |
+          gh release view media-candidates -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create media-candidates -R "${{ github.repository }}" --title "Reel media candidates (review copies)" \
+              --notes "Freely licensed Commons clips downloaded for review; credits and licences are on each file's Commons page."
+          gh release upload media-candidates media_out/* -R "${{ github.repository }}" --clobber
