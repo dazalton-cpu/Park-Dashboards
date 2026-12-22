@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Queue dashboard 2026-12-23</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="https://themeparkclock.co.uk/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b1f3a%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2314467d%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230e9aa7%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Cpath%20d%3D%22M6%2046%20C14%2046%2016%2020%2026%2020%20C34%2020%2032%2040%2040%2040%20C46%2040%2048%2030%2058%2030%22%20fill%3D%22none%22%20stroke%3D%22%235eead4%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M10%2054%20V47%20M18%2054%20V36%20M26%2054%20V24%20M34%2054%20V36%20M42%2054%20V41%20M50%2054%20V34%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%0A%3Ccircle%20cx%3D%2247%22%20cy%3D%2215%22%20r%3D%229%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M47%2010%20V15%20L50.5%2017%22%20fill%3D%22none%22%20stroke%3D%22%230b1f3a%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Park Clock"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+.msheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(27,23,54,.35);padding:14px 16px;max-height:72vh;overflow:auto;display:none}
+.msheet.on{display:block}.msheet-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.msheet h4{margin:0 36px 8px 0}
+@media(min-width:701px){.msheet.wide{left:50%;right:auto;transform:translateX(-50%);width:min(760px,94vw);bottom:24px}}
+.poprank{list-style:none;margin:8px 0 0;padding:0}.poprank li{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 30px;gap:8px;align-items:center;padding:6px 6px;border-bottom:1px dashed var(--line);font-size:14px}
+.poprank li.me{background:var(--soft);border-radius:8px;font-weight:700}.poprank .pr-r{color:var(--mute);font-weight:700;text-align:right}.poprank a{color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poprank .pr-b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.poprank .pr-b i{display:block;height:100%;background:var(--accent)}.poprank b{text-align:right}
+.tile .acc2{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.tile.tapme{cursor:pointer}.tile.tapme:hover{border-color:var(--accent)}
+html.touch .kpi .pop{display:none!important}html.touch .kpi:hover,html.touch .kpi:focus-within,html.touch a.dtile:hover{transform:none}
+html.touch .tilepop .tp-x{display:block}
+html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on::before,html.touch .fcpop.on::before{content:'✕';position:absolute;top:8px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;color:var(--ink)}html.touch .tilepop h4,html.touch .fcpop .fcm-t{padding-right:34px}
+
+@media (hover:none),(pointer:coarse),(max-width:640px){
+ .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
+}
+@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
+
+.mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
+.rk{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px;opacity:0;transition:opacity .15s}
+a.ride:hover .rk,a.ride.is-fav .rk,a.ride.is-ridden .rk{opacity:1}@media(hover:none){.rk{opacity:.85}}
+.rk i{font-style:normal;font-size:11px;line-height:1;width:18px;height:18px;display:grid;place-items:center;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--mute);cursor:pointer}
+.rk i:hover{color:var(--ink)}a.ride.is-fav .kf{background:#ffb02e;border-color:#ffb02e;color:#fff}a.ride.is-ridden .kr{background:var(--quiet);border-color:var(--quiet);color:#fff}
+a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
+
+.avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
+.avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
+
+.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}
+.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#1166b3);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}
+.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}
+.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}
+.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}
+.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f1e33;line-height:1.1;cursor:default}
+.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}
+.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}
+.fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}
+.afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}
+.fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}
+.fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
+.fcw .hm-n,.fcw .hm-c0{position:sticky;left:0;z-index:5;background:var(--card);padding-right:6px;align-self:stretch;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;box-shadow:3px 0 0 var(--card)}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:26px}@media(max-width:640px){.fcw .hm-n{line-height:30px}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:24px}}.fcw .hm-n.hl{color:var(--accent);font-weight:800}.fcw .fc-c.hl{outline:2px solid var(--ink);outline-offset:-2px}
+@media(max-width:700px){.msheet.wide{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:82vh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}.msheet .afc-dh{padding-right:36px}
+.fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
+.hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
+.hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
+
+.hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
+.hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
+a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
+.hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
+
+.tiles.dash{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:0}.tiles.dash .tile{padding:10px 11px}.tiles.dash .k{font-size:11px;white-space:nowrap}.tiles.dash .k .ic{margin-right:4px}.tiles.dash .v{font-size:24px}.tiles.dash .v span{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles.dash .s{font-size:12px}
+@media(max-width:1100px){.tiles.dash{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.tiles.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.dtile{color:inherit;text-decoration:none;position:relative;transition:transform .12s,box-shadow .12s}a.dtile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(27,23,54,.12)}
+a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols2>.card{margin:0 0 18px}@media(max-width:900px){.cols2{grid-template-columns:1fr}}
+.scrolly{max-height:320px;overflow-y:auto;margin-top:8px}
+.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
+
+.avlist{margin-top:10px;border-top:1px solid var(--line)}
+.avrow{border-bottom:1px solid var(--line)}
+.avrow>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(180px,1.3fr) 2fr 64px 64px 64px 60px;gap:14px;align-items:center;padding:12px 4px}
+.avrow>summary::-webkit-details-marker{display:none}.avrow>summary:before{content:none!important}.avrow>summary{color:inherit;font-weight:400}.avrow>summary:hover{background:var(--soft)}
+.av-name .sub,.av-bar .sub,.av-pct .sub{margin:2px 0 0;font-size:12px}.av-pct{text-align:center}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.stack i{display:block;height:100%}
+.av-more{font-size:13px;font-weight:700;color:var(--accent,#6d28d9);text-align:right}.avrow[open] .av-more{opacity:.5}
+.av-body{padding:4px 4px 16px}.av-key{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--mute)}
+.av-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bg-quiet{background:var(--quiet)}.bg-vbusy{background:var(--vbusy)}.bg-busy{background:var(--busy)}.bg-moderate{background:var(--moderate)}
+details.card>summary{cursor:pointer}
+@media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
+
+:root{
+  --bg:#f1f5f9;--card:#ffffff;--ink:#0f1e33;--mute:#5b6b80;--line:#dde6ef;--soft:#f5f8fb;--sea1:#e8f1f8;--sea2:#cfe0ee;--gland:#ffffff;--offdot:#a9a6b8;
+  --accent:#1166b3;--accent2:#14b8a6;--accent3:#5eead4;--rain:#3ba7f0;--warm:#ff8a3d;
+  --quiet:#18b07b;--moderate:#e7b416;--busy:#f2762e;--vbusy:#e5384f;--none:#a19dbb;
+  --shadow:0 1px 2px rgba(27,23,54,.04),0 8px 24px rgba(27,23,54,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0a1424;--card:#111f35;--ink:#e8f0f8;--mute:#9aaabf;--line:#1f3250;--soft:#152742;--sea1:#14284a;--sea2:#0a1628;--gland:#2a4166;--offdot:#6f6a8a;
+  --accent:#4da3ff;--accent2:#2dd4bf;--accent3:#5eead4;--rain:#4fb4f5;--warm:#ff9d5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;padding:34px 0 64px;
+  background:radial-gradient(1200px 400px at 10% -20%,rgba(255,255,255,.18),transparent 60%),
+             linear-gradient(120deg,#0b1f3a 0%,#123a6b 45%,#0f6e8c 78%,#0e9aa7 100%)}
+.hero>.wrap{position:relative;z-index:1;padding-top:env(safe-area-inset-top,0px)}
+.hero-art{position:absolute;right:max(0px,calc(50% - 600px));bottom:34px;width:min(560px,60vw);opacity:.55;pointer-events:none}.hero-art svg{display:block;width:100%;height:auto}
+@media(max-width:700px){.hero-art{width:88vw;right:-14vw;opacity:.16;bottom:40px}}
+.hero:after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.repm{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11.5px;font-weight:800;vertical-align:1px;margin-left:4px;color:#0f1e33;background:var(--soft)}
+.repm.rep-A{background:#22c55e;color:#fff}.repm.rep-B{background:#84cc16}.repm.rep-C{background:#facc15}.repm.rep-D{background:#fb923c}.repm.rep-E{background:#f97316;color:#fff}.repm.rep-F,.repm.rep-G{background:#ef4444;color:#fff}
+.repb{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;font-size:14px;font-weight:600;letter-spacing:0;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;cursor:help;white-space:nowrap}
+.repb b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:14px;font-weight:800;color:#0f1e33;background:#fff}
+.rep-A b{background:#22c55e;color:#fff}.rep-B b{background:#84cc16;color:#0f1e33}.rep-C b{background:#facc15}.rep-D b{background:#fb923c}.rep-E b{background:#f97316;color:#fff}.rep-F b,.rep-G b{background:#ef4444;color:#fff}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px)}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:14px 0 8px;font-weight:800;letter-spacing:-.02em}
+.hero p.lead{margin:0;font-size:17px;opacity:.92;max-width:640px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.pill{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.pill:hover{background:rgba(255,255,255,.28);text-decoration:none}
+.lleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-size:12.5px;color:var(--mute)}.lleg span{display:inline-flex;align-items:center;gap:6px}
+.an-short{margin:10px 0 0;font-size:12.5px;color:var(--mute)}
+.pill.solid{background:#fff;color:#0b1f3a;border-color:#fff}
+
+main.wrap{position:relative;margin-top:-34px;z-index:2}
+h2.section{font-size:22px;font-weight:700;margin:34px 0 14px;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13.5px}
+.park-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+
+/* busyness badges */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#fff;white-space:nowrap}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9}
+.lv-quiet{background:var(--quiet)}.lv-moderate{background:var(--moderate)}.lv-busy{background:var(--busy)}.lv-vbusy{background:var(--vbusy)}.lv-none{background:var(--none)}
+.tx-quiet{color:var(--quiet)}.tx-moderate{color:var(--moderate)}.tx-busy{color:var(--busy)}.tx-vbusy{color:var(--vbusy)}.tx-none{color:var(--none)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.tile .k .ic{font-size:15px}
+.tile .v{font-size:24px;font-weight:700;margin-top:4px;line-height:1.15}
+.tile .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.chart{position:relative;height:300px}
+
+/* ride leaderboard */
+.cols{display:grid;grid-template-columns:1fr;gap:22px;margin-top:20px}
+@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+.cols h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.lb li:last-child{border-bottom:0}
+.lb .rank{font-weight:700;color:var(--mute);font-size:13px}
+.lb .name{font-weight:600;font-size:14px;line-height:1.25}
+.lb .name small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.lb .bar{height:6px;border-radius:6px;background:var(--line);margin-top:5px;overflow:hidden}
+.lb .bar i{display:block;height:100%;border-radius:6px}
+.lb .val{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tbody tr:hover{background:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;white-space:nowrap;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;font-weight:700;color:#fff;font-size:13px}
+details{margin-top:18px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary:before{content:"▸ ";}
+details[open] summary:before{content:"▾ ";}
+.tablewrap{overflow-x:auto}
+.closed td{color:var(--mute)}
+
+/* index: park grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;color:inherit;transition:transform .15s ease,box-shadow .15s ease;position:relative;overflow:hidden}
+a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 30px rgba(27,23,54,.12)}
+.pcard .stripe{position:absolute;left:0;top:0;right:0;height:4px}
+.pcard .name{font-weight:700;font-size:17px;line-height:1.2}
+.pcard .big{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.pcard .big small{font-size:15px;font-weight:600;color:var(--mute);margin-left:4px}
+.pcard .meta{font-size:13px;color:var(--mute)}
+.pcard .spark{height:46px;margin-top:4px}
+.pcard.off{opacity:.75;box-shadow:none}
+.pcard.off .big{color:var(--none);font-size:20px}
+
+.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:12px;border:0;color:#fff;cursor:pointer;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 6px 16px rgba(17,102,179,.3)}
+.btn:hover{filter:brightness(1.08)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.daylinks{display:flex;gap:8px;flex-wrap:wrap}
+.daylinks a{padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.daylinks a:hover{text-decoration:none;border-color:var(--accent)}
+
+/* park layout: summary tiles across the top; live queues (multi-column) and chart on the left; leaderboards on the right */
+.park-tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(min-width:1100px){.park-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile[data-tip]{cursor:help}.tile[data-tip]:hover{border-color:var(--accent)}
+.tilepop{position:absolute;z-index:60;width:340px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:12px 14px;display:none;pointer-events:none}
+.tilepop.on{display:block}.tilepop .tp-foot{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin-top:8px}.tilepop .tp-foot b{color:var(--ink)}.tilepop h4{margin:0;font-size:15px}.tilepop .tp-sub{font-size:12px;color:var(--mute);margin:2px 0 8px}.tilepop .tp-chart{height:180px}
+@media(max-width:640px){.park-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.park-tiles .tile{padding:10px 11px}
+  .park-tiles .tile .v{font-size:19px}.tile.pick .v{font-size:15px}.park-tiles .tile .k{font-size:10.5px;letter-spacing:.03em}
+  .now .rides{grid-template-columns:1fr;gap:6px}.rides .ride{padding:8px 9px;gap:6px;min-width:0}.rides .rn{font-size:13px;min-width:0;overflow-wrap:anywhere}.rides .w{flex:none}}
+@media(max-width:380px){.now .rides{grid-template-columns:1fr}}
+.tile.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--soft)),var(--soft))}
+.tile.pick .v{font-size:17px;line-height:1.25}
+.park-body{display:grid;grid-template-columns:1fr;gap:20px}
+.park-main{min-width:0}
+.park-top{display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:6px}.park-topmain{min-width:0}
+.park-top>.minimap{background:var(--soft);border:1px solid var(--line);border-radius:14px;margin:0}
+.park-top>.minimap svg.mini{height:150px}.park-top .facts{padding:10px 14px!important}.park-top .facts h3{margin-bottom:4px!important}.park-top .facts dl{gap:2px 10px!important;font-size:13px!important}
+@media(min-width:1000px){.park-top.has-right{grid-template-columns:minmax(0,1fr) 320px}}
+@media(max-width:999px){.park-top{display:flex;flex-direction:column;gap:14px}.park-topmain{display:contents}.park-top>.minimap{order:-2}.park-topmain>.fc7wrap{order:-1;margin:0}}
+@media(max-width:999px){.park-body{display:flex;flex-direction:column}.park-main,.park-side{display:contents}.park-main>*{order:1}.park-side>*{order:3}.park-main>.chart{order:2}}
+.park-side .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.park-side h3{margin:0 0 8px;font-size:15px;font-weight:700}
+@media(min-width:1000px){
+  .park-body{grid-template-columns:minmax(0,1fr) 320px}
+  .park-side{position:sticky;top:16px;align-self:start}
+}
+.park-main .chart{margin-top:18px}
+/* right now */
+.now{margin:0;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.now-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.now-head h3{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.live{width:9px;height:9px;border-radius:50%;background:var(--quiet);box-shadow:0 0 0 0 var(--quiet);animation:pulse 2s infinite}
+.live.stale{background:var(--none);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(24,176,123,.6)}70%{box-shadow:0 0 0 9px rgba(24,176,123,0)}100%{box-shadow:0 0 0 0 rgba(24,176,123,0)}}
+.now input{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:190px}
+.rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}
+a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent);text-decoration:none}
+.area-h{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:10px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line);font-weight:700;font-size:15px}.area-h:first-child{margin-top:0}.area-h span{font-weight:500;font-size:12.5px;color:var(--mute)}
+.ride{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.ride .rthumb{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}.ride .rthumb+.rn{flex:1;min-width:0}
+.ride .rn{font-weight:600;font-size:14px;line-height:1.25}
+.ride .rn small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.ride .w{font-weight:800;font-size:18px;min-width:56px;text-align:center;padding:4px 8px;border-radius:10px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ride .w small{font-size:11px;font-weight:600;margin-left:2px}
+.ride.shut{opacity:.6}.ride.shut .w{background:var(--none)}
+.ride .w.tag{font-size:11.5px;font-weight:700;line-height:1.2;max-width:96px;white-space:normal}
+
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
+footer p{margin:6px 0}
+.srcs{list-style:none;margin:6px 0 10px;padding:0}.srcs li{margin:3px 0}.srcs b{color:var(--ink);font-weight:600}
+.linkb{background:none;border:0;padding:0;font:inherit;color:var(--accent,#1166b3);font-weight:700;cursor:pointer;text-align:left}
+.installed .instb,.installed .instline{display:none!important}
+.inststeps{margin:0 0 6px;padding-left:22px;font-size:15px;line-height:1.5}.inststeps li{margin:6px 0}
+.shico{display:inline-block;border:1.5px solid currentColor;border-radius:4px;padding:0 4px;font-size:12px;line-height:16px}
+button.pill{font-family:inherit;cursor:pointer}
+.instchip{font-size:12px;font-weight:700;letter-spacing:.02em;color:#fff;background:rgba(20,184,166,.9);border:0;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
+.ytline{font-weight:600;color:var(--ink,#0f172a)}.ytline a{color:#c4302b;font-weight:700}.ytline .yti{color:#c4302b}
+.homechip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#fff;color:#0f1e33!important;font-size:13px;font-weight:600;text-decoration:none;margin:0 8px 10px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}.hero .wrap>.homechip{display:flex;width:max-content;max-width:100%}.topbar .homechip{margin:0 6px 0 0}</style></head>
+<body class=""><header class="hero"><div class="hero-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<!-- skyline: ferris wheel, coaster with loop, drop tower, clock; white and teal line art -->
+<g stroke="#ffffff" stroke-opacity=".9" stroke-width="3">
+<circle cx="150" cy="118" r="78"/>
+<circle cx="150" cy="118" r="10" fill="#ffffff" fill-opacity=".9"/>
+<path d="M150 40V196M72 118H228M95 63L205 173M205 63L95 173"/>
+<path d="M150 118L112 250M150 118L188 250M100 250H200"/>
+</g>
+<g fill="#5eead4" stroke="#ffffff" stroke-width="2">
+<rect x="141" y="30" width="18" height="14" rx="4"/><rect x="141" y="192" width="18" height="14" rx="4"/>
+<rect x="64" y="111" width="18" height="14" rx="4"/><rect x="218" y="111" width="18" height="14" rx="4"/>
+<rect x="87" y="56" width="18" height="14" rx="4"/><rect x="195" y="56" width="18" height="14" rx="4"/>
+<rect x="87" y="166" width="18" height="14" rx="4"/><rect x="195" y="166" width="18" height="14" rx="4"/>
+</g>
+<path d="M250 230C290 230 300 90 340 90C372 90 360 190 400 190C420 190 424 160 446 150" stroke="#5eead4" stroke-width="5"/>
+<path d="M446 150C470 140 500 120 500 96C500 70 470 62 456 80C440 100 470 130 500 140C540 152 560 220 630 230" stroke="#5eead4" stroke-width="5"/>
+<path d="M250 236C290 236 300 98 340 98C372 98 360 198 400 198C420 198 424 168 446 158" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
+<g stroke="#ffffff" stroke-opacity=".5" stroke-width="2"><path d="M300 250V160M340 250V98M380 250V178M420 250V192M470 250V128M530 250V150M580 250V205"/></g>
+<rect x="318" y="78" width="26" height="14" rx="5" fill="#ffffff"/>
+<g stroke="#ffffff" stroke-width="3"><path d="M600 250V40"/><path d="M588 250V40M612 250V40" stroke-opacity=".4" stroke-width="2"/><rect x="590" y="70" width="20" height="16" rx="3" fill="#5eead4"/></g>
+<circle cx="560" cy="56" r="26" fill="#0b1f3a" fill-opacity=".35" stroke="#ffffff" stroke-width="3"/>
+<path d="M560 40V56L571 63" stroke="#5eead4" stroke-width="3.5"/>
+</svg>
+</div><div class="wrap"><span class="eyebrow">📅 Daily dashboard</span><h1>Wednesday 23 December 2026</h1><p class="lead">1 park with data · queue times and weather through the day</p><div class="pills"><a class="pill" href="../index.html">← All attractions</a><a class="pill" href="2026-12-22.html">‹ Tue 22 Dec</a><a class="pill" href="../availability/2026-12-23.html">🛠️ Ride availability</a></div></div></header>
+<main class="wrap"><style>.dpl{margin-top:4px}.dpl ol{list-style:none;margin:0;padding:0}.dpl li{padding:12px 0;border-top:1px solid var(--line)}.dpl ol>li:first-child{border-top:0}
+.dpl li.nx{background:color-mix(in srgb,var(--accent) 7%,var(--card));border:1.5px solid var(--accent)!important;border-radius:12px;padding:10px;margin:6px -10px}.dpl li.nx+li{border-top:0}
+.dpl-nx{font-size:12.5px;font-weight:800;color:var(--accent);margin-bottom:4px}
+.dpl-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 10px;align-items:start}
+.dpl-t{font-size:18px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--accent)}
+.dpl-n a{font-weight:700;color:var(--ink);text-decoration:none;line-height:1.3}.dpl-n a:hover{text-decoration:underline}.dpl-n small{display:block;font-size:12.5px;font-weight:600;color:var(--mute)}
+.dpl-m1{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.5}.dpl-m1 b{color:var(--ink)}
+.dpl-c{display:flex;gap:8px;margin:10px 0 0}.dpl-c select{font:inherit;font-size:13.5px;flex:1;min-width:0;max-width:260px;min-height:38px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-overflow:ellipsis}
+.dpl-k{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--mute);margin:10px 0 0}
+.dpl-s{--l:20px;--c:calc((100% - var(--l))/var(--n));position:relative;margin-top:6px}
+.dpl-w2{position:relative;height:15px;font-size:11px;line-height:14px}.dpl-w2 b{position:absolute;white-space:nowrap}.dpl-w2 .wa{right:calc(100% - var(--l) - var(--c)*var(--w) + 5px);color:var(--ink)}.dpl-w2 .wf{left:calc(var(--l) + var(--c)*var(--w) + 5px);color:var(--accent)}
+.dpl-w2.end~.nl{top:15px}.dpl-w2.end .wa{right:auto;left:var(--l)}.dpl-w2.end .wf{left:auto;right:0}
+.dpl-g{display:grid;grid-template-columns:var(--l) repeat(var(--n),minmax(0,1fr));align-items:center}.dpl-g u{text-decoration:none;font-size:11px;line-height:1}
+.dpl-g i{font-style:normal;text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box;margin:0 1px;border-radius:4px;overflow:hidden;color:#0f1e33;font-weight:700}
+.dpl-g.ax i{font-size:10.5px;font-weight:600;color:var(--mute);line-height:15px}.dpl-g.ax i.b{background:var(--accent);color:#fff}
+.dpl-g.q i,.dpl-g.v i{height:22px;line-height:22px;font-size:11px}.dpl-g.v{margin-top:3px}.dpl-g.v i{font-weight:600}.dpl-g i.n3,.dpl-g.v i.n3{font-size:9.5px;letter-spacing:-.4px}
+.dpl-g .fc-p{color:var(--ink);font-weight:500;border-bottom:3px solid var(--fp);background:color-mix(in srgb,var(--fp) 16%,var(--card))}.dpl-g.q .fc-p,.dpl-g.v .fc-p{line-height:20px}
+.fc-p.bd-quiet{--fp:var(--quiet)}.fc-p.bd-moderate{--fp:var(--moderate)}.fc-p.bd-busy{--fp:var(--busy)}.fc-p.bd-vbusy{--fp:var(--vbusy)}
+.dpl-g.q i.b{box-shadow:0 0 0 2px var(--accent)}.dpl-g i.no{background:var(--soft)}
+.dpl-s .nl{position:absolute;top:0;bottom:14px;width:2px;margin-left:-1px;left:calc(var(--l) + var(--c)*var(--w));background:var(--ink);border-radius:1px}
+.dpl-bt{position:relative;height:15px}.dpl-bt s{position:absolute;text-decoration:none;font-size:11px;font-weight:700;line-height:16px;color:var(--accent);white-space:nowrap;transform:translateX(-50%);left:clamp(26px,calc(var(--l) + var(--c)*(var(--b) + .5)),calc(100% - 18px))}
+.dpl-how{margin-top:12px}.dpl-how>summary{font-size:13px}.dpl-f{font-size:12px;margin:8px 0 0}
+.dpl-d{margin-top:14px}.dpl-d>.dpl-box{margin-top:8px}
+.dpl-box{margin:16px 0}.dpl-box h2{margin-top:0}.dpl-d{margin-top:14px}.dpl-d>.dpl-box{margin-top:8px}
+.mk{display:inline-flex;gap:6px;flex:none}.mk-b{font:inherit;font-size:17px;line-height:1;width:38px;height:36px;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--mute);cursor:pointer;touch-action:manipulation}
+@media(hover:hover){.mk-b:hover{border-color:var(--accent);color:var(--ink)}}
+.mk-b[data-mk=fav][aria-pressed=true]{background:#ffb02e;border-color:#ffb02e;color:#0f1e33}.mk-b[data-mk=ridden][aria-pressed=true]{background:var(--quiet);border-color:var(--quiet);color:#0f1e33}
+.mk-t{font-size:12.5px;margin:10px 0 0}
+.dpl-b{display:grid;grid-template-columns:38px 38px;gap:6px}.dpl-b .mk{display:contents}.dpl-b .dpl-go{order:1}.dpl-b [data-mk=no]{order:2}.dpl-b2{display:flex;gap:6px;flex:none}.dpl-go,.dpl-g1,.dpl-done{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.dpl-go{font-size:16px;width:38px;height:36px;padding:0;white-space:nowrap}.dpl-g1{font-size:16px;width:38px;height:36px;padding:0;flex:none}.dpl-fl>span{padding:2px 0}
+.dpl-pb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.dpl-done{background:var(--accent);border-color:var(--accent);color:#fff;font-size:14.5px;min-height:42px;padding:6px 16px;flex:1}
+.dpl-stop{border:1px solid var(--line);border-left:4px solid var(--busy);border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:14px;line-height:1.45}
+.dpl-go.on{background:var(--accent);border-color:var(--accent);color:#fff}.dpl-pb .dpl-go{height:auto;min-height:42px;width:auto;padding:6px 12px;font-size:13px}
+.mk-b[data-mk=ridden]:not([aria-pressed=true]){color:#0b8a5c;border-color:color-mix(in srgb,var(--quiet) 55%,var(--line));font-weight:800}
+.mk-b[data-mk=no]{font-size:15px}.mk-b[data-mk=no][aria-pressed=true]{background:var(--mute);border-color:var(--mute);color:#fff}
+.acw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.act{grid-column:1/-1;font-size:12.5px;color:var(--mute)}.act b{color:var(--ink)}
+.acu{display:grid;grid-template-columns:1fr auto;gap:1px 6px;align-content:start;align-items:center;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;font-weight:600;background:var(--card)}.acu small{grid-column:1/-1;font-size:11.5px;font-weight:500;color:var(--mute)}
+.acu b{border-radius:6px;padding:1px 6px;color:#0f1e33;font-size:13px;font-weight:800}.acu .ac-none{background:var(--soft);color:var(--mute)}
+/* The hour strip on a ride's own page ("Best time to ride today", in build.py): hours, forecast queues, then walk / queue / ride */
+.dpl-ax,.dpl-q,.dpl-l{position:relative}.dpl-ax{height:16px;margin-top:12px}.dpl-q{height:20px}.dpl-l{height:12px;margin-top:3px;background:var(--soft);border-radius:4px}
+.dpl-ax span,.dpl-q span{position:absolute;top:0;box-sizing:border-box}.dpl-ax span{font-size:11px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.dpl-ax em{font-style:normal}
+.dpl-q span{height:20px;line-height:20px;text-align:center;font-size:11px;font-weight:700;color:#0f1e33;border-right:2px solid var(--card);border-radius:4px;overflow:hidden}.dpl-q .bg-none{background:var(--soft)}
+.dpl-l i{position:absolute;top:0;height:12px;min-width:2px}.dpl-k i{border-radius:3px}
+.dpl .wk,.dpl-k .wk{background:var(--mute)}.dpl .qu,.dpl-k .qu{background:var(--accent2)}.dpl .ri,.dpl-k .ri{background:var(--accent)}
+@media(max-width:640px){.dpl-ax em{display:none}.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}}
+.dpl-s.wide{--l:70px;margin-top:12px}.wide .dpl-g u{font-size:11.5px;font-weight:600;color:var(--mute)}.wide .dpl-g.q i,.wide .dpl-g.v i{height:28px;line-height:28px}.wide .dpl-g.q .fc-p,.wide .dpl-g.v .fc-p{line-height:26px}.dpl-s.pv{margin:6px 0 12px}.dpl-s .sh{font-size:13px;font-weight:700;color:var(--ink);line-height:15px}.pv .sh{display:block;margin-bottom:5px}.acu span{white-space:nowrap}
+/* the timeline (Daz, 22 Dec): time, a dot on a line, the ride */
+.dpl .tl{margin-top:12px}.dpl .tl li{border:0;padding:0;margin:0;position:relative}
+.tl-n{color:inherit;text-decoration:none;display:block;padding:2px 0 4px;margin-top:-2px}.tl-l u{white-space:nowrap;margin-left:4px}.tl-l small{line-height:1.45}.tl-l{display:flex;justify-content:space-between;align-items:center;gap:4px}.tl-l .mk{gap:4px;flex:none}.tl-l .mk-b{width:35px;height:34px}
+.tl summary{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 32px;align-items:start;align-content:start;min-height:54px;padding:8px 0 12px;cursor:pointer;list-style:none;color:inherit;font-weight:400}.tl summary::-webkit-details-marker{display:none}.tl summary:before,.tl summary:after{content:none!important}
+.tl details{margin:0}.tl .dpl-t{font-size:17px;padding-top:7px}.tl .dpl-n{min-height:36px}.tl .dpl-s{grid-column:1/-1;margin:4px 0 0;background:var(--card);z-index:1}.tl .dpl-n b{display:block;font-size:15.5px;line-height:1.3}.tl .dpl-n small{font-weight:500}.tl .dpl-n u{color:var(--accent);text-decoration:none;font-weight:600}.tl .dpl-nx{display:block;font-style:normal;margin:0}
+.tl li:before{content:"";position:absolute;left:66px;top:0;bottom:0;width:2px;background:var(--line)}.tl li:first-child:before{top:27px}.tl li.tl-e:before{bottom:50%}
+.tl .tl-r:after{content:"";position:absolute;left:61px;top:21px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:var(--card);border:3px solid var(--accent)}
+.dpl .tl li.nx{background:none;border:0!important;margin:0}.tl li.nx:after{background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.dpl .tl .tl-f,.dpl .tl .tl-e{padding:9px 0 9px 84px;font-size:13px;color:var(--mute)}.tl .tl-e .dpl-t{padding:0;position:absolute;left:0;color:var(--mute)}
+.tl-x{margin:0 0 10px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px;position:relative;z-index:1}
+.tl-bs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tl-b{font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}.tl-bs .dpl-go{width:auto;font-size:13px;padding:6px 11px}
+.tl-g .tl-b{white-space:nowrap;flex:none}
+.tl-m{font:inherit;font-weight:700;width:100%;min-height:46px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--accent);cursor:pointer}
+.tl-g{margin:10px 0 0;border-top:1px solid var(--line)}.tl-g>summary{padding:12px 0 2px;font-size:14px;font-weight:600;cursor:pointer}.tl-g>div:not(.dpl-c){display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:14.5px}.tl-g>div>a{color:var(--ink);font-weight:600}
+</style><section class="card" id="universal-studios-japan">
+<div class="park-head"><div><h2><a href="../parks/universal-studios-japan.html" style="color:inherit">Universal Studios Japan</a></h2><div class="sub">Data from 07:00 to 07:00 local time · <a href="../parks/universal-studios-japan.html">attraction page →</a></div></div>
+<span class="badge lv-quiet">Quiet</span></div>
+<div class="tiles park-tiles"><div class="tile" data-tip="avg" data-sec="c0"><div class="k"><span class="ic">⏱️</span>Average wait</div><div class="v"><span class="tx-quiet">12 min</span></div><div class="s">across open rides · forecast 41 min</div></div><div class="tile" data-tip="peak" data-sec="c0"><div class="k"><span class="ic">🔥</span>Peak</div><div class="v">12 min</div><div class="s">at 07:00</div></div><div class="tile" data-tip="quiet" data-sec="c0"><div class="k"><span class="ic">🌙</span>Quietest hour</div><div class="v">–</div><div class="s">needs a few hours of data</div></div><div class="tile" data-tip="busy" data-sec="c0"><div class="k"><span class="ic">🎢</span>Busiest ride</div><div class="v"><span style="font-size:17px">The Flying Snoopy</span></div><div class="s"></div></div><div class="tile" data-tip="down" data-sec="c0"><div class="k"><span class="ic">🔧</span>Temporary delays</div><div class="v">0</div><div class="s">0 ride-minutes down</div></div><div class="tile" data-tip="wx" data-sec="c0"><div class="k"><span class="ic">🌦️</span>Weather</div><div class="v">4° – 4°C</div><div class="s">rain 0.0 mm · wind 4 m/s</div></div><div class="tile pick" data-tip="thrill" data-sec="c0"><div class="k"><span class="ic">⚡</span>Thrill seekers: head to</div><div class="v">–</div><div class="s">shown while the park is open</div></div><div class="tile pick" data-tip="family" data-sec="c0"><div class="k"><span class="ic">👨‍👩‍👧</span>Families: head to</div><div class="v">–</div><div class="s">shown while the park is open</div></div><script type="application/json" class="ridetips" data-park="universal-studios-japan">{"The Flying Snoopy": {"s": [["07:00", 30]], "av": null, "down": 0, "avg": 30, "max": 30, "fc": {"03": 9.41, "08": 12.43, "09": 24.43, "10": 52.18, "11": 62.7, "12": 67.01, "13": 65.7, "14": 57.84, "15": 67.57, "16": 66.03, "17": 67.03, "18": 52.41, "19": 50.54, "20": 30.27, "21": 22.7}}, "\u30b8\u30e7\u30fc\u30ba": {"s": [["07:00", 25]], "av": null, "down": 0, "avg": 25, "max": 25, "fc": {"03": 7.06, "08": 8.65, "09": 8.65, "10": 8.65, "11": 8.65, "12": 8.38, "13": 8.23, "14": 6.22, "15": 8.92, "16": 6.89, "17": 13.45, "18": 29.69, "19": 27.89, "20": 11.35, "21": 12.43}}, "Hello Kitty's Ribbon Collection": {"s": [["07:00", 20]], "av": null, "down": 0, "avg": 20, "max": 20, "fc": {"03": 9.41, "08": 9.73, "09": 9.73, "10": 9.73, "11": 32.52, "12": 38.38, "13": 40.65, "14": 36.76, "15": 40.76, "16": 45.43, "17": 47.14, "18": 35.05, "19": 38.49, "20": 25.95, "21": 15.14}}, "Mario Kart: Koopa's Challenge\u2122": {"s": [["07:00", 20]], "av": null, "down": 0, "avg": 20, "max": 20, "fc": {"03": 9.41, "08": 9.73, "09": 64.56, "10": 137.84, "11": 131.35, "12": 140.54, "13": 142.83, "14": 137.84, "15": 126.05, "16": 134.59, "17": 132.97, "18": 127.84, "19": 90.81, "20": 43.76, "21": 15.14}}, "Snoopy's Flying Ace Adventure": {"s": [["07:00", 20]], "av": null, "down": 0, "avg": 20, "max": 20, "fc": {"03": 18.82, "08": 19.46, "09": 19.01, "10": 44.78, "11": 52.68, "12": 68.63, "13": 60.09, "14": 60.02, "15": 65.41, "16": 77.01, "17": 70.02, "18": 42.16, "19": 44.76, "20": 30.79, "21": 19.46}}, "Sadako's Curse: Dark Horror Ride.": {"s": [["07:00", 15]], "av": null, "down": 0, "avg": 15, "max": 15, "fc": {"03": 4.71, "08": 12.97, "09": 24.32, "10": 19.46, "11": 24.84, "12": 23.81, "13": 19.46, "14": 19.46, "15": 23.35, "16": 35.78, "17": 36.63, "18": 23.81, "19": 18.81, "20": 16.76, "21": 16.76}}, "Yoshi's Adventure\u2122": {"s": [["07:00", 15]], "av": null, "down": 0, "avg": 15, "max": 15, "fc": {"03": 9.41, "08": 9.73, "09": 39.22, "10": 94.86, "11": 105.41, "12": 120.54, "13": 107.82, "14": 99.05, "15": 92.54, "16": 104.05, "17": 99.44, "18": 87.57, "19": 57.19, "20": 32.97, "21": 12.43}}, "Despicable Me Minion Mayhem": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 35.37, "10": 48.92, "11": 43.76, "12": 49.73, "13": 39.35, "14": 42.81, "15": 43.68, "16": 48.65, "17": 46.57, "18": 51.1, "19": 48.65, "20": 21.6, "21": 9.73}}, "Detective Conan: The World": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 9.73, "10": 28.02, "11": 34.05, "12": 32.97, "13": 56.51, "14": 31.37, "15": 29.19, "16": 37.57, "17": 38.38, "18": 27.03, "19": 9.73, "20": 9.73, "21": 9.73}}, "Flight of the Hippogriff\u2122": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 26.56, "10": 75.68, "11": 77.57, "12": 64.86, "13": 66.22, "14": 76.76, "15": 70.27, "16": 79.35, "17": 82.68, "18": 59.71, "19": 70.27, "20": 35.7, "21": 9.73}}, "Freeze Ray Sliders": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 12.43, "09": 21.08, "10": 36.76, "11": 45.41, "12": 51.89, "13": 42.97, "14": 38.92, "15": 40.65, "16": 44.41, "17": 37.57, "18": 35.7, "19": 38.11, "20": 20.54, "21": 11.89}}, "Harry Potter and the Forbidden Journey\u2122 ": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 15.14, "09": 21.62, "10": 50.27, "11": 63.78, "12": 60.54, "13": 55.41, "14": 56.76, "15": 53.84, "16": 78.92, "17": 82.97, "18": 70.27, "19": 40.27, "20": 21.08, "21": 14.05}}, "Hollywood Dream - The Ride": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 41.19, "10": 82.83, "11": 68.56, "12": 64.86, "13": 61.08, "14": 68.22, "15": 74.16, "16": 85.28, "17": 88.76, "18": 106.78, "19": 108.22, "20": 9.73, "21": 9.73}}, "Hollywood Dream -The Ride - Backdrop-": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 52.19, "10": 85.92, "11": 76.78, "12": 80.54, "13": 72.54, "14": 80.83, "15": 85.73, "16": 98.36, "17": 100.54, "18": 121.87, "19": 95.24, "20": 9.73, "21": 9.73}}, "JAWS\u2122": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 19.01, "10": 42.16, "11": 48.11, "12": 46.49, "13": 51.37, "14": 52.84, "15": 45.41, "16": 50.7, "17": 25.11, "18": 9.73, "19": 9.73, "20": 9.73, "21": 9.73}}, "Mine Cart Madness\u2122": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 129.82, "10": 222.16, "11": 193.78, "12": 162.16, "13": 155.14, "14": 163.24, "15": 190.27, "16": 207.57, "17": 190.0, "18": 152.43, "19": 105.3, "20": 9.73, "21": 9.73}}, "Ollivanders\u2122": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 9.73, "10": 15.78, "11": 26.49, "12": 20.52, "13": 19.03, "14": 25.16, "15": 32.22, "16": 29.48, "17": 21.64, "18": 23.24, "19": 24.86, "20": 17.3, "21": 9.73}}, "Playing with Curious George\u2122": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 9.73, "10": 16.76, "11": 29.19, "12": 29.19, "13": 37.3, "14": 54.32, "15": 31.78, "16": 30.36, "17": 32.86, "18": 9.73, "19": 9.73, "20": 9.73, "21": 9.73}}, "SING ON TOUR": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 9.73, "10": 9.73, "11": 13.43, "12": 24.32, "13": 26.38, "14": 37.57, "15": 28.32, "16": 27.03, "17": 24.03, "18": 9.73, "19": 9.73, "20": 9.73, "21": 9.73}}, "The Flying Dinosaur": {"s": [["07:00", 10]], "av": null, "down": 0, "avg": 10, "max": 10, "fc": {"03": 9.41, "08": 9.73, "09": 32.86, "10": 51.78, "11": 64.97, "12": 64.35, "13": 59.91, "14": 57.84, "15": 59.57, "16": 75.68, "17": 82.79, "18": 68.63, "19": 51.89, "20": 26.51, "21": 9.73}}, "Hello Kitty's Cupcake Dream": {"s": [["07:00", 5]], "av": null, "down": 0, "avg": 5, "max": 5, "fc": {"03": 4.71, "08": 4.86, "09": 10.62, "10": 8.38, "11": 11.24, "12": 13.54, "13": 12.54, "14": 11.89, "15": 17.19, "16": 18.49, "17": 17.41, "18": 12.43, "19": 10.81, "20": 5.95, "21": 4.86}}, "Illumination's Villain-con Minion Blast": {"s": [["07:00", 5]], "av": null, "down": 0, "avg": 5, "max": 5, "fc": {"03": 4.71, "08": 4.86, "09": 10.51, "10": 19.57, "11": 33.41, "12": 32.97, "13": 36.49, "14": 35.78, "15": 37.51, "16": 39.91, "17": 33.38, "18": 28.02, "19": 24.86, "20": 8.13, "21": 4.86}}, "Jurassic Park \u2013 The Ride\u2122": {"s": [["07:00", 5]], "av": null, "down": 0, "avg": 5, "max": 5, "fc": {"03": 4.71, "08": 7.57, "09": 30.74, "10": 31.64, "11": 38.09, "12": 25.41, "13": 31.22, "14": 21.1, "15": 33.84, "16": 39.35, "17": 30.38, "18": 20.65, "19": 9.46, "20": 6.51, "21": 7.03}}, "\u846c\u9001\u306e\u30d5\u30ea\u30fc\u30ec\u30f3\u00d7\u30b9\u30c8\u30fc\u30ea\u30fc\u30fb\u30e9\u30a4\u30c9 \uff5e\u9ce5\u306e\u9b54\u7269\u3068\u99ac\u8eca\u306e\u65c5\uff5e": {"s": [["07:00", 5]], "av": null, "down": 0, "avg": 5, "max": 5, "fc": {"03": 7.06, "08": 8.65, "09": 8.65, "10": 8.65, "11": 8.65, "12": 8.38, "13": 8.23, "14": 6.22, "15": 8.92, "16": 6.89, "17": 13.45, "18": 29.69, "19": 27.89, "20": 11.35, "21": 12.43}}}</script><script type="application/json" class="tipdata" data-sec="c0">{"tl": [["07:00", 12.3, 3.6, 0.0, 100.0]], "hourly": {"07": 12.3}, "peak": ["07:00", 12.3], "top_max": [["The Flying Snoopy", 30], ["\u30b8\u30e7\u30fc\u30ba", 25], ["Hello Kitty's Ribbon Collection", 20], ["Mario Kart: Koopa's Challenge\u2122", 20], ["Snoopy's Flying Ace Adventure", 20], ["Sadako's Curse: Dark Horror Ride.", 15]], "top_avg": [["The Flying Snoopy", 30], ["\u30b8\u30e7\u30fc\u30ba", 25], ["Hello Kitty's Ribbon Collection", 20], ["Mario Kart: Koopa's Challenge\u2122", 20], ["Snoopy's Flying Ace Adventure", 20], ["Sadako's Curse: Dark Horror Ride.", 15]], "down": [], "rides": {"The Flying Snoopy": {"s": [["07:00", 30]], "avg": 30}}, "picks": {}, "busiest": "The Flying Snoopy"}</script></div><details class="dpl-d" data-p="universal-studios-japan"><summary>🗓️ Best time to ride</summary><div class="lbcard dpl-box"><p class="sub">Loading…</p></div></details>
+<div class="park-body"><div class="park-main">
+<div class="now"><div class="now-head"><div><h3><span class="live stale" data-ts="2026-12-22T22:00:25+00:00"></span><span class="badge lv-none" data-wo="Open now" data-wc="badge lv-quiet">Not yet open today</span> <span data-wo="No data yet">Opens at 08:00</span></h3>
+<div class="sub"><span data-wo="">As of 07:00 local time<span class="age"></span><br></span>24 rides<span data-wo=", first queue report due soon"> open at 08:00</span> · 3 seasonal closures<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 👥 is the popularity rank (1st = the most popular ride here).</span></div></div>
+<input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="universal-studios-japan"></div>
+<div class="rides" id="now-universal-studios-japan"><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=The+Flying+Snoopy" data-n="the flying snoopy " data-r="The Flying Snoopy" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/5826e0fb1c.jpg" alt="" loading="lazy"><div class="rn">The Flying Snoopy<small> · <span class="popr" title="Popularity: 3rd most popular of 24 rides here (score 58/100, from its usual queues)">👥 3rd</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=%E3%82%B8%E3%83%A7%E3%83%BC%E3%82%BA" data-n="ジョーズ " data-r="ジョーズ" title="Planned opening today 08:00–22:00"><div class="rn">ジョーズ<small> · <span class="popr" title="Popularity: 11th most popular of 24 rides here (score 35/100, from its usual queues)">👥 11th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Hello+Kitty%27s+Ribbon+Collection" data-n="hello kitty&#x27;s ribbon collection " data-r="Hello Kitty&#x27;s Ribbon Collection" title="Planned opening today 08:00–22:00"><div class="rn">Hello Kitty&#x27;s Ribbon Collection<small> · <span class="popr" title="Popularity: 9th most popular of 24 rides here (score 37/100, from its usual queues)">👥 9th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Mario+Kart%3A+Koopa%27s+Challenge%E2%84%A2" data-n="mario kart: koopa&#x27;s challenge™ " data-r="Mario Kart: Koopa&#x27;s Challenge™" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/2c38dc533d.jpg" alt="" loading="lazy"><div class="rn">Mario Kart: Koopa&#x27;s Challenge™<small> · <span class="popr" title="Popularity: 2nd most popular of 24 rides here (score 73/100, from its usual queues)">👥 2nd</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Snoopy%27s+Flying+Ace+Adventure" data-n="snoopy&#x27;s flying ace adventure " data-r="Snoopy&#x27;s Flying Ace Adventure" title="Planned opening today 08:00–22:00"><div class="rn">Snoopy&#x27;s Flying Ace Adventure<small> · <span class="popr" title="Popularity: 5th most popular of 24 rides here (score 46/100, from its usual queues)">👥 5th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Sadako%27s+Curse%3A+Dark+Horror+Ride." data-n="sadako&#x27;s curse: dark horror ride. " data-r="Sadako&#x27;s Curse: Dark Horror Ride." title="Planned opening today 08:00–22:00"><div class="rn">Sadako&#x27;s Curse: Dark Horror Ride.<small> · <span class="popr" title="Popularity: 15th most popular of 24 rides here (score 27/100, from its usual queues)">👥 15th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Yoshi%27s+Adventure%E2%84%A2" data-n="yoshi&#x27;s adventure™ " data-r="Yoshi&#x27;s Adventure™" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/4d5d06c2b7.jpg" alt="" loading="lazy"><div class="rn">Yoshi&#x27;s Adventure™<small> · <span class="popr" title="Popularity: 4th most popular of 24 rides here (score 54/100, from its usual queues)">👥 4th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Despicable+Me+Minion+Mayhem" data-n="despicable me minion mayhem " data-r="Despicable Me Minion Mayhem" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/aaddd9f0bc.jpg" alt="" loading="lazy"><div class="rn">Despicable Me Minion Mayhem<small> · <span class="popr" title="Popularity: 13th most popular of 24 rides here (score 30/100, from its usual queues)">👥 13th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Detective+Conan%3A+The+World" data-n="detective conan: the world " data-r="Detective Conan: The World" title="Planned opening today 08:00–22:00"><div class="rn">Detective Conan: The World<small> · <span class="popr" title="Popularity: 17th most popular of 24 rides here (score 24/100, from its usual queues)">👥 17th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Flight+of+the+Hippogriff%E2%84%A2" data-n="flight of the hippogriff™ " data-r="Flight of the Hippogriff™" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/62ef1cf146.jpg" alt="" loading="lazy"><div class="rn">Flight of the Hippogriff™<small> · <span class="popr" title="Popularity: 8th most popular of 24 rides here (score 39/100, from its usual queues)">👥 8th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Freeze+Ray+Sliders" data-n="freeze ray sliders " data-r="Freeze Ray Sliders" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/2bbda57b8c.jpg" alt="" loading="lazy"><div class="rn">Freeze Ray Sliders<small> · <span class="popr" title="Popularity: 14th most popular of 24 rides here (score 28/100, from its usual queues)">👥 14th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Harry+Potter+and+the+Forbidden+Journey%E2%84%A2+" data-n="harry potter and the forbidden journey™  " data-r="Harry Potter and the Forbidden Journey™ " title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/4f0a4d6beb.jpg" alt="" loading="lazy"><div class="rn">Harry Potter and the Forbidden Journey™ <small> · <span class="popr" title="Popularity: 12th most popular of 24 rides here (score 35/100, from its usual queues)">👥 12th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Hollywood+Dream+-+The+Ride" data-n="hollywood dream - the ride " data-r="Hollywood Dream - The Ride" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/ddea488626.jpg" alt="" loading="lazy"><div class="rn">Hollywood Dream - The Ride<small> · <span class="popr" title="Popularity: 7th most popular of 24 rides here (score 42/100, from its usual queues)">👥 7th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Hollywood+Dream+-The+Ride+-+Backdrop-" data-n="hollywood dream -the ride - backdrop- " data-r="Hollywood Dream -The Ride - Backdrop-" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/ddea488626.jpg" alt="" loading="lazy"><div class="rn">Hollywood Dream -The Ride - Backdrop-<small> · <span class="popr" title="Popularity: 6th most popular of 24 rides here (score 45/100, from its usual queues)">👥 6th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=JAWS%E2%84%A2" data-n="jaws™ " data-r="JAWS™" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/0ab5124ddf.jpg" alt="" loading="lazy"><div class="rn">JAWS™<small> · <span class="popr" title="Popularity: 16th most popular of 24 rides here (score 26/100, from its usual queues)">👥 16th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Mine+Cart+Madness%E2%84%A2" data-n="mine cart madness™ " data-r="Mine Cart Madness™" title="Planned opening today 08:00–22:00"><div class="rn">Mine Cart Madness™<small> · <span class="popr" title="Popularity: 1st most popular of 24 rides here (score 78/100, from its usual queues)">👥 1st</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Ollivanders%E2%84%A2" data-n="ollivanders™ " data-r="Ollivanders™" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/10e3e2edc4.jpg" alt="" loading="lazy"><div class="rn">Ollivanders™<small> · <span class="popr" title="Popularity: 19th most popular of 24 rides here (score 21/100, from its usual queues)">👥 19th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Playing+with+Curious+George%E2%84%A2" data-n="playing with curious george™ " data-r="Playing with Curious George™" title="Planned opening today 08:00–22:00"><div class="rn">Playing with Curious George™<small> · <span class="popr" title="Popularity: 18th most popular of 24 rides here (score 22/100, from its usual queues)">👥 18th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=SING+ON+TOUR" data-n="sing on tour " data-r="SING ON TOUR" title="Planned opening today 08:00–22:00"><div class="rn">SING ON TOUR<small> · <span class="popr" title="Popularity: 20th most popular of 24 rides here (score 20/100, from its usual queues)">👥 20th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=The+Flying+Dinosaur" data-n="the flying dinosaur " data-r="The Flying Dinosaur" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/8cf0f85b3b.jpg" alt="" loading="lazy"><div class="rn">The Flying Dinosaur<small> · <span class="popr" title="Popularity: 10th most popular of 24 rides here (score 36/100, from its usual queues)">👥 10th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Hello+Kitty%27s+Cupcake+Dream" data-n="hello kitty&#x27;s cupcake dream " data-r="Hello Kitty&#x27;s Cupcake Dream" title="Planned opening today 08:00–22:00"><div class="rn">Hello Kitty&#x27;s Cupcake Dream<small> · <span class="popr" title="Popularity: 23rd most popular of 24 rides here (score 11/100, from its usual queues)">👥 23rd</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Illumination%27s+Villain-con+Minion+Blast" data-n="illumination&#x27;s villain-con minion blast " data-r="Illumination&#x27;s Villain-con Minion Blast" title="Planned opening today 08:00–22:00"><div class="rn">Illumination&#x27;s Villain-con Minion Blast<small> · <span class="popr" title="Popularity: 21st most popular of 24 rides here (score 18/100, from its usual queues)">👥 21st</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Jurassic+Park+%E2%80%93+The+Ride%E2%84%A2" data-n="jurassic park – the ride™ " data-r="Jurassic Park – The Ride™" title="Planned opening today 08:00–22:00"><img class="rthumb" src="../photos/universal-studios-japan/75e201ffa9.jpg" alt="" loading="lazy"><div class="rn">Jurassic Park – The Ride™<small> · <span class="popr" title="Popularity: 22nd most popular of 24 rides here (score 17/100, from its usual queues)">👥 22nd</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=%E8%91%AC%E9%80%81%E3%81%AE%E3%83%95%E3%83%AA%E3%83%BC%E3%83%AC%E3%83%B3%C3%97%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AA%E3%83%BC%E3%83%BB%E3%83%A9%E3%82%A4%E3%83%89+%EF%BD%9E%E9%B3%A5%E3%81%AE%E9%AD%94%E7%89%A9%E3%81%A8%E9%A6%AC%E8%BB%8A%E3%81%AE%E6%97%85%EF%BD%9E" data-n="葬送のフリーレン×ストーリー・ライド ～鳥の魔物と馬車の旅～ " data-r="葬送のフリーレン×ストーリー・ライド ～鳥の魔物と馬車の旅～" title="Planned opening today 08:00–22:00"><div class="rn">葬送のフリーレン×ストーリー・ライド ～鳥の魔物と馬車の旅～<small> · <span class="popr" title="Popularity: 24th most popular of 24 rides here (score 9/100, from its usual queues)">👥 24th</span></small></div><span class="w tag" data-wo="No data yet">Opens 08:00</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Sesame+Street+4-D+Movie+Magic%E2%84%A2" data-n="sesame street 4-d movie magic™ " data-r="Sesame Street 4-D Movie Magic™" title="Scheduled closure: closed for the season or for maintenance"><div class="rn">Sesame Street 4-D Movie Magic™<small></small></div><span class="w tag ">Seasonal closure</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Shrek%E2%80%99s+4-D+Adventure%E2%84%A2" data-n="shrek’s 4-d adventure™ " data-r="Shrek’s 4-D Adventure™" title="Scheduled closure: closed for the season or for maintenance"><div class="rn">Shrek’s 4-D Adventure™<small></small></div><span class="w tag ">Seasonal closure</span></a><a class="ride shut" href="../ride.html?p=universal-studios-japan&amp;r=Space+Fantasy+%E2%80%93+The+Ride" data-n="space fantasy – the ride " data-r="Space Fantasy – The Ride" title="Scheduled closure: closed for the season or for maintenance"><img class="rthumb" src="../photos/universal-studios-japan/910b03a010.jpg" alt="" loading="lazy"><div class="rn">Space Fantasy – The Ride<small></small></div><span class="w tag ">Seasonal closure</span></a></div></div>
+<div class="chart"><canvas id="c0"></canvas></div>
+</div><aside class="park-side">
+<div class="lbcard"><h3>🎢 Longest average queues today</h3><ol class="lb"><li><span class="rank">1</span><div><div class="name">The Flying Snoopy<small></small></div><div class="bar"><i style="width:100%;background:var(--busy)"></i></div></div><span class="val">30 min</span></li><li><span class="rank">2</span><div><div class="name">ジョーズ<small></small></div><div class="bar"><i style="width:83%;background:var(--busy)"></i></div></div><span class="val">25 min</span></li><li><span class="rank">3</span><div><div class="name">Hello Kitty&#x27;s Ribbon Collection<small></small></div><div class="bar"><i style="width:67%;background:var(--moderate)"></i></div></div><span class="val">20 min</span></li><li><span class="rank">4</span><div><div class="name">Mario Kart: Koopa&#x27;s Challenge™<small></small></div><div class="bar"><i style="width:67%;background:var(--moderate)"></i></div></div><span class="val">20 min</span></li><li><span class="rank">5</span><div><div class="name">Snoopy&#x27;s Flying Ace Adventure<small></small></div><div class="bar"><i style="width:67%;background:var(--moderate)"></i></div></div><span class="val">20 min</span></li></ol></div>
+<div class="lbcard"><h3>🔧 Most time in temporary delay</h3><div class="empty">Nothing to show for this day.</div></div>
+</aside></div>
+<details><summary>Every ride today (24)</summary><div class="tablewrap"><table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead><tbody><tr><td>The Flying Snoopy</td><td></td><td class="n"><span class="chip lv-busy">30</span></td><td class="n">30</td><td class="n"></td></tr><tr><td>ジョーズ</td><td></td><td class="n"><span class="chip lv-busy">25</span></td><td class="n">25</td><td class="n"></td></tr><tr><td>Hello Kitty&#x27;s Ribbon Collection</td><td></td><td class="n"><span class="chip lv-moderate">20</span></td><td class="n">20</td><td class="n"></td></tr><tr><td>Mario Kart: Koopa&#x27;s Challenge™</td><td></td><td class="n"><span class="chip lv-moderate">20</span></td><td class="n">20</td><td class="n"></td></tr><tr><td>Snoopy&#x27;s Flying Ace Adventure</td><td></td><td class="n"><span class="chip lv-moderate">20</span></td><td class="n">20</td><td class="n"></td></tr><tr><td>Sadako&#x27;s Curse: Dark Horror Ride.</td><td></td><td class="n"><span class="chip lv-moderate">15</span></td><td class="n">15</td><td class="n"></td></tr><tr><td>Yoshi&#x27;s Adventure™</td><td></td><td class="n"><span class="chip lv-moderate">15</span></td><td class="n">15</td><td class="n"></td></tr><tr><td>Despicable Me Minion Mayhem</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Detective Conan: The World</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Flight of the Hippogriff™</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Freeze Ray Sliders</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Harry Potter and the Forbidden Journey™ </td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Hollywood Dream - The Ride</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Hollywood Dream -The Ride - Backdrop-</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>JAWS™</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Mine Cart Madness™</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Ollivanders™</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Playing with Curious George™</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>SING ON TOUR</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>The Flying Dinosaur</td><td></td><td class="n"><span class="chip lv-quiet">10</span></td><td class="n">10</td><td class="n"></td></tr><tr><td>Hello Kitty&#x27;s Cupcake Dream</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Illumination&#x27;s Villain-con Minion Blast</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>Jurassic Park – The Ride™</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr><tr><td>葬送のフリーレン×ストーリー・ライド ～鳥の魔物と馬車の旅～</td><td></td><td class="n"><span class="chip lv-quiet">5</span></td><td class="n">5</td><td class="n"></td></tr></tbody></table></div></details></section>
+<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and <a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p><ul class="srcs" aria-label="Our other sources"><li><b>Weather:</b> <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> (The Norwegian Meteorological Institute), CC BY 4.0</li><li><b>Ride capacities:</b> <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a></li><li><b>Ride photos:</b> <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page</li><li><b>Visitor numbers:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index</li><li><b>Official website links:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a></li><li><b>Drive times:</b> <a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></li><li><b>Maps:</b> <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a></li></ul><p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts are guidance only. Always check official sources before you travel.</p><p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p><p>Theme Park Clock · updated 22 Dec 2026, 22:01 UTC</p></footer></main>
+<script>(function(){
+/* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
+/* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
+   pages only ask on their own the very first time (or when the browser already allows it silently); a "no" is remembered. */
+window.QTGeo={
+  cached(maxAge){try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<maxAge)return c.p;}catch(e){}return null;},
+  get(cb,o,fail){o=o||{};fail=fail||function(){};const c=this.cached(o.fresh||o.ask?300000:3*3600000);if(c){cb(c);if(!o.fresh)return;}
+    if(!navigator.geolocation){if(!c)fail();return;}
+    let st={};try{st=JSON.parse(localStorage.getItem('qt_geo')||'{}');}catch(e){}
+    const req=()=>navigator.geolocation.getCurrentPosition(g=>{const p=[g.coords.latitude,g.coords.longitude];
+        try{localStorage.setItem('qt_here',JSON.stringify({t:Date.now(),p}));localStorage.setItem('qt_geo',JSON.stringify({asked:1}));}catch(e){}cb(p);},
+      er=>{if(er&&er.code===1){try{localStorage.setItem('qt_geo',JSON.stringify({asked:1,denied:1}));}catch(e){}}if(!c)fail();},{maximumAge:120000,timeout:10000});
+    if(o.ask){req();return;}
+    const auto=()=>{if(st.denied||st.asked){const old=this.cached(24*3600000);if(old&&!c)cb(old);else if(!c)fail();return;}
+      try{localStorage.setItem('qt_geo',JSON.stringify({asked:1}));}catch(e){}req();};
+    if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')req();else auto();},auto);
+    else auto();}};
+const base=/\/(parks|days|availability|forecast|rides)\/[^/]*$/.test(location.pathname)?'../':'';
+let h=null;try{h=JSON.parse(localStorage.getItem('qt_home')||'null');}catch(e){}
+if(h&&!(h.exp>Date.now()))h=null;
+window.QTHome={get:()=>h,set(slug,label,auto){const e=new Date();e.setHours(24,0,0,0);h={slug,label,exp:e.getTime(),auto:!!auto};
+  try{localStorage.setItem('qt_home',JSON.stringify(h));}catch(x){}paint();},clear(){h=null;try{localStorage.removeItem('qt_home');}catch(x){}paint();}};
+function paint(){let c=document.getElementById('homechip');
+  if(/day\.html$/.test(location.pathname))return;
+  if(!h){if(c)c.remove();return;}
+  if(!c){c=document.createElement('a');c.id='homechip';c.className='homechip';
+    const t=document.querySelector('.topbar .pills')||document.querySelector('.hero .wrap');if(!t)return;t.prepend(c);}
+  c.href=base+'day.html?p='+encodeURIComponent(h.slug);c.innerHTML='<span class="ni">🏠</span> <span class="nl"><b></b></span><span class="hx"> · Your day →</span>';c.querySelector('b').textContent=h.label;}
+paint();
+/* the plain "Your day" link isn't needed once the chip shows; nor the chip on the Your day page itself */
+if(h)document.querySelectorAll('a.pill[href$="day.html"]').forEach(a=>a.style.display='none');
+})();</script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>const DATA={"c0": [{"t": "07:00", "avg": 12.3, "open": 24, "temp": 3.6, "rain": 0.0, "wind": 4.0, "symbol": "fair_day", "pct": 100.0}]};
+/* if the chart library can't load, only the charts go missing: without this the rest of the page's script stopped too */
+if(!window.Chart){window.Chart=class{destroy(){}update(){}resize(){}};Chart.defaults={font:{}};}
+const css=getComputedStyle(document.documentElement);
+const c=n=>css.getPropertyValue(n).trim();
+Chart.defaults.font.family="Outfit, system-ui, sans-serif";
+Chart.defaults.color=c('--mute');
+function fade(ctx,area,col){const g=ctx.createLinearGradient(0,area.top,0,area.bottom);
+  g.addColorStop(0,col+'66');g.addColorStop(1,col+'00');return g;}
+function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice(1)].map(x=>x+x).join(''):col;return '#6d3cf5';}
+
+for(const [id,tl] of Object.entries(DATA)){
+  const acc=hex(c('--accent'));
+  new Chart(document.getElementById(id),{
+    data:{labels:tl.map(p=>p.t),datasets:[
+      {type:'line',label:'Average posted wait (min)',data:tl.map(p=>p.avg),borderColor:acc,borderWidth:3,fill:true,
+       backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',
+       pointRadius:0,pointHoverRadius:5,tension:.35,yAxisID:'y',order:1},
+      {type:'line',label:'Temperature (°C)',data:tl.map(p=>p.temp),borderColor:c('--warm'),backgroundColor:c('--warm'),
+       borderWidth:2,borderDash:[5,5],pointRadius:0,tension:.35,yAxisID:'y2',order:2},
+      {type:'bar',label:'Rain next hour (mm)',data:tl.map(p=>p.rain),backgroundColor:c('--rain')+'99',borderRadius:4,yAxisID:'y3',order:3}
+    ]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:8,padding:16}},
+        tooltip:{backgroundColor:'rgba(27,23,54,.92)',padding:12,cornerRadius:10,titleFont:{weight:'700'}}},
+      scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},
+        y:{beginAtZero:true,title:{display:true,text:'minutes'},grid:{color:c('--line')},border:{display:false}},
+        y2:{position:'right',title:{display:true,text:'°C'},grid:{display:false},border:{display:false}},
+        y3:{display:false,beginAtZero:true,suggestedMax:4}}}
+  });
+}
+
+document.querySelectorAll('input[data-filter]').forEach(inp=>inp.addEventListener('input',()=>{
+  const q=inp.value.trim().toLowerCase();
+  document.querySelectorAll('#now-'+inp.dataset.filter+' .ride').forEach(el=>{el.style.display=el.dataset.n.includes(q)?'':'none';});
+  document.querySelectorAll('#now-'+inp.dataset.filter+' .area-h').forEach(h=>{let e=h.nextElementSibling,any=false;
+    while(e&&!e.classList.contains('area-h')){if(e.style.display!=='none')any=true;e=e.nextElementSibling;}h.style.display=any?'':'none';});
+}));
+document.querySelectorAll('.live[data-ts]').forEach(dot=>{
+  if(dot.classList.contains('stale'))return;
+  const mins=Math.round((Date.now()-new Date(dot.dataset.ts))/60000);
+  const age=dot.closest('.now').querySelector('.age');
+  if(mins>45){dot.classList.add('stale');age.textContent=' · no update for '+(mins>=120?Math.round(mins/60)+' hours':mins+' min')+', the park may be closed';}
+  else age.textContent=' · updated '+(mins<=1?'just now':mins+' min ago')+', refreshes every 15 min';
+});
+
+(function(){
+  const TD={};document.querySelectorAll('script.tipdata').forEach(s=>{try{TD[s.dataset.sec]=JSON.parse(s.textContent);}catch(e){}});
+  const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div>';
+  document.body.appendChild(pop);let ch=null,hideT=null;
+  const LVc=w=>c('--'+(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'));
+  const acc=()=>hex(c('--accent'));
+  const base=(y)=>({maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(27,23,54,.92)'}},
+    scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,font:{size:10}}},y:{beginAtZero:true,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}},title:{display:!!y,text:y||''}}}});
+  const line=(lab,data,col,y)=>({type:'line',data:{labels:lab,datasets:[{data,borderColor:col,borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',fill:true,spanGaps:false,
+    backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,col):'transparent'}]},options:base(y)});
+  const hbar=(rows,unit)=>{const o=base(unit);o.indexAxis='y';o.scales.y.ticks={font:{size:10},callback:function(v){const l=this.getLabelForValue(v);return l.length>22?l.slice(0,21)+'…':l;}};o.scales.y.grid={display:false};o.scales.y.title={display:false};o.scales.x.title={display:true,text:unit,font:{size:10}};
+    o.scales.x.grid={color:c('--line')};return {type:'bar',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:rows.map(r=>unit==='min down'?c('--vbusy'):LVc(r[1])),borderRadius:4}]},options:o};};
+  function spec(k,d,el){
+    const lab=d.tl.map(p=>p[0]);
+    if(k==='avg')return ['Average wait through the day','Across every open ride, every 15 minutes',line(lab,d.tl.map(p=>p[1]),acc(),'min')];
+    if(k==='peak'){const cfg=line(lab,d.tl.map(p=>p[1]),acc(),'min');const i=lab.indexOf(d.peak[0]);
+      cfg.data.datasets[0].pointRadius=lab.map((_,j)=>j===i?6:0);cfg.data.datasets[0].pointBackgroundColor=c('--vbusy');
+      return ['Peak at '+d.peak[0],'Average wait across the park, with the peak marked',cfg];}
+    if(k==='quiet'){const h=Object.keys(d.hourly);const v=h.map(x=>d.hourly[x]);const mn=Math.min(...v.filter(x=>x>0));
+      return ['Average wait by hour','Green is the quietest hour',{type:'bar',data:{labels:h.map(x=>x+':00'),datasets:[{data:v,borderRadius:4,
+        backgroundColor:v.map(x=>x===mn?c('--quiet'):c('--accent')+'99')}]},options:base('min')}];}
+    if(k==='busy'){if(!d.top_avg.length)return null;return ['Busiest rides today','Average posted wait while running',hbar(d.top_avg,'min')];}
+    if(k==='down'){if(!d.down.length)return ['No temporary delays','Every ride that opened has stayed running today',null];
+      return ['Time in temporary delay','Minutes each ride was down after opening',hbar(d.down,'min down')];}
+    if(k==='wx'){const t=d.tl.map(p=>p[2]),r=d.tl.map(p=>p[3]);if(!t.some(x=>x!=null))return null;
+      const o=base('°C');o.scales.y.beginAtZero=false;o.scales.y2={position:'right',beginAtZero:true,suggestedMax:3,grid:{display:false},ticks:{font:{size:10}},title:{display:true,text:'mm'}};
+      return ['Weather through the day','Temperature and rain forecast for the next hour',{data:{labels:lab,datasets:[
+        {type:'line',data:t,borderColor:c('--warm'),borderWidth:2.5,pointRadius:0,tension:.3,yAxisID:'y'},
+        {type:'bar',data:r,backgroundColor:c('--rain')+'aa',borderRadius:3,yAxisID:'y2'}]},options:o}];}
+    if(k==='thrill'||k==='family'){
+      /* the ride the tile shows now (the page may have re-picked it for this visitor's favourites and ridden list) */
+      const v=el&&el.querySelector('.v'),n=v?v.textContent.replace(/^★\s*/,'').trim():d.picks[k];
+      const title=k==='thrill'?'Thrill seekers':'Families';
+      if(!n||n==='–')return [title,'A ride is recommended here while the attraction is open and rides are running.',null];
+      let sr=d.rides[n]&&d.rides[n].s,fc=null;
+      {const RT=window.QT_RT||{};for(const p in RT)if(RT[p][n]){sr=sr||RT[p][n].s;fc=RT[p][n].fc||null;break;}}
+      if(!sr||!sr.length)return [n,'No queue readings for it yet today.',null];
+      /* actual queue (solid) and the forecast for the whole day (dashed), on one time axis */
+      const lab=sr.map(p=>p[0]);
+      if(fc){const lastH=+lab[lab.length-1].slice(0,2),firstH=+lab[0].slice(0,2);
+        Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
+        Object.keys(fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
+      const off=lab.indexOf(sr[0][0]),act=lab.map((t,i)=>i>=off&&i-off<sr.length?sr[i-off][1]:null);
+      const nf=t=>{const h=t.slice(0,2);if(fc[h]!=null)return Math.round(fc[h]);let b=null;Object.keys(fc).forEach(k=>{if(b===null||Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return b===null?null:Math.round(fc[b]);};
+      const cfg=line(lab,act,acc(),'min');cfg.data.datasets[0].label='Queue (actual)';
+      if(fc)cfg.data.datasets.push({type:'line',label:'Queue (forecast)',data:lab.map(nf),borderColor:acc(),borderDash:[5,4],borderWidth:2,pointRadius:0,tension:.3,spanGaps:true,fill:false});
+      cfg.options.plugins.tooltip.callbacks={label:x=>x.raw==null?null:x.dataset.label+': '+x.raw+' min'};cfg.options.interaction={mode:'index',intersect:false};
+      const sw=(dash,l)=>`<span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="${acc()}" stroke-width="3" stroke-linecap="round"${dash?' stroke-dasharray="5 4"':''}/></svg>${l}</span>`;
+      return [n,'Its posted wait today. Gaps are times it was not running.'+(fc?' The dashed line is our forecast for the whole day.':''),cfg,
+        '<div class="lleg">'+sw(0,'Queue (actual)')+(fc?sw(1,'Queue (forecast)'):'')+'</div>'];}
+    return null;}
+  function show(el){const d=TD[el.dataset.sec];if(!d)return;const sp=spec(el.dataset.tip,d,el);if(!sp)return;clearTimeout(hideT);
+    pop.querySelector('h4').textContent=sp[0];pop.querySelector('.tp-sub').textContent=sp[1];if(sp[3])pop.querySelector('.tp-sub').insertAdjacentHTML('beforeend',sp[3]);
+    const box=pop.querySelector('.tp-chart');box.style.display=sp[2]?'':'none';
+    pop.classList.add('on');const r=el.getBoundingClientRect(),w=pop.offsetWidth;
+    let left=r.left+window.scrollX+r.width/2-w/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-w-8));
+    pop.style.left=left+'px';pop.style.top=(r.bottom+window.scrollY+8)+'px';
+    if(ch){ch.destroy();ch=null;}if(sp[2])ch=new Chart(pop.querySelector('canvas'),sp[2]);}
+  function hide(){hideT=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},120);}
+  /* mouse: hover opens the card. Touch: a tap opens it and a tap anywhere closes it (no mouseleave, which iOS fires
+     as soon as the card slides up under the finger, so the card used to flash and vanish) */
+  const HOVER=matchMedia('(hover:hover)').matches&&!document.documentElement.classList.contains('touch');
+  document.querySelectorAll('.tile[data-tip]').forEach(el=>{
+    if(HOVER){el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);}
+    else el.addEventListener('click',()=>{if(pop.classList.contains('on')&&pop.dataset.k===el.dataset.tip+el.dataset.sec){pop.classList.remove('on');return;}show(el);pop.dataset.k=el.dataset.tip+el.dataset.sec;});});
+})();
+
+(function(){
+  const RT={};document.querySelectorAll('script.ridetips').forEach(s=>{try{RT[s.dataset.park]=JSON.parse(s.textContent);}catch(e){}});window.QT_RT=RT;
+  const pop=document.createElement('div');pop.className='tilepop';pop.innerHTML='<h4></h4><div class="tp-sub"></div><div class="tp-chart"><canvas></canvas></div><div class="tp-foot"></div>';
+  document.body.appendChild(pop);let ch=null,t=null;
+  function show(el){const box=el.closest('.rides');if(!box)return;const park=box.id.replace(/^now-/,'');const name=el.querySelector('.rn').firstChild.textContent.trim();
+    const d=(RT[park]||{})[name];clearTimeout(t);
+    pop.querySelector('h4').textContent=name;
+    if(!d){pop.querySelector('.tp-sub').textContent='It has not run today, so there is no queue history yet.';pop.querySelector('.tp-chart').style.display='none';pop.querySelector('.tp-foot').innerHTML='';}
+    else{pop.querySelector('.tp-chart').style.display='';
+      const A=hex(c('--accent')),sw=(dash,lab)=>`<span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="${A}" stroke-width="3" stroke-linecap="round"${dash?' stroke-dasharray="5 4"':''}/></svg>${lab}</span>`;
+      pop.querySelector('.tp-sub').innerHTML='Posted wait through today.<div class="lleg">'+sw(0,'Queue (actual)')+(d.fc?sw(1,'Queue (forecast)'):'')+'<span><i style="display:inline-block;width:12px;height:10px;background:'+c('--vbusy')+'55;border-radius:2px;margin-right:5px"></i>Not running</span></div>';
+      const avc=d.av==null?'':d.av>=95?'quiet':d.av>=85?'moderate':d.av>=70?'busy':'vbusy';
+      pop.querySelector('.tp-foot').innerHTML=`<span>Availability <b class="tx-${avc}">${d.av==null?'–':d.av+'%'}</b></span><span>Temporary delay <b>${d.down} min</b></span><span>Avg <b>${Math.round(d.avg)} min</b> · peak <b>${d.max} min</b></span>`;
+      const lab=d.s.map(p=>p[0]);
+      if(d.fc&&lab.length){const lastH=+lab[lab.length-1].slice(0,2),firstH=+lab[0].slice(0,2);  /* stretch the axis over every forecast hour */
+        Object.keys(d.fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
+        Object.keys(d.fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
+      const off=lab.indexOf(d.s[0][0]),w=lab.map((t,i)=>i>=off&&i-off<d.s.length?d.s[i-off][1]:null);
+      const nf=(F,t,r5=v=>Math.round(v/5+1e-7)*5)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return r5(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return r5(F[b]);};const fcl=d.fc?lab.map(t=>nf(d.fc,t)):null;
+      const top=Math.max(5,...w.filter(x=>x!=null),...(fcl||[]).filter(x=>x!=null));
+      if(ch){ch.destroy();ch=null;}
+      ch=new Chart(pop.querySelector('canvas'),{data:{labels:lab,datasets:[
+        {type:'line',label:'Posted wait',data:w,borderColor:hex(c('--accent')),borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,
+         backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,hex(c('--accent'))):'transparent'},
+        ...(fcl?[{type:'line',label:'Forecast',data:fcl,borderColor:hex(c('--accent')),borderDash:[5,4],borderWidth:2,pointRadius:0,tension:.3,spanGaps:true,fill:false}]:[]),
+        {type:'bar',label:'Not running',data:w.map((v,i)=>v==null&&i>=off&&i-off<d.s.length?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
+        options:{maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label==='Not running'?'Not running':x.raw==null?null:x.dataset.label+': '+x.raw+' min'}}},
+          scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(top/5)*5,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}}}}}});}
+    pop.classList.add('on');const r=el.getBoundingClientRect(),pw=pop.offsetWidth;
+    let left=r.left+window.scrollX+r.width/2-pw/2;left=Math.max(8,Math.min(left,document.documentElement.clientWidth-pw-8));
+    let top=r.bottom+window.scrollY+8;if(r.bottom+pop.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-pop.offsetHeight-8;
+    pop.style.left=left+'px';pop.style.top=top+'px';}
+  function hide(){t=setTimeout(()=>{pop.classList.remove('on');if(ch){ch.destroy();ch=null;}},100);}
+  if(window.matchMedia('(hover:hover)').matches)document.querySelectorAll('.rides a.ride').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',hide);});
+})();
+</script><script>
+/* The visitor's choices for each attraction, on this device only: stars, ridden, left out, the ride they've locked in ('go') and
+   the one they last got off ('at'). They all reset once the attraction closes (Daz, 22 Dec): 'x' is when. A choice made in the
+   evening is for the next opening day, so it lasts until that day's closing time. */
+window.dpEnds=window.dpEnds||{}; /* attraction -> closing time of the day being planned, filled in by the plan */
+const Prof={load(){let o;try{o=JSON.parse(localStorage.getItem('qt_profile')||'{}')||{};}catch(e){return {};}
+    let old=0;for(const p in o){if(!o[p].x){o[p].x=this.end(p);old=1;}else if(Date.now()>=o[p].x)delete o[p];}
+    if(old)this.save(o);return o;},
+  end(p){if(window.dpEnds[p]>Date.now())return window.dpEnds[p];const d=new Date();if(d.getHours()>=2)d.setDate(d.getDate()+1);d.setHours(2,0,0,0);return +d;}, /* closing time not known: 02:00, when the site's new day starts */
+  save(o){try{localStorage.setItem('qt_profile',JSON.stringify(o));}catch(e){}},
+  edit(p,f){const o=this.load();f(o[p]=o[p]||{x:this.end(p)});this.save(o);},
+  list(p,k){const o=this.load();return (o[p]&&o[p][k])||[];},has(p,k,n){return this.list(p,k).includes(n);},
+  toggle(p,k,n){this.edit(p,v=>{const l=v[k]||[],i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);v[k]=l;});},
+  clear(p,k){this.edit(p,v=>{v[k]=[];});},
+  one(p,k){return (this.load()[p]||{})[k]||null;},
+  mark(p,k,n,a){this.edit(p,v=>{if(n)v[k]={n,a};else delete v[k];});}};
+const R5=v=>Math.round(v/5+1e-7)*5; /* a queue as visitors see it: 5-minute steps, like posted queues (same as r5 in build.py) */
+const FAV_BONUS=10; /* a favourite is worth about 10 minutes of queue */
+/* ★ and ✓ buttons for the ride cards (Daz, 22 Dec). Every card on the page is worked out again after a tap. */
+const Marks={e:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+  btn(k,p,n,on,t,c,x){return `<button type="button" class="${x||'mk-b'}" data-mk="${k}" data-p="${this.e(p)}" data-n="${this.e(n)}"${x?'':` aria-pressed="${on}"`} title="${t}" aria-label="${this.e(n)}: ${t}">${c}</button>`;},
+  row(p,n){const f=Prof.has(p,'fav',n),r=Prof.has(p,'ridden',n);
+    return '<span class="mk">'+this.btn('fav',p,n,f,f?'starred, tap to remove the star':'star it to give it priority','★')+this.btn('ridden',p,n,r,r?'ridden, tap to undo':'tick it off once ridden','✓')+this.no(p,n)+'</span>';},
+  no(p,n){const x=Prof.has(p,'no',n);return this.btn('no',p,n,x,x?'excluded from your plan, tap to put it back':'exclude it from your plan','✕');},
+  changed(){if(window.myRidesChanged)window.myRidesChanged();else if(window.dayPlanAgain)window.dayPlanAgain();
+    if(window.rideAgain)window.rideAgain();(window.dplBoxes||[]).forEach(f=>f());}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;e.preventDefault();
+  const {mk,p,n}=b.dataset,box=b.closest('#dayplan,.dpl-box,#rd-best');if(mk.startsWith('clear-'))Prof.clear(p,mk.slice(6));else{Prof.toggle(p,mk,n);
+    const o={no:'fav',fav:'no'}[mk];if(o&&Prof.has(p,mk,n)&&Prof.has(p,o,n))Prof.toggle(p,o,n);} /* a ride can't be starred and left out at once */
+  const g=Prof.one(p,'go');if(mk==='ridden'&&g&&g.n===n){Prof.mark(p,'go');Prof.mark(p,'at',n);}if(mk==='no'&&g&&g.n===n)Prof.mark(p,'go'); /* the next ride is planned from here */
+  Marks.changed();
+  if(!b.isConnected){const q=box&&box.isConnected?box:document,t=[...q.querySelectorAll('.mk [data-mk]')].find(x=>x.dataset.mk===mk&&x.dataset.n===n);if(t)t.focus({preventScroll:true});}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;e.preventDefault();
+  const el=b.closest('#dayplan,.dpl-box');Prof.mark(b.dataset.p,'go',b.dataset.go,b.dataset.a?+b.dataset.a:null);Marks.changed();
+  if(b.dataset.go&&el){const t=el.querySelector('.nx,.dpl-stop');if(t)t.scrollIntoView({block:'center',behavior:'smooth'});}});
+/* a tap made on another page or tab counts here too */
+window.addEventListener('pageshow',e=>{if(e.persisted)Marks.changed();});window.addEventListener('storage',e=>{if(e.key==='qt_profile')Marks.changed();});
+/* Day plan (Daz, 22 Dec): the best time to ride each of an attraction's 5 most popular rides between opening and closing.
+   Every slot covers the walk, the forecast queue, the ride itself and some spare time, so slots can never overlap.
+   Used by the park pages and "Your day"; the data comes from day_plan() in build.py. Times are minutes from midnight. */
+(function(root){
+'use strict';
+const STEP=5,ONOFF=5,TOP=5,MAX=7,lastJoin=(c,now)=>now==null?c-30:c,up5=x=>Math.ceil(x/STEP-1e-9)*STEP,
+  r5=x=>Math.round(x/5+1e-7)*5; // queues as visitors see them, in 5-minute steps like posted queues; same rounding as r5 in build.py
+/* lastJoin: a plan for the whole day stops joining queues 30 min before closing, as some shut early. On the day itself any ride counts
+   that they'd be off before the attraction closes (Daz, 22 Dec). stepFor: in the last 2 hours the plan works to the minute, since
+   rounding every walk up to 5 minutes was enough to lose a ride. */
+const stepFor=(c,now)=>now!=null&&c-now<=120?1:STEP;
+const metres=(a,b)=>{if(!a||!b||a[0]==null||b[0]==null)return null;const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))*1.3;}; // paths aren't straight
+const walkMin=(a,b)=>{const m=metres(a,b);return m==null?6:Math.max(1,Math.round(m/70));};
+/* forecast queue on joining at minute t: hourly averages sit at half past and are joined by straight lines; null = not expected to be running */
+function queueAt(r,t,now){
+  const H=r._h||(r._h=Object.keys(r.h).map(Number).sort((a,b)=>a-b)),h=Math.floor(t/60);
+  if(!H.length||h<H[0]||h>H[H.length-1]||r.x.includes(h))return null;
+  let v,i=H.findIndex(k=>k*60+30>=t);
+  if(i===0)v=r.h[H[0]];else if(i<0)v=r.h[H[H.length-1]];
+  else{const a=H[i-1],b=H[i],f=(t-a*60-30)/((b-a)*60);v=r.h[a]+(r.h[b]-r.h[a])*f;}
+  if(now!=null&&r.w!=null&&r.s==='open'&&t>=now){ // today's live queue counts fully now and fades out over two hours
+    if(r._d==null){const f=queueAt({h:r.h,x:[]},now);r._d=f==null?0:r.w-f;}
+    v+=r._d*Math.max(0,1-(t-now)/120);}
+  return Math.max(0,v);}
+/* Every order of the rides and every 5-minute start time is considered: most starred rides first, then most rides, then least time queuing. */
+function solve(rides,o,c,start,now,from){ // from: not free before this minute (heading for another ride first)
+  const N=rides.length;if(!N||c<=o)return [];
+  const S=stepFor(c,now),up=x=>Math.ceil(x/S-1e-9)*S,t0=up(Math.max(o,now==null?o:now,from||0)),T=Math.floor((c-t0)/S)+1;if(T<2)return [];
+  const slot=rides.map(r=>Array.from({length:T},(_,i)=>{const t=t0+i*S;if(t>lastJoin(c,now)||now!=null&&r.s==='down'&&t<now+60)return null; // queues often shut before the gates do
+    const q=queueAt(r,t,now);if(q==null)return null;const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));
+    return (now==null?ready:end)>c?null:{q,wait,end,ready};}));
+  const walk=(i,j)=>walkMin(i<0?start:rides[i].pos,rides[j].pos);
+  const best=new Map();/* "mask,last" -> cheapest way to have finished by each time */
+  const go=(mask,last,j,F)=>{const k=(mask|1<<j)+','+j;let G=best.get(k);if(!G)best.set(k,G=Array(T).fill(null));const wk=walk(last,j),ws=up(wk)/S;
+    for(let i=ws;i<T;i++){const s=slot[j][i];if(!s)continue;const p=F?F[i-ws]:{cost:0};if(!p)continue;
+      const cost=p.cost+s.q+0.3*wk+0.005*i*S;let e=Math.ceil((s.ready-t0)/S);if(e>=T){if(now==null)continue;e=T-1;} // on the day itself the last ride needs no spare time after it
+      if(!G[e]||cost<G[e].cost)G[e]={cost,j,at:t0+i*S,walk:wk,from:last,prev:F?p:null,...{wait:s.wait,end:s.end,ready:s.ready}};}};
+  for(let j=0;j<N;j++)go(0,-1,j,null);
+  let win=null;
+  for(let mask=1;mask<1<<N;mask++)for(let l=0;l<N;l++){const G=best.get(mask+','+l);if(!G)continue;
+    for(let i=1;i<T;i++)if(G[i-1]&&(!G[i]||G[i-1].cost<=G[i].cost))G[i]=G[i-1];
+    const f=G[T-1];if(f){let n=0;for(let j=0;j<N;j++)if(mask&1<<j)n+=rides[j].fav?100:1;if(!win||n>win.n||n===win.n&&f.cost<win.f.cost)win={n,f};}
+    for(let j=0;j<N;j++)if(!(mask&1<<j))go(mask,l,j,G);}
+  const out=[];for(let x=win&&win.f;x;x=x.prev)out.unshift({r:rides[x.j],at:x.at,walk:x.walk,from:x.from<0?null:rides[x.from].n,wait:x.wait,rideEnd:x.end,ready:x.ready});
+  return out;}
+/* the 5 most popular rides, plus any the visitor has starred; ridden rides are left out */
+function pick(D,now,skip,fav){const ok=D.rides.filter(r=>!(skip&&skip(r.n))&&!(now!=null&&['allday','scheduled','done'].includes(r.s))),F=ok.filter(r=>fav&&fav(r.n)).slice(0,MAX);
+  F.forEach(r=>r.fav=1);return F.concat(ok.filter(r=>!r.u).slice(0,TOP).filter(r=>!r.fav)).slice(0,MAX);}
+
+/* One route for the whole attraction (Daz, 22 Dec: no two rides share a time, with time to move between them). The day plan's
+   rides keep their slots; the others are added most popular first, each at the shortest queue that still leaves room for the walk,
+   queue, ride and spare time on both sides. Rides that don't fit are left out. */
+function fill(slots,rides,o,c,start,now){
+  const out=slots.slice(),S=stepFor(c,now),t0=Math.ceil(Math.max(o,now==null?o:now)/S-1e-9)*S;
+  for(const r of rides){let best=null;
+    const T=[];for(let t=t0;t<=lastJoin(c,now);t+=S){if(now!=null&&r.s==='down'&&t<now+60)continue;const q=queueAt(r,t,now);if(q==null)continue;
+      const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if((now==null?ready:end)<=c)T.push({t,q,wait,end,ready});}
+    for(let i=0;i<=out.length;i++){const a=out[i-1],b=out[i],w1=walkMin(a?a.r.pos:start,r.pos),w2=b?walkMin(r.pos,b.r.pos):0,lo=(a?a.ready:t0)+w1,hi=b?b.at-w2:c;
+      if(hi-lo<r.m+ONOFF+(b||now==null?5:0))continue;
+      for(const x of T){if(x.t<lo||(b||now==null?x.ready:x.end)>hi)continue;
+        const cost=x.q+0.3*(w1+w2)+0.1*(Math.min(30,x.t-lo)+Math.min(30,hi-x.ready))+0.005*(x.t-t0); // the 0.1 part avoids leaving gaps too short to use
+        if(!best||cost<best.cost)best={cost,i,x};}}
+    if(best)out.splice(best.i,0,{r,at:best.x.t,wait:best.x.wait,rideEnd:best.x.end,ready:best.x.ready});}
+  out.forEach((x,i)=>{const p=out[i-1];x.walk=walkMin(p?p.r.pos:start,x.r.pos);x.from=p?p.r.n:null;});
+  return out;}
+/* The ride to go to now (Daz, 22 Dec: one list for "what next?" and "when?"): the shortest walk and queue that still leaves time
+   to reach the first planned ride, with a head start for popular rides and for queues that are about to grow. Null when the first
+   planned ride is itself due now, or when we don't know what is running. */
+function nextUp(X,D){
+  if(X.now==null||D.live==null||X.t-D.live>45||X.pin&&!X.pin.bad)return null;
+  const a=X.out[0],hi=a?a.at:D.c,t0=up5(X.t);let best=null;
+  X.rides.forEach((r,i)=>{if(r.s!=='open'||X.skip(r.n)||X.pin&&X.pin.r===r||X.out.some(x=>x.r===r))return;
+    const wk=walkMin(X.start,r.pos),at=X.t+wk,q=queueAt(r,at,X.t);if(q==null)return;const wait=r5(q),end=at+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));
+    if((a?ready+walkMin(r.pos,a.r.pos):end)>hi||at>lastJoin(D.c,X.now))return;
+    const later=queueAt(r,Math.min(at+60,D.c-1),X.t),cost=wk+q-0.25*Math.max(0,(later==null?q:later)-q)-(r.u?0:20*(1-i/X.rides.length));
+    if(!best||cost<best.cost)best={cost,r,at,wait,rideEnd:end,ready,walk:wk,from:null,next:1};});
+  return best;}
+/* the day, the time and the rides as they stand now; mode 'now' plans the rest of today, 'day' the whole day */
+function context(D,opt,mode){
+  if(root.dpEnds&&D.end)root.dpEnds[D.slug]=D.end; // the visitor's choices reset at this closing time
+  const L=localNow(D.tz);let t=L.t;
+  if(L.day!==D.day)t=(new Date(L.day)-new Date(D.day))/6e4+L.t; // minutes since the plan day's midnight, also after midnight or before the day
+  const live=t>=D.o&&t<D.c;if(!live)mode='day';else if(!mode)mode='now';
+  const now=mode==='now'?t:null,skip=n=>now!=null&&n===opt.from||!!(root.dpSkip&&root.dpSkip(D.slug,n)),fav=n=>!!(root.dpFav&&root.dpFav(D.slug,n));
+  const hd=now!=null&&root.dpHead?root.dpHead(D.slug):null,last=now!=null&&!opt.from&&root.dpAt?root.dpAt(D.slug):null; // the ride they're heading for, and the one they last got off
+  const rides=D.rides.map(r=>D.live!=null&&t-D.live>45?{...r,w:null,s:''}:{...r}).filter(r=>!opt.kind||r.k===opt.kind||fav(r.n)||hd&&r.n===hd.n); // an old reading says nothing about now
+  let start=D.start,me=false;if(now!=null&&opt.here){const m=metres(opt.here,D.start);if(m!=null&&m<1500){start=opt.here;me=true;}}
+  const near=me,fn=opt.from||(!me&&last),at=now!=null&&fn&&fn!=='entrance'&&D.rides.find(r=>r.n===fn&&r.pos[0]!=null);if(at){start=at.pos;me=false;}else if(opt.from==='entrance'){start=D.start;me=false;} // the visitor's own choice of where to start
+  let pin=null;const pr=hd&&rides.find(r=>r.n===hd.n);
+  if(pr&&!skip(pr.n)){const bad=!!pr.s&&pr.s!=='open',at0=hd.a!=null?Math.min(hd.a,t+walkMin(start,pr.pos)):t+walkMin(start,pr.pos),q=queueAt(pr,Math.max(at0,t),t),wait=r5(q==null?pr.w||0:q),end=Math.max(at0+wait+pr.m+ONOFF,t+pr.m);
+    pin={r:pr,at:at0,walk:walkMin(start,pr.pos),wait,rideEnd:end,ready:end+5,from:null,pin:1,bad};}
+  const all=pick({rides},now,skip,fav),chosen=pin?(all.includes(pr)?all.filter(r=>r!==pr):all):all;
+  return {L,t,live,mode,now,skip,rides,start,me,near,at,pin,chosen,out:pin&&!pin.bad?solve(chosen,D.o,D.c,pr.pos,now,pin.ready):solve(chosen,D.o,D.c,start,now)};}
+function route(D,opt,mode){const X=context(D,opt||{},mode),shut=r=>X.now!=null&&['allday','scheduled','done'].includes(r.s);
+  X.top=X.out;X.next=nextUp(X,D);const P=X.pin&&!X.pin.bad?X.pin:X.next,slots=(P?[P]:[]).concat(X.out).map(x=>({...x}));
+  X.all=fill(slots,X.rides.filter(r=>!slots.some(x=>x.r===r)&&!(X.pin&&X.pin.r===r)&&!X.skip(r.n)&&!shut(r)),D.o,D.c,X.start,X.now);return X;}
+
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(Math.round(t%60)).padStart(2,'0')}`;
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?` ${r} min`:''}`:`${r} min`;};
+const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
+function localNow(tz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz||undefined,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+  return {day:`${p.year}-${p.month}-${p.day}`,t:+p.hour*60+ +p.minute};}
+/* How close this morning's forecast has been so far today, for one ride (Daz, 22 Dec). Only hours that have finished count, and a
+   score needs two of them. Queue: 100% minus the average miss as a share of the actual queue, where a queue under 15 min counts as 15
+   so a miss of a minute or two isn't a big one. Availability: 100% minus the average gap in percentage points. */
+function score(r,t){
+  const a=r.a||{},mf=r.mf||{},ar=r.ar||{},af=r.af||{},ends=h=>(+h+1)*60<=t,sum=(l,f)=>l.reduce((s,h)=>s+f(h),0);
+  const both=(x,y)=>Object.keys(x).filter(h=>ends(h)&&x[h]!=null&&y[h]!=null),q=both(a,mf),v=both(ar,af),pc=x=>Math.max(0,Math.round(x));
+  return {q:q.length<2?null:pc(100*(1-sum(q,h=>Math.abs(a[h]-mf[h]))/sum(q,h=>Math.max(a[h],15)))),dq:q.length?sum(q,h=>a[h]-mf[h])/q.length:0,
+    v:v.length<2?null:pc(100-sum(v,h=>Math.abs(ar[h]-af[h]))/v.length),dv:v.length?sum(v,h=>ar[h]-af[h])/v.length:0};}
+function scores(r,t){
+  if(!Object.keys(r.ar||{}).length)return ''; // nothing recorded yet today
+  const s=score(r,t),dq=r5(Math.abs(s.dq)),dv=Math.round(Math.abs(s.dv)),LQ=v=>v>=80?'quiet':v>=65?'moderate':v>=50?'busy':'vbusy',LA=v=>v>=90?'quiet':v>=80?'moderate':v>=70?'busy':'vbusy';
+  if(s.q==null&&s.v==null)return '<div class="acw"><div class="act">🎯 <b>Forecast accuracy</b> appears after 2 full hours</div></div>';
+  const box=(l,v,c,n)=>`<div class="acu"><span>${l}</span><b class="${v==null?'ac-none':'bg-'+c(v)}">${v==null?'–':v+'%'}</b><small>${v==null?'needs 2 full hours':n}</small></div>`;
+  return `<div class="acw"><div class="act">🎯 <b>Forecast accuracy so far today</b></div>${box('⏳ Queue',s.q,LQ,dq?`${dq} min ${s.dq>0?'longer':'shorter'} than forecast`:'as forecast')}${box('🛠️ Availability',s.v,LA,dv?`${dv}% ${s.dv>0?'more':'less'} than forecast`:'as forecast')}</div>`;}
+/* Under each ride, hour by hour (Daz, 22 Dec): one strip for the queue and one for how much of the hour the ride runs. Left of the
+   "now" line is what actually happened, in solid colour; right of it is our forecast, in pale boxes. The best time is marked below. */
+function strips(x,D,hrs,X){ // X.wide: the ride's own page, with words for labels and an earlier day's queues (X.prev) underneath
+  const r=x.r,a=r.a||{},ar=r.ar||{},mf=r.mf||{},af=r.af||{},fq=h=>r.x.includes(h)?null:ar[h]!=null&&mf[h]!=null?mf[h]:r.h[h]; // hours gone by keep the morning's forecast, so the comparison is fair
+  const done=hrs.filter(h=>ar[h]!=null),avg=(l,f)=>l.reduce((s,h)=>s+f(h),0)/l.length;
+  const bh=Math.floor(x.at/60),AV=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy',T=h=>`${E(r.n)} · ${hm(h*60)} · `;
+  const n=v=>v>99?' n3':'',N=hrs.length,bi=hrs.indexOf(bh),last=done.length?hrs.indexOf(done[done.length-1])+1:0;
+  const row=(l,c,f)=>`<div class="dpl-g ${c}"><u aria-hidden="true">${l}</u>${hrs.map(f).join('')}</div>`;
+  const cell=(h,c,v,t)=>`<i class="${c}${n(v)}" title="${T(h)}${t}">${v}</i>`;
+  return `<div class="dpl-s${X.wide?' wide':''}" style="--n:${N};--b:${bi};--w:${last}">`+
+    `<div class="dpl-w2${last&&last<N&&(N-last)/N<0.2?' end':''}">${X.wide?`<b class="sh">${E(X.day||'Today')}</b>`:''}${last?'<b class="wa">Actual</b>':''}${last<N?'<b class="wf">Forecast</b>':''}</div>`+
+    row('','ax',h=>`<i${h===bh?' class="b"':''}>${String(h%24).padStart(2,'0')}</i>`)+
+    row(X.wide?'Queue':'⏳','q',(h,i)=>{const p=i<last,v=p?a[h]:r.x.includes(h)?null:r.h[h];return v==null?(p?`<i class="hm-down" title="${T(h)}not running"></i>`:`<i class="no" title="${T(h)}not expected to be running"></i>`):
+      cell(h,`${p?'bg':'fc-p bd'}-${LV(r5(v),r.ra)}${h===bh?' b':''}`,r5(v),`${p?'actual':'forecast'} queue ${r5(v)} min`);})+
+    row(X.wide?'Availability':'🛠️','v',(h,i)=>{const p=i<last,v=p?ar[h]:af[h];return v==null?'<i class="no"></i>':cell(h,`${p?'bg':'fc-p bd'}-${AV(v)}`,v,`${p?'ran':'forecast to run'} ${v}% of the hour`);})+
+    (last&&last<N?'<em class="nl"></em>':'')+(bi<0?'':`<div class="dpl-bt"><s>▲ ${x.pin||x.next?'go now':'best'}</s></div>`)+'</div>'+
+    (X.prev||[]).map(P=>`<div class="dpl-s wide pv" style="--n:${N}"><b class="sh">${E(P.l)}</b>`+ // earlier days' queue and availability (Daz, 22 Dec)
+      row('Queue','q',h=>{const v=P.q[h],s=P.v[h];return v==null?(s==null?'<i class="no"></i>':`<i class="hm-down" title="${T(h)}not running"></i>`):cell(h,'bg-'+LV(r5(v),r.ra),r5(v),`${E(P.l)}, queue ${r5(v)} min`);})+
+      row('Availability','v',h=>{const v=P.v[h];return v==null?'<i class="no"></i>':cell(h,'bg-'+AV(v),v,`${E(P.l)}, ran ${v}% of the hour`);})+'</div>').join('')+(X.wide?scores(r,X.t):'');}
+const hours=D=>{const l=[];for(let h=Math.floor(D.o/60);h*60<D.c;h++)if(Math.min(D.c,h*60+60)-Math.max(D.o,h*60)>=15)l.push(h);return l;};
+/* The same strips for one ride, on its own page (Daz, 22 Dec): t = minutes now, at = its best time, prev = [{l: label, q: {hour: min}, v: {hour: % running}}], day = the heading of the first block */
+const rideStrips=(r,D,t,at,prev,day)=>strips({r,at:at==null?-60:at},D,hours(D),{t,prev,day,wide:1});
+/* The same strips under each ride in the Queue times list (Daz, 22 Dec): at = its best time, or null for no marker */
+const strip=(r,D,at,now)=>strips({r,at:at==null?-60:at,next:now},D,hours(D),{});
+/* Each ride's best time left today, for the Queue times card (Daz, 22 Dec): its slot in the route above (p: 1), or for a ride that
+   isn't in the route its quietest hour still to come, as on its own page. any = little or no queue all day. */
+function times(X,D){const T={};if(X.L.day!==D.day||X.t>=D.c)return T;
+  D.rides.forEach(r=>{const x=X.all.find(y=>y.r.n===r.n);if(x){T[r.n]={at:x.at,w:x.wait,p:1};return;}
+    if(X.skip(r.n)||X.pin&&X.pin.r.n===r.n||['allday','scheduled','done'].includes(r.s))return;
+    const L=hours(D).filter(h=>!(r.x||[]).includes(h)&&r.h[h]!=null&&h*60<D.c-30&&(X.now==null||h*60+30>X.t)).map(h=>({at:Math.max(D.o,h*60,X.now==null?0:X.t),w:r5(r.h[h]),v:r.h[h]}));
+    if(!L.length)return;const b=L.reduce((m,y)=>y.w<m.w||y.w===m.w&&y.v<m.v?y:m);T[r.n]={at:b.at,w:b.w,go:X.now!=null&&b.at<=X.t?1:0,any:Math.max(...L.map(y=>y.v))<5?1:0};});
+  return T;}
+/* One list (Daz, 22 Dec): the ride to go to now, then the most popular rides at their best times, with other rides for the gaps. */
+function render(el,D,opt){
+  if(!el||!D)return;opt=opt||{};
+  if(D.msg){el.innerHTML=`<h2>🗓️ Your daily plan</h2><p class="sub">${E(D.msg)}</p>`;return;}
+  const X=route(D,opt),{L,t,live,now,me,near,at,pin,chosen,out}=X,left=chosen.filter(r=>!out.some(x=>x.r.n===r.n)),fresh=now!=null&&D.live!=null&&t-D.live<=45;
+  const M=root.dpMarks,hrs=hours(D);
+  const url=n=>`${opt.base||''}ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}`,walkOn=w=>w?`~${w} min`:'walk on';
+  const arr=r=>Math.round(t+walkMin(X.start,r.pos)),go=(r,l,c)=>now==null?'':`<button type="button" class="${c}" data-go="${E(r.n)}" data-p="${E(D.slug)}" data-a="${arr(r)}" aria-pressed="false" title="Lock this in as your next ride" aria-label="${E(r.n)}: lock in as your next ride">${l}</button>`;
+  /* a simple timeline (Daz, 22 Dec): the time and the ride, the first 5 and then the whole day. ★ ✓ ✕ sit on every ride, its name goes to its page, and tapping the rest opens its walk and forecast */
+  const ST=opt.st=opt.st||{op:{}},SHOW=5;
+  const item=(x,first)=>{const r=x.r,on=first||x.pin,q=x.wait?`⏳ ~${x.wait} min`:'⏳ walk on';
+    return `<li class="dpl-r tl-r${on?' nx':''}" data-n="${E(r.n)}"${fresh&&r.s==='open'&&r.w!=null?` data-w="${r.w}"`:''}><details data-op="${E(r.n)}"${ST.op[r.n]?' open':''}><summary><span class="dpl-t">${hm(x.at)}</span><span class="dpl-n">${x.pin?'<em class="dpl-nx">🔒 Locked in next</em>':first?'<em class="dpl-nx">▶ Ride this next</em>':''}<a class="tl-n" href="${url(r.n)}"><b>${E(r.n)}</b></a>`+
+      `<span class="tl-l"><small>🚶 ${x.walk} min walk<br>${q} <u>more</u>${r.s==='down'&&now!=null?'<br>Temporary delay right now':''}</small>${M?M.row(D.slug,r.n):''}</span></span>${strips(x,D,hrs,X)}</summary><div class="tl-x"><small class="dpl-m1">🚶 ${x.walk} min${x.from?` from ${E(x.from)}`:me?' from where you are':at?` from ${E(at.n)}`:' from the entrance'} · off by <b>${hm(x.rideEnd)}</b>${r.rk?` · 👥 ${r.rk==='1st'?'most':r.rk+' most'} popular`:''}</small>`+
+      scores(r,t)+`<div class="tl-bs">${x.pin?unlock(r,'🔒 Unlock'):go(r,'🔓 Ride next','tl-b')}</div></div></details></li>`;};
+  const unlock=(r,l)=>`<button type="button" class="dpl-go on" data-go="" data-p="${E(D.slug)}" aria-pressed="true" title="Locked in, tap to unlock" aria-label="${E(r.n)}: locked in, tap to unlock">${l||'🔒'}</button>`;
+  const why={down:'has a temporary delay',done:'has closed for the day',allday:"hasn't opened today",scheduled:'is closed for planned work'};
+  const alt=X.next||(out[0]&&out[0].r.s==='open'&&out[0].at-out[0].walk-t<20?out[0]:null);
+  const stopped=pin&&pin.bad?`<div class="dpl-stop"><b>🔒 ${E(pin.r.n)} ${why[pin.r.s]||"isn't running right now"}.</b> ${alt?`The best ride to go to instead is ${E(alt.r.n)} (🚶 ${alt.walk} min, ⏳ ${walkOn(alt.wait)}).`:'The rest of your plan is below.'} We'll put it back at the top if it reopens.<div class="dpl-pb">${alt?go(alt.r,`🔓 Lock in ${E(alt.r.n)}`,'dpl-done'):''}${unlock(pin.r,'🔒 Locked')}</div></div>`:'';
+  const tl=X.all,shown=ST.all?tl:tl.slice(0,SHOW);let rows='',prev=now==null?D.o:Math.max(D.o,t);
+  const free=(a,b,z)=>{const g=Math.floor((b-a)/STEP)*STEP;return g>=30?`<li class="tl-f">☕ ${dur(g)} ${z?'left before closing':'free'}</li>`:'';};
+  shown.forEach((x,k)=>{if(!x.pin)rows+=free(prev,x.at-x.walk);rows+=item(x,k===0&&!x.pin&&fresh&&x.at-x.walk-t<20);prev=x.ready;});
+  if(shown.length&&shown.length===tl.length)rows+=free(prev,D.c,1)+`<li class="tl-e"><span class="dpl-t">${hm(D.c)}</span> Closing time</li>`;
+  const more=tl.length>SHOW?`<button type="button" class="tl-m" data-tl>${ST.all?'Show fewer':`Show the whole day (${tl.length} rides)`}</button>`:'';
+  const gone=(k,t,b)=>{const l=root.dpList?root.dpList(D.slug,k):[];return l.length&&M?`<details class="tl-g" data-op="/${k}"${ST.op['/'+k]?' open':''}><summary>${t} (${l.length})</summary>${l.map(n=>`<div><a href="${url(n)}">${E(n)}</a>${M.btn(k,D.slug,n,true,b[1],b[0],'tl-b')}</div>`).join('')}${l.length>1?`<div><span></span>${M.btn('clear-'+k,D.slug,'All rides',true,b[1],'Put all back','tl-b')}</div>`:''}</details>`:'';};
+  const total=out.reduce((a,x)=>a+x.wait,0),n=out.length,nf=out.filter(x=>x.r.fav).length,np=n-nf,undo=gone('ridden','✓ Rides you\'ve ridden',['↻ Ride again','put it back in your plan to ride it again'])+gone('no','✕ Rides you\'ve removed',['↩ Put back','put it back in your plan']),kd=opt.kind?opt.kind+' ':'';
+  const pop=pin&&!pin.bad?`the next ${np===1?'popular ride':np+' popular rides'}`:np===1?`the most popular ${kd}ride`:`the ${np} most popular ${kd}rides`,who=!nf?pop:`${nf===1?'your starred ride':`your ${nf} starred rides`}${np?` and ${np===1?'1 popular ride':`${np} popular rides`}`:''}`;
+  /* one short line under the title (Daz, 22 Dec): the day, the hours and the queuing; a sentence only when there is nothing to plan */
+  const note=n?'':!chosen.length&&undo?'You\'ve ticked off or removed every ride we can plan.':!chosen.length&&kd?`No ${kd}rides to plan here.`:now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
+  const top=n===1?`your top ${kd}ride`:`your top ${n} ${kd}rides`;
+  const head=[opt.inhead?'':`<b>${L.day===D.day?'Today':E(D.L.replace(/ \d{4}$/,''))}</b>`,opt.inhead||opt.nohours?'':`${D.est?'about ':''}${hm(D.o)}–${hm(D.c)}`,n?`⏳ ${total?dur(total):'Little or no'} queuing for ${top}`:''].filter(Boolean).join(' · ');
+  const open=el.querySelector('.dpl-how[open]'),sel=(k,l,o,v)=>`<select data-s="${k}" aria-label="${l}">${o.map(z=>`<option value="${E(z[0])}"${z[0]===v?' selected':''}>${E(z[1])}</option>`).join('')}</select>`;
+  const from=at?at.n:me?'me':'entrance',names=D.rides.filter(r=>r.pos[0]!=null).map(r=>r.n).sort((a,b)=>a.localeCompare(b));
+  const opts=`${now!=null?sel('from','Start from',(near?[['me','📍 Where you are']]:[]).concat([['entrance','📍 Entrance']],names.map(z=>[z,'📍 '+z])),from):''}${D.rides.some(r=>r.k==='thrill')&&D.rides.some(r=>r.k==='family')?sel('kind','Kind of ride',[['','All rides'],['family','👨‍👩‍👧 Family rides'],['thrill','⚡ Thrill rides']],opt.kind||''):''}`;
+  el.innerHTML=`<h2>🗓️ Your daily plan</h2>
+<div class="sub">${[head,note,now!=null&&!fresh?'No live queues right now, so this uses the forecast.':''].filter(Boolean).join('<br>')}</div>
+${stopped}${rows?`<div class="dpl-k"><span>⏳ queue in minutes</span><span>🛠️ availability %</span></div><div class="dpl"><ol class="tl">${rows}</ol></div>${more}`:''}
+${undo}${opts?`<details class="tl-g" data-op="/opt"${ST.op['/opt']?' open':''}><summary>⚙️ Starting point and kind of ride</summary><div class="dpl-c">${opts}</div></details>`:''}
+${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
+<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. It updates by itself while this page is open. The queuing time at the top is for ${who}. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the availability score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Some rides close their queue a little before the attraction does, so check with the staff late in the day. Check height limits and opening times with the attraction.</p></details>`;
+  el.querySelectorAll('[data-op]').forEach(d=>d.addEventListener('toggle',()=>{ST.op[d.dataset.op]=d.open;}));
+  const mb=el.querySelector('[data-tl]');if(mb)mb.addEventListener('click',()=>{ST.all=!ST.all;render(el,D,opt);if(!ST.all)el.scrollIntoView({block:'start'});});
+  el._D=D;el._times=times(X,D);el.dispatchEvent(new Event('dpl'));
+  el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
+}
+root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,score,scores,rideStrips,strip,render};
+if(typeof module!=='undefined')module.exports=root.DayPlan;
+})(typeof window!=='undefined'?window:globalThis);
+
+window.dpSkip=(p,n)=>Prof.has(p,'ridden',n)||Prof.has(p,'no',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpHas=(p,k,n)=>Prof.has(p,k,n);window.dpList=(p,k)=>Prof.list(p,k);window.dpMarks=Marks;window.dpHead=p=>Prof.one(p,'go');window.dpAt=p=>(Prof.one(p,'at')||{}).n;
+/* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
+   readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base,nohours:base==='../',inhead:!base}; /* attraction pages have the hours on the Park information card, Your day has the date and hours in its header (Daz, 22 Dec) */
+  try{o.kind=localStorage.getItem('qt_dpk')||'';}catch(e){}
+  o.onset=(k,v)=>{if(k==='kind')try{localStorage.setItem('qt_dpk',v);}catch(e){}};const go=()=>DayPlan.render(el,D,o);
+  let sf=0;el.addEventListener('focusin',e=>{if(e.target.matches('select'))sf=Date.now();});
+  const auto=()=>{const a=document.activeElement;if(a&&a.matches('select')&&el.contains(a)&&Date.now()-sf<60000)return;go();}; /* never close a menu the visitor has open */
+  const fresh=()=>fetch(base+'day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
+    .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=j.dp;auto();}).catch(()=>{if(el.isConnected)auto();});
+  clearInterval(window._dpt);window._dpt=setInterval(fresh,300000);window.dayPlanAgain=go;window._dpf=fresh;go();fresh();
+  /* inside the attraction: start from where the visitor is, and make it their attraction for today */
+  if(window.QTGeo&&D.start)QTGeo.get(p=>{o.here=p;auto();if(DayPlan.metres(p,D.start)<1200&&window.QTHome&&!QTHome.get()&&D.label)QTHome.set(slug,D.label,true);},{fresh:true});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._dpf)window._dpf();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf();});
+
+document.querySelectorAll('.dpl-d').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const el=d.querySelector('.dpl-box');
+  const get=()=>fetch('../day/'+encodeURIComponent(d.dataset.p)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();});
+  const o={base:'../'};let D=null;const go=()=>DayPlan.render(el,D,o);
+  if(!el._t)el._t=setInterval(()=>{if(d.open&&D&&!document.hidden&&!(document.activeElement&&document.activeElement.matches('select')))get().then(j=>{D=j.dp;go();}).catch(()=>{});},300000);
+  get().then(j=>{D=j.dp;go();const L=window.dplBoxes=window.dplBoxes||[];if(el._go)L.splice(L.indexOf(el._go),1);L.push(el._go=go);}).catch(()=>{el.innerHTML='<p class="sub">The plan could not be loaded. Close this and open it again to retry.</p>';});}));
+</script><script>
+function tzNow(z){try{return new Date().toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textContent=tzNow(el.dataset.tz);}),20000);
+(function(){
+  const TOUCH=matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches;
+  if(TOUCH)document.documentElement.classList.add('touch');
+  /* one bottom sheet for phones: the home tiles' detail cards and any "hover for detail" text */
+  let sheet=null;
+  function openSheet(html,cls){
+    if(!sheet){sheet=document.createElement('div');sheet.className='msheet';document.body.appendChild(sheet);
+      sheet.addEventListener('click',e=>{if(e.target.closest('.msheet-x'))closeSheet();});}
+    sheet.className='msheet'+(cls?' '+cls:'');sheet.innerHTML='<button class="msheet-x" aria-label="Close">✕</button>'+html;sheet.classList.add('on');}
+  window.openSheet=openSheet;
+  function closeSheet(){if(sheet)sheet.classList.remove('on');}
+  window.closeSheet=closeSheet;
+  document.addEventListener('click',e=>{
+    if(TOUCH){
+      const k=e.target.closest('.kpi');
+      if(k&&!e.target.closest('a')){const p=k.querySelector('.pop');if(p){e.preventDefault();openSheet(p.innerHTML);return;}}
+      const t=!e.target.closest('a,button,.msheet,.tilepop,.avpop,.maptip,.fcd,.mfc-go')&&e.target.closest('[title]');
+      if(t&&t.title&&!t.closest('svg')){openSheet('<p style="margin:2px 30px 0 0;font-size:14.5px">'+t.title.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p>');return;}
+    }
+    /* phones: a tap on a pop-up card closes it, and never reaches the buttons underneath */
+    const pp=TOUCH&&e.target.closest('.tilepop,.fcpop');if(pp){e.preventDefault();e.stopPropagation();pp.classList.remove('on');return;}
+    if(e.target.closest('.msheet,.tilepop,.avpop,.fcpop,.tile[data-tip],a.dtile,.maptip,.dot,.fcd,.mfc-go'))return;
+    closeSheet();
+    if(typeof hideTip==='function')hideTip();
+    document.querySelectorAll('.tilepop.on,.avpop.on,.fcpop.on').forEach(p=>p.classList.remove('on'));
+    if(!e.target.closest('select,input,textarea,label')&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();  /* blurring a select on iPhone shuts its picker */
+  },true);
+})();
+</script><script>(function(){
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(standalone){document.documentElement.classList.add('installed');return;}
+var dp=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;});
+addEventListener('appinstalled',function(){document.documentElement.classList.add('installed');});
+var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function steps(){
+ var h='<h3 style="margin:2px 30px 10px 0">📲 Add to your Home Screen</h3>';
+ if(ios)h+='<ol class="inststeps"><li>Tap the <b>Share</b> button <span class="shico" aria-hidden="true">⬆︎</span> in the browser bar.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Theme Park Clock then opens full screen like an app.</li></ol>';
+ else if(/Android/.test(ua))h+='<ol class="inststeps"><li>Tap the browser menu <b>⋮</b> (top right).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b> or <b>Add</b>.</li></ol>';
+ else h+='<ol class="inststeps"><li>In Chrome or Edge, click the <b>install</b> icon at the right of the address bar, or open the menu and choose <b>Install Theme Park Clock</b>.</li><li>On your phone, open this site and use <b>Add to Home Screen</b>.</li></ol>';
+ return h;}
+document.addEventListener('click',function(e){var b=e.target.closest('.instb');if(!b)return;e.preventDefault();
+ if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;});return;}
+ if(window.openSheet)openSheet(steps());});
+})();</script><script>(function(){var B='20261222220108';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script><script>/* Pull down to refresh, for the site opened from an iPhone or iPad home screen. Every browser, and Android's installed
+   app, already has its own pull to refresh; only iOS drops it there, and navigator.standalone is true only there. */
+(function(){
+if(navigator.standalone!==true)return;
+var GO=70,MAX=110;                       /* px the badge travels: far enough to refresh, and the furthest it goes */
+var OWN='.mapbox,.msheet,.tilepop,.avpop,.fcpop,.maptip,input,select,textarea';  /* these keep their own touches */
+var st=document.createElement('style');
+st.textContent='.ptr{position:fixed;z-index:200;left:50%;top:env(safe-area-inset-top,0px);margin-left:-21px;width:42px;height:42px;border-radius:50%;background:#fff;color:#1166b3;box-shadow:0 4px 16px rgba(11,31,58,.35);display:grid;place-items:center;transform:translateY(-70px);visibility:hidden;pointer-events:none}'
+ +'.ptr.back{transition:transform .22s ease-out,visibility 0s .22s}.ptr.on{visibility:visible}.ptr.on.back{transition:transform .22s ease-out}'
+ +'.ptr svg{width:24px;height:24px;display:block;opacity:.45}.ptr.go svg{opacity:1}.ptr.spin svg{animation:ptrs .8s linear infinite}@keyframes ptrs{to{transform:rotate(360deg)}}'
+ +'.ptr-m{position:absolute;top:50px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0b1f3a;color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px}.ptr-m:empty{display:none}';
+document.head.appendChild(st);
+var el=document.createElement('div');el.className='ptr';el.setAttribute('role','status');
+el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.8v4.4h-4.4"/></svg><span class="ptr-m"></span>';
+document.body.appendChild(el);
+var icon=el.firstChild,msg=el.lastChild,x0=0,y0=0,d=0,track=false,pulling=false,busy=false;
+function cls(c){el.className='ptr'+(c?' '+c:'');}
+function put(y){el.style.transform='translateY('+y+'px)';}
+function hide(){busy=pulling=track=false;d=0;msg.textContent='';icon.style.transform='';cls('back');put(-70);}
+function atTop(t){                       /* the page, and any scrolling list under the finger, must already be at the top */
+ if((window.scrollY||0)>0)return false;
+ for(var n=t;n&&n!==document.body&&n.nodeType===1;n=n.parentElement)if(n.scrollTop>0)return false;
+ return true;}
+function refresh(){
+ busy=true;msg.textContent='Refreshing…';icon.style.transform='';cls('on back go spin');put(14);
+ /* check the connection first: a failed reload would leave a blank screen with no browser buttons */
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},10000);
+ fetch('/version.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw 0;clearTimeout(tm);location.reload();})
+ .catch(function(){clearTimeout(tm);msg.textContent='No connection. Try again.';cls('on back go');setTimeout(hide,2200);});}
+document.addEventListener('touchstart',function(e){
+ if(busy)return;
+ if(e.touches.length!==1){if(pulling)hide();track=false;return;}
+ var t=e.target;track=!(t.closest&&t.closest(OWN))&&atTop(t);
+ x0=e.touches[0].clientX;y0=e.touches[0].clientY;d=0;},{passive:true});
+document.addEventListener('touchmove',function(e){
+ if(!track||busy)return;
+ var dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;
+ if(!pulling){
+  if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+  if(dy<=Math.abs(dx)||!e.cancelable){track=false;return;}   /* scrolling up the page or swiping sideways */
+  pulling=true;}
+ if(e.cancelable)e.preventDefault();
+ d=Math.min(MAX,Math.max(0,dy)*.5);
+ cls('on'+(d>=GO?' go':''));put(d-56);icon.style.transform='rotate('+Math.round(d/GO*270)+'deg)';},{passive:false});
+document.addEventListener('touchend',function(){if(!pulling){track=false;return;}pulling=track=false;if(d>=GO)refresh();else hide();},{passive:true});
+document.addEventListener('touchcancel',function(){if(!busy)hide();},{passive:true});
+addEventListener('pageshow',function(e){if(e.persisted)hide();});
+})();
+</script></body></html>
