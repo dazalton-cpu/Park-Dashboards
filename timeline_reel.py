@@ -675,9 +675,9 @@ def words(P, label, day):
     """Title, description and tags for YouTube, in the same style as the top 5 reel."""
     plan = P["plan"]
     tag = "".join(ch for ch in label.replace("World of Adventures", "").title() if ch.isalnum())
-    title = f"Which ride first at {label}? Forecast for {day:%A %-d %B}"
-    if len(title) > 100:
-        title = f"{label}: forecast ride times, {day:%A %-d %B}"
+    # Daz's wording (22 Dec). YouTube allows 100 characters, so a long park name gets a shorter date.
+    titles = [f"What should you ride first at {label} on {day:{f}}?" for f in ("%A %-d %B %Y", "%a %-d %B %Y", "%a %-d %b %Y", "%-d %b")]
+    title = next((t for t in titles if len(t) <= 100), titles[-1])
     tags = ["ThemePark", "UKThemeParks", tag, "QueueTimes", "FamilyDayOut", "Shorts"]
     text_ = shorts.describe(
         f"Going to {label} on {day:%A %-d %B %Y}? 🎢 Watch our forecast of which popular ride to head for first, and the best time "
