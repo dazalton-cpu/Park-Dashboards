@@ -7,11 +7,10 @@
   const K='qt_cards_'+SLUG,cards=all('details.pc');let open=null;try{open=JSON.parse(sessionStorage.getItem(K));}catch(e){}
   cards.forEach(d=>{if(open)d.open=open.includes(d.id);
     d.addEventListener('toggle',()=>{try{sessionStorage.setItem(K,JSON.stringify(cards.filter(x=>x.open).map(x=>x.id)));}catch(e){}});});
-  const nm=a=>a?a.textContent.replace(/\s*›\s*$/,'').trim():'';
   /* the Queue times card names the ride at the top of "Best time to ride", folded or open, while the attraction is open today (Daz, 22 Dec) */
   const qt=$('#queues summary .pc-t'),pb=$('#dayplan');
   if(qt&&pb){const el=document.createElement('small');el.className='pc-nx';el.hidden=true;qt.appendChild(el);
-    const go=()=>{const r=pb.querySelector('.dpl-r'),n=r&&pb.querySelector('[data-s=from]')?nm(r.querySelector('.dpl-n a')):'';el.hidden=!n;if(!n)return;
+    const go=()=>{const r=pb.querySelector('.dpl-r'),n=r&&pb.querySelector('[data-s=from]')?r.dataset.n:'';el.hidden=!n;if(!n)return;
       const w=r.dataset.w,go1=r.querySelector('.dpl-nx'),q=w==null?'':+w?`, ${w} min${go1?'':' now'}`:go1?', walk on':', walk on now'; /* its queue right now, as in the list below */
       const v=(r.querySelector('.dpl-go.on')?'🔒 Next ride, locked in: ':'We recommend: ')+`<b>${E(n)}</b>${go1?'':' at '+E(r.querySelector('.dpl-t').textContent)}${q}`;
       if(el.innerHTML!==v)el.innerHTML=v;};go();new MutationObserver(go).observe(pb,{childList:true,subtree:true});}
