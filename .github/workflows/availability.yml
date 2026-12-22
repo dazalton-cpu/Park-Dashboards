@@ -16,6 +16,15 @@ on:
         description: "Day the reel is posted (YYYY-MM-DD). Empty = today."
         required: false
         default: ""
+      until:
+        description: "Last day the reel covers (YYYY-MM-DD). Empty = the day before it's posted. For a remake posted later."
+        required: false
+        default: ""
+      hold:
+        description: "Save the reels but don't start the YouTube upload (to be watched first)."
+        type: boolean
+        required: false
+        default: false
       test:
         description: "Test: make the reels but don't save or upload them (download them from the run instead)."
         type: boolean
@@ -64,6 +73,7 @@ jobs:
         env:
           KINDS: ${{ inputs.kinds }}
           DAY: ${{ inputs.day }}
+          UNTIL: ${{ inputs.until }}
         run: python availability_reel.py daily --out reels
       - name: Keep a test's reels with the run
         if: ${{ inputs.test }}
@@ -76,6 +86,6 @@ jobs:
         if: ${{ !inputs.test }}
         run: python reels.py publish --out reels
       - name: Start the YouTube upload
-        if: ${{ !inputs.test }}
+        if: ${{ !inputs.test && !inputs.hold }}
         continue-on-error: true
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/youtube.yml/dispatches" -f ref=main
