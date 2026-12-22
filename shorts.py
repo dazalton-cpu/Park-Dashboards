@@ -173,6 +173,9 @@ def park_photos(slug, rides=(), k=3):
     entries = hand + [e for e in meta.get("rides", []) if e.get("f") and e.get("lic") and e["f"] not in seen]
     entries.sort(key=lambda e: 0 if any(n.lower() in want or any(n.lower() in w or w in n.lower() for w in want)
                                           for n in e.get("names", [])) else 1)
+    running = running_rides(slug)
+    if running is not None:  # only photos of rides that are running now (no winter-closed rides)
+        entries = [e for e in entries if any(_ride_match(n, r) for n in e.get("names", []) for r in running)]
     for e in entries:
         by = re.sub(r"[^\w .,'&()-]", "", e.get("by") or "", flags=re.A).strip() or "Wikimedia Commons"  # fonts lack emoji/CJK
         picks.append((os.path.join(ROOT, "docs", "photos", e["f"]), f"Photo: {by}, {e['lic']}"))
@@ -1003,6 +1006,27 @@ COUNTRY_VIEW = {  # globe centre (lat, lon) and zoom radius in pixels for the co
 }
 
 
+def running_rides(slug):
+    """Rides expected to run: those that actually ran on at least one of the park's last two recorded days
+    (docs/rides/<slug>.json). Rides on a planned closure, such as winter closures, are left out (Daz, 22 Dec: only
+    show rides that are planned to be open). None if there's no ride data, so callers can tell 'unknown' apart."""
+    f = os.path.join(ROOT, "docs", "rides", f"{slug}.json")
+    if not os.path.exists(f):
+        return None
+    out = set()
+    for name, r in json.load(open(f, encoding="utf-8")).get("rides", {}).items():
+        days = r.get("days") or {}
+        recent = [days[d] for d in sorted(days)[-2:]]
+        if any(len(x) > 5 and x[5] == "ran" for x in recent):
+            out.add(name)
+    return out
+
+
+def _ride_match(a, b):
+    a, b = a.lower(), b.lower()
+    return a == b or (min(len(a), len(b)) >= 5 and (a in b or b in a))
+
+
 def popular_rides(slug, k=3):
     """A park's k most popular rides (the site's popularity rank) with their average posted queue over the
     days recorded, from the ride drill-down data in docs/rides/<slug>.json."""
@@ -1010,10 +1034,11 @@ def popular_rides(slug, k=3):
     if not os.path.exists(f):
         return []
     rides = json.load(open(f, encoding="utf-8")).get("rides", {})
+    running = running_rides(slug) or set()
     out = []
     for name, r in sorted(((n, r) for n, r in rides.items() if r.get("pop")), key=lambda x: x[1]["pop"][1]):
-        avgs = [d[0] for d in r.get("days", {}).values() if d and d[0]]
-        if avgs and not re.search(r"meet|greet|character", name, re.I):
+        avgs = [d[0] for d in r.get("days", {}).values() if d and d[0] and len(d) > 5 and d[5] == "ran"]
+        if name in running and avgs and not re.search(r"meet|greet|character", name, re.I):
             out.append((name, round(sum(avgs) / len(avgs))))
         if len(out) == k:
             break
@@ -1070,6 +1095,10 @@ def tomorrow_ranking(country, n=5, day=None):
             frozen = frozen_parks([i["slug"] for i in items], cfg)
             if len(frozen) * 2 > len(items):
                 sys.exit("Most parks have no recent readings: the collector may have stalled, so no video was made")
+            thin = {i["slug"] for i in items if i["slug"] not in frozen and len(running_rides(i["slug"]) or ()) < 3}
+            if thin:  # e.g. a park closed for winter whose feed still lists one attraction
+                print("Leaving out (fewer than 3 rides running recently): " + ", ".join(sorted(thin)))
+                items = [i for i in items if i["slug"] not in thin]
             if frozen:
                 print("Leaving out (live data has stopped): " + ", ".join(sorted(frozen)))
                 items = [i for i in items if i["slug"] not in frozen]
