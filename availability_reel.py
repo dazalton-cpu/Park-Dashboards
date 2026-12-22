@@ -176,6 +176,16 @@ def span(days):
     return f"{a:%-d}–{b:%-d %B}" if a.month == b.month else f"{a:%-d %B}–{b:%-d %B}"
 
 
+def question(kind, items):
+    """The opening line and YouTube title, in Daz's words (22 Dec), one phrase per line."""
+    days = [d for it in items for d in it["days"]]
+    a, b = date.fromisoformat(min(days)), date.fromisoformat(max(days))
+    dates = f"between {a.day if a.month == b.month else f'{a:%-d %B}'} and {b:%-d %B}?"
+    if kind == "rides":
+        return f"Which popular rides had\nthe best availability\n{dates}"
+    return f"Which parks {'in Europe' if kind == 'europe' else 'in the USA'} had\nthe best ride availability\n{dates}"
+
+
 # --- the video ------------------------------------------------------------------------------------
 
 def tidy(name, n):
@@ -193,9 +203,8 @@ def video(kind, day, out, stills=None):
     period = span([d for it in items for d in it["days"]])
     full = len({d for it in items for d in it["days"]}) >= 7
     where = {"europe": "in Europe", "america": "in the USA", "rides": "in the world"}[kind]
-    hook = ("Which hugely popular rides\nhardly ever close?" if rides else
-            f"Which parks {where}\nkept their rides running best?")
-    title = (f"Top {n} rides {where}" if rides else f"Top {n} parks {where}") +         ("\npopular and rarely closed" if rides else "\nfor ride availability") + f"\n{period}"
+    hook = question(kind, items)
+    title = f"Top {n} rides {where}" if rides else f"Top {n} parks {where}"
     pos = positions()
     for it in items:
         it["loc"] = pos.get(it["slug"]) or shorts.PARK_LATLON.get(it["slug"]) or shorts.park_location(it["slug"], shorts.load_config(), None)
@@ -209,7 +218,7 @@ def video(kind, day, out, stills=None):
     globe = shorts.Globe()
     cx, cy = W / 2, H * .5
     zoom = 9000
-    t_intro, t_recap, t_end = 3.3, 3.7, 2.9
+    t_intro, t_recap, t_end = 3.6, 3.5, 2.8
     each = [3.8] * (n - 1) + [4.7]  # the winner gets the longest
     starts = [t_intro + sum(each[:i]) for i in range(n)]
     s_recap = t_intro + sum(each)
@@ -257,11 +266,10 @@ def video(kind, day, out, stills=None):
         else:
             vivid(fig)
         for i, ln in enumerate(hook.split("\n")):
-            say(fig, .5, .77 - i * .062, ln, 38, fg="#0a0a23", bg=POP[i % 2], a=ease((t - i * .15) / .3))
+            say(fig, .5, .77 - i * .062, ln, 38 * min(1, 30 / len(ln)), fg="#0a0a23", bg=POP[(0, 1, 3)[i]], a=ease((t - i * .15) / .3))
         b = ease((t - 1.3) / .35)
         if b:
-            for i, ln in enumerate(title.split("\n")):
-                say(fig, .5, .58 - i * .062, ln, 50 if i == 0 else 40, fg=INK if i else "#0a0a23", bg=None if i else POP[2], a=b)
+            say(fig, .5, .54, title, 50, fg="#0a0a23", bg=POP[2], a=b)
 
     def scene(fig, k, tt):
         rank, it = n - k, items[n - 1 - k]
@@ -418,18 +426,16 @@ def add_sound(silent, out, total, t_intro, starts, s_end, top):
 
 
 def write_caption(base, kind, items, day, period, full, where):
-    rides, n = kind == "rides", len(items)
+    rides, yt = kind == "rides", question(kind, items).replace("\n", " ")
     when = f"in the last week ({period})" if full else f"over {period}"
     if rides:
-        yt = f"Top {n} popular rides in the world that hardly ever close"
         lead = (f"🎢 Huge queues, hardly ever closed. These are the most queued-for rides in the parks we track that were open at "
                 f"least {RIDE_OPEN}% of their park's opening hours {when}, one ride per park.")
         rows = [f"#{i + 1} {it['ride']}, {it['label']}: {it['pct']:.1f}% availability, {it['queue']:.0f} min average queue"
                 for i, it in enumerate(items)]
         tags = "#ThemePark #RollerCoaster #BestRides"
     else:
-        yt = f"Top {n} theme parks {where} for ride availability, {period}"
-        lead = (f"🎢 Which parks {where} kept their rides running best {when}? Ranked by the share of opening hours their "
+        lead = (f"🎢 The parks {where} with the best ride availability {when}, ranked by the share of opening hours their "
                 f"rides were running. It counts rides with a live posted queue (not shows, playgrounds or displays) and leaves out "
                 f"planned closures. Parks need at least {MIN_RIDES} such rides and {MIN_DAYS} recorded days.")
         rows = [f"#{i + 1} {it['label']}, {it['country']}: {it['pct']:.1f}%" for i, it in enumerate(items)]
