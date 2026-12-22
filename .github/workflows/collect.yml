@@ -69,6 +69,21 @@ jobs:
             done
             exit 1
           fi
+      # From 9pm UK time, start tonight's reels (shorts.yml) once. It runs separately and never touches the data,
+      # so a problem there can't affect collecting.
+      - name: Start tonight's reels
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(TZ=Europe/London date +%-H)" -ge 21 ]; then
+            since="$(date -u +%F)T19:30:00Z"
+            runs=$(gh api "repos/${{ github.repository }}/actions/workflows/shorts.yml/runs?created=%3E%3D$since" --jq '.total_count')
+            if [ "$runs" = "0" ]; then
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/shorts.yml/dispatches" -f ref=main && echo "Started tonight's reels."
+            fi
+          fi
       # GitHub's cron often doesn't fire for this repo, so each manual run queues the next one
       # at the following quarter hour. Only one run can wait in the queue, so chains can't pile up.
       # To stop it, disable this workflow in the Actions tab.
