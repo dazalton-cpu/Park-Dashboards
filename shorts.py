@@ -1463,8 +1463,8 @@ def countdown_video(args):
         fig.patches.append(FancyBboxPatch((.06, top - rh * n - .07), .88, rh * n + .1,
                                           boxstyle="round,pad=0,rounding_size=.03", transform=fig.transFigure,
                                           color="white", alpha=.95 * a, zorder=3))
-        for x, txt, ha in ((.2, "ATTRACTION", "left"), (.68, "OPEN", "center"), (.93, "AVERAGE QUEUE*", "right")):
-            fig.text(x, top - .005, txt, ha=ha, va="center", color="#5b6475", fontsize=20, fontweight="bold",
+        for x, txt, ha in ((.2, "ATTRACTION", "left"), (.68, "OPEN", "center"), (.92, "FORECASTED\nAVERAGE QUEUE*", "right")):
+            fig.text(x, top - .005, txt, ha=ha, va="center", color="#5b6475", fontsize=17, fontweight="bold", linespacing=1.1,
                      alpha=a, zorder=4)
         for r in range(n):
             it = items[r]
@@ -1490,7 +1490,7 @@ def countdown_video(args):
                                                   color=col, alpha=b, zorder=4))
                 fig.text(.86 + dx, y, f"{it['wait']} min", ha="center", va="center", color="#0a0a23",
                          fontsize=25, fontweight="bold", alpha=b, zorder=5)
-        fig.text(.5, top - rh * n - .045, "*forecast average queue across the attraction's rides", ha="center",
+        fig.text(.5, top - rh * n - .045, "*across all of the attraction's rides", ha="center",
                  va="center", color="#5b6475", fontsize=19, alpha=a, zorder=5)
 
     def draw(fig, t):
