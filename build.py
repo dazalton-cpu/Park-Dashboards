@@ -373,35 +373,46 @@ def auto_areas(rides):
             r["area"] = f"Around {name}"
 
 
-def queue_forecasts(days, all_metrics, cfg, lookback=30):
-    """Forecast each ride's queue, hour by hour, for every recorded day, using only the days before it.
+def half_up(v):
+    """Whole minutes, rounded the way the browser rounds, so the same forecast never shows as two numbers."""
+    return int(v + 0.5)
+
+
+def ride_queue_forecast(park, target, days, all_metrics, cfg, lookback=30, info=None):
+    """The one queue forecast used everywhere: {ride: {hour: minutes}} for one date, using only the days before it.
 
     Each earlier day's hourly queues are scaled by how busy that day was expected to be compared with this one
-    (weekday, school and public holidays), recent days counting most. Stored as r["fc_hourly"] and r["fc_avg"]
-    (the forecast average over the hours the ride actually ran), so forecasts can be checked against actual queues.
+    (weekday, school and public holidays), recent days counting most.
     """
-    country = {p["slug"]: country_of(p) for p in cfg.get("parks", []) if p.get("slug")}
-    for i, d in enumerate(days):
-        dd = date.fromisoformat(d)
+    prev = [p for p in days if p < target and park in all_metrics[p]][-lookback:]
+    if not prev:
+        return {}
+    c = country_of((info or park_info()).get(park, {}))  # not config.json: some attractions have no country there
+    f_d = day_factor(date.fromisoformat(target), c, cfg)[0]
+    acc, names = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0])), {}
+    for j, p in enumerate(prev):
+        w = FC_DECAY ** (len(prev) - 1 - j)
+        k = f_d / (day_factor(date.fromisoformat(p), c, cfg)[0] or 1)
+        for r in all_metrics[p][park]["rides"]:
+            names[norm(r["ride"])] = r["ride"]
+            for h, v in r.get("hourly", {}).items():
+                a = acc[norm(r["ride"])][h]
+                a[0] += v * k * w; a[1] += w
+    return {names[n]: {h: round(a[0] / a[1], 4) for h, a in byh.items() if a[1]} for n, byh in acc.items()}
+
+
+def queue_forecasts(days, all_metrics, cfg):
+    """Each ride's forecast for every recorded day, stored as r["fc_hourly"] (whole minutes) and r["fc_avg"] (the forecast
+    average over the hours the ride actually ran), so forecasts can be checked against actual queues."""
+    info = park_info()
+    for d in days:
         for park, m in all_metrics[d].items():
-            c = country.get(park, "")
-            prev = [p for p in days[:i] if park in all_metrics[p]][-lookback:]
-            if not prev:
-                continue
-            f_d = day_factor(dd, c, cfg)[0]
-            acc = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
-            for j, p in enumerate(prev):
-                w = FC_DECAY ** (len(prev) - 1 - j)
-                k = f_d / (day_factor(date.fromisoformat(p), c, cfg)[0] or 1)
-                for r in all_metrics[p][park]["rides"]:
-                    for h, v in r.get("hourly", {}).items():
-                        a = acc[norm(r["ride"])][h]
-                        a[0] += v * k * w; a[1] += w
+            fc = {norm(n): byh for n, byh in ride_queue_forecast(park, d, days, all_metrics, cfg, info=info).items()}
             for r in m["rides"]:
-                hf = {h: round(a[0] / a[1], 1) for h, a in acc.get(norm(r["ride"]), {}).items() if a[1]}
+                hf = fc.get(norm(r["ride"]))
                 if not hf:
                     continue
-                r["fc_hourly"] = hf
+                r["fc_hourly"] = {h: half_up(v) for h, v in hf.items()}
                 hrs_ = [h for h in r.get("hourly", {}) if h in hf] or list(hf)
                 r["fc_avg"] = round(statistics.mean(hf[h] for h in hrs_), 1)
 
@@ -3831,15 +3842,15 @@ def ride_history(slug, days, all_metrics, cfg):
                 r["afh"] = {h: round(v) for h, v in fc["hourly"][name].items()}
     week = [{"d": x["date"], "s": x["state"], "h": round(x["hours"], 2) if x["hours"] else None, "oc": list(x["oc"]) if x.get("oc") else None} for x in wk]
     # Queue forecast for any day in the next 30: each ride's hourly forecast for the first day, and each day's crowd
-    # factor relative to it (queue_forecasts scales by the day factor, so this gives the same numbers as qfc_for).
+    # factor relative to it, both unrounded, so rounding after multiplying gives the same numbers as qfc_for.
     if week:
         ctry = country_of(park_info().get(slug, {}))
         f0 = day_factor(date.fromisoformat(week[0]["d"]), ctry, cfg)[0] or 1
-        for name, hh in qfc_for(slug, week[0]["d"], days, all_metrics, cfg).items():
+        for name, hh in ride_queue_forecast(slug, week[0]["d"], days, all_metrics, cfg).items():
             if name in rides and hh:
                 rides[name]["qfh"] = hh
         for w in week:
-            w["f"] = round(day_factor(date.fromisoformat(w["d"]), ctry, cfg)[0] / f0, 3)
+            w["f"] = round(day_factor(date.fromisoformat(w["d"]), ctry, cfg)[0] / f0, 6)
     # How good the forecasts have been. Each day's forecast only used the days before it, so this is a fair check.
     # Queue: 100% minus the total gap between forecast and actual hourly queues as a share of the actual queues.
     # Availability: 100% minus the gap (in percentage points) between the forecast and the actual share of the day it ran.
@@ -4246,23 +4257,8 @@ RIDE_JS = r"""
 
 
 def qfc_for(slug, target, days, all_metrics, cfg):
-    """Each ride's forecast queue, hour by hour, for one date (same method as queue_forecasts, using only earlier days)."""
-    c = country_of(park_info().get(slug, {}))
-    prev = [p for p in days if p < target and slug in all_metrics[p]][-30:]
-    if not prev:
-        return {}
-    f_d = day_factor(date.fromisoformat(target), c, cfg)[0]
-    acc = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
-    names = {}
-    for j, p in enumerate(prev):
-        w = FC_DECAY ** (len(prev) - 1 - j)
-        k = f_d / (day_factor(date.fromisoformat(p), c, cfg)[0] or 1)
-        for r in all_metrics[p][slug]["rides"]:
-            names[norm(r["ride"])] = r["ride"]
-            for h, v in r.get("hourly", {}).items():
-                a = acc[norm(r["ride"])][h]
-                a[0] += v * k * w; a[1] += w
-    return {names[n]: {h: round(a[0] / a[1]) for h, a in byh.items() if a[1]} for n, byh in acc.items()}
+    """Each ride's forecast queue in whole minutes, hour by hour, for one date."""
+    return {n: {h: half_up(v) for h, v in byh.items()} for n, byh in ride_queue_forecast(slug, target, days, all_metrics, cfg).items()}
 
 
 def popular_rides(slug, days, all_metrics):
