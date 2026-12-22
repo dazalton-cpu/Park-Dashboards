@@ -39,7 +39,36 @@ function solve(rides,o,c,start,now){
     for(let j=0;j<N;j++)if(!(mask&1<<j))go(mask,l,j,G);}
   const out=[];for(let x=win&&win.f;x;x=x.prev)out.unshift({r:rides[x.j],at:x.at,walk:x.walk,from:x.from<0?null:rides[x.from].n,wait:x.wait,rideEnd:x.end,ready:x.ready});
   return out;}
-function pick(D,now,skip){return D.rides.filter(r=>!(skip&&skip(r.n))&&!(now!=null&&['allday','scheduled','done'].includes(r.s))).slice(0,TOP);}
+function pick(D,now,skip){return D.rides.filter(r=>!r.u&&!(skip&&skip(r.n))&&!(now!=null&&['allday','scheduled','done'].includes(r.s))).slice(0,TOP);}
+
+/* One route for the whole attraction (Daz, 22 Dec: no two rides share a time, with time to move between them). The day plan's
+   rides keep their slots; the others are added most popular first, each at the shortest queue that still leaves room for the walk,
+   queue, ride and spare time on both sides. Rides that don't fit are left out. */
+function fill(slots,rides,o,c,start,now){
+  const out=slots.slice(),t0=up5(Math.max(o,now==null?o:now));
+  for(const r of rides){let best=null;
+    const T=[];for(let t=t0;t<=c-LASTJOIN;t+=STEP){if(now!=null&&r.s==='down'&&t<now+60)continue;const q=queueAt(r,t,now);if(q==null)continue;
+      const wait=up5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if(ready<=c)T.push({t,q,wait,end,ready});}
+    for(let i=0;i<=out.length;i++){const a=out[i-1],b=out[i],w1=walkMin(a?a.r.pos:start,r.pos),w2=b?walkMin(r.pos,b.r.pos):0,lo=(a?a.ready:t0)+w1,hi=b?b.at-w2:c;
+      if(hi-lo<r.m+ONOFF+5)continue;
+      for(const x of T){if(x.t<lo||x.ready>hi)continue;
+        const cost=x.q+0.3*(w1+w2)+0.1*(Math.min(30,x.t-lo)+Math.min(30,hi-x.ready))+0.005*(x.t-t0); // the 0.1 part avoids leaving gaps too short to use
+        if(!best||cost<best.cost)best={cost,i,x};}}
+    if(best)out.splice(best.i,0,{r,at:best.x.t,wait:best.x.wait,rideEnd:best.x.end,ready:best.x.ready});}
+  out.forEach((x,i)=>{const p=out[i-1];x.walk=walkMin(p?p.r.pos:start,x.r.pos);x.from=p?p.r.n:null;});
+  return out;}
+/* the day, the time and the rides as they stand now; mode 'now' plans the rest of today, 'day' the whole day */
+function context(D,opt,mode){
+  const L=localNow(D.tz);let t=L.t;
+  if(L.day!==D.day)t=(new Date(L.day)-new Date(D.day))/6e4+L.t; // minutes since the plan day's midnight, also after midnight or before the day
+  const live=t>=D.o&&t<D.c;if(!live)mode='day';else if(!mode)mode='now';
+  const now=mode==='now'?t:null,skip=n=>!!(root.dpRidden&&root.dpRidden(D.slug,n));
+  const rides=D.rides.map(r=>D.live!=null&&t-D.live>45?{...r,w:null,s:''}:{...r}); // an old reading says nothing about now
+  let start=D.start,me=false;if(now!=null&&opt.here){const m=metres(opt.here,D.start);if(m!=null&&m<1500){start=opt.here;me=true;}}
+  const chosen=pick({rides},now,skip);
+  return {L,t,live,mode,now,skip,rides,start,me,chosen,out:solve(chosen,D.o,D.c,start,now)};}
+function route(D,opt,mode){const X=context(D,opt||{},mode),shut=r=>X.now!=null&&['allday','scheduled','done'].includes(r.s);
+  X.top=X.out;X.all=fill(X.out.map(x=>({...x})),X.rides.filter(r=>!X.out.some(x=>x.r===r)&&!X.skip(r.n)&&!shut(r)),D.o,D.c,X.start,X.now);return X;}
 
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(Math.round(t%60)).padStart(2,'0')}`;
@@ -50,14 +79,7 @@ function localNow(tz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz||u
 function render(el,D,opt){
   if(!el||!D)return;opt=opt||{};
   if(D.msg){el.innerHTML=`<h2>🗓️ Day plan</h2><p class="sub">${E(D.msg)}</p>`;return;}
-  const L=localNow(D.tz);let t=L.t;
-  if(L.day!==D.day)t=(new Date(L.day)-new Date(D.day))/6e4+L.t; // minutes since the plan day's midnight, also after midnight or before the day
-  const live=t>=D.o&&t<D.c;let mode=el.dataset.mode||(live?'now':'day');if(!live)mode='day';
-  const now=mode==='now'?t:null,skip=n=>!!(root.dpRidden&&root.dpRidden(D.slug,n));
-  const use=D.live!=null&&t-D.live>45?D.rides.map(r=>({...r,w:null,s:''})):D.rides; // an old reading says nothing about now
-  const chosen=pick({rides:use.map(r=>({...r,_h:null,_d:null}))},now,skip);
-  let start=D.start,me=false;if(now!=null&&opt.here){const m=metres(opt.here,D.start);if(m!=null&&m<1500){start=opt.here;me=true;}}
-  const out=solve(chosen,D.o,D.c,start,now),left=chosen.filter(r=>!out.some(x=>x.r.n===r.n));
+  const {L,t,live,mode,now,me,chosen,out}=context(D,opt,el.dataset.mode),left=chosen.filter(r=>!out.some(x=>x.r.n===r.n));
   const span=D.c-D.o,pc=x=>(100*(x-D.o)/span).toFixed(2)+'%',hrs=[];
   for(let h=Math.floor(D.o/60);h*60<D.c;h++)hrs.push(h);
   const cw=h=>{const a=Math.max(D.o,h*60),b=Math.min(D.c,h*60+60);return `left:${pc(a)};width:${(100*(b-a)/span).toFixed(2)}%`;};
@@ -88,6 +110,6 @@ ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${no
 <p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${mode==="now"&&D.live!=null&&t-D.live<=45?`the live queues at ${hm(D.live)} and `:''}the queue forecast. Each slot allows for the walk, the forecast queue, the ride and at least 5 minutes spare, so rides don't overlap. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Check height limits and opening times with the attraction.</p>`;
   el.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{el.dataset.mode=b.dataset.m;render(el,D,opt);}));
 }
-root.DayPlan={solve,pick,queueAt,walkMin,render};
+root.DayPlan={solve,fill,pick,route,queueAt,walkMin,render};
 if(typeof module!=='undefined')module.exports=root.DayPlan;
 })(typeof window!=='undefined'?window:globalThis);
