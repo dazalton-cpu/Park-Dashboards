@@ -1368,7 +1368,7 @@ def best_pick(m, kind):
     return min(c, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]) - 0.15 * r.get("pop", 0), r["wait"]))
 
 
-def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom="", top_right="", group=False, top_extra=""):
+def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom="", top_right="", group=False, top_extra="", mid=""):
     lv, lvname = level(m["avg_wait"])
     temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
             if m["temp_min"] is not None else "–")
@@ -1477,7 +1477,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
 <div class="park-top{' has-right' if top_right else ''}"><div class="park-topmain">
 <div class="park-head"><div><h2>{title_html}</h2><div class="sub">Data from {m['first']} to {m['last']} local time{sub_extra}</div></div>
 <span class="badge lv-{lv}">{lvname}</span></div>
-<div class="tiles park-tiles">{tiles_html}</div>{top_extra}</div>{top_right}</div>
+<div class="tiles park-tiles">{tiles_html}</div>{top_extra}</div>{top_right}</div>{mid}
 <div class="park-body"><div class="park-main">
 {now_html(park, m, is_latest, group)}
 <div class="chart"><canvas id="{cid}"></canvas></div>
@@ -1872,6 +1872,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(park_section(slug, all_metrics[last][slug], title, "c0", True,
                                  f' · <a href="../days/{last}.html">all attractions that day →</a>',
                                  side_top=planner, top_right=map_card, group=True, top_extra=wk_card,
+                                 mid='<div class="lbcard dpl-box" id="dayplan"></div>',
                                  side_bottom=popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))))
         rows = []
         for d in reversed(have):
@@ -1888,7 +1889,6 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             m = all_metrics[d][slug]
             hist.append({"d": d, "l": date.fromisoformat(d).strftime("%-d %b"), "avg": m["avg_wait"],
                          "peak": m["peak_wait"], "lv": level(m["avg_wait"])[0]})
-        body.append('<section class="card" id="dayplan"></section>')
         body.append(avail_fc_card(slug, days, all_metrics))
         body.append(fc_card)
         body.append(f"""<section class="card" id="history"><h2>Day by day</h2>
@@ -2606,12 +2606,17 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day):
         charts[cid] = metrics[park]["timeline"]
         title = f'<a href="../parks/{esc(park)}.html" style="color:inherit">{esc(labels.get(park, park))}</a>'
         body.append(park_section(park, metrics[park], title, cid, next_day is None,
-                                 f' · <a href="../parks/{esc(park)}.html">attraction page →</a>'))
+                                 f' · <a href="../parks/{esc(park)}.html">attraction page →</a>',
+                                 mid=(f'<details class="dpl-d" data-p="{esc(park)}"><summary>🗓️ Best times to ride the most popular rides</summary>'
+                                      '<div class="lbcard dpl-box"><p class="sub">Loading…</p></div></details>') if next_day is None else ""))
 
     if not metrics:
         body.append('<div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};'
               + CHART_HELPERS + DAY_CHART_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + '</script>')
+    if next_day is None:
+        script += '<script>' + PROFILE_JS + DPL_JS + DPL_DAY_JS + '</script>'
+        body.insert(0, f"<style>{DPL_CSS}</style>")
     return page(f"Queue dashboard {day}", hero, "".join(body), cfg, script)
 
 
@@ -4153,6 +4158,14 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf()
 """
 
 
+# "Today in full": each attraction's plan, fetched and worked out when its panel is opened
+DPL_DAY_JS = r"""
+document.querySelectorAll('.dpl-d').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const el=d.querySelector('.dpl-box');
+  fetch('../day/'+encodeURIComponent(d.dataset.p)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();})
+    .then(j=>DayPlan.render(el,j.dp,{base:'../'})).catch(()=>{el.innerHTML='<p class="sub">The plan could not be loaded. Close this and open it again to retry.</p>';});}));
+"""
+
+
 def day_data(slug, p, days, all_metrics, cfg):
     """Everything the "Your day" page shows for one attraction: today's status, a 5-ride plan, the queue forecast
     hour by hour and the ride availability forecast hour by hour for the next 7 days."""
@@ -4358,9 +4371,9 @@ function show(D){
   $('dp-sub').innerHTML=`${E(D.status)} · local time <b>${tnow}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;
   $('dp-top').innerHTML=`<section class="card"><h2>🏠 Your attraction today</h2>${picker(D.slug)}</section>`;wirePicker();
   const learn=D.learn<3?' Still learning: only a few days recorded so far.':'';
-  let html=`<section class="card"><div class="lbcard planner" id="planner" style="margin:0;border:0;padding:0;background:none"><h2 style="margin-bottom:6px">🗺️ Your next 5 rides</h2>
+  let html=`<section class="card" id="dayplan"></section><section class="card"><div class="lbcard planner" id="planner" style="margin:0;border:0;padding:0;background:none"><h2 style="margin-bottom:6px">🗺️ Your next 5 rides</h2>
     <div class="chips" style="margin-bottom:8px"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button><button class="chipbtn" data-pk="thrill">⚡ Thrill</button></div>
-    <div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div><div class="plan-body"></div></div></section><section class="card" id="dayplan"></section>`;
+    <div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div><div class="plan-body"></div></div></section>`;
   /* queue forecast, hour by hour */
   const q=D.q;
   if(q.day&&q.rows.length){
