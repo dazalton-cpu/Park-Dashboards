@@ -17,6 +17,7 @@ Output: docs/photos/<park slug>/<n>.jpg, docs/photos/photos.json (automatic) and
 import hashlib
 import html
 import io
+import functools
 import json
 import os
 import re
@@ -301,6 +302,29 @@ def best_file(ride, park_words, files):
     return None
 
 
+@functools.lru_cache(maxsize=None)
+def files_from(start):
+    """Commons file names that begin with these words. A plain A to Z list, so it answers when the search is too busy."""
+    j = get(COMMONS_API, {"action": "query", "format": "json", "list": "allimages", "aiprefix": start, "ailimit": 500,
+                          "aiprop": ""})
+    return [f["name"].replace("_", " ") for f in j.get("query", {}).get("allimages", [])]
+
+
+def search_files(ride, park, waits=(5, 0)):
+    """Names of Commons files that may show this ride at this park, and whether the search answered."""
+    ride = re.sub("[\u00ae\u2122]", "", ride).strip()
+    for wait in waits:
+        j = get(COMMONS_API, {"action": "query", "format": "json", "list": "search", "srsearch": f'"{ride}" "{park}"',
+                              "srnamespace": 6, "srlimit": 50, "srprop": ""})
+        if "error" not in j:
+            return [h["title"][5:] for h in j.get("query", {}).get("search", [])], True
+        time.sleep(wait)
+    # The search is often too busy for shared computers like GitHub's. The A to Z list doesn't know which park a file
+    # belongs to, so the park's name must be in the file's name too.
+    need = set(words(park)) - {"park", "theme", "resort", "world"}
+    return [f for f in files_from(ride) + files_from(park) if need and need <= set(words(f))], False
+
+
 def find_new(cfg, budget_s=40, most=6):
     """Look for photos for up to `most` rides that have none, those open now first. Each ride is tried again after 90 days."""
     t0 = time.time()
@@ -318,19 +342,16 @@ def find_new(cfg, budget_s=40, most=6):
                     or ride in waiting.get(slug, {}) or looked.get(slug, {}).get(ride, "") > stale):
                 continue
             todo.append(((r.get("now") or {}).get("state") != "open", looked.get(slug, {}).get(ride, ""), slug, ride, p["label"]))
-    found = 0
+    found, searching = 0, True
     try:
         for _, _, slug, ride, label in sorted(todo)[:most]:
             if time.time() - t0 > budget_s:
                 break
             park = re.sub(r"\s*\(.*?\)", "", label)
-            q = f'"{ride_names(ride)[-1]}" "{park}"'.replace("\u00ae", "").replace("\u2122", "")
-            j = get(COMMONS_API, {"action": "query", "format": "json", "list": "search", "srsearch": q, "srnamespace": 6,
-                                  "srlimit": 50, "srprop": ""})
-            if "error" in j:  # search is busy: try again next run
-                print(f"photos: search: {j['error'].get('code')}", file=sys.stderr)
-                break
-            files = [h["title"][5:] for h in j.get("query", {}).get("search", [])]
+            files, answered = search_files(ride_names(ride)[-1], park, (5, 0) if searching else ())
+            if searching and not answered:
+                print("photos: the Commons search is too busy; using the A to Z list", file=sys.stderr)
+            searching = answered
             img = best_file(ride, set(words(label)), [f for f in files if (slug, f) not in no])
             info = image_info(img) if img else None
             ph = download(slug, img, info) if info else None
