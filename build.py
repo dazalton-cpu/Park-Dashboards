@@ -4034,6 +4034,7 @@ RIDE_JS = r"""
           `<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span></div>`:'</div>')+
         `<p class="rd-note">The top row is the hour of the day, and the coloured boxes are the forecast queue in minutes${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}</p></section>`;};
     /* this ride's actual queues, hour by hour: one row a day (Daz, 22 Dec: moved here from the attraction page) */
+    const TS=DP&&DP.day===PT&&(DP.rides||[]).find(r=>r.n===name); /* today's hours for this ride, for the accuracy scores (Daz, 22 Dec) */
     const heatCard=()=>{const rows=[R.s0,R.s1].filter(s=>s&&s.pts&&s.pts.some(p=>p[1]!=null)).map(s=>{
         /* hours after midnight belong to the evening before, so they go at the end of the row */
         const H={},key=t=>{const h=+t.slice(0,2);return h<5?h+24:h;};s.pts.forEach(p=>(H[key(p[0])]=H[key(p[0])]||[]).push(p[1]));
@@ -4050,7 +4051,7 @@ RIDE_JS = r"""
         return `<div class="rq-c rq-x" title="${nm(r.s.day)} ${t} · no reading"></div>`;};
       return `<section class="card" id="rd-heat"><h2>🌡️ Queues through the day</h2><div class="sub">Average queue in each hour, to the nearest 5 minutes: solid squares are the actual queue, outlined ones our forecast.${R.s0&&R.s0.fm?' The hours still to come are adjusted to today\'s queues so far.':''}</div>`+
         `<div class="rq" style="grid-template-columns:auto repeat(${hs.length},minmax(0,1fr))"><div></div>${hs.map(h=>`<div class="rq-t">${p2(h%24)}</div>`).join('')}`+
-        rows.map((r,i)=>`<div class="rq-n">${nm(r.s.day)}</div>${hs.map(h=>cell(r,h)).join('')}`+(r.s.fc&&!i?`<div class="rq-n rq-f">Forecast</div>${hs.map(h=>{const v=r.s.fc[p2(h%24)];return v==null?'<div class="rq-c rq-x"></div>':`<div class="rq-c rq-fc bd-${LV(R5(v))}" title="${nm(r.s.day)} ${p2(h%24)}:00 · forecast ${R5(v)} min">${R5(v)}</div>`;}).join('')}`:'')).join('')+`</div>`+
+        rows.map((r,i)=>`<div class="rq-n">${nm(r.s.day)}</div>${hs.map(h=>cell(r,h)).join('')}`+(r.s.fc&&!i?`<div class="rq-n rq-f">Forecast</div>${hs.map(h=>{const v=r.s.fc[p2(h%24)];return v==null?'<div class="rq-c rq-x"></div>':`<div class="rq-c rq-fc bd-${LV(R5(v))}" title="${nm(r.s.day)} ${p2(h%24)}:00 · forecast ${R5(v)} min">${R5(v)}</div>`;}).join('')}`:'')).join('')+`</div>${TS?DayPlan.scores(TS,nH*60+nM):''}`+
         `<p class="rd-note">Green is a short queue for this ride and red is close to its longest. Striped squares are temporary delays.</p></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,(wait?'open now, waiting for the first queue report':stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'&&!stale?'tx-'+LV(now.wait):'','rd-nowtile')}
@@ -4102,7 +4103,7 @@ RIDE_JS = r"""
       const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const f=nf(o[1].fm||fc,labs[i],x=>x);if(v!=null&&f!=null){qa+=Math.abs(f-v);qt+=v;}});
         avA.forEach((v,i)=>{if(v!=null&&avF&&avF[i]!=null){ae+=Math.abs(avF[i]-v);an++;}});
         const p=[];if(qt>0)p.push('queue '+Math.max(0,Math.round(100*(1-qa/qt)))+'%');if(an)p.push('availability '+Math.max(0,Math.round(100-ae/an))+'%');return p.length?' Forecast accuracy this day: '+p.join(', ')+'.':'';})();
-      $('rd-daysub').textContent+=accTxt;
+      if(!(TS&&o[1].day===PT))$('rd-daysub').textContent+=accTxt; /* today's score is under the heat map */
       $('rd-leg').innerHTML=lineLegend(sets);
       dchart=new Chart($('rd-day'),{type:'line',data:{labels:labs,datasets:sets},
         options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},
