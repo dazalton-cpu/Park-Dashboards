@@ -144,6 +144,12 @@
   "scheduled_closures": {},
   "attraction_overrides": {},
   "ride_types": {},
+  "ride_minutes_note": "Approximate minutes on the ride itself, for rides far from the usual length for their type (used by the day plan).",
+  "ride_minutes": {
+    "disneys-hollywood-studios": {"Star Wars: Rise of the Resistance": 18},
+    "disneyland-park-california": {"Star Wars: Rise of the Resistance": 18},
+    "disneys-animal-kingdom": {"Kilimanjaro Safaris": 20}
+  },
   "thrill_min_height_cm": {"europa-park": null},
 
   "calendar_note": "Approximate school holidays and public holidays used by the crowd forecast. Edit freely; dates are inclusive.",
@@ -172,6 +178,18 @@
     "Denmark": ["2026-12-25", "2026-12-26", "2027-01-01"],
     "Poland": ["2026-12-25", "2026-12-26", "2027-01-01", "2027-01-06"],
     "Norway": ["2026-12-25", "2026-12-26", "2027-01-01"]
+  },
+
+  "websites_note": "Official sites for ticket links where Wikidata has none or the wrong one.",
+  "websites": {
+    "disneyland-park-california": "https://disneyland.disney.go.com/destinations/disneyland/",
+    "six-flags-qiddiya-city": "https://sixflagsqiddiyacity.com/en",
+    "peppa-pig-theme-park": "https://www.peppapigthemepark.com/florida/",
+    "six-flags-america": "https://www.sixflags.com/america",
+    "parc-du-petit-prince": "https://www.parcdupetitprince.com/",
+    "parque-de-atracciones-madrid": "https://www.parquedeatracciones.es/",
+    "universal-studios-beijing": "https://www.universalbeijingresort.com/en",
+    "lotte-world": "https://adventure.lotteworld.com/eng/main/index.do"
   },
 
   "weather_min_refresh_minutes": 30

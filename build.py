@@ -15,6 +15,7 @@ import math
 from zoneinfo import ZoneInfo
 import os
 import re
+import time
 import statistics
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
@@ -269,7 +270,8 @@ def classify_closures(days, all_metrics, cfg):
                 end = min(adv[4], last_ts + timedelta(minutes=step))
                 a["advertised"] = f"{adv[0]}–{adv[1]}"
                 a["advertised_h"] = adv[2]
-                a["park_hours"] = round(max(step / 60, (end - start).total_seconds() / 3600), 2)
+                # before the advertised opening nothing is owed yet (readings then are rides testing), so nothing is counted
+                a["park_hours"] = round(max(step / 60, (end - start).total_seconds() / 3600), 2) if last_ts >= adv[3] else 0.0
                 a["possible_h"] = round(a["rides"] * a["park_hours"], 1)
             a["allday_h"] = round(len(unpl) * a["park_hours"], 1)
             a["possible_h"] = round(a["possible_h"] + a["allday_h"], 1)
@@ -307,7 +309,7 @@ KIDDIE_WORDS = re.compile(r"(duplo|junior|\bkids?\b|\bmini\b|baby|little|tots|ti
                           r"kiddie|children|toddler|\bjr\b|family coaster)", re.I)
 
 # open, but not something to "queue for" as a ride recommendation
-NO_PICK = re.compile(r"(grotto|santa|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express|main street vehicles|omnibus)", re.I)
+NO_PICK = re.compile(r"(grotto|santa|pap[aá] noel|reyes magos|tomtehuset|stoomtrein|meet |meet-|photo|character|playground|play area|soft play|sensory|shuttle|bus\b|monorail|station|walkthrough|walk-through|trail|hill train|railroad|railway|cable car|chairlift|chair lift|sky ?ride|gondola|tram\b|ferry|express station|ep-express|main street vehicles|omnibus)", re.I)
 
 def keyword_thrill(name, h=None):
     return bool(THRILL_WORDS.search(name)) and not KIDDIE_WORDS.search(name) and not (h and h < 100)
@@ -371,35 +373,88 @@ def auto_areas(rides):
             r["area"] = f"Around {name}"
 
 
-def queue_forecasts(days, all_metrics, cfg, lookback=30):
-    """Forecast each ride's queue, hour by hour, for every recorded day, using only the days before it.
+def r5(v):
+    """A queue as visitors see it: posted queues come in 5-minute steps (Daz, 22 Dec). Same rounding as R5 in the browser.
+    Only for showing: calculations, rankings and accuracy checks keep the exact value."""
+    return int(v / 5 + 0.5 + 1e-7) * 5
+
+
+def ride_queue_forecast(park, target, days, all_metrics, cfg, lookback=30, info=None):
+    """The morning forecast: {ride: {hour: minutes}} for one date, using only the days before it.
 
     Each earlier day's hourly queues are scaled by how busy that day was expected to be compared with this one
-    (weekday, school and public holidays), recent days counting most. Stored as r["fc_hourly"] and r["fc_avg"]
-    (the forecast average over the hours the ride actually ran), so forecasts can be checked against actual queues.
+    (weekday, school and public holidays), recent days counting most.
     """
-    country = {p["slug"]: country_of(p) for p in cfg.get("parks", []) if p.get("slug")}
-    for i, d in enumerate(days):
-        dd = date.fromisoformat(d)
+    prev = [p for p in days if p < target and park in all_metrics[p]][-lookback:]
+    if not prev:
+        return {}
+    c = country_of((info or park_info()).get(park, {}))  # not config.json: some attractions have no country there
+    f_d = day_factor(date.fromisoformat(target), c, cfg)[0]
+    acc, names = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0])), {}
+    for j, p in enumerate(prev):
+        w = FC_DECAY ** (len(prev) - 1 - j)
+        k = f_d / (day_factor(date.fromisoformat(p), c, cfg)[0] or 1)
+        for r in all_metrics[p][park]["rides"]:
+            names[norm(r["ride"])] = r["ride"]
+            for h, v in r.get("hourly", {}).items():
+                a = acc[norm(r["ride"])][h]
+                a[0] += v * k * w; a[1] += w
+    return {names[n]: {h: round(a[0] / a[1], 4) for h, a in byh.items() if a[1]} for n, byh in acc.items()}
+
+
+# How far today's queues so far move the rest of today's forecast (Daz, 22 Dec). The two weights are minutes of forecast queue
+# that count against today's evidence, so one odd reading or a quiet first hour can't swing the day. Set by replaying 20-22 Dec.
+ADJ_PARK, ADJ_RIDE, ADJ_MAX = 500, 200, 2
+
+
+def adjust_today(fc, park, target, all_metrics, info=None):
+    """The forecast to show: today's hours still to come are scaled by how today's queues compare with the morning forecast so
+    far, across the attraction and for each ride. Hours already gone, and other days, keep the morning forecast."""
+    m = all_metrics.get(target, {}).get(park)
+    if not m:
+        return fc
+    now = park_now(park, (info or park_info()).get(park, {}).get("tz"))
+    if now.date().isoformat() != target:
+        return fc
+    known = lambda h: 5 <= int(h) < now.hour  # finished hours; before 05:00 belongs to the evening before
+    so_far = defaultdict(lambda: [0.0, 0.0])
+    today = {norm(r["ride"]): r.get("hourly", {}) for r in m["rides"]}
+    for name, byh in fc.items():
+        for h, v in today.get(norm(name), {}).items():
+            if h in byh and known(h):
+                so_far[name][0] += v
+                so_far[name][1] += byh[h]
+    if not so_far:
+        return fc
+    g = (sum(a for a, _ in so_far.values()) + ADJ_PARK) / (sum(f for _, f in so_far.values()) + ADJ_PARK)
+    out = {}
+    for name, byh in fc.items():
+        a, f = so_far.get(name, (0, 0))
+        k = min(ADJ_MAX, max(1 / ADJ_MAX, (a + ADJ_RIDE * g) / (f + ADJ_RIDE)))
+        out[name] = {h: round(v * k, 4) if int(h) >= now.hour else v for h, v in byh.items()}
+    return out
+
+
+def shown_forecast(park, target, days, all_metrics, cfg):
+    """The one queue forecast every page shows, exact; round it with r5 (R5 in the browser) when it's displayed."""
+    return adjust_today(ride_queue_forecast(park, target, days, all_metrics, cfg), park, target, all_metrics)
+
+
+def queue_forecasts(days, all_metrics, cfg):
+    """Each ride's morning forecast for every recorded day, as r["fc_hourly"] and r["fc_avg"] (its average over the hours the
+    ride actually ran): forecasts are only ever checked against these. r["fc_show"] is the forecast to display."""
+    info = park_info()
+    for d in days:
         for park, m in all_metrics[d].items():
-            c = country.get(park, "")
-            prev = [p for p in days[:i] if park in all_metrics[p]][-lookback:]
-            if not prev:
-                continue
-            f_d = day_factor(dd, c, cfg)[0]
-            acc = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
-            for j, p in enumerate(prev):
-                w = FC_DECAY ** (len(prev) - 1 - j)
-                k = f_d / (day_factor(date.fromisoformat(p), c, cfg)[0] or 1)
-                for r in all_metrics[p][park]["rides"]:
-                    for h, v in r.get("hourly", {}).items():
-                        a = acc[norm(r["ride"])][h]
-                        a[0] += v * k * w; a[1] += w
+            am = ride_queue_forecast(park, d, days, all_metrics, cfg, info=info)
+            fc = {norm(n): byh for n, byh in am.items()}
+            show = {norm(n): byh for n, byh in adjust_today(am, park, d, all_metrics, info).items()}
             for r in m["rides"]:
-                hf = {h: round(a[0] / a[1], 1) for h, a in acc.get(norm(r["ride"]), {}).items() if a[1]}
+                hf = fc.get(norm(r["ride"]))
                 if not hf:
                     continue
-                r["fc_hourly"] = hf
+                r["fc_hourly"] = {h: round(v, 2) for h, v in hf.items()}
+                r["fc_show"] = {h: round(v, 2) for h, v in show[norm(r["ride"])].items()}
                 hrs_ = [h for h in r.get("hourly", {}) if h in hf] or list(hf)
                 r["fc_avg"] = round(statistics.mean(hf[h] for h in hrs_), 1)
 
@@ -541,12 +596,16 @@ def analyse_day(day, cfg=None):
         park_open_n = {t: sum(1 for r in samples[t] if r["is_open"] == "1") for t in ts_sorted}
         peak_open_n = max(park_open_n.values(), default=0) or 1
         adv = advertised_hours().get((park, day))
+        # readings before the advertised opening (rides testing, early entry) don't count towards availability (Daz, 21 Dec:
+        # UK showed 18% before any park had opened)
+        open_at = adv[3] if adv and adv[3].tzinfo else None
+        pre = {t for t in ts_sorted if open_at is not None and datetime.fromisoformat(t) < open_at}
         for (rid, name, land), obs in rides.items():
             open_idx = [i for i, o in enumerate(obs) if o[1]]
             if not open_idx:
                 continue  # never opened today (seasonal, refurbishment) - not a breakdown
             first, last = open_idx[0], open_idx[-1]
-            down_samples = sum(1 for o in obs[first:last + 1] if not o[1])
+            down_samples = sum(1 for o in obs[first:last + 1] if not o[1] and o[0] not in pre)
             # closed after its last opening while the park was still in full swing: that's a delay too (otherwise a ride
             # that is down right now wouldn't show until it reopened). Once the park starts winding down (fewer than 75% of
             # its rides running, or within 45 minutes of the advertised close) it counts as closed for the day instead.
@@ -557,10 +616,11 @@ def analyse_day(day, cfg=None):
                 if winding:
                     closed_from = loc[o[0]]
                     break
-                down_samples += 1
+                if o[0] not in pre:
+                    down_samples += 1
             waits = [o[2] for o in obs if o[1] and o[2] > 0]
-            n_possible = len(ts_sorted)              # every sample while the park was operating
-            n_open = len(open_idx)
+            n_possible = len(ts_sorted) - len(pre)   # every sample while the park was operating (from its advertised opening)
+            n_open = sum(1 for i in open_idx if obs[i][0] not in pre)
             ride_stats.append({
                 "ride": name, "land": land,
                 "avg": round(statistics.mean(waits), 1) if waits else 0,
@@ -691,7 +751,7 @@ html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on
 @media (hover:none),(pointer:coarse),(max-width:640px){
  .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
 }
-@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.qheat .hm-c{height:14px;border-radius:2px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
+@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
 
 .mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
 .mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
@@ -710,7 +770,7 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 
 .hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
 .hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
-a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
+a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
 .hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
 
 .tiles.dash{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:0}.tiles.dash .tile{padding:10px 11px}.tiles.dash .k{font-size:11px;white-space:nowrap}.tiles.dash .k .ic{margin-right:4px}.tiles.dash .v{font-size:24px}.tiles.dash .v span{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles.dash .s{font-size:12px}
@@ -868,7 +928,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 .park-top>.minimap svg.mini{height:150px}.park-top .facts{padding:10px 14px!important}.park-top .facts h3{margin-bottom:4px!important}.park-top .facts dl{gap:2px 10px!important;font-size:13px!important}
 @media(min-width:1000px){.park-top.has-right{grid-template-columns:minmax(0,1fr) 320px}}
 @media(max-width:999px){.park-top{display:flex;flex-direction:column;gap:14px}.park-topmain{display:contents}.park-top>.minimap{order:-2}.park-topmain>.fc7wrap{order:-1;margin:0}}
-@media(max-width:999px){.park-body{display:flex;flex-direction:column}.park-main,.park-side{display:contents}.park-main>*{order:1}.park-side>*{order:3}.park-side>.planner.is-open{order:0}.park-main>.chart,.park-main>.qheat{order:2}}
+@media(max-width:999px){.park-body{display:flex;flex-direction:column}.park-main,.park-side{display:contents}.park-main>*{order:1}.park-side>*{order:3}.park-main>.chart{order:2}}
 .park-side .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .park-side h3{margin:0 0 8px;font-size:15px;font-weight:700}
 @media(min-width:1000px){
@@ -898,6 +958,7 @@ a.ride{color:inherit;text-decoration:none}a.ride:hover{border-color:var(--accent
 
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px}
 footer p{margin:6px 0}
+.srcs{list-style:none;margin:6px 0 10px;padding:0}.srcs li{margin:3px 0}.srcs b{color:var(--ink);font-weight:600}
 .linkb{background:none;border:0;padding:0;font:inherit;color:var(--accent,#1166b3);font-weight:700;cursor:pointer;text-align:left}
 .installed .instb,.installed .instline{display:none!important}
 .inststeps{margin:0 0 6px;padding-left:22px;font-size:15px;line-height:1.5}.inststeps li{margin:6px 0}
@@ -932,14 +993,27 @@ document.addEventListener('click',function(e){var b=e.target.closest('.instb');i
  if(window.openSheet)openSheet(steps());});
 })();</script>"""
 
+# Every source the site uses, listed in every footer (Daz, 22 Dec: "It's important to recognise sources"). Queue-Times' terms
+# need the linked words "Powered by Queue-Times.com"; the CC BY, CC BY-SA and OpenStreetMap licences need a credit too.
+SOURCES = [
+    ("Weather", '<a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> '
+                '(The Norwegian Meteorological Institute), CC BY 4.0'),
+    ("Ride capacities", '<a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, '
+                        '<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>'),
+    ("Ride photos", '<a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page'),
+    ("Visitor numbers", '<a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, '
+                        '<a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index'),
+    ("Official website links", '<a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>'),
+    ("Drive times", '<a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © '
+                    '<a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>'),
+    ("Maps", '<a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a>'),
+]
 ATTRIBUTION = (
-    '<p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> '
-    '· Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">'
-    'data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p>'
-    '<p>Wait times are the posted times reported by each park, sampled every few minutes. '
-    'Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p>'
-    '<p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected '
-    'automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p>'
+    '<p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and '
+    '<a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p>'
+    '<ul class="srcs" aria-label="Our other sources">' + "".join(f"<li><b>{k}:</b> {v}</li>" for k, v in SOURCES) + '</ul>'
+    '<p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts '
+    'are guidance only. Always check official sources before you travel.</p>'
 )
 
 LEVELS = [(15, "quiet", "Quiet"), (25, "moderate", "Moderate"), (40, "busy", "Busy"), (10 ** 9, "vbusy", "Very busy")]
@@ -1042,11 +1116,13 @@ def page(title, hero, body, cfg, script="", body_class=""):
 <body class="{body_class}"><header class="hero"><div class="hero-art" aria-hidden="true">{HERO_ART}</div><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
-{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}</body></html>"""
+{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}</body></html>"""
 
 
 # Shared chart helpers (plain JS, no Python formatting)
 CHART_HELPERS = """
+/* if the chart library can't load, only the charts go missing: without this the rest of the page's script stopped too */
+if(!window.Chart){window.Chart=class{destroy(){}update(){}resize(){}};Chart.defaults={font:{}};}
 const css=getComputedStyle(document.documentElement);
 const c=n=>css.getPropertyValue(n).trim();
 Chart.defaults.font.family="Outfit, system-ui, sans-serif";
@@ -1124,28 +1200,53 @@ STATE_ORDER = {"open": 0, "down": 1, "allday": 2, "done": 3, "notyet": 3, "sched
 GENERIC_AREAS = {"", "family", "thrill", "thrills", "rides", "attractions", "other", "kids", "family rides", "thrill rides"}
 
 
-def next_hour(r, now_hhmm):
-    """Expected queue an hour from now: the current queue scaled by the ride's usual change from this hour to the next."""
-    prof = r.get("prof") or {}
-    try:
-        h0 = int(now_hhmm[:2])
-    except (TypeError, ValueError):
+PARK_TZ = {}  # slug -> time zone, filled from config in main()
+
+
+FIRST_REPORT_MIN = 60  # after this long with nothing since opening, the feed isn't late, it's missing
+
+
+def first_report_gap(park, m):
+    """From the advertised opening until the day's first queue report (Daz, 22 Dec): the attraction is open, but its rides
+    have no data yet. Returns "waiting", or "silent" once the report is too late to be on its way, or None when neither applies."""
+    adv = advertised_hours().get((park, park_now(park, PARK_TZ.get(park)).date().isoformat()))
+    now = datetime.now(timezone.utc)
+    if (m and (m.get("open_now") or m.get("frozen"))) or not (adv and adv[3].tzinfo and adv[3] <= now < adv[4]):
         return None
-    a, b = prof.get(f"{h0:02d}"), prof.get(f"{(h0 + 1) % 24:02d}")
-    if not a or b is None or not r.get("wait"):
+    if m and datetime.fromisoformat(m["last_ts"]) >= adv[3]:
         return None
-    return int(round(r["wait"] * min(2.5, max(0.4, b / a)) / 5) * 5)
+    return "waiting" if now - adv[3] < timedelta(minutes=FIRST_REPORT_MIN) else "silent"
+
+
+def new_day_status(park, m):
+    """From 02:00 park-local time (Daz, 22 Dec: covers parks open until midnight), a park that isn't open yet shows today's
+    plan instead of yesterday's closing: "Opens 10:00" or "Closed today". None when that doesn't apply."""
+    if m.get("open_now"):
+        return None
+    tz = PARK_TZ.get(park)
+    now = park_now(park, tz)
+    if now.hour < 2:
+        return None
+    ss = park_schedule_status(park, tz)  # before today's opening, readings since 02:00 are only rides testing
+    gap = first_report_gap(park, m)
+    if gap:
+        return {**ss, "state": gap}
+    if not ss.get("known") or ss.get("state") not in ("before", "closed_today"):
+        return None
+    return ss
 
 
 def now_html(park, m, is_latest, group=False):
     closed_now = is_latest and not m.get("open_now", True)
     is_latest = is_latest and not closed_now
+    nd = new_day_status(park, m) if closed_now else None
     cells = []
     order = sorted(m["now"], key=lambda r: (STATE_ORDER.get(r["state"], 3), -r["wait"], r["ride"]))
     area = lambda r: r.get("area") or (r["land"] if r["land"].strip().lower() not in GENERIC_AREAS else "")
     real = {area(r) for r in m["now"]} - {""}
     group = group and len(real) >= 2
     last_area = None
+    fcs = {r["ride"]: r.get("fc_show") or {} for r in m["rides"]}
     if group:  # areas A-Z (rides with no area last), keeping the open/wait order inside each area
         order.sort(key=lambda r: (area(r) == "", area(r).lower()))
     for r in order:
@@ -1159,22 +1260,33 @@ def now_html(park, m, is_latest, group=False):
         pop, rk = round(r.get("pop") or 0), r.get("poprank") or 0
         ordn = lambda n: f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
         popt = (f' · <span class="popr" title="Popularity: {ordn(rk)} most popular of {r.get("poptotal")} rides here (score {pop}/100, '
-                f'from how long its queues usually are)">👥 {ordn(rk)}</span>') if rk and pop else ""
+                f'from its usual queues)">👥 {ordn(rk)}</span>') if rk and pop else ""
         ph = ride_photo(park, r["ride"], {x.get("land") for x in m["now"]} | {area(x) for x in m["now"]}, [x["ride"] for x in m["now"]])
         thumb = f'<img class="rthumb" src="../photos/{esc(ph["f"])}" alt="" loading="lazy">' if ph else ""
         name = f'{thumb}<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
-        if r["state"] == "open" and closed_now:  # the park has closed: every ride is closed for the day
+        if nd and r["state"] != "scheduled":  # a new day: today's planned opening, not yesterday's closing
+            label, tip = ((f'Opens {nd["hours"][:5]}', f'Planned opening today {nd["hours"]}') if nd["state"] == "before"
+                          else ("No data yet", "Open now, waiting for the first queue report") if nd["state"] == "waiting"
+                          else ("No live data", "Advertised open, but the live feeds have sent nothing today") if nd["state"] == "silent"
+                          else ("Closed today", "The attraction isn't open today" + (f'; opens {nd["next"]}' if nd.get("next") else "")))
+            cells.append(f'<a class="ride shut" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}" title="{esc(tip)}">{name}<span class="w tag"{' data-wo="No data yet"' if nd["state"] == "before" else ""}>{label}</span></a>')
+        elif r["state"] == "open" and closed_now:  # the park has closed: every ride is closed for the day
             label, cls, tip = CLOSED_LABEL["done"]
             cells.append(f'<a class="ride shut" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></a>')
         elif r["state"] == "open":
             lv = ride_level(r["wait"], r.get("ravg"))
             w = f'{r["wait"]}<small>min</small>' if r["wait"] > 0 else "Walk on"
-            nx = next_hour(r, m["last"]) if is_latest else None
+            nx = fcs.get(r["ride"], {}).get(f"{(int(m['last'][:2]) + 1) % 24:02d}") if is_latest and r["wait"] else None
+            nx = r5(nx) if nx is not None else None
             if nx is not None and abs(nx - r["wait"]) >= 5:
                 up = nx > r["wait"]
-                name = name.replace("</small></div>", f' · <span class="trend {"up" if up else "dn"}" title="Forecast for the next hour, from this ride\'s usual pattern through the day">'
+                name = name.replace("</small></div>", f' · <span class="trend {"up" if up else "dn"}" title="Our forecast for the next hour, adjusted to today\'s queues so far">'
                                     f'{"↑" if up else "↓"} ~{nx} min next hour</span></small></div>')
-            cells.append(f'<a class="ride" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}">{name}<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span></a>')
+            fh = fcs.get(r["ride"], {}).get(m["last"][:2]) if group and is_latest else None  # our forecast for this hour, next to the actual queue
+            chip = f'<span class="w{"" if r["wait"] > 0 else " tag"} lv-{lv}">{w}</span>'
+            if fh is not None:
+                chip = f'<span class="wf">{chip}<small>forecast {r5(fh)}</small></span>'
+            cells.append(f'<a class="ride" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}">{name}{chip}</a>')
         else:
             label, cls, tip = CLOSED_LABEL.get(r["state"], CLOSED_LABEL["notyet"])
             if r["state"] == "allday" and is_latest:
@@ -1185,18 +1297,40 @@ def now_html(park, m, is_latest, group=False):
     for r in m["now"]:
         counts[r["state"]] += 1
     bits = [f'{counts["open"]} running'] if not closed_now else [f'{counts["open"]} were running at the last reading']
-    if counts["down"]:
+    if nd:  # yesterday's delays and non-openers don't carry into a new day
+        bits = [f'{counts["open"] + counts["down"] + counts["allday"] + counts["done"] + counts["notyet"]} rides' + (f'<span data-wo=", first queue report due soon"> open at {nd["hours"][:5]}</span>' if nd["state"] == "before" else
+                                                                                                               ", first queue report due soon" if nd["state"] == "waiting" else "")]
+    if not nd and counts["down"]:
         bits.append(f'<span class="tx-vbusy">{counts["down"]} with temporary delay</span>')
-    if counts["allday"]:
+    if not nd and counts["allday"]:
         bits.append(f'<span class="tx-busy">{counts["allday"]} not opened today</span>')
     if counts["scheduled"]:
         bits.append(f'{counts["scheduled"]} seasonal closure{"s" if counts["scheduled"] != 1 else ""}')
+    if group:  # sort buttons on attraction pages (Daz, 22 Dec: 8 most popular first, then "Show all")
+        att = {r["ride"]: f'data-rk="{r.get("poprank") or 999}" data-w="{r["wait"] if r["state"] == "open" and not closed_now else 999}" data-off="{int(r["state"] == "scheduled")}" ' for r in order}
+        cells = [re.sub(r'data-r="([^"]*)"', lambda x: att.get(html.unescape(x[1]), "") + x[0], c, count=1) for c in cells]
     title = ("Current Queue Times" if is_latest else
+             f'<span class="badge lv-none" data-wo="Open now" data-wc="badge lv-quiet">Not yet open today</span> <span data-wo="No data yet">Opens at {nd["hours"][:5]}</span>' if nd and nd["state"] == "before" else
+             '<span class="badge lv-quiet">Open now</span> No data yet' if nd and nd["state"] == "waiting" else
+             '<span class="badge lv-none">No live data</span>' if nd and nd["state"] == "silent" else
+             '<span class="badge lv-none">Closed today</span>' + (f' Opens {esc(nd["next"])}' if nd.get("next") else "") if nd else
              '<span class="badge lv-none">Park closed</span> Closed for the day' if closed_now else "Last reading of the day")
+    asof = f'As of {m["last"]} local time<span class="age"></span><br>'
+    if nd:  # the last reading was before today's opening
+        asof = "" if nd["state"] == "waiting" else f'<span data-wo="">{asof}</span>'
+    key_note = ('<span style="font-size:12px">Colours compare each ride with the worst queue we\'ve seen on it: red is near its worst, '
+                'green is under a quarter of it. 👥 is the popularity rank (1st = the most popular ride here).</span>')
+    sorts = more = ""
+    if group:
+        sorts = ('<div class="chips nowsort" hidden><button type="button" class="chipbtn on" data-s="pop">Popular</button>'
+                 '<button type="button" class="chipbtn" data-s="short">Shortest</button>'
+                 + ('<button type="button" class="chipbtn" data-s="area">Group by area</button>' if last_area is not None else "") + '</div>')
+        more = (f'<button type="button" class="showall" hidden>Show all {len(order)} rides</button>'
+                f'<details class="sf"><summary>What the colours mean</summary><p class="sub">{key_note}</p></details>')
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
-<div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 👥 is the popularity rank (1st = the most popular ride here).</span></div></div>
-<input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="{esc(park)}"></div>
-<div class="rides" id="now-{esc(park)}">{''.join(cells)}</div></div>"""
+<div class="sub">{asof}{' · '.join(bits)}{"" if group else "<br>" + key_note}</div></div>
+<input type="search" placeholder="Find a ride…" aria-label="Find a ride" data-filter="{esc(park)}"></div>{sorts}
+<div class="rides" id="now-{esc(park)}">{''.join(cells)}</div>{more}</div>"""
 
 
 TIP_JS = r"""
@@ -1287,7 +1421,7 @@ RIDE_TIP_JS = r"""
         Object.keys(d.fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
         Object.keys(d.fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
       const off=lab.indexOf(d.s[0][0]),w=lab.map((t,i)=>i>=off&&i-off<d.s.length?d.s[i-off][1]:null);
-      const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return Math.round(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return Math.round(F[b]);};const fcl=d.fc?lab.map(t=>nf(d.fc,t)):null;
+      const nf=(F,t,r5=v=>Math.round(v/5+1e-7)*5)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return r5(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return r5(F[b]);};const fcl=d.fc?lab.map(t=>nf(d.fc,t)):null;
       const top=Math.max(5,...w.filter(x=>x!=null),...(fcl||[]).filter(x=>x!=null));
       if(ch){ch.destroy();ch=null;}
       ch=new Chart(pop.querySelector('canvas'),{data:{labels:lab,datasets:[
@@ -1333,12 +1467,13 @@ def best_pick(m, kind):
     return min(c, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]) - 0.15 * r.get("pop", 0), r["wait"]))
 
 
-def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="", side_bottom="", top_right="", group=False, top_extra=""):
+def park_section(park, m, title_html, cid, is_latest, sub_extra="", mid="", group=False):
+    """One attraction on a day page. With group=True (attraction pages) returns the pieces, for park_page to put in its cards."""
     lv, lvname = level(m["avg_wait"])
     temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
             if m["temp_min"] is not None else "–")
     fcr = [r for r in m["rides"] if r.get("fc_avg") is not None and r["avg"]]
-    fc_sub = "across open rides"
+    fc_sub, pf = "across open rides", None
     if fcr and m["avg_wait"] and statistics.mean(r["avg"] for r in fcr):
         # forecast for the park average: the actual average scaled by forecast ÷ actual on the rides we could forecast
         pf = m["avg_wait"] * statistics.mean(r["fc_avg"] for r in fcr) / statistics.mean(r["avg"] for r in fcr)
@@ -1358,7 +1493,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
     for kind, icon, title in (("thrill", "⚡", "Thrill seekers: head to"), ("family", "👨‍👩‍👧", "Families: head to")):
         b = best_pick(m, kind) if live else None
         if b:
-            usual = f" · usually {fmt(b['typ'], ' min', 0)}" if b.get("typ", 0) > b["wait"] + 4 else ""
+            usual = f" · usually {r5(b['typ'])} min" if b.get("typ", 0) > b["wait"] + 4 else ""
             picks.append((icon, title, esc(b["ride"]),
                           f'<span class="chip lv-{ride_level(b["wait"], b.get("ravg"))}">{b["wait"]} min</span>{usual}'
                           if b["wait"] else f'<span class="chip lv-quiet">walk on</span>{usual}', True))
@@ -1368,7 +1503,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
     keys = ["avg", "peak", "quiet", "busy", "down", "wx", "thrill", "family"]
     tiles_html = "".join(
         f'<div class="tile{" pick" if pk else ""}" data-tip="{key}" data-sec="{cid}"><div class="k"><span class="ic">{ic}</span>{k}</div><div class="v">{v}</div><div class="s">{s_}</div></div>'
-        for (ic, k, v, s_, pk), key in zip(tiles, keys))
+        for (ic, k, v, s_, pk), key in zip(tiles, keys) if not (group and pk))
     by_name = {r["ride"]: r for r in m["rides"]}
     pick_names = {}
     for kind in ("thrill", "family"):
@@ -1390,7 +1525,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         "picks": pick_names, "busiest": m["busiest_ride"],
     }
     ridetips = {r["ride"]: {"s": r["series"], "av": round(min(100, 100 * r["open_min"] / r["possible_min"])) if r["possible_min"] else None,
-                            "down": r["down_min"], "avg": r["avg"], "max": r["max"], **({"fc": r["fc_hourly"]} if r.get("fc_hourly") else {})} for r in m["rides"]}
+                            "down": r["down_min"], "avg": r["avg"], "max": r["max"], **({"fc": r["fc_show"]} if r.get("fc_show") else {})} for r in m["rides"]}
     tiles_html += f'<script type="application/json" class="ridetips" data-park="{esc(park)}">{json.dumps(ridetips).replace("</", "<\\/")}</script>'
     tiles_html += f'<script type="application/json" class="tipdata" data-sec="{cid}">{json.dumps(tipdata).replace("</", "<\\/")}</script>'
     # ride-by-ride queue heatmap (park pages): one row per ride, one square per reading
@@ -1429,31 +1564,34 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", side_top="",
         step = max(1, -(-len(times) // 4))
         head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times)) + \
             '<div class="hm-t hm-vh">Avg</div><div class="hm-t hm-vh f">Fcst</div>'
-        qheat = (f'<details class="qheat" open><summary>Queues through the day, ride by ride</summary>'
-                 f'<div class="sub" style="margin-top:6px">Each square is a reading, coloured against that ride\'s own worst queue (green short, red near its worst). Dark squares are temporary delays, pale ones not open yet or closed for the day. Grouped by area, longest average queue first, with actual vs forecast average queue at the end of each row.</div>'
+        qheat = (f'<div class="qheat"><div class="sub">Each square is a reading, coloured against that ride\'s own worst queue: green is short, red is near its worst. Striped squares are temporary delays, pale ones not open. Tap a ride for its own page.</div>'
                  f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:var(--hmn,minmax(140px,220px)) repeat({len(times)},minmax(var(--hmc,8px),1fr)) 32px 40px"><div></div>{head}{"".join(hrow)}</div></div>'
-                 f'<div class="sub" style="font-size:12px;margin-top:6px">Avg is the actual average queue (min); Fcst is what we forecast from earlier days, allowing for weekends and holidays. – means not enough history yet.</div></details>')
+                 f'<div class="sub" style="font-size:12px;margin-top:6px">Avg is the actual average queue in minutes. Fcst is what we forecast from earlier days, allowing for weekends and holidays. – means not enough history yet.</div></div>')
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
         f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
         f'<td class="n">{r["max"]}</td><td class="n">{r["down_min"] or ""}</td></tr>'
         for r in m["rides"])
+    every = (f'<details class="sf"><summary>Every ride today ({len(m["rides"])})</summary><div class="tablewrap">'
+             '<table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead>'
+             f'<tbody>{rows}</tbody></table></div></details>')
+    longest = f'<div class="lbcard"><h3>🎢 Longest average queues today</h3>{ride_list(m["rides"], "avg", " min")}</div>'
+    delays = f'<div class="lbcard"><h3>🔧 Most time in temporary delay</h3>{ride_list(m["rides"], "down_min", " min")}</div>'
+    now = now_html(park, m, is_latest, group)
+    if group:
+        return {"tiles": tiles_html, "now": now, "qheat": qheat, "longest": longest, "delays": delays, "every": every, "weather": temp, "fc": pf}
     return f"""<section class="card" id="{esc(park)}">
-<div class="park-top{' has-right' if top_right else ''}"><div class="park-topmain">
 <div class="park-head"><div><h2>{title_html}</h2><div class="sub">Data from {m['first']} to {m['last']} local time{sub_extra}</div></div>
 <span class="badge lv-{lv}">{lvname}</span></div>
-<div class="tiles park-tiles">{tiles_html}</div>{top_extra}</div>{top_right}</div>
+<div class="tiles park-tiles">{tiles_html}</div>{mid}
 <div class="park-body"><div class="park-main">
-{now_html(park, m, is_latest, group)}
+{now}
 <div class="chart"><canvas id="{cid}"></canvas></div>
-{qheat}
-</div><aside class="park-side">{side_top}
-<div class="lbcard"><h3>🎢 Longest average queues today</h3>{ride_list(m['rides'], 'avg', ' min')}</div>
-<div class="lbcard"><h3>🔧 Most time in temporary delay</h3>{ride_list(m['rides'], 'down_min', ' min')}</div>
-{side_bottom}</aside></div>
-<details><summary>Every ride ({len(m['rides'])})</summary><div class="tablewrap">
-<table><thead><tr><th>Ride</th><th>Area</th><th class="n">Avg wait</th><th class="n">Max</th><th class="n">Down (min)</th></tr></thead>
-<tbody>{rows}</tbody></table></div></details></section>"""
+</div><aside class="park-side">
+{longest}
+{delays}
+</aside></div>
+{every.replace(' class="sf"', "")}</section>"""
 
 
 HISTORY_JS = """
@@ -1538,13 +1676,32 @@ const Prof={load(){try{return JSON.parse(localStorage.getItem('qt_profile')||'{}
   list(p,k){const o=this.load();return (o[p]&&o[p][k])||[];},has(p,k,n){return this.list(p,k).includes(n);},
   toggle(p,k,n){const o=this.load();o[p]=o[p]||{};const l=o[p][k]||[];const i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);o[p][k]=l;this.save(o);},
   clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);}};
+const R5=v=>Math.round(v/5+1e-7)*5; /* a queue as visitors see it: 5-minute steps, like posted queues (same as r5 in build.py) */
 const FAV_BONUS=10; /* a favourite is worth about 10 minutes of queue */
+/* ★ and ✓ buttons for the ride cards (Daz, 22 Dec). Every card on the page is worked out again after a tap. */
+const Marks={e:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+  btn(k,p,n,on,t,c,x){return `<button type="button" class="${x||'mk-b'}" data-mk="${k}" data-p="${this.e(p)}" data-n="${this.e(n)}"${x?'':` aria-pressed="${on}"`} title="${t}" aria-label="${this.e(n)}: ${t}">${c}</button>`;},
+  row(p,n){const f=Prof.has(p,'fav',n),r=Prof.has(p,'ridden',n);
+    return '<span class="mk">'+this.btn('fav',p,n,f,f?'starred, tap to remove the star':'star it to give it priority','★')+this.btn('ridden',p,n,r,r?'ridden, tap to undo':'tick it off once ridden','✓')+'</span>';},
+  undo(p){const l=Prof.list(p,'ridden');return l.length?'<div class="mk-u"><span>✓ Ridden, tap to put back:</span>'+l.map(n=>this.btn('ridden',p,n,true,'put it back',this.e(n)+' ↩','chipbtn')).join('')+
+    (l.length>1?this.btn('clear',p,'All rides',true,'put them all back','Put all back','chipbtn'):'')+'</div>':'';},
+  changed(){if(window.myRidesChanged)window.myRidesChanged();else{if(window.replan)window.replan();if(window.dayPlanAgain)window.dayPlanAgain();}
+    if(window.rideAgain)window.rideAgain();(window.dplBoxes||[]).forEach(f=>f());}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;e.preventDefault();
+  const {mk,p,n}=b.dataset,box=b.closest('#dayplan,.dpl-box,.plan-body,#rd-best');if(mk==='clear')Prof.clear(p,'ridden');else Prof.toggle(p,mk,n);Marks.changed();
+  if(!b.isConnected){const q=box&&box.isConnected?box:document,t=[...q.querySelectorAll('.mk [data-mk]')].find(x=>x.dataset.mk===mk&&x.dataset.n===n);if(t)t.focus({preventScroll:true});}});
+/* a tap made on another page or tab counts here too */
+window.addEventListener('pageshow',e=>{if(e.persisted)Marks.changed();});window.addEventListener('storage',e=>{if(e.key==='qt_profile')Marks.changed();});
 """
 
 PLAN_JS = """
 (function(){
   const box=document.getElementById('planner');if(!box)return;
-  if(!PLAN.open){box.querySelector('.plan-body').innerHTML='<p class="sub">The park is closed right now. Your ride plan appears here while it is open.</p>';return;}
+  if(!PLAN.open||!PLAN.rides.length){ /* nothing to plan with: hide the choices, so there is no empty "Starting from" box (Daz, 22 Dec) */
+    [box.querySelector('.chips'),box.querySelector('select').parentNode].forEach(e=>{e.style.display='none';});
+    const say=()=>{const n=Date.now(),on=PLAN.open||(PLAN.oh&&n>=PLAN.oh[0]&&n<PLAN.oh[1]);
+      box.querySelector('.plan-body').innerHTML='<p class="sub">'+(on?'No data yet. Your ride plan appears here as soon as the first queue report comes through.':'The attraction is closed right now. Your ride plan appears here while it is open.')+'</p>';};
+    say();const w=PLAN.oh?PLAN.oh[0]-Date.now():0;if(w>0&&w<864e5)setTimeout(say,w+500);return;}
   let kind=localStorage.getItem('qt_kind')==='thrill'?'thrill':'family', start='entrance', me=null;
   const R=PLAN.rides, hm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(Math.round(t%60)).padStart(2,'0')}`;
   const toMin=s=>+s.slice(0,2)*60+ +s.slice(3,5);
@@ -1572,14 +1729,14 @@ PLAN_JS = """
   window.planRoute=route;
   function plan(){
     const out=route(kind),t=out.end;if(window.updPicks)window.updPicks();
-    if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides left to recommend right now${Prof.list(PLAN.slug,'ridden').length?' (rides you have ridden are skipped)':''}.</p>`;return;}
+    if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides left to recommend right now${Prof.list(PLAN.slug,'ridden').length?' (rides you have ridden are skipped)':''}.</p>`+Marks.undo(PLAN.slug);return;}
     const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy'; /* quarters of the ride's worst queue */
     const top=Math.max(...out.map(x=>Math.max(x.wait,x.r.typ)),5);
     box.querySelector('.plan-body').innerHTML='<ol class="lb">'+out.map((x,i)=>`<li><span class="rank">${i+1}</span><div>`+
-      `<div class="name"><a class="plan-rl" href="${/[/]parks[/]/.test(location.pathname)?'../':''}ride.html?p=${encodeURIComponent(PLAN.slug)}&r=${encodeURIComponent(x.r.n)}">${Prof.has(PLAN.slug,'fav',x.r.n)?'★ ':''}${x.r.n} ›</a><small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.av!=null?` · ✅ ${x.r.av}% likely running`:''}${x.r.typ>x.wait+4?` · usually ${Math.round(x.r.typ)} min`:''}${x.rise>=10?` · <span class="trend up">queue rising, go early</span>`:''}</small></div>`+
+      `<div class="name"><a class="plan-rl" href="${/[/]parks[/]/.test(location.pathname)?'../':''}ride.html?p=${encodeURIComponent(PLAN.slug)}&r=${encodeURIComponent(x.r.n)}">${x.r.n} ›</a><small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.av!=null?` · ✅ ${x.r.av}% likely running`:''}${x.r.typ>x.wait+4?` · usually ${R5(x.r.typ)} min`:''}${x.rise>=10?` · <span class="trend up">queue rising, go early</span>`:''}</small></div>`+
       `<div class="bar"><i style="width:${Math.max(4,Math.round(100*x.wait/top))}%;background:var(--${LV(x.wait,x.r.ra)})"></i></div></div>`+
-      `<span class="val">${x.wait?'~'+x.wait+' min':'walk on'}</span></li>`).join('')+'</ol>'+
-      `<p class="sub" style="margin:8px 0 0;font-size:12px">${PLAN.note?PLAN.note+' ':''}Done by about ${hm(t)}. Waits are predicted from today's queues and each ride's usual pattern through the day, and rides whose queues are about to grow are moved earlier; updates every 15 minutes.</p>`;
+      `<span class="plan-r"><span class="val">${x.wait?'~'+x.wait+' min':'walk on'}</span>${Marks.row(PLAN.slug,x.r.n)}</span></li>`).join('')+'</ol>'+Marks.undo(PLAN.slug)+
+      `<p class="sub" style="margin:8px 0 0;font-size:12px">★ gives a ride priority, ✓ takes it off once you've ridden it. ${PLAN.note?PLAN.note+' ':''}Done by about ${hm(t)}. Waits are predicted from today's queues and each ride's usual pattern through the day, and rides whose queues are about to grow are moved earlier; updates every 15 minutes.</p>`;
   }
   box.querySelectorAll('[data-pk]').forEach(b=>{b.classList.toggle('on',b.dataset.pk===kind);b.addEventListener('click',()=>{kind=b.dataset.pk;
     box.querySelectorAll('[data-pk]').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('qt_kind',kind);}catch(e){}plan();});});
@@ -1609,7 +1766,7 @@ MYRIDES_JS = """
     const f=Prof.list(P,'fav').length,r=Prof.list(P,'ridden').length;
     bar.innerHTML=`<span class="sub"><strong>My rides:</strong> tap <b>★</b> to favourite a ride (your plan fits favourites in first) or <b>✓</b> once you've ridden it (it won't be recommended again). Saved on this device only.</span>`+
       `<span class="mybtns">${f?`<button class="chipbtn" data-clr="fav">Clear favourites (${f})</button>`:''}${r?`<button class="chipbtn" data-clr="ridden">Clear ridden (${r})</button>`:''}</span>`;
-    bar.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{Prof.clear(P,b.dataset.clr);update();}));
+    bar.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{Prof.clear(P,b.dataset.clr);Marks.changed();}));
   }
   function picks(){
     for(const k of ['thrill','family']){const t=document.querySelector(`.tile[data-tip="${k}"]`);if(!t||!PLAN.open)continue;
@@ -1622,14 +1779,15 @@ MYRIDES_JS = """
       if(!b){v.textContent='–';s.textContent=`no ${k} rides left to recommend`;continue;}
       const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
       v.textContent=(Prof.has(P,'fav',b.n)?'★ ':'')+b.n;
-      s.innerHTML=(b.w?`<span class="chip lv-${LV(b.w,b.ra)}">${b.w} min</span>`:'<span class="chip lv-quiet">walk on</span>')+(b.walk?` · 🚶 ${b.walk} min`:'')+(b.typ>b.w+4?` · usually ${Math.round(b.typ)} min`:'');}
+      s.innerHTML=(b.w?`<span class="chip lv-${LV(b.w,b.ra)}">${b.w} min</span>`:'<span class="chip lv-quiet">walk on</span>')+(b.walk?` · 🚶 ${b.walk} min`:'')+(b.typ>b.w+4?` · usually ${R5(b.typ)} min`:'');}
   }
   window.updPicks=picks;
-  function update(){paint();picks();if(window.replan)window.replan();}
+  window.myRidesChanged=update;
+  function update(){paint();picks();if(window.replan)window.replan();if(window.dayPlanAgain)window.dayPlanAgain();}
   cells.forEach(a=>{const k=document.createElement('span');k.className='rk';
     k.innerHTML='<i class="kf" title="Favourite: give this ride priority">★</i><i class="kr" title="Ridden: stop recommending it">✓</i>';const rn=a.querySelector('.rn');const sm=rn&&rn.querySelector('small');if(sm)rn.insertBefore(k,sm);else(rn||a).appendChild(k);
     k.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const w=e.target.closest('i');if(!w)return;
-      Prof.toggle(P,w.classList.contains('kf')?'fav':'ridden',a.dataset.r);update();});});
+      Prof.toggle(P,w.classList.contains('kf')?'fav':'ridden',a.dataset.r);Marks.changed();});});
   update();
 })();
 """
@@ -1702,57 +1860,105 @@ def rep_letter(sl, days, all_metrics, cfg):
     return next(l for l, cut in (("A", 85), ("B", 70), ("C", 55), ("D", 40), ("E", 25), ("F", 10), ("G", -1)) if sc >= cut)
 
 
+_SITES = None
+def official_site(sl, cfg):
+    """The attraction's official website (for tickets): config "websites" first, else Wikidata P856 via photos.py."""
+    global _SITES
+    if (cfg.get("websites") or {}).get(sl):
+        return cfg["websites"][sl]
+    if _SITES is None:
+        try:
+            with open(os.path.join(OUT, "photos", "photos.json"), encoding="utf-8") as f:
+                _SITES = {k: v.get("website") for k, v in json.load(f).get("parks", {}).items()}
+        except (OSError, ValueError):
+            _SITES = {}
+    return _SITES.get(sl)
+
+
+def _asset(name):
+    with open(os.path.join(ROOT, "assets", name), encoding="utf-8") as f:
+        return f.read()
+
+
+CARDS_CSS = _asset("cards.css")
+CARDS_JS = _asset("cards.js")
+PULL_JS = "<script>" + _asset("pull.js") + "</script>"  # pull down to refresh, on every page
+
+
 def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
     jump = "".join(f'<option value="{esc(s2)}.html">{esc(labels.get(s2, s2))}</option>' for s2 in others)
-    pills = ['<a class="pill" href="../index.html">← All attractions</a>',
-             f'<select aria-label="Go to another attraction" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another attraction</option>{jump}</select>',
-             f'<a class="pill" href="../day.html?p={esc(slug)}">🏠 Plan my day here</a>']
+    adv_today = park_schedule_status(slug, info.get(slug, {}).get("tz"))
+    note = ""  # anything longer than a line goes in a note under the header, to keep the header short (Daz, 22 Dec)
     if have:
         last = have[-1]
         m = all_metrics[last][slug]
         lv, lvname = level(m["avg_wait"])
         when = "today" if last == park_now(slug, info.get(slug, {}).get("tz")).date().isoformat() else f"on {nice_date(last, False)}"
-        lead = f"{lvname} {when}: average posted wait {fmt(m['avg_wait'],' min',0)}, peaking at {fmt(m['peak_wait'],' min',0)}."
+        till = f" until {adv_today['hours'][-5:]}" if adv_today.get("hours") else ""
+        lead = f"Open now{till} · {lvname.lower()} today"
         if not m.get("open_now"):
-            lead = f"Park closed right now. Last open {when}: average posted wait {fmt(m['avg_wait'],' min',0)}."
+            lead = f"Closed right now · last open {when}"
+        _nd = new_day_status(slug, m)
+        if _nd:
+            lead = (f"Opens at {_nd['hours'][:5]} today, until {_nd['hours'][-5:]}" if _nd["state"] == "before"
+                    else f"Open now{till} · no data yet" if _nd["state"] == "waiting"
+                    else "Closed today" + (f" · next opening {_nd['next']}" if _nd.get("next") else ""))
+        if m.get("frozen") and when == "today":
+            lead = "No live data right now"
+            note = ("This attraction's feed has been sending the same readings for hours, "
+                    "so we can't tell whether it's open. Check the official website before you go.")
     else:
-        lead = "Park closed. Queue times will appear here when the park opens."
-    rsc, rn, rt, rst, rvis = reputation(slug, days, all_metrics, cfg)
-    rl = rep_letter(slug, days, all_metrics, cfg)
-    rep_why = (f"Rating {rl} ({rsc}/100), A is best. " + REP_LINE
-               + (f" Guest numbers: {rvis[0] / 1e6:.1f} million a year (Wikidata)." if rvis else " Guest numbers not found yet, so it uses the other measures."))
-    rep_badge = f'<span class="repb rep-{rl}" title="{esc(rep_why)}">⭐ Rating <b>{rl}</b></span>'
-    hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)} {rep_badge}</h1>'
-            f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
+        lead = "Closed right now"
     p = info.get(slug, {})
     _ss = park_schedule_status(slug, info.get(slug, {}).get("tz"))
     _today = park_now(slug, info.get(slug, {}).get("tz")).date().isoformat()
-    nolive = _ss.get("state") == "open" and not (have and all_metrics[have[-1]][slug].get("open_now")) and (not have or have[-1] != _today)
+    gap = first_report_gap(slug, all_metrics[have[-1]][slug] if have else None)
+    if gap == "waiting" and not have:
+        lead = f"Open now until {_ss['hours'][-5:]} · no data yet"
+    nolive = gap == "silent"
     if nolive:
-        lead = (f"Advertised open today ({_ss.get('hours')}), but the live feeds show no rides running so far today. "
-                "This usually means the park's own app isn't sending updates; queue times will appear as soon as it does.")
-        hero = (f'<span class="eyebrow">🎢 Attraction dashboard</span><h1>{esc(label)} {rep_badge}</h1>'
-                f'<p class="lead">{esc(lead)}</p><div class="pills">{"".join(pills)}</div>')
+        lead = f"Advertised open today ({_ss.get('hours')}) · no live data"
+        note = ("The live feeds show no rides running so far today. This usually means the park's own app isn't sending updates; "
+                "queue times will appear as soon as it does.")
+    hero = (f'<div class="ch"><a class="ch-b" href="../index.html" aria-label="All attractions" title="All attractions">←</a>'
+            f'<div><h1>{esc(label)}</h1><p class="lead">{esc(lead)}</p></div>'
+            f'<a class="ch-b" href="../day.html?p={esc(slug)}" aria-label="Plan my day here" title="Plan my day here">🏠</a></div>')
+    # The collector runs every 15 minutes (often later), so a page built just before opening would say "closed" for a
+    # while after the gates open. From the advertised opening time the browser says it's opening (Daz, 21 Dec).
+    _adv = advertised_hours().get((slug, _today))
+    if _adv and _adv[3].tzinfo and not (have and all_metrics[have[-1]][slug].get("open_now")) and not gap:
+        _o, _c = int(_adv[3].timestamp() * 1000), int(_adv[4].timestamp() * 1000)
+        _early = not have or datetime.fromisoformat(all_metrics[have[-1]][slug]["last_ts"]) < _adv[3]  # nothing since opening
+        _tail = "no data yet" if _early else "live queues within about 15 minutes"
+        # data-wo: what an element says from the opening time until the first report; data-wc: its class then
+        hero += ('<script>(function(){const o=' + str(_o) + ',c=' + str(_c) + ';'
+                 'function go(){const n=Date.now();if(n<o||n>=c)return;'
+                 'const l=document.querySelector(".hero .lead");if(l)l.textContent="Open now until ' + _adv[1] + ' · ' + _tail + '";'
+                 'const b=document.getElementById("pstat");if(b){b.className="badge lv-quiet";b.textContent="Open now";}'
+                 'document.querySelectorAll("[data-wo]").forEach(e=>{e.textContent=e.dataset.wo;if(e.dataset.wc)e.className=e.dataset.wc;});}'
+                 'const w=o-Date.now();if(w>0&&w<864e5)setTimeout(go,w+500);'
+                 'document.addEventListener("DOMContentLoaded",go);})();</script>')
     status = ('<span class="badge lv-quiet" style="font-size:11px">Open now</span>' if have
-              and all_metrics[have[-1]][slug].get("open_now") else
-              '<span class="badge lv-none" style="font-size:11px">No live data</span>' if nolive else
-              '<span class="badge lv-none" style="font-size:11px">Park closed</span>')
-    facts = [("Status", status), ("Country", esc(country_of(p)) if p else "–"),
-             ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
+              and all_metrics[have[-1]][slug].get("open_now") or gap == "waiting" else
+              '<span class="badge lv-none" style="font-size:11px">No live data</span>' if nolive or (have and all_metrics[have[-1]][slug].get("frozen")) else
+              ('<span class="badge lv-none" style="font-size:11px" id="pstat">Not yet open today</span>' if have and (new_day_status(slug, all_metrics[have[-1]][slug]) or {}).get("state") == "before" else
+               '<span class="badge lv-none" style="font-size:11px" id="pstat">Closed today</span>' if have and new_day_status(slug, all_metrics[have[-1]][slug]) else
+               '<span class="badge lv-none" style="font-size:11px" id="pstat">Park closed</span>'))
+    facts = [("Country", esc(country_of(p)) if p else "–"),
+             ("Days recorded", str(len(have))), ]
     if have:
         facts.append(("Last recorded", nice_date(have[-1], False)))
-    facts.append(("Rating", f'<span class="repm rep-{rl}" style="margin:0">{rl}</span> <span class="sub">{rsc}/100</span>'))
     # advertised opening hours (ThemeParks.wiki), in the park's local time
     ss = park_schedule_status(slug, p.get("tz"))
     if p.get("tz"):
-        facts.insert(1, ("🕘 Local time", f'<span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>'))
+        facts.insert(0, ("🕘 Local time", f'<span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>'))  # shown next to the opening hours (Daz, 22 Dec)
     hours_html = ""
     if ss.get("known"):
-        facts.insert(1, ("📅 Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
+        facts.insert(0, ("📅 Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
         if ss.get("state") != "open" and ss.get("next"):
-            facts.insert(2, ("Next opening", esc(ss["next"])))
+            facts.insert(1, ("Next opening", esc(ss["next"])))
         sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
         last_pub = max(sched) if sched else ""
         try:
@@ -1769,21 +1975,36 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             else:
                 v = '<span class="sub">Closed</span>' if d.isoformat() <= last_pub else '<span class="sub">Not announced</span>'
             rows_h.append(f'<dt>{"Today" if i == 0 else d.strftime("%a %-d %b")}</dt><dd>{v}</dd>')
-        hours_html = ('<h3 style="margin-top:12px">🕘 Opening hours</h3><dl>' + "".join(rows_h) + '</dl>'
-                      '<p class="sub" style="margin:4px 0 0;font-size:12px">Advertised hours, local time. The calendar below has the rest of the season.</p>')
-    hours_html += f'<p class="sub" style="margin:8px 0 0;font-size:12px">⭐ {esc(REP_LINE)}</p>'
-    map_card = (f'<div class="lbcard minimap">{mini_map(slug, info, labels)}<div class="facts"><h3>📍 Location</h3><dl>'
-                + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) + '</dl>' + hours_html + '<dl>' +
-                f'</dl><p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a> '
-                f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></div></div>')
-    fc_card = ""
-    if fc:
-        fc_card = ('<section class="card" id="forecast"><div class="park-head"><div><h2>📅 Best days to visit</h2>'
-                   '<div class="sub">Predicted average Queue Times for Family and Thrill Rides on a day by day basis.</div></div></div>'
-                   '<div class="fc-grid"><div id="fccal"></div><div><h3 style="margin:0 0 6px">⭐ Quietest open days</h3><div id="fcbest"></div></div></div></section>')
-    wk_card = ('<div class="fc7wrap" id="fc7wrap"><div class="fc7-h"><span>📅 Crowd forecast: next 7 days</span><small><a href="#forecast">Full calendar ↓</a></small></div>'
-               '<div class="fc7" id="fc7"></div></div>') if fc else ""
-    body, charts, hist = [], {}, []
+        hours_html = ('<details class="sf"><summary>Opening hours this week</summary><dl class="pc-dl">' + "".join(rows_h) + '</dl>'
+                      '<p class="sub" style="margin:4px 0 0;font-size:12px">Advertised hours, local time.</p></details>')
+    dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)
+    site = official_site(slug, cfg)
+    # the map shows as soon as the card is opened (Daz, 22 Dec)
+    info_body = (f'<dl class="pc-dl">{dl}</dl>'
+                 f'<div class="pc-map">{mini_map(slug, info, labels)}</div>'
+                 f'<p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a> '
+                 f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p>'
+                 f'{hours_html}'
+                 + (f'<a class="sfl" href="{esc(site)}" target="_blank" rel="noopener">🎟️ Tickets (official site)<span>→</span></a>' if site else ""))
+    # status and local time show on the closed card (Daz, 22 Dec)
+    lt = f'Local time <span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>' if p.get("tz") else ""
+    frozen = have and all_metrics[have[-1]][slug].get("frozen")
+    info_sub = " · ".join(x for x in (lt, f'today {esc(ss["hours"])}' if ss.get("hours") and not frozen else
+                                      f'opens {esc(ss["next"])}' if ss.get("next") else "") if x) or "Hours, map and tickets"
+    more_sel = f'<select class="pc-go" aria-label="Go to another attraction" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another attraction</option>{jump}</select>'
+    # small crowd forecast card, always open; a tap opens the month (Daz, 22 Dec)
+    crowd = ('<section class="card pc-crowd" id="forecast" role="button" tabindex="0" aria-label="Crowd forecast, see the month"><div class="fc7-h"><span>📅 Crowd forecast</span><b>See the month ›</b></div>'
+             '<div class="fc7" id="fc7"></div></section>') if fc else ""
+
+    def fold(cid, icon, title, sub, inner):  # the day plan starts open (Daz, 22 Dec)
+        return (f'<details class="card pc" id="{cid}"{" open" if cid == "plan" else ""}><summary><span class="pc-i" aria-hidden="true">{icon}</span><span class="pc-t"><b>{title}</b>'
+                f'<small>{sub}</small></span><span class="pc-a" aria-hidden="true"></span></summary><div class="pc-b">{inner}</div></details>')
+
+    def sub_fold(title, inner):
+        return f'<details class="sf"><summary>{title}</summary>{inner}</details>'
+    body, charts, hist = ([f'<p class="pc-note">{esc(note)}</p>'] if note else []), {}, []
+    _oh = advertised_hours().get((slug, _today))
+    _oh = [int(x.timestamp() * 1000) for x in _oh[3:5]] if _oh and _oh[3].tzinfo else None
     plan_data = {"slug": slug, "open": False, "now": "00:00", "start": [None, None], "rides": []}
     if have:
         last = have[-1]
@@ -1791,19 +2012,56 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         title = "Today" if last == park_now(slug, info.get(slug, {}).get("tz")).date().isoformat() else esc(nice_date(last))
         lm = all_metrics[last][slug]
         live_now = bool(lm.get("open_now"))
-        plan_data = {"slug": slug, "label": label, "open": bool(live_now), "now": lm["last"], "start": p.get("entrance") or [p.get("lat"), p.get("lon")],
+        plan_data = {"slug": slug, "label": label, "open": bool(live_now), "oh": _oh if gap != "silent" else None, "now": lm["last"], "start": p.get("entrance") or [p.get("lat"), p.get("lon")],
                      "rides": [{"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"],
                                 "typ": r.get("typ", 0), "ra": r.get("ravg", 0), "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
                                for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show" and not r.get("nopick")]}
-        planner = (f'<div class="lbcard planner{" is-open" if live_now else ""}" id="planner"><h3>🗺️ Your next 5 rides</h3>'
+        planner = (f'<div class="planner{" is-open" if live_now else ""}" id="planner">'
                    '<div class="chips" style="margin-bottom:8px"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button>'
                    '<button class="chipbtn" data-pk="thrill">⚡ Thrill</button></div>'
                    '<div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div>'
                    '<div class="plan-body"></div></div>')
-        body.append(park_section(slug, all_metrics[last][slug], title, "c0", True,
-                                 f' · <a href="../days/{last}.html">all attractions that day →</a>',
-                                 side_top=planner, top_right=map_card, group=True, top_extra=wk_card,
-                                 side_bottom=popularity_card(popularity(slug, days, all_metrics))))
+        sec = park_section(slug, lm, title, "c0", True, group=True)
+        when_l = "today" if title == "Today" else f"on {nice_date(last, False)}"
+        openr = [r for r in lm["now"] if r["state"] == "open"]
+        big = max(openr, key=lambda r: r["wait"], default=None)
+        q_sub = f'Average {when_l} {fmt(lm["avg_wait"], " min", 0)}' + (f', forecast {sec["fc"]:.0f}' if sec["fc"] else "")
+        if live_now and big and big["wait"]:
+            q_sub += f'<br>Longest: {esc(big["ride"])}, {big["wait"]} min'
+        elif lm.get("busiest_ride"):
+            q_sub += f'<br>Busiest: {esc(lm["busiest_ride"])}'
+        nd = new_day_status(slug, lm)
+        waiting = bool(nd) and nd["state"] == "waiting"
+        if nd and nd["state"] == "before":
+            q_sub = f'<span data-wo="No data yet">{q_sub}</span>'
+        elif waiting:
+            q_sub = "No data yet"
+        early = bool(nd) and title == "Today"  # only rides testing before the gates open: no averages yet
+        if early:
+            q_sub = (f'<span data-wo="No data yet">Rides open at {nd["hours"][:5]}</span>' if nd["state"] == "before" else
+                     {"waiting": "No data yet", "silent": "No live data"}.get(nd["state"], "Closed today"))
+        body.append(fold("info", "ℹ️", f"Park information {status}", info_sub, info_body + more_sel))
+        td = fc["days"][0] if fc else {}
+        if title == "Today" and live_now and td.get("open"):  # what we forecast for today, next to how it's going
+            crowd = crowd.replace("</section>", f'<div class="pc-fa">Today: <b>{level(lm["avg_wait"])[1].lower()}</b> so far, forecast <b>{esc({"quiet": "quiet", "moderate": "moderate", "busy": "busy", "vbusy": "very busy"}.get(td["lv"], ""))}</b></div></section>')
+        body.append(crowd)
+        af, act = avail_forecast(slug, last, days, all_metrics), lm["avail"]["pct"]
+        a_sub = "Forecast for the next 7 days"
+        if act is not None and not early:
+            a_sub = f"Rides running {when_l} {act:.0f}%" + (f", forecast {af['pct']:.0f}%" if af["n"] else "")
+        # order (Daz, 22 Dec): queue times, best time to ride, next 5 rides, queues through the day
+        body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + sub_fold(f"Averages, weather and delays {when_l}",
+                         f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
+                         + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
+        body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing",
+                         '<div class="dpl-lite"><div class="dpl-box" id="dayplan"></div></div><button type="button" class="showall" id="dplmore" hidden>Show hour by hour</button>'))
+        body.append(fold("next5", "🗺️", "Your next 5 rides", "Shortest walk and queue from where you are" if live_now else "No data yet" if waiting else
+                         '<span data-wo="No data yet">Appears while the attraction is open</span>', planner))
+        av_card = avail_fc_card(slug, days, all_metrics)
+        if av_card:  # its own card (Daz, 22 Dec)
+            body.append(fold("avail", "🛠️", "Ride availability", a_sub, av_card))
+        if sec["qheat"] and not early:
+            body.append(fold("qday", "🌡️", "Queues through the day", f"Every ride {when_l}, quiet to busy", sec["qheat"]))
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
@@ -1819,27 +2077,26 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             m = all_metrics[d][slug]
             hist.append({"d": d, "l": date.fromisoformat(d).strftime("%-d %b"), "avg": m["avg_wait"],
                          "peak": m["peak_wait"], "lv": level(m["avg_wait"])[0]})
-        body.append(avail_fc_card(slug, days, all_metrics))
-        body.append(fc_card)
-        body.append(f"""<section class="card" id="history"><h2>Day by day</h2>
-<div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
+        davg = [all_metrics[d][slug]["avg_wait"] for d in have if all_metrics[d][slug]["avg_wait"]]
+        p_sub = f'{len(have)} day{"s" if len(have) != 1 else ""} recorded' + (f', average queue {statistics.mean(davg):.0f} min' if davg else "")
+        body.append(fold("history", "📊", "Past days", p_sub, f"""<div class="sub">Average posted wait for every day we have recorded. Click a bar or a date to open that day.</div>{legend_html()}
 <div class="chart" style="height:240px"><canvas id="hist"></canvas></div>
 <div class="tablewrap"><table><thead><tr><th>Day</th><th class="n">Avg wait</th><th class="n">Peak</th><th class="n">Quietest</th>
 <th>Busiest ride</th><th class="n">Temporary delays</th><th class="n">Rides available</th><th class="n">Max temp</th><th class="n">Rain mm</th></tr></thead>
-<tbody>{''.join(rows)}</tbody></table></div></section>""")
+<tbody>{''.join(rows)}</tbody></table></div>"""))
     else:
-        if wk_card:
-            body.append(f'<section class="card">{wk_card}</section>')
-        body.append(fc_card)
-        body.append(f'<div class="park-wrap"><div class="card" style="padding:0">{map_card}</div><div><div class="card"><h2>Park closed</h2><p class="sub">No queue times recorded yet. '
-                    'Most UK parks close for winter, so this page will fill in once the park reopens.</p></div></div></div>')
+        body.append(fold("info", "ℹ️", f"Park information {status}", info_sub, info_body + more_sel))
+        body.append(crowd)
+        body.append('<section class="card"><h2>⏱️ Queue times</h2><p class="sub">No queue times recorded yet. '
+                    'Most UK parks close for winter, so this page will fill in once the park reopens.</p></section>')
+        body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing", '<div id="dayplan"></div>'))
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
               f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
               + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + DRIVE_JS + PROFILE_JS + PLAN_JS + MYRIDES_JS + FORECAST_JS +
-              "if(FC1&&document.getElementById('fccal')){document.getElementById('fccal').innerHTML=cal(FC1);"
-              "document.getElementById('fcbest').innerHTML=bestList(FC1,5);}" + '</script>')
-    return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
+              DPL_JS + "dayPlan(" + json.dumps(day_plan(slug, p, days, all_metrics, cfg), ensure_ascii=False).replace("</", "<\\/") + ",'../',SLUG);" +
+              CARDS_JS + '</script>')
+    return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}{DPL_CSS}{CARDS_CSS}</style>" + "".join(body), cfg, script, body_class="cards")
 
 
 PARK_COLOURS = ["#6d3cf5", "#ff4d8d", "#18b07b", "#f2762e", "#3ba7f0", "#e7b416", "#9b59b6", "#14b8a6", "#e5384f", "#64748b"]
@@ -2534,12 +2791,17 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day):
         charts[cid] = metrics[park]["timeline"]
         title = f'<a href="../parks/{esc(park)}.html" style="color:inherit">{esc(labels.get(park, park))}</a>'
         body.append(park_section(park, metrics[park], title, cid, next_day is None,
-                                 f' · <a href="../parks/{esc(park)}.html">attraction page →</a>'))
+                                 f' · <a href="../parks/{esc(park)}.html">attraction page →</a>',
+                                 mid=(f'<details class="dpl-d" data-p="{esc(park)}"><summary>🗓️ Best time to ride</summary>'
+                                      '<div class="lbcard dpl-box"><p class="sub">Loading…</p></div></details>') if next_day is None else ""))
 
     if not metrics:
         body.append('<div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>')
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};'
               + CHART_HELPERS + DAY_CHART_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + '</script>')
+    if next_day is None:
+        script += '<script>' + PROFILE_JS + DPL_JS + DPL_DAY_JS + '</script>'
+        body.insert(0, f"<style>{DPL_CSS}</style>")
     return page(f"Queue dashboard {day}", hero, "".join(body), cfg, script)
 
 
@@ -2704,7 +2966,7 @@ body.dash{min-height:100vh}
 .poplist .sub{font-size:12px}
 .kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;line-height:1.3}
 .kpi .v{font-size:20px;font-weight:800;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
-.kpi .s .kl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}.kpi .s .kl:first-child{border-top:0;margin-top:2px}.kpi .s .kl>span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi .s .kl b{color:var(--ink);white-space:nowrap}
+.kpi .s .estl{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#0f766e;background:rgba(20,184,166,.13);border-radius:999px;padding:2px 8px;margin:5px 0 0}.kpi .s .estl.lv2{color:#1166b3;background:rgba(17,102,179,.11)}.kpi .s .klbox{display:block;width:100%;box-sizing:border-box;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px 8px;margin-top:6px}.kpi .s .kl{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:5px 0;border-top:1px solid var(--line)}.kpi .s .kl:first-child{border-top:0}.kpi .s .kn{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;min-width:0;overflow:hidden}.kpi .s .kn .kt{overflow:hidden}.kpi .s .kn i{flex:none}.kpi .s .kn i{font-style:normal;font-size:13px;width:16px;text-align:center}.kpi .s .kl b{color:var(--ink);font-size:12.5px;font-weight:700;text-align:right;flex:none;white-space:nowrap}.kpi .s .kl b.kw{flex:1 1 auto;white-space:normal;min-width:0;overflow-wrap:break-word;line-height:1.25}@media(min-width:1000px){.kpi .s .kn .kt{display:none}.kpi .s .klbox{padding:2px 8px}}.kpi .s .ko{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}.kpi .s .ko:first-child{border-top:0;margin-top:2px}.kpi .s .ko>span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi .s .ko b{color:var(--ink);white-space:nowrap}.kpi .s .knx1{color:var(--ink);text-overflow:ellipsis}.kpi .s .knx{min-width:0;font-size:12px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:normal;word-break:normal;hyphens:auto}.kpi .s .estl+.klbox{margin-top:5px}.kpi .s .kmore{display:block;white-space:nowrap;margin-top:7px;font-size:12.5px}
 .kpi .s{font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:2px}
 .panes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px}
 .pane{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -2761,6 +3023,8 @@ body.dash{min-height:100vh}
   .prow .pn{white-space:normal}.kpi .v{white-space:normal;font-size:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .kpi .s{white-space:normal}}
 .sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
+.sortbtns{display:flex;gap:6px;flex-wrap:nowrap;min-width:0}.sortbtns .chipbtn{white-space:nowrap}
+@media (max-width:700px){.sortlbl{display:none}.sortbtns{width:100%}.sortbtns .chipbtn{flex:1 1 0;min-width:0;padding:6px 4px;font-size:12.5px;text-align:center}}
 .hist td,.hist th{padding:6px 8px}
 .best{font-size:12.5px;margin-top:3px;color:var(--ink);line-height:1.35}
 .best .rec-h{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:1px}.best .rec{display:block}.best .rec-i{display:inline-block;width:20px}
@@ -2771,7 +3035,7 @@ body.dash{min-height:100vh}
   .dash main.wrap{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
   .panes{flex:1;min-height:0}
   .dash footer{margin-top:8px;padding:6px 0 8px;border-top:0}
-  .dash footer p{display:inline;margin:0 8px 0 0}
+  .dash footer p,.dash .srcs,.dash .srcs li{display:inline;margin:0 8px 0 0}
 }
 @media(max-width:999px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.panes{grid-template-columns:1fr}.mapbox{height:420px;flex:none}.list{max-height:none}}
 """
@@ -2839,12 +3103,13 @@ function spark(v,col){if(!v||v.length<2)return '<svg></svg>';const mx=Math.max(.
   return `<svg viewBox="0 0 92 30"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;}
 function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+const waiting=p=>!p.open&&p.oh&&Date.now()>=p.oh[0]&&Date.now()<p.oh[1]; /* open, first queue report still to come */
 function visible(){return PARKS.filter(p=>country==='All'||p.country===country);}
 function renderList(){
   let ps=visible().slice();
   if(here) ps.forEach(p=>{p.km=dist(here[0],here[1],p.lat,p.lon);p.drive=DRIVE[p.slug];});
   const near=(p)=>p.drive?p.drive.s:p.km*60;   // drive time when known, else straight-line distance
-  ps.sort((a,b)=>(b.open-a.open)||(sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):sortBy==='quiet'?((a.now??999)-(b.now??999))||a.label.localeCompare(b.label):sortBy==='rep'?((b.rep??0)-(a.rep??0))||a.label.localeCompare(b.label):
+  ps.sort((a,b)=>(b.open-a.open)||(waiting(b)-waiting(a))||(sortBy==='az'?a.label.localeCompare(b.label):sortBy==='near'&&here?near(a)-near(b):sortBy==='quiet'?((a.now??999)-(b.now??999))||a.label.localeCompare(b.label):sortBy==='rep'?((b.rep??0)-(a.rep??0))||a.label.localeCompare(b.label):
     ((b.now??-1)-(a.now??-1))||a.label.localeCompare(b.label)));  /* closed parks always last */
   document.getElementById('plist').innerHTML=(sortBy==='rep'?`<p class="sub" style="margin:8px 16px;font-size:12.5px">⭐ ${REPLINE}</p>`:'')+ps.map(p=>{
     const col=cv('--'+(p.open?p.lv:'none'));
@@ -2852,15 +3117,15 @@ function renderList(){
     const bits=[`<span>${p.country==='United Kingdom'?'UK':p.country==='United States'?'USA':p.country}</span>`];
     if(here)bits.push(`<span>🚗 ${p.drive?fmtDrive(p.drive.s):Math.round(p.km*0.621371)+' mi'}</span>`);
     if(p.tz)bits.push(`<span title="Local time at the attraction">🕘 <b data-tz="${p.tz}">${tzNow(p.tz)}</b> local</span>`);
-    if(p.open&&p.hrs)bits.push(`<span title="Today's opening hours">📅 ${p.hrs}</span>`);
+    if((p.open||waiting(p))&&p.hrs)bits.push(`<span title="Today's opening hours">📅 ${p.hrs}</span>`);
     else if(!p.open)bits.push(`<span>${p.nxt?'📅 Opens '+p.nxt:p.day?'Last open '+p.when:'No data yet'}</span>`);
     const meta=bits.join('');
     const LVQ=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
     const kv=(k,ic)=>{const a=(p.ka||{})[k]!==undefined?p.ka[k]:kindAvg(p,k);return `<div class="pv-1" title="Average ${k} ride queue so far today"><small class="pv-k">${ic} ${k==='thrill'?'Thrill':'Family'}</small>`+
       (a==null?'<span class="pv-n sub">–</span>':`<span class="pv-n tx-${LVQ(a)}">${a}</span><small>mins</small>`)+'</div>';};
-    const val=p.open?`<small class="pv-k pv-t">Average queues today</small><div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div>`:(p.nolive?`<span class="badge lv-none" style="font-size:11px" title="Advertised open now, but the live feeds show no rides running today">No live data</span>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`);
+    const val=p.open?`<small class="pv-k pv-t">Average queues today</small><div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div>`:waiting(p)?'<span class="badge lv-quiet" style="font-size:11px">Open now</span><small class="sub" style="display:block;margin-top:4px;font-size:12px">No data yet</small>':(p.nolive?`<span class="badge lv-none" style="font-size:11px" title="Advertised open now, but the live feeds show no rides running today">No live data</span>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`);
     return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
-      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${p.rl?`<div class="prate"><span class="rec-h">Rating:</span> <span class="repm rep-${p.rl}" title="Rating ${p.rl}: ${REPLINE}">${p.rl}</span> <span class="sub">${{A:'excellent',B:'very good',C:'good',D:'fair',E:'average',F:'below average',G:'low'}[p.rl]||''}</span></div>`:''}${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
+      `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${false&&p.rl?`<div class="prate"><span class="rec-h">Rating:</span> <span class="repm rep-${p.rl}" title="Rating ${p.rl}: ${REPLINE}">${p.rl}</span> <span class="sub">${{A:'excellent',B:'very good',C:'good',D:'fair',E:'average',F:'below average',G:'low'}[p.rl]||''}</span></div>`:''}${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
   document.getElementById('hlist').innerHTML=ps2.length?`<div class="tablewrap"><table class="hist"><thead><tr><th>Attraction</th>${days.map(d=>`<th class="n">${d.l}</th>`).join('')}</tr></thead><tbody>`+
     ps2.map(p=>`<tr><td><a href="parks/${p.slug}.html"><strong>${p.label}</strong></a></td>`+HIST.rows[p.slug].map((v,i)=>v==null?'<td class="n sub">–</td>':
@@ -2897,7 +3162,7 @@ function loadDrive(){
   // except as the start point of this one routing request.
   if(!here)return;
   try{const c=JSON.parse(localStorage.getItem('qt_drive')||'null');
-    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02&&c.v===2){DRIVE=c.d;renderList();return;}}catch(e){}  /* refetch if an attraction was added since */
+    if(c&&Date.now()-c.t<1800000&&Math.abs(c.h[0]-here[0])<0.02&&Math.abs(c.h[1]-here[1])<0.02&&c.v===2){DRIVE=c.d;renderList();bestLocal();return;}}catch(e){}  /* refetch if an attraction was added since */
   const pts=[here].concat(PARKS.map(p=>[p.lat,p.lon]));
   const url='https://router.project-osrm.org/table/v1/driving/'+pts.map(q=>q[1].toFixed(5)+','+q[0].toFixed(5)).join(';')+'?sources=0&annotations=duration,distance';
   fetch(url).then(r=>r.json()).then(j=>{if(j.code!=='Ok')return;
@@ -2905,8 +3170,53 @@ function loadDrive(){
       /* the free router sometimes snaps an unreachable place (across the sea, another continent) to a nearby road: keep only routes at least as long as the straight line */
       const km=dist(here[0],here[1],p.lat,p.lon);if(m/1000>=km*0.95&&m/1000<=km*4+5&&s>=60)DRIVE[p.slug]={s,m};});
     try{localStorage.setItem('qt_drive',JSON.stringify({t:Date.now(),h:here,d:DRIVE,v:2}));}catch(e){}
-    renderList();}).catch(()=>{});
+    renderList();bestLocal();}).catch(()=>{});
 }
+/* Best attraction to visit, using your location (Daz, 21 Dec): how long you'd get in the park after driving there,
+   and roughly how many rides that time buys at the forecast queue. Today's opening hours if there's still a
+   worthwhile visit left (2+ hours in the park), otherwise tomorrow's (leaving in time for opening). */
+function parkMin(tz){try{const t=new Date().toLocaleTimeString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).split(':');return +t[0]*60+ +t[1];}catch(e){return null;}}
+function hm(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function bestLocal(){
+  if(!here||!Object.keys(DRIVE).length)return;
+  const tile=[...document.querySelectorAll('#kpis .kpi')].find(k=>/^Best attraction/.test((k.querySelector('.k')||{}).textContent||''));if(!tile)return;
+  const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const calc=(when)=>{const out=[];
+    for(const [s,b] of Object.entries(BESTIN)){
+      if(country!=='All'&&b.c!==country)continue;const x=b[when],dr=DRIVE[s];if(!x||!dr)continue;
+      const dh=dr.s/3600;if(dh>5)continue;  /* more than 5 hours' drive each way isn't a day out */
+      const mm=x.h.match(/(\\d\\d):(\\d\\d)\\D+(\\d\\d):(\\d\\d)/);if(!mm)continue;
+      const o=+mm[1]*60+ +mm[2];let c=+mm[3]*60+ +mm[4];if(c<=o)c+=1440;
+      let start=o;
+      if(when==='t'){const n=parkMin(b.tz);if(n==null)continue;start=Math.max(o,n+dr.s/60);}
+      const inH=(c-start)/60;if(inH<2)continue;
+      const rides=inH*60/(Math.max(x.w,5)+5);  /* a queue plus ~5 min walking and riding each */
+      /* driving that eats into the park's day beyond 1.5 h counts three times (Daz, 21 Dec: a nearby park should win unless
+         a far one is clearly better, or it's early enough that you'd still arrive around opening time) */
+      const lostH=(start-o)/60,de=dh+2*Math.max(0,Math.min(dh,lostH)-1.5);
+      const v=rides/x.k*inH/(inH+2*de);  /* fewer rides, a weaker attraction or a long drive all count against it */
+      out.push({s,b,x,dh,start,c,inH,rides,v});}
+    return out.sort((a,b)=>b.v-a.v);};
+  let when='t',L=calc('t');if(!L.length){when='m';L=calc('m');}
+  if(!L.length)return;
+  const day=when==='t'?'today':'tomorrow',top=L[0],dtxt=s=>fmtDrive(DRIVE[s].s);
+  tile.querySelector('.k').textContent=`Best attraction to visit ${day}`;
+  tile.querySelector('.v').innerHTML=`<a href="parks/${E(top.s)}.html" style="color:inherit">${E(top.b.l)}</a>`;
+  const R=(ic,l,v,c,t)=>`<span class="kl" title="${t||l}"><span class="kn"><i>${ic}</i><span class="kt">${l}</span></span><b class="${c||''}">${v}</b></span>`;
+  tile.querySelector('.s').innerHTML=`<span class="estl">Estimated</span><span class="klbox">`+
+    R('⏳','Avg queue',`${Math.round(top.x.w)} min`,`tx-${top.x.lv}`,'Expected average queue time')+
+    R('🚗','Drive',dtxt(top.s),'','Drive from where you are')+
+    R('🎢','Rides',`~${Math.round(top.rides)}`,'','Rides you could do in the time you have')+`</span>`+
+    (top.b.u?`<a class="kmore" href="${E(top.b.u)}" target="_blank" rel="noopener" title="Official website">🎟️ Buy tickets →</a>`:'');
+  const pop=tile.querySelector('.pop');
+  if(pop)pop.innerHTML=`<h4>Best attractions to visit ${day}, from where you are</h4><ul class="poplist">`+L.slice(0,10).map((r,i)=>
+    `<li><div><div class="pl">${i+1}. <a href="parks/${E(r.s)}.html">${E(r.b.l)}</a></div><div class="sub">${dtxt(r.s)} drive · in the park ${hm(r.start)}–${hm(r.c)} (${r.inH.toFixed(1)} h) · about ${Math.round(r.rides)} rides</div></div>`+
+    `<div class="pr"><span class="chip lv-${r.x.lv}" title="Expected average queue time">${Math.round(r.x.w)} min avg</span></div></li>`).join('')+'</ul>'+
+    `<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> from your location we take the drive time (OpenStreetMap, typical traffic), the time you'd have in the park before it closes, and roughly how many rides that buys at the expected average queue time. A long drive, a short visit or busy queues all count against an attraction, and a drive that eats more than 1½ hours into the park's day counts much more heavily (setting off early enough to arrive near opening time avoids that), along with how many rides are expected to run. More than 5 hours' drive, or under 2 hours in the park, isn't counted. <a href="forecast/index.html">All forecasts →</a></p>`;
+}
+/* 'Next to open' countdowns stay current between rebuilds */
+function tickOpen(){const n=Date.now();document.querySelectorAll('[data-at]').forEach(b=>{const m=Math.round((+b.dataset.at-n)/60000);b.textContent=m<=0?'opening now':m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`;});}
+tickOpen();setInterval(tickOpen,30000);addEventListener('pageshow',tickOpen);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickOpen();});
 let ringAnim=null;
 function highlight(slug){
   const dot=slug&&svg.querySelector(`.dot[data-slug="${slug}"]`);
@@ -2929,9 +3239,9 @@ function showTip(el){
   const lvl={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'No data'}[p.lv];
   const head=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:6px"><div><h4>${p.label}</h4>`+
     `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}</div></div>`+
-    (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:p.nolive?'<span class="badge lv-none" style="font-size:11px">No live data</span>':'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>'+
+    (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:waiting(p)?'<span class="badge lv-quiet" style="font-size:11px">Open now</span>':p.nolive?'<span class="badge lv-none" style="font-size:11px">No live data</span>':'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>'+
     `<div style="margin:-2px 0 6px">${p.tz?`<div class="sub">🕘 Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></div>`:''}`+
-    `<div class="sub">📅 ${(p.open?(p.hrs?`Open ${p.hrs}`:'Hours not published'):p.nxt?`Opens ${p.nxt}`:p.hrs?`Today ${p.hrs}`:'No opening date announced').replace(/([0-9]{1,2}:[0-9]{2}(?:–[0-9]{1,2}:[0-9]{2})?)/g,'<b>$1</b>')}</div></div>`;
+    `<div class="sub">📅 ${(p.open||waiting(p)?(p.hrs?`Open ${p.hrs}${p.open?'':' · no queue data yet'}`:'Hours not published'):p.nxt?`Opens ${p.nxt}`:p.hrs?`Today ${p.hrs}`:'No opening date announced').replace(/([0-9]{1,2}:[0-9]{2}(?:–[0-9]{1,2}:[0-9]{2})?)/g,'<b>$1</b>')}</div></div>`;
   let body;
   if(p.open){
     body=`<div class="sub" style="margin-bottom:4px">Average wait now <strong class="tx-${p.lv}">${Math.round(p.now)} min</strong>`+
@@ -2988,7 +3298,7 @@ function renderMap(){
   const r=TOUCH?7:country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',el.classList.contains('off')?r-1.5:r));
   touchDots();
 }
-function pick(c,auto){country=c;if(!auto){try{localStorage.setItem('qt_country',c);}catch(e){}}renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;}
+function pick(c,auto){country=c;if(!auto){try{localStorage.setItem('qt_country',c);}catch(e){}}renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;bestLocal();}
   document.getElementById('listtitle').textContent=c==='All'?'Visitor Attractions':`Visitor Attractions in ${c}`;
   if(!auto)history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
 document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
@@ -3078,11 +3388,15 @@ def index_page(days, all_metrics, labels, cfg):
                "top": [[r["ride"], r["wait"], ride_level(r["wait"], r.get("ravg"))] for r in sorted((r for r in m["now"] if r["state"] == "open" and r["wait"] > 0),
                                                              key=lambda r: -r["wait"])[:5]] if is_open else [],
                "ka": today_kind_avgs(m) if is_open else {}, "tz": p.get("tz"),
-               "rep": reputation(slug, days, all_metrics, cfg)[0], "rl": rep_letter(slug, days, all_metrics, cfg),
+               "rep": reputation(slug, days, all_metrics, cfg)[0], "rl": None,
                "down": sum(1 for r in m["now"] if r["state"] == "down") if is_open else 0,
                "asof": m["last"] if m else None}
         ss = park_schedule_status(slug, p.get("tz"))
-        if ss.get("state") == "open" and not is_open and last_day != park_now(slug, p.get("tz")).date().isoformat():
+        adv = advertised_hours().get((slug, park_now(slug, p.get("tz")).date().isoformat()))
+        if adv and adv[3].tzinfo and not is_open and (not m or datetime.fromisoformat(m["last_ts"]) < adv[3]):
+            rec["oh"] = [int(x.timestamp() * 1000) for x in adv[3:5]]  # "Open now, no data yet" from opening until the first report
+        if first_report_gap(slug, m) == "silent":
+            rec.pop("oh", None)
             rec["nolive"] = 1  # advertised open now, but the live feeds show nothing running all day
         if ss.get("known"):
             rec["hrs"] = ss.get("hours") or ""
@@ -3108,6 +3422,18 @@ def index_page(days, all_metrics, labels, cfg):
             return None
         return x
 
+    def today_preopen_fc(r):
+        """Today's crowd forecast, but only between local midnight and the attraction's advertised opening time
+        (Daz, 21 Dec: open the site early and see the best place to go today, not tomorrow)."""
+        sl = r["slug"]
+        tomorrow_fc(r)  # fills the cache
+        f = _fcache[sl]
+        now = park_now(sl, r.get("tz"))
+        x = next((d for d in f["days"] if d["d"] == now.date().isoformat()), None)
+        if not x or x["open"] is not True or not x["wait"] or not f["has_history"] or not x["hours"]:
+            return None
+        return x if now.strftime("%H:%M") < x["hours"][:5] else None
+
     WAIT_FLOOR = 10  # waits under this count as equal, so among quiet attractions the rating decides (Daz: small parks shouldn't win on tiny queues)
     def rec_weight(sl):
         return 1.6 - 1.2 * reputation(sl, days, all_metrics, cfg)[0] / 100  # A ~x0.4 ... G x1.6
@@ -3131,11 +3457,56 @@ def index_page(days, all_metrics, labels, cfg):
     def rec_score(w, sl, x):
         return max(w, WAIT_FLOOR) * rec_weight(sl) * rh_factor(sl, x)
 
+    def krow(icon, label, val, cls="", title=""):
+        t = f' title="{title}"' if title else ""
+        t = f' title="{title or label}"'
+        return f'<span class="kl"{t}><span class="kn"><i>{icon}</i><span class="kt">{label}</span></span><b class="{cls}">{val}</b></span>'
+
+    def kinfo(tag, rows, live=False, more=""):
+        return (f'<span class="estl{" lv2" if live else ""}">{tag}</span>' + (f'<span class="klbox">{"".join(rows)}</span>' if rows else "") + more)
+
+    def open_card(open_ms, parks):
+        later, closed = opening_status(parks, open_ms)
+        dur = lambda m: f"{m // 60} h {m % 60:02d}" if m >= 60 else f"{m} min"
+        rows = [krow("🕘", "Opening later", len(later), "", "Opening later today"), krow("🌙", "Closed today", closed)]
+        if later:
+            m, sl, t = later[0]
+            nm = esc(labels.get(sl, sl))
+            rows.append(f'<span class="kl" title="Next to open: {nm}, {t} local time"><span class="kn"><i>⏭️</i><span class="kt knx1">{nm}</span></span>'
+                        f'<b data-at="{int(time.time() * 1000) + m * 60000}">{dur(m)}</b></span>')
+        return kinfo("Live", rows, True)
+
+    def opening_status(parks, open_ms):
+        """For the 'open now' card: how many open later today, how many are closed today, and the next few to open."""
+        open_sl = {sl for sl, _ in open_ms}
+        later, closed = [], 0
+        for r in parks:
+            sl = r["slug"]
+            if sl in open_sl:
+                continue
+            tomorrow_fc(r)  # fills the cache
+            now = park_now(sl, r.get("tz"))
+            x = next((d for d in _fcache[sl]["days"] if d["d"] == now.date().isoformat()), None)
+            mm = re.match(r"(\d\d):(\d\d)", (x or {}).get("hours") or "")
+            if x and x["open"] is True and mm:
+                mins = int(mm[1]) * 60 + int(mm[2]) - (now.hour * 60 + now.minute)
+                if mins > 0:
+                    later.append((mins, sl, x["hours"][:5]))
+                    continue
+            closed += 1
+        later.sort()
+        return later, closed
+
     def build_kpis(open_ms, parks, where):
         scope = {r["slug"] for r in parks}
         # best for tomorrow: short forecast queues (floored at WAIT_FLOOR), weighted by rating (x0.4 best to x1.6 lowest)
-        tmr = sorted(((x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x),
-                     key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1], t[2]), 1), t[0]))  # a tie goes to the shorter forecast wait
+        # before opening time, "best to visit today" among attractions that haven't opened yet; otherwise tomorrow
+        when = "today"
+        cands = [(x["wait"], r["slug"], x) for r in parks for x in [today_preopen_fc(r)] if x]
+        if not cands:
+            when = "tomorrow"
+            cands = [(x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x]
+        tmr = sorted(cands, key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1], t[2]), 1), t[0]))  # a tie goes to the shorter forecast wait
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
         busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
@@ -3156,26 +3527,30 @@ def index_page(days, all_metrics, labels, cfg):
         _fw = [(_af[sl], m["avail"]["possible_h"]) for sl, m in all_metrics[latest].items() if sl in _af and m["avail"]["possible_h"]] if latest else []
         avail_fc = round(sum(f * w for f, w in _fw) / sum(w for _, w in _fw), 1) if _fw else None
         avg_now = statistics.mean(now_avgs) if now_avgs else None
+        L = "Live"
+        tk = lambda u: f'<a class="kmore" href="{esc(u)}" target="_blank" rel="noopener" title="Official website">🎟️ Buy tickets →</a>'
         kpis = [
             ("Visitor attractions open now", f"{n_open} <span class='sub' style='font-size:15px'>of {len(parks)}</span>",
-             where),
-            ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>', "across open attractions"),
+             open_card(open_ms, parks)),
+            ("Average wait now", f'<span class="tx-{level(avg_now)[0]}">{fmt(avg_now, " min", 0)}</span>' if avg_now is not None else "–",
+             "across open attractions" if avg_now is not None else "All attractions closed"),
             ("Busiest attraction now", esc(labels.get(busiest[0], busiest[0])) if busiest else "–",
-             f'{fmt(busiest[1]["timeline"][-1]["avg"], " min", 0)} average' if busiest else "no attractions open"),
+             (kinfo(L, [krow("⏳", "Avg queue", fmt(busiest[1]["timeline"][-1]["avg"], " min", 0))], True) if busiest else "All attractions closed")),
             ("Quietest attraction now", esc(labels.get(quietest[0], quietest[0])) if quietest else "–",
-             f'{fmt(quietest[1]["timeline"][-1]["avg"], " min", 0)} average' if quietest else "no attractions open"),
+             (kinfo(L, [krow("⏳", "Avg queue", fmt(quietest[1]["timeline"][-1]["avg"], " min", 0))], True) if quietest else "All attractions closed")),
             ("Longest queue now", f'{longest[2]} min' if longest else "–",
-             f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "no rides open"),
-            ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>', "right now, in open attractions"),
+             f'{esc(longest[1])}, {esc(labels.get(longest[0], longest[0]))}' if longest else "All attractions closed" if not n_open else "no rides open"),
+            ("Rides with temporary delay", f'<span class="{"tx-vbusy" if down else ""}">{down}</span>',
+             kinfo(L, [krow("🏰", "Open attractions", n_open)], True) if n_open else "All attractions closed"),
             ("Ride availability", f'<span class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</span>',
-             (f'<span class="kl"><span>Actual today</span><b class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</b></span>'
-              + (f'<span class="kl"><span>Forecast today</span><b class="tx-{avail_level(avail_fc)}">{fmt(avail_fc, "%", 0)}</b></span>' if avail_fc is not None else "")
-              + (f'<span class="kl"><span>Vs forecast</span><b>{avail_pct - avail_fc:+.0f} pts</b></span>' if avail_pct is not None and avail_fc is not None else "")
+             (f'<span class="ko"><span>Actual today</span><b class="tx-{avail_level(avail_pct)}">{fmt(avail_pct, "%", 0)}</b></span>'
+              + (f'<span class="ko"><span>Forecast today</span><b class="tx-{avail_level(avail_fc)}">{fmt(avail_fc, "%", 0)}</b></span>' if avail_fc is not None else "")
+              + (f'<span class="ko"><span>Vs forecast</span><b>{avail_pct - avail_fc:+.0f} pts</b></span>' if avail_pct is not None and avail_fc is not None else "")
               + '<a href="availability/index.html" style="display:block;margin-top:6px">all attractions →</a>') if latest else "no data yet"),
-            ("Best attraction to visit tomorrow", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
-             (f'<span class="kl"><span>Rating</span><span class="repm rep-{rep_letter(tmr[0][1], days, all_metrics, cfg)}" style="margin:0">{rep_letter(tmr[0][1], days, all_metrics, cfg)}</span></span>'
-              f'<span class="kl"><span>Forecast wait</span><b class="tx-{tmr[0][2]["lv"]}">{fmt(tmr[0][0], " min", 0)}</b></span>'
-              + (f'<span class="kl"><span>Open</span><b>{tmr[0][2]["hours"]}</b></span>' if tmr[0][2]["hours"] else "")) if tmr else "no forecast for tomorrow yet"),
+            (f"Best attraction to visit {when}", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
+             kinfo("Estimated", [krow("⏳", "Avg queue", fmt(tmr[0][0], " min", 0), f'tx-{tmr[0][2]["lv"]}', "Expected average queue time")]
+                   + ([krow("🕘", "", tmr[0][2]["hours"], "", "Opening hours")] if tmr[0][2]["hours"] else []),
+                   more=tk(official_site(tmr[0][1], cfg)) if official_site(tmr[0][1], cfg) else "") if tmr else kinfo("Estimated", [krow("⏳", "Avg queue", "–")])),
         ]
         # ---- larger detail cards shown when hovering (or tapping) a summary tile
         def li(left, right, sub=""):
@@ -3230,8 +3605,7 @@ def index_page(days, all_metrics, labels, cfg):
             for sl, m in av_rows], "No data today yet.", '<p class="sub" style="margin:10px 0 0"><a href="availability/index.html">Open the availability page →</a></p>'))
         def rep_txt(sl):
             sc, n, t, st, vis = reputation(sl, days, all_metrics, cfg)
-            return (f'rating <b>{rep_letter(sl, days, all_metrics, cfg)}</b>' + (f' ({vis[0] / 1e6:.1f}m guests a year)' if vis else '')
-                    + (f', rated {st}★' if st else ''))
+            return f'{vis[0] / 1e6:.1f}m guests a year' if vis else ''  # the rating itself is never shown (Daz, 21 Dec)
         def score_txt(w, sl, x):
             sc, k = reputation(sl, days, all_metrics, cfg)[0], rec_weight(sl)
             wt = f'{w:.1f} min wait' if w >= WAIT_FLOOR else f'{WAIT_FLOOR} min (forecast {w:.1f}, short waits count as {WAIT_FLOOR})'
@@ -3240,26 +3614,25 @@ def index_page(days, all_metrics, labels, cfg):
                    else ' × 1.00 ride-hours (not known yet)')
             return (f'<br><span class="scoreln">Score <b>{rec_score(w, sl, x):.1f}</b> = {wt} × {k:.2f} rating weight (rating score {sc:.0f}/100){rht}'
                     + ('' if x["open"] is True else ', hours not published') + '</span>')
-        pops.append(pop("Best attractions to visit tomorrow", [
+        pops.append(pop(f"Best attractions to visit {when}", [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(w, x["lv"], " min"),
-               rep_txt(sl) + (f' · open {x["hours"]}' if x["hours"] else " · hours not published") + (f' · {", ".join(x["why"])}' if x.get("why") else "")
-               + score_txt(w, sl, x))
-            for i, (w, sl, x) in enumerate(tmr[:12], 1)], "No attraction has a forecast for tomorrow yet.",
-            '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> recommendation score = forecast average wait × rating weight, and the lowest score comes first. '
-            f'Any wait under {WAIT_FLOOR} min counts as {WAIT_FLOOR} min, because a few minutes either way makes no real difference, so among quiet attractions the rating decides. '
-            'The rating weight runs from ×0.4 for a perfect rating to ×1.6 for the lowest, so smaller attractions with fewer rides and fewer guests need a clearly shorter queue to come out on top. Ride-hours (tomorrow\'s opening hours × rides × forecast availability) also count: 300 or more gives ×0.7, very few gives up to ×1.3. Attractions with advertised opening hours come before ones that haven\'t published hours. '
-            f'{esc(REP_LINE)} <a href="forecast/index.html">All forecasts →</a></p>'))
-        order = [0, 1, 4, 5, 6, 7, 2, 3]  # busiest and quietest attraction last (Daz)
+               " · ".join(t for t in [rep_txt(sl), f'open {x["hours"]}' if x["hours"] else "hours not published"] if t) + (f' · {", ".join(x["why"])}' if x.get("why") else "")
+               )
+            for i, (w, sl, x) in enumerate(tmr[:12], 1)], f"No attraction has a forecast for {when} yet.",
+            '<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> shortest expected average queue time first, adjusted for how many rides '
+            'are expected to run (opening hours × rides × forecast availability) and each attraction\'s track record. Attractions with advertised '
+            'opening hours come before ones that haven\'t published hours. <a href="forecast/index.html">All forecasts →</a></p>'))
+        order = [0, 7, 6, 5, 2, 3, 4, 1]  # Daz 21 Dec: open, best, availability, delays, busiest, quietest, longest queue, average wait
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
         kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
                            for (k, v, s), pp in zip(kpis, pops))
         return kpi_html
 
-    kpi_sets = {"All": build_kpis(open_ms, parks, "tracked across UK, Europe, North America and Asia")}
+    kpi_sets = {"All": build_kpis(open_ms, parks, "All regions")}
     for ctry in sorted({r["country"] for r in parks}):
         sub_parks = [r for r in parks if r["country"] == ctry]
         sub_open = [(sl, m) for sl, m in open_ms if any(r["slug"] == sl for r in sub_parks)]
-        kpi_sets[ctry] = build_kpis(sub_open, sub_parks, f"tracked in {esc(ctry)}")
+        kpi_sets[ctry] = build_kpis(sub_open, sub_parks, esc(ctry))
     kpi_html = kpi_sets["All"]
 
     # ---- map
@@ -3336,39 +3709,96 @@ def index_page(days, all_metrics, labels, cfg):
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
 
-<div class="sortbar" id="sortbar">Sort: <button class="chipbtn on" data-s="near">📍 Nearest</button><button class="chipbtn" data-s="busy">Busiest</button><button class="chipbtn" data-s="quiet">Quietest</button><button class="chipbtn" data-s="rep">⭐ Rating</button><button class="chipbtn" data-s="az">A–Z</button><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
+<div class="sortbar" id="sortbar"><span class="sortlbl">Sort:</span><span class="sortbtns"><button class="chipbtn on" data-s="near" title="Nearest first">📍 Nearest</button><button class="chipbtn" data-s="busy" title="Busiest first">🔥 Busiest</button><button class="chipbtn" data-s="quiet" title="Quietest first">🌿 Quietest</button><button class="chipbtn" data-s="az" title="A to Z">🔤 A–Z</button></span><span id="locmsg"></span>{legend_html().replace('class="legend"', 'class="legend" style="margin:0 0 0 auto"').replace('</div>', '<span class="sub">⚡ thrill · 👨‍👩‍👧 family</span></div>')}</div>
 <div class="list" id="plist"></div><div class="list" id="hlist" style="display:none"></div></section>
 </div>
-<footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>Map: Natural Earth, drawn with d3-geo. {esc(title)} · updated {built}</p></footer></main>"""
-    script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};'
-              f'const MAPVIEW={json.dumps(view)};const REPLINE={json.dumps(REP_LINE)};const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
+<footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>{esc(title)} · updated {built}</p></footer></main>"""
+    # inputs for re-ranking "best attraction to visit" in the browser once the visitor's location and drive times are known
+    best_in = {}
+    for r in parks:
+        sl = r["slug"]
+        tomorrow_fc(r)
+        f = _fcache[sl]
+        now = park_now(sl, r.get("tz"))
+        def _pack(d):
+            x = next((y for y in f["days"] if y["d"] == d), None)
+            if not x or x["open"] is not True or not x["wait"] or not f["has_history"] or not x["hours"]:
+                return None
+            return {"w": x["wait"], "h": x["hours"], "lv": x["lv"], "k": round(rec_weight(sl) * rh_factor(sl, x), 3)}
+        best_in[sl] = {"c": r["country"], "tz": r.get("tz"), "l": r["label"], "u": official_site(sl, cfg),
+                       "t": _pack(now.date().isoformat()), "m": _pack((now.date() + timedelta(days=1)).isoformat())}
+    script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};const BESTIN={json.dumps(best_in)};'
+              f'const MAPVIEW={json.dumps(view)};const REPLINE="";const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
     return f"""<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en-GB"><head><meta charset="utf-8">{DAY_REDIRECT_JS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
-<style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}</body></html>"""
+<style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}</body></html>"""
 
 
 # ---------- ride drill-down ----------
 
+CAP_TOP, CAP_NEED = 5, 4  # capacities count only where the busiest ride and at least 4 of the 5 busiest have a published figure
+_CAPS = None
+
+
+def ride_capacities(slug, days, all_metrics):
+    """{ride: riders per hour} for every ride with a queue, or None if capacity isn't used at this attraction.
+    Rides without a published figure get a cautious one, the lower quartile of all the published figures, so that a guess
+    can't lift a ride past ones we know about."""
+    global _CAPS
+    if _CAPS is None:
+        _CAPS = {p: {norm(r): n for r, n in v.items()} for p, v in db.capacities().items()}
+    known = _CAPS.get(slug)
+    if not known:
+        return None
+    waits = defaultdict(list)
+    for d in days:
+        for r in (all_metrics[d].get(slug) or {}).get("rides", []):
+            waits[r["ride"]].append(r["avg"])
+    rides = [r for r in waits if statistics.mean(waits[r]) > 0]
+    busiest = sorted((r for r in rides if not NO_PICK.search(r)), key=lambda r: -statistics.mean(waits[r]))[:CAP_TOP]
+    if len(busiest) < CAP_TOP or norm(busiest[0]) not in known or sum(norm(r) in known for r in busiest) < CAP_NEED:
+        return None
+    guess = statistics.quantiles([n for v in _CAPS.values() for n in v.values()], n=4)[0]
+    return {r: known.get(norm(r), guess) for r in waits}
+
+
 def popularity(slug, days, all_metrics):
-    """Popularity rank from queues: each day, a ride's average wait as a share of the attraction's busiest ride
-    (0-100), averaged over every day it ran. Long queues day after day = popular. Returns {ride: (score, rank, total, days)}."""
+    """Popularity rank from queues: each day, a ride's queue as a share of the attraction's biggest queue (0-100),
+    averaged over every day it ran. The size of a queue is the average wait x riders per hour (about how many people are
+    waiting) where the busiest rides' capacities are published (see ride_capacities), otherwise the average wait.
+    Returns {ride: (score, rank, total, days)}."""
+    cap = ride_capacities(slug, days, all_metrics)
+    size = lambda r: r["avg"] * (cap[r["ride"]] / 60 if cap else 1)
     sc = defaultdict(list)
     for d in days:
         m = all_metrics[d].get(slug)
         if not m:
             continue
-        top = max((r["avg"] for r in m["rides"]), default=0)
+        top = max((size(r) for r in m["rides"]), default=0)
         if top <= 0:
             continue
         for r in m["rides"]:
-            sc[r["ride"]].append(100 * r["avg"] / top)
+            sc[r["ride"]].append(100 * size(r) / top)
     avg = {k: statistics.mean(v) for k, v in sc.items()}
     order = sorted(avg, key=lambda k: -avg[k])
     return {k: (round(avg[k]), i + 1, len(order), len(sc[k])) for i, k in enumerate(order)}
 
 
-def popularity_card(pop):
+CAP_CREDIT = ('Capacities: <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, '
+              '<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; estimated where none is published.')
+
+
+def popularity_note(by_people):
+    """One sentence on how the score is worked out, for the park and ride pages."""
+    if by_people:
+        return ("Score out of 100: about how many people are usually queuing for each ride (queue time × riders per hour) compared with "
+                "the attraction's biggest queue, averaged over every day we have recorded. " + CAP_CREDIT)
+    return ("Score out of 100: how long each ride's queue is compared with the busiest ride, "
+            "averaged over every day we have recorded.")
+
+
+def popularity_card(pop, by_people=False):
     if not pop:
         return ""
     top = sorted(pop.items(), key=lambda kv: kv[1][1])[:5]
@@ -3377,8 +3807,7 @@ def popularity_card(pop):
         f'<div class="bar"><i style="width:{max(4, p[0])}%;background:var(--accent)"></i></div></div><span class="val">{p[0]}</span></li>'
         for n, p in top)
     return ('<div class="lbcard"><h3>👥 Most popular rides</h3><ol class="lb">' + items + '</ol>'
-            '<p class="sub" style="margin:6px 0 0;font-size:12px">Score out of 100: how long each ride\'s queue is compared with the busiest ride, '
-            'averaged over every day we have recorded.</p></div>')
+            f'<p class="sub" style="margin:6px 0 0;font-size:12px">{popularity_note(by_people)}</p></div>')
 
 
 def ride_history(slug, days, all_metrics, cfg):
@@ -3422,7 +3851,9 @@ def ride_history(slug, days, all_metrics, cfg):
             rides[name]["s0"] = {"day": last, "pts": ser}
         for r in m["rides"]:
             if r.get("fc_hourly") and r["ride"] in rides:
-                rides[r["ride"]]["s0"]["fc"] = r["fc_hourly"]
+                rides[r["ride"]]["s0"]["fc"] = r["fc_show"]
+                if r["fc_show"] != r["fc_hourly"]:
+                    rides[r["ride"]]["s0"]["fm"] = r["fc_hourly"]  # the morning forecast, for checking how close it was
         if prev:
             for r in all_metrics[prev][slug]["rides"]:
                 if r["ride"] in rides:
@@ -3444,15 +3875,20 @@ def ride_history(slug, days, all_metrics, cfg):
                 r["afh"] = {h: round(v) for h, v in fc["hourly"][name].items()}
     week = [{"d": x["date"], "s": x["state"], "h": round(x["hours"], 2) if x["hours"] else None, "oc": list(x["oc"]) if x.get("oc") else None} for x in wk]
     # Queue forecast for any day in the next 30: each ride's hourly forecast for the first day, and each day's crowd
-    # factor relative to it (queue_forecasts scales by the day factor, so this gives the same numbers as qfc_for).
+    # factor relative to it, both unrounded, so rounding after multiplying gives the same numbers as qfc_for.
     if week:
         ctry = country_of(park_info().get(slug, {}))
         f0 = day_factor(date.fromisoformat(week[0]["d"]), ctry, cfg)[0] or 1
-        for name, hh in qfc_for(slug, week[0]["d"], days, all_metrics, cfg).items():
+        for name, hh in shown_forecast(slug, week[0]["d"], days, all_metrics, cfg).items():
             if name in rides and hh:
-                rides[name]["qfh"] = hh
+                rides[name]["qfh"] = {h: round(v, 2) for h, v in hh.items()}
+        if len(week) > 1 and week[0]["d"] in have:  # later days also learn from today's readings so far, as in qfc_for
+            f1 = day_factor(date.fromisoformat(week[1]["d"]), ctry, cfg)[0] or 1
+            for name, hh in ride_queue_forecast(slug, week[1]["d"], days, all_metrics, cfg).items():
+                if name in rides and hh:
+                    rides[name]["qfn"] = {h: round(round(v, 2) * f0 / f1, 6) for h, v in hh.items()}
         for w in week:
-            w["f"] = round(day_factor(date.fromisoformat(w["d"]), ctry, cfg)[0] / f0, 3)
+            w["f"] = round(day_factor(date.fromisoformat(w["d"]), ctry, cfg)[0] / f0, 6)
     # How good the forecasts have been. Each day's forecast only used the days before it, so this is a fair check.
     # Queue: 100% minus the total gap between forecast and actual hourly queues as a share of the actual queues.
     # Availability: 100% minus the gap (in percentage points) between the forecast and the actual share of the day it ran.
@@ -3501,7 +3937,12 @@ def ride_history(slug, days, all_metrics, cfg):
                 r["s1"] = r["s0"]
                 r["s0"] = {"day": today, "pts": [], "fc": qf[name], "nodata": True,
                            **({"afh": {h: round(v) for h, v in af["hourly"][name].items()}} if af["hourly"].get(name) else {})}
-    return {"park": slug, "label": park_info()[slug]["label"], "tz": tz, "days": have, "rides": rides, "week": week}
+    adv = advertised_hours().get((slug, park_now(slug, tz).date().isoformat()))
+    lm = all_metrics[have[-1]][slug] if have else None
+    oh = ([int(x.timestamp() * 1000) for x in adv[3:5]] if adv and adv[3].tzinfo and not (lm and lm.get("open_now")) and first_report_gap(slug, lm) != "silent"
+          and (not lm or datetime.fromisoformat(lm["last_ts"]) < adv[3]) else None)  # open with no report yet between these times
+    return {"park": slug, "label": park_info()[slug]["label"], "tz": tz, "oh": oh, "days": have, "rides": rides, "week": week,
+            "popnote": popularity_note(bool(ride_capacities(slug, days, all_metrics)))}
 
 
 RIDE_CSS = """
@@ -3524,6 +3965,11 @@ RIDE_CSS = """
 @media(max-width:640px){.rd-tbl th:nth-child(n+5),.rd-tbl td:nth-child(n+5){display:none}.rd-tbl td,.rd-tbl th{padding-left:6px;padding-right:6px}}
 .rd-tbl tr.on td{background:var(--soft);font-weight:700}
 .rd-tbl tr{cursor:pointer}
+.rb-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 4px}.rb-v b{font-size:28px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}.rb-v span{font-size:15px;font-weight:600}
+#rd-best .dpl-q .rb-past{opacity:.35}.rb-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rb-h h2{margin-top:0}
+.rq{display:grid;gap:3px;margin-top:12px;align-items:center}.rq-t{font-size:11px;font-weight:600;color:var(--mute);text-align:center}.rq-n{font-size:12.5px;font-weight:700;white-space:nowrap;padding-right:6px}
+.rq-c{height:38px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#0f1e33;min-width:0;overflow:hidden}.rq-c.hm-down{color:#fff}.rq-f{font-weight:500;color:var(--mute)}.rq-fc{border:2px solid var(--line);color:var(--ink);font-weight:600}.bd-quiet{border-color:var(--quiet)}.bd-moderate{border-color:var(--moderate)}.bd-busy{border-color:var(--busy)}.bd-vbusy{border-color:var(--vbusy)}.rq-c.rq-x{background:var(--soft);border:1px dashed var(--line)}
+@media(max-width:640px){.rq{gap:2px}.rq-c{height:32px;font-size:10.5px;border-radius:4px}.rq-fc{border-width:1.5px}.rq-t{font-size:9.5px}.rq-n{font-size:11px;padding-right:3px}}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 """
 
@@ -3532,12 +3978,15 @@ RIDE_JS = r"""
   const q=new URLSearchParams(location.search),slug=q.get('p'),name=q.get('r');
   const $=id=>document.getElementById(id);
   if(!slug||!name){$('rd').innerHTML='<p class="sub">Pick a ride from an attraction page.</p>';return;}
-  fetch('rides/'+encodeURIComponent(slug)+'.json',{cache:'no-cache'}).then(r=>r.json()).then(D=>{
-    const R=D.rides[name];
+  Promise.all([fetch('rides/'+encodeURIComponent(slug)+'.json',{cache:'no-cache'}).then(r=>r.json()),
+    fetch('day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>j.dp).catch(()=>null)]).then(X=>{window.rideAgain=()=>show(X);show(X);})
+    .catch(()=>{$('rd').innerHTML='<div class="card"><p class="sub">Could not load this ride\'s history. Try again in a minute.</p></div>';});
+  function show([D,DP]){
+    const R=D.rides[name],QF=w=>w.d===D.week[0].d?R.qfh:R.qfn||R.qfh; /* the hourly queue forecast behind day w */
     document.title=name+' · '+D.label;
     $('rd-title').textContent=name;
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
-    $('rd-back').href='parks/'+slug+'.html';
+    $('rd-back').href='parks/'+slug+'.html';$('rd-home').href='day.html?p='+encodeURIComponent(slug);
     if(R&&R.photo){const P=R.photo;$('rd-photo').innerHTML=`<figure class="rd-ph"><img src="photos/${P.f}" alt="${name}" loading="lazy">`+
       `<figcaption>Photo: ${(P.by&&!/^unknown/i.test(P.by))?P.by.replace(/</g,'&lt;'):'author named on the file page'} · <a href="${P.page}" target="_blank" rel="noopener">${P.lic}</a>, via Wikimedia Commons</figcaption></figure>`;}
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
@@ -3561,8 +4010,9 @@ RIDE_JS = r"""
       if(!fresh&&!['today','yday'].includes(p[0]))continue;s.ds.forEach(d=>seen.add(d));shown.push([...p,s]);}
     const now=R.now;
     let nowTxt='No reading today';
-    const wT=(D.week||[]).find(x=>x.d===PT),stale=now&&now.day!==PT;
-    if(stale){nowTxt=wT&&wT.s==='open'?'No live data':'Closed today';}
+    const wT=(D.week||[]).find(x=>x.d===PT),wait=!!(D.oh&&Date.now()>=D.oh[0]&&Date.now()<D.oh[1]),stale=now&&(wait||now.day!==PT); /* wait: open, but the first report hasn't come through (Daz, 22 Dec) */
+    if(wait&&!(now&&now.state==='scheduled'))nowTxt='No data yet';
+    else if(stale){nowTxt=wT&&wT.s==='open'?'No live data':'Closed today';}
     else if(now){nowTxt=now.state==='open'?(now.wait?now.wait+' min':'Walk on'):({down:'Temporary delay',allday:'Not opened today',scheduled:'Planned closure',notyet:'Not open yet',done:'Closed for the day'}[now.state]||'Closed');}
     const tile=(ic,k,v,sub,cls='',id='')=>`<div class="tile"${id?` id="${id}" role="button" tabindex="0"`:''}><div class="k">${ic} ${k}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
     const t0=shown.length?shown[0][4]:{avg:0,peak:0,av:null,down:0,ran:0,shut:0,plan:0};if(!shown.length)shown.push(['today','Today',PT,PT,t0]);
@@ -3582,27 +4032,78 @@ RIDE_JS = r"""
       const sum=tot?` Over the ${openDays} open day${openDays>1?'s':''} with published hours that's about <b>${Math.round(run)} of ${Math.round(tot)} hours</b>.`:'';
       return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">We expect ${name} to be running <b>${p}%</b> of the attraction's opening hours, from how it has behaved recently (recent days count most, planned closures excluded).${sum}${recent} Days the attraction is closed, or hasn't announced hours yet, are greyed out.</div>`+
         `<div class="mfcw">${cells}</div><div class="sub mfc-tip">Pick a day to see it hour by hour.</div><div id="mfc-day"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;};
-    /* Best time to ride today: the hour still to come (in the attraction's opening hours) with the shortest forecast queue,
-       leaving out hours it's unlikely to be running. Uses today's forecast, made only from earlier days. */
-    const best=(()=>{const td=new Date().toLocaleDateString('en-CA',{timeZone:D.tz||undefined});
-      const w=(D.week||[]).find(x=>x.d===td);if(!w||w.s!=='open')return null;
-      const o=[R.s0,R.s1].find(x=>x&&x.day===td);let F=o&&o.fc?o.fc:null;
-      if(!F&&R.qfh){F={};for(const h in R.qfh)F[h]=R.qfh[h]*(w.f||1);}if(!F)return null;
-      const [nH,nM]=new Date().toLocaleTimeString('en-GB',{timeZone:D.tz||undefined,hour:'2-digit',minute:'2-digit',hour12:false}).split(':').map(Number);
-      const nowH=nM>=30?nH+1:nH;  /* past half past, the current hour is mostly gone */
-      let h0=0,h1=24;if(w.oc&&w.oc[0]){h0=+w.oc[0].slice(0,2);h1=+w.oc[1].slice(0,2)+(+w.oc[1].slice(3)>0?1:0);if(h1<=h0)h1+=24;}
-      const AF=R.afh||{};let hs=Object.keys(F).map(Number).filter(h=>h>=h0&&h<h1&&(AF[String(h).padStart(2,'0')]==null||AF[String(h).padStart(2,'0')]>=80));
-      const later=hs.filter(h=>h>=nowH);if(!later.length)return {done:true};hs=later;
-      const v=h=>F[String(h).padStart(2,'0')];hs.sort((a,b)=>v(a)-v(b)||a-b);const b=hs[0];
-      const peak=Math.max(...later.map(v));return {h:String(b).padStart(2,'0')+':00',w:Math.round(v(b)),peak:Math.round(peak)};})();
+    /* Best time to ride: this ride's slot in one route round the whole attraction (assets/dayplan.js, route()), so no two rides
+       share a time and there's time to walk between them. The 5 most popular have their day plan times. A ride that isn't in the
+       route shows its usual quietest hour instead, and says so. */
+    const p2=n=>String(n).padStart(2,'0'),hm=t=>p2(Math.floor(t/60)%24)+':'+p2(Math.round(t%60)),mins=x=>+x.slice(0,2)*60+ +x.slice(3,5);
+    const [nH,nM]=new Date().toLocaleTimeString('en-GB',{timeZone:D.tz||undefined,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).split(':').map(Number);
+    const over=DP&&DP.rides&&(DP.day<PT||DP.day===PT&&nH*60+nM>=DP.c); // closed since the data was made
+    const PR=DP&&DP.rides&&!over?DayPlan.route(DP,{here:window.QTGeo&&QTGeo.cached?QTGeo.cached(3*3600000):null}):null;
+    const slotI=PR?PR.all.findIndex(x=>x.r.n===name):-1,slot=slotI<0?null:PR.all[slotI],DR=PR&&PR.rides.find(r=>r.n===name);
+    /* the forecast hour by hour for one day, and its quietest hour still to come */
+    const hoursFor=w=>{let F=null,a,z,shut=h=>(R.afh||{})[p2(h%24)]<80;const td=w.d===PT;
+      if(DR&&w.d===DP.day){F=h=>DR.h[h];a=DP.o;z=DP.c;shut=h=>DR.x.includes(h);}
+      else if(QF(w)&&R.afc!=null){const Q=QF(w),ks=Object.keys(Q).map(Number).sort((x,y)=>x-y);if(!ks.length)return null;
+        F=h=>{const v=Q[p2(h%24)];return v==null?null:v*(w.f||1);};a=ks[0]*60;z=ks[ks.length-1]*60+60;if(w.oc&&w.oc[0]){a=mins(w.oc[0]);z=mins(w.oc[1]);if(z<=a)z+=1440;}}
+      else return null;
+      const H=[];for(let h=Math.floor(a/60);h*60<z;h++){const v=F(h),s=Math.max(a,h*60),past=td&&(h<nH||h===nH&&nM>=30);
+        H.push({h,s,e:Math.min(z,h*60+60),v:v==null?null:v,past,ok:v!=null&&!past&&s<z-30&&!shut(h)});}
+      const L=H.filter(x=>x.ok).sort((x,y)=>R5(x.v)-R5(y.v)||x.v-y.v||x.h-y.h),K=H.filter(x=>x.v!=null&&!x.past);
+      return {w,td,a,z,H,quiet:L[0]||null,peak:K.length?K.reduce((m,x)=>x.v>m.v?x:m):null};};
+    const BD=(()=>{for(const w of D.week||[]){if(w.d<PT||w.s!=='open'||slot&&w.d!==DP.day)continue;const r=hoursFor(w);if(r&&(slot||r.quiet))return r;}
+      return slot?hoursFor({d:DP.day}):null;})();
+    const tToday=slot?DP.day===PT:BD&&BD.td;
+    const best=!BD?null:!tToday?{later:slot?hm(slot.at):null,d:BD.w.d}:slot?{h:hm(slot.at),w:slot.wait}:{h:hm(BD.quiet.s),w:R5(BD.quiet.v),q:1};
+    const wd=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    const bestCard=()=>{const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      if(!BD)return `<section class="card" id="rd-best"><h2>🕒 Best time to ride</h2><p class="sub">${R.afc==null?`${E(name)} hasn't run on the attraction's recent open days, so there's no best time until it reopens.`:'There isn\'t enough queue history, or no opening day has been announced yet, so we can\'t pick a best time.'}</p></section>`;
+      const r=BD,Q=r.quiet,qv=v=>R5(v)?`about ${R5(v)} min`:'little or no queue',pc=t=>(100*(t-r.a)/(r.z-r.a)).toFixed(2)+'%',wid=m=>(100*m/(r.z-r.a)).toFixed(2)+'%';
+      const plan=`<a href="parks/${slug}.html#dayplan">Best time to ride</a> list for the whole attraction`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
+      let head,body;
+      if(slot){const p=PR.all[slotI-1],n=PR.all[slotI+1],isTop=PR.top.some(x=>x.r.n===name);
+        head=`<b>${hm(slot.at)}</b><span>${slot.wait?`expect to queue about ${slot.wait} min`:'expect to walk on'}, and be off by ${hm(slot.rideEnd)}</span>`;
+        body=`🚶 ${slot.walk} min from ${p?`${E(p.r.n)} (off by ${hm(p.rideEnd)})`:PR.me?'where you are':'the entrance'}${n?`. Next: ${E(n.r.n)} at <b>${hm(n.at)}</b>, ${n.walk} min away`:''}.`+
+          (Q&&Q.v<=slot.wait-6?` Its shortest queue on its own is around ${hm(Q.s)} (${qv(Q.v)}), but this time fits a route with every ride at a different time.`:'')+
+          (r.peak&&r.peak.v>=slot.wait+5?` Busiest around ${hm(r.peak.s)} (about ${R5(r.peak.v)} min).`:'');
+        body+=isTop?` This is also its time in the ${plan}.`:'';}
+      else{const goFirst=Prof.list(slug,'fav').length?'your starred rides and the most popular':'the most popular',why=!PR?'':PR.skip(name)?'You\'ve ticked it as ridden, so it has no time in today\'s route. Tap ✓ again to put it back. ':!DR?'It isn\'t part of the timed route round the rides. ':PR.now!=null?`It isn't in the timed route, because there isn't room for every ride in the time left today and ${goFirst} go first. `:
+          `It isn't in the timed route, because there isn't room for every ride in one day and ${goFirst} go first. `;
+        head=r.peak&&r.peak.v<5?'<b>Any time</b><span>little or no queue is expected</span>':`<b>${hm(Q.s)}–${hm(Math.min(Q.e,r.z-30))}</b><span>${r.td&&r.H.some(x=>x.past)?'the quietest time left today':'usually its quietest time'}, ${qv(Q.v)}</span>`;
+        body=why+(r.peak&&r.peak.v>=Q.v+5?`Busiest around ${hm(r.peak.s)} (about ${R5(r.peak.v)} min).`:'');}
+      return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2>🕒 ${slot?'Best time to ride':'Quietest time to ride'} ${r.td?'today':'on '+wd(r.w.d)}</h2>${Marks.row(slug,name)}</div><div class="sub">${r.td?wd(r.w.d)+' · ':''}${DP&&DP.est||!(r.w.oc&&r.w.oc[0])?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`+
+        `<div class="rb-v">${head}</div><p class="sub">${late}${body}</p>`+
+        `<div class="dpl"><div class="dpl-ax" aria-hidden="true">${r.H.map(x=>`<span style="left:${pc(x.s)};width:${wid(x.e-x.s)}">${x.e-x.s<25?'':p2(x.h%24)+'<em>'+hm(x.s).slice(2)+'</em>'}</span>`).join('')}</div>`+
+        `<div class="dpl-q">${r.H.map(x=>`<span class="${x.v==null?'bg-none':'bg-'+LV(R5(x.v))}${x.past?' rb-past':''}" style="left:${pc(x.s)};width:${wid(x.e-x.s)}" title="${hm(x.s)} · ${x.v==null?'no forecast':'about '+R5(x.v)+' min'}">${x.v==null?'':R5(x.v)}</span>`).join('')}</div>`+
+        (slot?`<div class="dpl-l"><i class="wk" style="left:${pc(slot.at-slot.walk)};width:${wid(slot.walk)}"></i><i class="qu" style="left:${pc(slot.at)};width:${wid(slot.wait)}"></i><i class="ri" style="left:${pc(slot.at+slot.wait)};width:${wid(slot.rideEnd-slot.at-slot.wait)}"></i></div></div>`+
+          `<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span></div>`:'</div>')+
+        `<p class="rd-note">The top row is the hour of the day, and the coloured boxes are the forecast queue in minutes${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}</p></section>`;};
+    /* this ride's actual queues, hour by hour: one row a day (Daz, 22 Dec: moved here from the attraction page) */
+    const heatCard=()=>{const rows=[R.s0,R.s1].filter(s=>s&&s.pts&&s.pts.some(p=>p[1]!=null)).map(s=>{
+        /* hours after midnight belong to the evening before, so they go at the end of the row */
+        const H={},key=t=>{const h=+t.slice(0,2);return h<5?h+24:h;};s.pts.forEach(p=>(H[key(p[0])]=H[key(p[0])]||[]).push(p[1]));
+        const ran=Object.keys(H).map(Number).filter(h=>H[h].some(v=>v!=null));
+        return {s,H,first:Math.min(...ran),last:Math.max(...ran)};});
+      if(!rows.length)return '';
+      const a=Math.min(...rows.map(r=>r.first)),z=Math.max(...rows.map(r=>Math.max(r.last,...Object.keys(r.s.fc||{}).map(k=>+k<5?+k+24:+k)))),oc=((D.week||[]).find(w=>w.d===rows[0].s.day)||{}).oc,o0=oc&&oc[0]?+oc[0].slice(0,2):a,o1=oc&&oc[1]?(e=>e<=o0?e+24:e)(+oc[1].slice(0,2)+(oc[1].slice(3)==='00'?0:1))-1:z,hs=[];for(let h=Math.max(a,o0);h<=Math.min(z,o1);h++)hs.push(h);
+      if(!hs.length)return '';
+      const nm=d=>d===PT?'Today':d===add(-1)&&last===PT?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
+      const cell=(r,h)=>{const v=(r.H[h]||[]).filter(x=>x!=null),t=p2(h%24)+':00';
+        if(v.length){const m=R5(v.reduce((x,y)=>x+y,0)/v.length);return `<div class="rq-c bg-${LV(m)}" title="${nm(r.s.day)} ${t} · ${m?'queue about '+m+' min':'walk on'}">${m}</div>`;}
+        const live=r.s.day===PT&&now&&now.day===PT&&now.state==='down';
+        if(r.H[h]&&h>r.first&&(h<r.last||live))return `<div class="rq-c hm-down" title="${nm(r.s.day)} ${t} · temporary delay"></div>`;
+        return `<div class="rq-c rq-x" title="${nm(r.s.day)} ${t} · no reading"></div>`;};
+      return `<section class="card" id="rd-heat"><h2>🌡️ Queues through the day</h2><div class="sub">Average queue in each hour, to the nearest 5 minutes: solid squares are the actual queue, outlined ones our forecast.${R.s0&&R.s0.fm?' The hours still to come are adjusted to today\'s queues so far.':''}</div>`+
+        `<div class="rq" style="grid-template-columns:auto repeat(${hs.length},minmax(0,1fr))"><div></div>${hs.map(h=>`<div class="rq-t">${p2(h%24)}</div>`).join('')}`+
+        rows.map((r,i)=>`<div class="rq-n">${nm(r.s.day)}</div>${hs.map(h=>cell(r,h)).join('')}`+(r.s.fc&&!i?`<div class="rq-n rq-f">Forecast</div>${hs.map(h=>{const v=r.s.fc[p2(h%24)];return v==null?'<div class="rq-c rq-x"></div>':`<div class="rq-c rq-fc bd-${LV(R5(v))}" title="${nm(r.s.day)} ${p2(h%24)}:00 · forecast ${R5(v)} min">${R5(v)}</div>`;}).join('')}`:'')).join('')+`</div>`+
+        `<p class="rd-note">Green is a short queue for this ride and red is close to its longest. Striped squares are temporary delays.</p></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
-      ${tile('⏱️','Right now',nowTxt,(stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'&&!stale?'tx-'+LV(now.wait):'','rd-nowtile')}
-      ${tile('🕒','Best time to ride today',best&&best.h?best.h:best&&best.done?'Tomorrow':'–',best&&best.h?`forecast queue about <b>${best.w} min</b>${best.peak>best.w+4?`, against ${best.peak} min at its busiest`:''}`:best&&best.done?'its hours are over for today':'needs a few days of history, or it isn\'t open today',best&&best.h?'tx-quiet':'')}
+      ${tile('⏱️','Right now',nowTxt,(wait?'open now, waiting for the first queue report':stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'&&!stale?'tx-'+LV(now.wait):'','rd-nowtile')}
+      ${tile('🕒',best&&best.q?'Quietest time left today':'Best time to ride today',best?best.h||'Not today':'–',!best?'needs a few days of history, or no open day is announced':best.h?(best.q?'usual':'expected')+` queue about <b>${best.w} min</b>`:`next: ${new Date(best.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}${best.later?' at <b>'+best.later+'</b>':''}`,best&&best.h?'tx-quiet':'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running'+'<span class="acc2">🔥 Peak wait <b>'+(t0.peak?t0.peak+' min':'–')+'</b></span>')}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',(t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run')+'<span class="acc2">🎯 Forecast accuracy '+(R.aacc?`<b class="tx-${R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'}">${R.aacc[0]}%</b> over ${R.aacc[1]} day${R.aacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase(),'','rd-dltile')}
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':''),'','rd-poptile'):''}
-    </div></section>
+    </div></section>${bestCard()}${heatCard()}
     <section class="card"><h2>Queues and availability through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div><div class="lleg" id="rd-leg"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>${fcCard()}
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Planned closures excluded. Click a period to see it day by day.</div>
@@ -3628,7 +4129,7 @@ RIDE_JS = r"""
       const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
       const sets=[{label:'Queue (actual)',data:act,
         borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}];
-      const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return Math.round(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return Math.round(F[b]);};
+      const nf=(F,t,r5=R5)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return r5(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return r5(F[b]);};
       if(fc)sets.push({label:'Queue (forecast)',data:labs.map(t=>nf(fc,t)),borderColor:acc,borderDash:[6,4],borderWidth:2.5,
         fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
       /* availability through the day: actual (share of readings it was running, hour by hour) while there is data, then the forecast */
@@ -3641,8 +4142,8 @@ RIDE_JS = r"""
       sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(o[1].nodata)$('rd-daysub').textContent+=' No readings yet today: the attraction hasn\'t opened yet, or the feeds show nothing running so far.';
-      $('rd-daysub').textContent+=fc?' Dashed lines are our forecast for the whole day, so you can see how close it was.':' Forecast lines appear once there are earlier days to learn from.';
-      const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const f=nf(fc,labs[i]);if(v!=null&&f!=null){qa+=Math.abs(f-v);qt+=v;}});
+      $('rd-daysub').textContent+=fc?' Dashed lines are our forecast for the whole day, so you can see how close it was.'+(o[1].fm?' The hours still to come are adjusted to today\'s queues so far.':''):' Forecast lines appear once there are earlier days to learn from.';
+      const accTxt=(()=>{let qa=0,qt=0,ae=0,an=0;act.forEach((v,i)=>{const f=nf(o[1].fm||fc,labs[i],x=>x);if(v!=null&&f!=null){qa+=Math.abs(f-v);qt+=v;}});
         avA.forEach((v,i)=>{if(v!=null&&avF&&avF[i]!=null){ae+=Math.abs(avF[i]-v);an++;}});
         const p=[];if(qt>0)p.push('queue '+Math.max(0,Math.round(100*(1-qa/qt)))+'%');if(an)p.push('availability '+Math.max(0,Math.round(100-ae/an))+'%');return p.length?' Forecast accuracy this day: '+p.join(', ')+'.':'';})();
       $('rd-daysub').textContent+=accTxt;
@@ -3679,7 +4180,7 @@ RIDE_JS = r"""
     function popCard(){const L=Object.entries(D.rides).filter(([n,x])=>x.pop).sort((a,b)=>a[1].pop[1]-b[1].pop[1]);if(!L.length)return;
       const rows=L.map(([n,x])=>`<li class="${n===name?'me':''}"><span class="pr-r">${x.pop[1]}</span><a href="ride.html?p=${encodeURIComponent(slug)}&r=${encodeURIComponent(n)}">${n}</a>`+
         `<span class="pr-b"><i style="width:${Math.max(3,x.pop[0])}%"></i></span><b>${x.pop[0]}</b></li>`).join('');
-      openSheet(`<div class="fcday"><h3>Most popular rides at ${D.label}</h3><div class="sub">Score out of 100: each ride's average daily queue as a share of the attraction's busiest ride, averaged over the days we have. ${name} is highlighted.</div><ol class="poprank">${rows}</ol></div>`,'wide');
+      openSheet(`<div class="fcday"><h3>Most popular rides at ${D.label}</h3><div class="sub">${D.popnote} ${name} is highlighted.</div><ol class="poprank">${rows}</ol></div>`,'wide');
       const me=document.querySelector('.msheet .poprank li.me');if(me){const sh=document.querySelector('.msheet');sh.scrollTop=Math.max(0,me.offsetTop-sh.clientHeight/2);}}
     {const pt=$('rd-poptile');if(pt){pt.classList.add('tapme','tapme-list');pt.addEventListener('click',e=>{e.stopPropagation();popCard();});
       pt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();popCard();}});}}
@@ -3707,7 +4208,7 @@ RIDE_JS = r"""
     function queueCard(){const o=dayOpts[0];if(!o)return;const d=o[1],F=d.fc||{};
       const by={};(d.pts||[]).forEach(p=>{if(p[1]==null)return;const h=p[0].slice(0,2);const b=by[h]=by[h]||[0,0];b[0]+=p[1];b[1]++;});
       const hs=[...new Set([...Object.keys(by),...Object.keys(F)])].sort();if(!hs.length)return;
-      const labs=hs.map(h=>h+':00'),act=hs.map(h=>by[h]?Math.round(by[h][0]/by[h][1]):null),fc=hs.map(h=>F[h]!=null?Math.round(F[h]):null);
+      const labs=hs.map(h=>h+':00'),act=hs.map(h=>by[h]?R5(by[h][0]/by[h][1]):null),fc=hs.map(h=>F[h]!=null?R5(F[h]):null),M=d.fm||F;
       const sets=[{type:'bar',label:'Queue (actual)',data:act,backgroundColor:act.map(v=>v==null?'transparent':c('--'+LV(v))),borderRadius:4,order:2},
         {type:'line',label:'Queue (forecast)',data:fc,borderColor:acc,borderDash:[6,4],borderWidth:2.5,pointRadius:2,pointBackgroundColor:acc,tension:.3,spanGaps:true,order:1}];
       /* the current position: this hour, at the live queue (or the forecast when there's no live reading) */
@@ -3717,12 +4218,12 @@ RIDE_JS = r"""
         sets[0].borderWidth=hs.map((h,i)=>i===ci?2.5:0);sets[0].borderColor=hs.map(()=>ink);
         sets.push({type:'line',label:'Now ('+(now&&!stale&&now.state==='open'?'live':act[ci]!=null?'this hour so far':'forecast')+')',data:hs.map((h,i)=>i===ci?nowV:null),showLine:false,
           pointRadius:8,pointHoverRadius:9,pointStyle:'circle',pointBackgroundColor:'#fff',pointBorderColor:ink,pointBorderWidth:3,borderColor:ink,order:0});}
-      const ok=act.filter(v=>v!=null),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
-      const fk=fc.filter((v,i)=>v!=null&&act[i]!=null),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
+      const ok=hs.filter(h=>by[h]).map(h=>by[h][0]/by[h][1]),avg=ok.length?Math.round(ok.reduce((a,b)=>a+b,0)/ok.length):null;
+      const fk=hs.filter(h=>by[h]&&M[h]!=null).map(h=>M[h]),fav=fk.length?Math.round(fk.reduce((a,b)=>a+b,0)/fk.length):null;
       const leg=`<div class="lleg"><span><i style="display:inline-block;width:14px;height:10px;border-radius:2px;background:${c('--quiet')};margin-right:5px"></i>Queue (actual hourly average, coloured by level)</span>${Object.keys(F).length?lineLegend([sets[1]]):''}${sets[2]?`<span><svg width="16" height="14" aria-hidden="true"><circle cx="8" cy="7" r="5" fill="#fff" stroke="${sets[2].borderColor}" stroke-width="2.5"/></svg>${sets[2].label}: ${curH}:00, ${nowV} min</span>`:''}</div>`;
       const html=`<div class="fcday"><h3>${name} at ${D.label}: queue hour by hour</h3><div class="sub">${o[0]}: the average posted queue each hour (bars) against our forecast for the day (dashed line).`+
         (d.nodata?' No readings yet today, so only the forecast is shown.':'')+
-        (avg!=null?` Average so far <b>${avg} min</b>${fav!=null?`, against <b>${fav} min</b> forecast for the same hours`:''}.`:'')+
+        (avg!=null?` Average so far <b>${avg} min</b>${fav!=null?`, against <b>${fav} min</b> forecast for the same hours`:''}.`:'')+(d.fm?' The forecast for the hours still to come is adjusted to today\'s queues so far.':'')+
         (Object.keys(F).length?'':' The forecast appears once there are earlier days to learn from.')+`</div>`+
         `<div class="chart" style="height:230px"><canvas></canvas></div>${leg}</div>`;
       openSheet(html,'wide');const box=document.querySelector('.msheet');if(qchart)qchart.destroy();
@@ -3743,10 +4244,10 @@ RIDE_JS = r"""
       document.querySelectorAll('.mfc-go').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));
       const lab=new Date(w.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
       let h0=9,h1=18;if(w.oc&&w.oc[0]&&w.oc[1]){h0=+w.oc[0].slice(0,2);h1=+w.oc[1].slice(0,2)+(+w.oc[1].slice(3)>0?1:0);if(h1<=h0)h1+=24;}
-      else{const ks=Object.keys(R.afh||R.qfh||{}).map(Number).sort((a,b)=>a-b);if(ks.length){h0=ks[0];h1=ks[ks.length-1]+1;}}
+      else{const ks=Object.keys(R.afh||QF(w)||{}).map(Number).sort((a,b)=>a-b);if(ks.length){h0=ks[0];h1=ks[ks.length-1]+1;}}
       const labs=[];for(let h=h0;h<h1;h++)labs.push(String(h%24).padStart(2,'0')+':00');
       const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return F[h];const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return F[b];};
-      const q=R.qfh?labs.map(t=>{const v=nf(R.qfh,t);return v==null?null:Math.round(v*(w.f||1));}):null;
+      const q=QF(w)?labs.map(t=>{const v=nf(QF(w),t);return v==null?null:R5(v*(w.f||1));}):null;
       const av=labs.map(t=>{const v=nf(R.afh,t);return v!=null?Math.round(v):Math.round(R.afc);});
       const avc=c('--accent2'),sets=[];
       /* a day we already have readings for (today): what actually happened, hour by hour, as solid lines */
@@ -3788,29 +4289,122 @@ RIDE_JS = r"""
             y2:{position:'right',min:0,max:100,title:{display:true,text:'%'},grid:{display:false},border:{display:false}}}}});}
     document.querySelectorAll('#rd-rows tr').forEach((tr,i)=>tr.addEventListener('click',()=>drawTrend(i)));
     drawTrend(0);
-  }).catch(()=>{$('rd').innerHTML='<div class="card"><p class="sub">Could not load this ride\'s history. Try again in a minute.</p></div>';});
+  }
 })();
 """
 
 
 def qfc_for(slug, target, days, all_metrics, cfg):
-    """Each ride's forecast queue, hour by hour, for one date (same method as queue_forecasts, using only earlier days)."""
-    c = country_of(park_info().get(slug, {}))
-    prev = [p for p in days if p < target and slug in all_metrics[p]][-30:]
-    if not prev:
-        return {}
-    f_d = day_factor(date.fromisoformat(target), c, cfg)[0]
-    acc = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
-    names = {}
-    for j, p in enumerate(prev):
-        w = FC_DECAY ** (len(prev) - 1 - j)
-        k = f_d / (day_factor(date.fromisoformat(p), c, cfg)[0] or 1)
-        for r in all_metrics[p][slug]["rides"]:
-            names[norm(r["ride"])] = r["ride"]
-            for h, v in r.get("hourly", {}).items():
-                a = acc[norm(r["ride"])][h]
-                a[0] += v * k * w; a[1] += w
-    return {names[n]: {h: round(a[0] / a[1]) for h, a in byh.items() if a[1]} for n, byh in acc.items()}
+    """Each ride's forecast queue to show, hour by hour, for one date (exact minutes)."""
+    return {n: {h: round(v, 2) for h, v in byh.items()} for n, byh in shown_forecast(slug, target, days, all_metrics, cfg).items()}
+
+
+def popular_rides(slug, days, all_metrics):
+    """The attraction's rides, most popular first: [(name, rank)]. The day plan's only link to how popularity is measured,
+    so a better measure (queue x riders per hour, say) can replace it here. Rides that never had a queue can't be ranked."""
+    pop = popularity(slug, days, all_metrics)
+    return [(n, v[1]) for n, v in sorted(pop.items(), key=lambda kv: kv[1][1]) if v[0] > 0]
+
+
+LONG_RIDE = re.compile(r"(cinema|theat|\b4-?d\b|film|movie|simulator|studio tour)", re.I)
+SLOW_RIDE = re.compile(r"(boat|cruise|river|voyage|safari|\btrain\b|\btour\b|express)", re.I)
+
+
+def ride_minutes(slug, name, kind, cfg):
+    """Typical minutes on the ride itself. No feed publishes this, so it's by type of ride unless config "ride_minutes" has it."""
+    mine = {norm(k): v for k, v in (cfg.get("ride_minutes") or {}).get(slug, {}).items()}
+    if norm(name) in mine:
+        return mine[norm(name)]
+    if kind == "thrill":
+        return 3
+    return 12 if LONG_RIDE.search(name) else 8 if SLOW_RIDE.search(name) else 5
+
+
+def day_plan(slug, p, days, all_metrics, cfg):
+    """Data for the day plan (assets/dayplan.js): opening hours and, for the most popular rides, the forecast queue in each
+    hour. Covers today until closing time, then the next open day. {"msg": ...} when there's nothing to plan with."""
+    tz = p.get("tz")
+    now = park_now(slug, tz)
+    today = now.date().isoformat()
+    have = [d for d in days if slug in all_metrics[d]]
+    sched = sorted((d, v) for (s, d), v in advertised_hours().items() if s == slug and d >= today and v[4].tzinfo and v[4] > now)
+    if not have:
+        nxt = f" It next opens on {nice_date(sched[0][0])}." if sched else ""
+        return {"msg": "No queue times recorded here yet, so there's nothing to plan with. The plan appears once the attraction has been open for a day." + nxt}
+    est = False
+    if sched:
+        day, (_, _, _, o_dt, c_dt) = sched[0]
+        o = o_dt.hour * 60 + o_dt.minute
+        c = o + round((c_dt - o_dt).total_seconds() / 60)
+    elif any(x.get("type") == "OPERATING" for x in tpw().get(slug, {}).get("schedule", [])):
+        return {"msg": "The next opening day hasn't been announced yet. The plan appears as soon as it is."}
+    else:  # no published hours at all: go by when its rides ran on recent days
+        mins = lambda t: int(t[:2]) * 60 + int(t[3:5])
+        rec = [all_metrics[d][slug] for d in have[-LOOKBACK_DAYS:] if (now.date() - date.fromisoformat(d)).days <= LOOKBACK_DAYS and d < today]
+        if not rec:
+            return {"msg": "This attraction doesn't publish its opening hours, so there is no plan yet."}
+        o, c, est = min(mins(m["first"]) for m in rec) // 30 * 30, -(-max(mins(m["last"]) for m in rec) // 30) * 30, True
+        if c - o > 16 * 60:  # a feed that never stops says nothing about when the attraction is open
+            return {"msg": "This attraction doesn't publish its opening hours, and its feed runs around the clock, so there is no plan yet."}
+        day = today if now.hour * 60 + now.minute < c else (now.date() + timedelta(days=1)).isoformat()
+    qf = qfc_for(slug, day, days, all_metrics, cfg)
+    fc = avail_forecast(slug, (now.date() + timedelta(days=1)).isoformat(), days, all_metrics)
+    status = {norm(k): v for k, v in tpw().get(slug, {}).get("live", {}).items()}
+    lm = all_metrics[have[-1]][slug]
+    live = bool(lm.get("open_now") and have[-1] == today == day)
+    meta = {norm(r["ride"]): r for d in have[-LOOKBACK_DAYS:] for r in all_metrics[d][slug]["now"]}
+    hours = range(o // 60, (c - 1) // 60 + 1)
+    rides = []
+    ranked = popular_rides(slug, days, all_metrics)
+    ranked += [(n, None) for n in sorted(fc["expect"] - {n for n, _ in ranked})]  # never had a queue: in the route, not the top 5
+    for name, rank in ranked:
+        r = meta.get(norm(name), {})
+        if (name not in fc["expect"] or status.get(norm(name)) == "REFURBISHMENT" or r.get("kind") == "show" or r.get("nopick")
+                or re.search(r"single rider", name, re.I) or any(name.startswith(x["n"] + ":") for x in rides)):  # another queue for the same ride
+            continue
+        q = {h: qf.get(name, {}).get(f"{h % 24:02d}") for h in hours}
+        q = {h: v for h, v in q.items() if v is not None}
+        if not q:
+            continue
+        fh = fc["hourly"].get(name, {})
+        x = {"n": name, **({"rk": f"{rank}{'th' if 10 <= rank % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(rank % 10, 'th')}"} if rank else {"u": 1}),
+             "ra": r.get("ravg", 0), "pos": [r.get("lat"), r.get("lon")], "m": ride_minutes(slug, name, r.get("kind"), cfg), "h": q,
+             "x": [h for h in q if fh.get(f"{h % 24:02d}", 100) < 50]}  # hours it's more likely shut than running
+        if live:
+            x.update(w=r.get("wait"), s=r.get("state"))
+        rides.append(x)
+    if est and len(rides) < 3:
+        return {"msg": "Too few rides are running to plan a day around, and no opening hours are published. The plan appears once more rides open."}
+    if all(r.get("u") for r in rides):
+        return {"msg": "This attraction's feed hasn't shown any queues yet, so we can't tell which rides are most popular."}
+    out = {"slug": slug, "tz": tz, "day": day, "L": nice_date(day), "o": o, "c": c, "est": est, "n": fc["n"],
+           "start": p.get("entrance") or [p.get("lat"), p.get("lon")], "rides": rides}
+    if live:
+        out["live"] = int(lm["last"][:2]) * 60 + int(lm["last"][3:5])
+    return out
+
+
+DPL_CSS = _asset("dayplan.css")
+DPL_JS = _asset("dayplan.js") + """
+window.dpRidden=(p,n)=>Prof.has(p,'ridden',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpMarks=Marks;
+/* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
+   readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};if(typeof PLAN!=='undefined'&&PLAN.open&&PLAN.rides)o.now=Object.fromEntries(PLAN.rides.map(r=>[r.n,r.w])); /* actual queue next to the forecast */const go=()=>DayPlan.render(el,D,o);
+  const fresh=()=>fetch(base+'day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
+    .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=j.dp;go();}).catch(()=>{if(el.isConnected)go();});
+  clearInterval(window._dpt);window._dpt=setInterval(fresh,300000);window.dayPlanAgain=go;window._dpf=fresh;go();fresh();
+  if(window.QTGeo&&D.start)QTGeo.get(p=>{o.here=p;go();});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._dpf)window._dpf();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf();});
+"""
+
+
+# "Today in full": each attraction's plan, fetched and worked out when its panel is opened
+DPL_DAY_JS = r"""
+document.querySelectorAll('.dpl-d').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const el=d.querySelector('.dpl-box');
+  fetch('../day/'+encodeURIComponent(d.dataset.p)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();})
+    .then(j=>{const go=()=>DayPlan.render(el,j.dp,{base:'../'});go();(window.dplBoxes=window.dplBoxes||[]).push(go);}).catch(()=>{el.innerHTML='<p class="sub">The plan could not be loaded. Close this and open it again to retry.</p>';});}));
+"""
 
 
 def day_data(slug, p, days, all_metrics, cfg):
@@ -3860,7 +4454,11 @@ def day_data(slug, p, days, all_metrics, cfg):
     hh_now = now.strftime("%H")
     av_now = lambda name: round(fc["hourly"].get(name, {}).get(hh_now, fc["rides"].get(name, fc["pct"])))
     # the 5-ride plan: live queues while open; before opening, the forecast queues from the opening hour
-    plan = {"slug": slug, "label": p["label"], "open": False, "now": "00:00", "start": p.get("entrance") or [p.get("lat"), p.get("lon")], "rides": []}
+    gap = first_report_gap(slug, lm)
+    adv = advertised_hours().get((slug, today))
+    oh = ([int(x.timestamp() * 1000) for x in adv[3:5]] if adv and adv[3].tzinfo and not open_now and gap != "silent"
+          and (not lm or datetime.fromisoformat(lm["last_ts"]) < adv[3]) else None)
+    plan = {"slug": slug, "label": p["label"], "open": False, "oh": oh, "now": "00:00", "start": p.get("entrance") or [p.get("lat"), p.get("lon")], "rides": []}
     if open_now:
         plan.update(open=True, now=lm["last"], rides=[
             {"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"], "typ": r.get("typ", 0), "ra": r.get("ravg", 0),
@@ -3877,9 +4475,12 @@ def day_data(slug, p, days, all_metrics, cfg):
                           "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": prof,
                           "av": round(fc["hourly"].get(name, {}).get(h0, fc["rides"].get(name, fc["pct"])))})
         plan.update(open=True, now=oc[0], rides=rides, pre=True,
-                    note=f"A plan for when the gates open at {oc[0]}, from the forecast queues. It switches to live queues once the attraction opens.")
+                    note=f"A plan for when the gates open at {oc[0]}, from the forecast queues. It switches to live queues once the attraction opens." if ss.get("state") == "before" else
+                         "No data yet from the attraction today, so this uses the forecast queues. It switches to live queues once the first report comes through.")
     if ss.get("state") == "open" or open_now:
         status = f"Open now · today {ss['hours']}" if ss.get("hours") else "Open now"
+        if gap:
+            status += " · no queue data yet" if gap == "waiting" else " · no live data"
     elif ss.get("state") == "before":
         status = f"Opens today at {ss['hours'][:5]} · today {ss['hours']}"
     elif ss.get("state") == "after":
@@ -3898,7 +4499,7 @@ def day_data(slug, p, days, all_metrics, cfg):
               "st": x["state"], "h": span(x) if x["state"] == "open" else [], "oc": f'{x["oc"][0]}–{x["oc"][1]}' if x["oc"] else ""} for x in wk]
     arides = sorted(([n, round(fc["rides"][n]), {h: round(v) for h, v in fc["hourly"].get(n, {}).items()}] for n in expect if ok(n)), key=lambda x: x[1])
     return {"slug": slug, "label": p["label"], "tz": tz, "today": today, "status": status, "open": open_now, "learn": fc["n"],
-            "plan": plan, "q": {"day": qday, "lab": qlab, "oc": f"{oc[0]}–{oc[1]}" if oc else "", "hours": hours, "rows": qrows},
+            "plan": plan, "dp": day_plan(slug, p, days, all_metrics, cfg), "q": {"day": qday, "lab": qlab, "oc": f"{oc[0]}–{oc[1]}" if oc else "", "hours": hours, "rows": qrows},
             "a": {"days": adays, "rides": arides}, "afc": list(avail_fc_card(slug, days, all_metrics, parts=True, link_prefix="") or ("", None))}
 
 
@@ -3936,6 +4537,15 @@ if(h)document.querySelectorAll('a.pill[href$="day.html"]').forEach(a=>a.style.di
 })();</script>"""
 
 
+# Once a visitor has picked an attraction in "Your day" (qt_home, which expires at local midnight), opening the site
+# (a fresh visit or the home-screen app) goes straight to that page. Links inside the site still reach the home page,
+# because those visits come from our own pages (Daz, 21 Dec).
+DAY_REDIRECT_JS = ("<script>(function(){try{var h=JSON.parse(localStorage.getItem('qt_home')||'null');"
+                   "if(!h||!(h.exp>Date.now())||location.hash)return;"
+                   "var r=document.referrer;if(r&&r.indexOf(location.origin)===0)return;"
+                   "location.replace('day.html?p='+encodeURIComponent(h.slug));}catch(e){}})();</script>")
+
+
 HOME_CSS = (".homechip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#fff;color:#0f1e33!important;"
             "font-size:13px;font-weight:600;text-decoration:none;margin:0 8px 10px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}"
             ".hero .wrap>.homechip{display:flex;width:max-content;max-width:100%}.topbar .homechip{margin:0 6px 0 0}")
@@ -3946,7 +4556,7 @@ DAYP_CSS = """
 #dp-list{margin-top:10px}#dp-q{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .dp-opts{margin-top:8px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
 .dp-o{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
-.dp-o span{color:var(--mute);font-size:13px;flex:none}.dp-o.on{background:color-mix(in srgb,var(--accent) 12%,var(--card))}.dp-o:last-child{border-bottom:0}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.dp-o span{color:var(--mute);font-size:13px;flex:none}.dp-o.on{background:color-mix(in srgb,var(--accent) 12%,var(--card))}.dp-o:last-child{border-bottom:0}.dp-opts:not(.q) .dp-o.dp-far{display:none!important}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
 .dp-status{font-size:15px}.dp-hh .fc-c.now{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}
 .dp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dp-tabs button[disabled]{opacity:.45}
 .fcw.dph{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
@@ -3970,13 +4580,25 @@ function picker(cur){const p=PARKS.find(x=>x.s===cur);
   `<div class="sub" id="dp-locmsg" style="margin-top:6px"></div>`;}
 function wirePicker(){const L=$('dp-list');
   L.addEventListener('click',ev=>{const b=ev.target.closest('.dp-o');if(b){ev.preventDefault();choose(b.dataset.s,false);}});
-  $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
+  $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelector('.dp-opts').classList.toggle('q',!!q);L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
   const g=$('dp-chg');if(g)g.onclick=()=>{L.hidden=!L.hidden;if(!L.hidden)$('dp-q').focus();};
   const c=$('dp-clr');if(c)c.onclick=()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);};
-  $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};}
+  $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};
+  const here=QTGeo.cached&&QTGeo.cached(3*3600000);if(here)sortNear(here);}
 function nearest(p){let best=null;for(const q of PARKS){if(q.lat==null)continue;const d=metres(p,[q.lat,q.lon]);if(!best||d<best[0])best=[d,q];}return best;}
+function sortNear(p){const L=document.querySelector('.dp-opts');if(!L)return;
+  const km=x=>x.lat==null?1e9:metres(p,[x.lat,x.lon])/1000,by={};PARKS.forEach(x=>by[x.s]=x);
+  const bs=[...L.querySelectorAll('.dp-o')];bs.sort((a,b)=>km(by[a.dataset.s])-km(by[b.dataset.s]));
+  bs.forEach(b=>{const x=by[b.dataset.s],d=km(x);b.querySelector('span').textContent=x.c+(d<1e8?` · ${d<10?d.toFixed(1):Math.round(d).toLocaleString('en-GB')} km`:'');L.appendChild(b);});
+  // only the visitor's own country (the country of the nearest attraction), with a link to show the rest (Daz, 21 Dec)
+  const cc=bs.length?by[bs[0].dataset.s].c:null;let all=false;
+  let t=document.getElementById('dp-allc');if(!t){t=document.createElement('button');t.type='button';t.id='dp-allc';t.className='chipbtn';t.style.margin='8px 0 0';L.after(t);}
+  const apply=()=>{bs.forEach(b=>b.classList.toggle('dp-far',!all&&by[b.dataset.s].c!==cc));t.textContent=all?`Only show ${cc}`:'Show all countries';};
+  t.onclick=()=>{all=!all;apply();};apply();
+  L.scrollTop=0;}
 function locate(manual){QTGeo.get(p=>{
-    const n=nearest(p);if(n&&n[0]<NEAR_M){choose(n[1].s,true);}else if(manual)$('dp-locmsg').textContent=n?`You're not at an attraction right now (nearest: ${n[1].l}, ${n[0]<10000?(n[0]/1000).toFixed(1):Math.round(n[0]/1000)} km). Pick one from the list.`:'';},
+    sortNear(p);
+    const n=nearest(p);if(n&&n[0]<NEAR_M){choose(n[1].s,true);}else if(manual){const Lst=$('dp-list');if(Lst)Lst.hidden=false;}if(!(n&&n[0]<NEAR_M)&&manual)$('dp-locmsg').textContent=n?`You're not at an attraction right now (nearest: ${n[1].l}, ${n[0]<10000?(n[0]/1000).toFixed(1):Math.round(n[0]/1000)} km). The list below is now sorted nearest first.`:'';},
     {ask:!!manual},()=>{if(manual)$('dp-locmsg').textContent='Location was not allowed. Pick your attraction from the list.';});}
 function choose(slug,auto){const p=PARKS.find(x=>x.s===slug);if(!p)return;QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug));render(slug);}
 function heat(hours,rows,cell,nowH){const head='<div></div>'+hours.map(h=>`<div class="hm-t${h===nowH?' now':''}">${h}:00</div>`).join('');
@@ -3994,24 +4616,25 @@ function show(D){
   const P=PARKS.find(x=>x.s===D.slug)||{};const tnow=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:D.tz||undefined});
   const nowH=tnow.slice(0,2),isToday=D.q.day===D.today;
   document.title='Your day · '+D.label;$('dp-title').textContent='Your day at '+D.label;
+  if(D.plan.oh&&/^Opens/.test(D.status)&&Date.now()>=D.plan.oh[0]&&Date.now()<D.plan.oh[1])D.status='Open now · today '+(D.q.oc||'')+' · no queue data yet';
   $('dp-sub').innerHTML=`${E(D.status)} · local time <b>${tnow}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;
   $('dp-top').innerHTML=`<section class="card"><h2>🏠 Your attraction today</h2>${picker(D.slug)}</section>`;wirePicker();
   const learn=D.learn<3?' Still learning: only a few days recorded so far.':'';
-  let html=`<section class="card"><div class="lbcard planner" id="planner" style="margin:0;border:0;padding:0;background:none"><h2 style="margin-bottom:6px">🗺️ Your next 5 rides</h2>
+  let html=`<section class="card" id="dayplan"></section><section class="card"><div class="lbcard planner" id="planner" style="margin:0;border:0;padding:0;background:none"><h2 style="margin-bottom:6px">🗺️ Your next 5 rides</h2>
     <div class="chips" style="margin-bottom:8px"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button><button class="chipbtn" data-pk="thrill">⚡ Thrill</button></div>
     <div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div><div class="plan-body"></div></div></section>`;
   /* queue forecast, hour by hour */
   const q=D.q;
   if(q.day&&q.rows.length){
     const rows=q.rows.map(([n,k,ra,v])=>({name:`<a class="hm-n" href="ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}" title="${E(n)}">${E(n)}</a>`,v,ra,n}));
-    html+=`<section class="card"><h2>⏱️ Forecast queue times, hour by hour</h2><div class="sub">Expected average posted queue (minutes) for each ride ${E(q.lab)}${q.oc?`, open ${E(q.oc)}`:''}, from the same hours on recent days, adjusted for the day of the week and holidays. Colours compare each ride with its own worst queue.${learn}</div>`+
-      heat(q.hours,rows,(r,h)=>r.v[h]==null?'<div class="fc-c bg-none"></div>':`<div class="fc-c bg-${QLV(r.v[h],r.ra)}${isToday&&h===nowH?' now':''}" title="${E(r.n)} · ${h}:00 · about ${r.v[h]} min">${r.v[h]}</div>`,isToday?nowH:'')+`</section>`;
+    html+=`<section class="card"><h2>⏱️ Forecast queue times, hour by hour</h2><div class="sub">Expected average posted queue (minutes) for each ride ${E(q.lab)}${q.oc?`, open ${E(q.oc)}`:''}, from the same hours on recent days, adjusted for the day of the week and holidays${isToday?' and, for the hours still to come, for today\'s queues so far':''}. Colours compare each ride with its own worst queue.${learn}</div>`+
+      heat(q.hours,rows,(r,h)=>r.v[h]==null?'<div class="fc-c bg-none"></div>':`<div class="fc-c bg-${QLV(R5(r.v[h]),r.ra)}${isToday&&h===nowH?' now':''}" title="${E(r.n)} · ${h}:00 · about ${R5(r.v[h])} min">${R5(r.v[h])}</div>`,isToday?nowH:'')+`</section>`;
   } else html+=`<section class="card"><h2>⏱️ Forecast queue times, hour by hour</h2><p class="sub">${q.day?'Not enough queue history yet for a forecast.':'No opening hours are announced for the next 7 days, so there is no queue forecast yet.'}</p></section>`;
   /* availability: the same ride-by-day heatmap as the attraction page; tap a cell for that day hour by hour */
   html+=D.afc&&D.afc[0]?D.afc[0]:'';
   $('dp-body').innerHTML=html;
   if(D.afc&&D.afc[1])initAfc($('avail-fc'),D.afc[1]);
-  window.PLAN=D.plan;runPlan();
+  window.PLAN=D.plan;runPlan();dayPlan(D.dp,'',D.slug);
 }
 const want=new URLSearchParams(location.search).get('p'),home=QTHome.get();
 if(want&&PARKS.find(x=>x.s===want)){const p=PARKS.find(x=>x.s===want);if(!home||home.slug!==want)QTHome.set(want,p.l,false);render(want);}
@@ -4025,25 +4648,32 @@ def day_planner_page(cfg):
              for s, p in sorted(park_info().items(), key=lambda kv: kv[1]["label"].lower())]
     hero = ('<span class="eyebrow">🏠 Your day</span><h1 id="dp-title">Your day</h1><p class="lead" id="dp-sub"></p>'
             '<div class="pills"><a class="pill" href="index.html">← All attractions</a></div>')
-    body = f'<style>{MINI_CSS}{DAYP_CSS}</style><div id="dp-top"></div><div id="dp-body"></div>'
+    body = f'<style>{MINI_CSS}{DAYP_CSS}{DPL_CSS}</style><div id="dp-top"></div><div id="dp-body"></div>'
     script = ('<script>const PARKS=' + json.dumps(parks, ensure_ascii=False) + ';const NEAR_M=2000;'
-              + PROFILE_JS + AFC_JS + 'function runPlan(){' + PLAN_JS + '}' + DAYP_JS + '</script>')
+              + PROFILE_JS + AFC_JS + DPL_JS + 'function runPlan(){' + PLAN_JS + '}' + DAYP_JS + '</script>')
     return page("Your day", hero, body, cfg, script, body_class="wide")
 
 
 def ride_page(cfg):
-    hero = ('<span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p><div id="rd-photo"></div>'
-            '<div class="pills"><a class="pill" href="index.html">← All attractions</a><a class="pill" id="rd-back" href="index.html">← Back to the attraction</a></div>')
-    body = f'<style>{RIDE_CSS}{DAYP_CSS}</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
-    script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + RIDE_JS + '</script>'
-    return page("Ride details", hero, body, cfg, script, body_class="wide")
+    hero = ('<div class="ch"><a class="ch-b" id="rd-back" href="index.html" aria-label="Back to the attraction" title="Back to the attraction">←</a>'
+            '<div><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p></div>'
+            '<a class="ch-b" id="rd-home" href="day.html" aria-label="Plan my day here" title="Plan my day here">🏠</a></div>')
+    body = f'<style>{RIDE_CSS}{DAYP_CSS}{DPL_CSS}{CARDS_CSS}</style><div id="rd-photo"></div><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
+    script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + PROFILE_JS + DPL_JS + RIDE_JS + '</script>'
+    return page("Ride details", hero, body, cfg, script, body_class="wide rp")
 
 
 def main():
     cfg = load_config()
+    PARK_TZ.update({p["slug"]: p.get("tz") for p in (cfg.get("parks") if isinstance(cfg.get("parks"), list) else [])})
     labels = park_labels()
     days = db.days()
     os.makedirs(os.path.join(OUT, "days"), exist_ok=True)
+    # day pages older than the two years of data we keep (db.KEEP_DAYS) are removed too
+    _cut = (date.today() - timedelta(days=730)).isoformat()
+    for f in glob.glob(os.path.join(OUT, "days", "????-??-??.html")) + glob.glob(os.path.join(OUT, "availability", "????-??-??.html")):
+        if os.path.basename(f)[:10] < _cut:
+            os.remove(f)
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
 
     all_metrics = {d: analyse_day(d, cfg) for d in days}
@@ -4083,8 +4713,11 @@ def main():
             m["open_now"] = False  # Daz's rule: past the advertised close (plus 20 min), the park is closed whatever the feeds say
         if m["open_now"] and not (adv and adv[3].tzinfo and adv[3] <= now <= adv[4]) and frozen_feed(slug, d_last, now):
             m["open_now"] = False  # every reading for 2 hours identical: the feed has frozen (common overnight on Queue-Times)
+            m["frozen"] = not adv  # no published hours either, so the page can't say open or closed (Daz, 21 Dec: Petit Prince)
         if m["open_now"] and adv and adv[3].tzinfo and now < adv[3]:
             m["open_now"] = False  # before the advertised opening (early entry for hotel guests etc.): not open to the public yet
+        if m["open_now"] and adv and adv[3].tzinfo and datetime.fromisoformat(m["last_ts"]) < adv[3]:
+            m["open_now"] = False  # just opened, but the last report is from before opening: no data yet (Daz, 22 Dec)
         if m["open_now"]:
             pc = next((x for x in cfg.get("parks", []) if x["slug"] == slug), {})
             ss = park_schedule_status(slug, pc.get("tz"))

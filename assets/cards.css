@@ -1,0 +1,46 @@
+/* attraction pages: folded cards under a short header (Daz, 22 Dec) */
+.cards .wrap{max-width:860px}
+:is(.cards,.rp) .hero{padding:12px 0 44px}:is(.cards,.rp) .hero:after{height:80px;bottom:-52px}:is(.cards,.rp) .hero-art{opacity:.14;bottom:10px;width:min(420px,60vw)}
+.ch{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:12px;align-items:center}
+.ch-b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}.ch-b:hover{text-decoration:none;background:rgba(255,255,255,.28)}
+:is(.cards,.rp) .hero h1{font-size:clamp(20px,5.6vw,30px);margin:0;line-height:1.15}:is(.cards,.rp) .hero .lead{font-size:14.5px;margin-top:2px;line-height:1.35}
+:is(.cards,.rp) .hero .homechip{margin-top:10px}
+:is(.cards,.rp) main.wrap{margin-top:-28px}.cards .card{margin:12px 0;padding:16px}
+.pc-note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--moderate);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
+.cards details.pc{padding:0}
+.cards details.pc>summary{display:grid;grid-template-columns:30px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:15px 16px;color:inherit;font-weight:400;border-radius:18px}
+.cards details.pc>summary:before{content:none!important}.pc-i{font-size:23px;line-height:1}
+.pc-t b{display:block;font-size:17px;line-height:1.25}.pc-t small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:1px}
+.pc-a{width:9px;height:9px;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);justify-self:center;margin-top:-5px;transition:transform .15s}
+details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
+.pc-b{padding:4px 16px 16px;border-top:1px solid var(--line)}.pc-b>:first-child{margin-top:10px}
+.pc-dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:10px 0 0;font-size:14px}.pc-dl dt{color:var(--mute)}.pc-dl dd{margin:0;font-weight:600;text-align:right}
+.pc-map{border-radius:12px;overflow:hidden;margin-top:10px}.pc-map svg.mini{display:block;width:100%;height:190px;background:color-mix(in srgb,var(--rain) 14%,var(--card))}
+.cards details.sf{margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line)}.cards details.sf>summary{display:flex;justify-content:space-between;align-items:center;font-size:14.5px}
+.cards details.sf>summary:before{content:none!important}.cards details.sf>summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 5px 0 10px;flex:none}
+.cards details.sf[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+.sfl{display:flex;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-weight:600;font-size:14.5px}
+.pc-crowd{cursor:pointer}.pc-crowd .fc7-h{align-items:center;flex-wrap:nowrap;font-size:16px}.pc-crowd .fc7-h b{color:var(--accent);font-size:13.5px}
+.showall{font:inherit;font-weight:700;font-size:14.5px;display:block;width:100%;padding:11px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--accent);cursor:pointer}[hidden]{display:none!important}
+/* inside the cards: no boxes within boxes */
+.cards .now{padding:0;border:0;background:none}.cards .now-head h3{font-size:14px}.cards .now-head{margin-bottom:10px}.cards .now input{width:100%}.cards .now-head>div{width:100%}
+.cards .mybar{margin:12px 0}.nowsort{margin-bottom:10px}
+.cards .now .rides{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}@media(max-width:640px){.cards .now .rides{grid-template-columns:1fr}}
+.rides.flat .area-h{display:none!important}.rides:not(.srch) .ride.cut{display:none!important}
+.cards .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 0}.cards .lbcard h3{margin:0 0 8px;font-size:15px}
+.cards .sf .tiles{margin-top:12px}.cards #avail-fc{padding:0;border:0;box-shadow:none;margin:10px 0 0}.cards #avail-fc>h2{display:none}
+.cards .dpl-box{margin:0}.cards .dpl-lite .dpl-box>h2{display:none}
+.dpl-lite:not(.full) .dpl-ax,.dpl-lite:not(.full) .dpl-tr,.dpl-lite:not(.full) .dpl-k,.dpl-lite:not(.full) .dpl-f{display:none}.dpl-lite:not(.full) .dpl-h{margin-bottom:0}
+.pc-go{font:inherit;font-size:14px;font-weight:600;width:100%;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+/* the month, opened from the crowd forecast */
+.mo h3{margin:0 36px 2px 0;font-size:18px}.mo-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.mo-h{font-size:11px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase}
+.mo-d{font:inherit;border:0;border-radius:10px;padding:6px 2px;min-height:50px;text-align:center;color:#fff;cursor:pointer;line-height:1.2}.mo-d b{display:block;font-size:16px}.mo-d span{font-size:11px;font-weight:600;white-space:nowrap}
+.mo-d.lv-bg-none{color:var(--mute);border:1px dashed var(--line)}.mo-d.sel{box-shadow:0 0 0 3px var(--accent)}
+.mo-i{min-height:42px;margin:12px 0 0;font-size:14px}.mo .legend{margin:12px 0 0}
+.pc-fa{font-size:13px;color:var(--mute);margin-top:9px}.pc-fa b{color:var(--ink)}
+.wf{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}.wf>small{font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}
+/* ride pages share the short header; the photo is a slim strip under it (22 Dec) */
+.rp .rd-ph{margin:0 0 12px;max-width:none}.rp .rd-ph img{height:150px;max-height:none;box-shadow:var(--shadow)}.rp .rd-ph figcaption,.rp .rd-ph figcaption a{color:var(--mute);opacity:1}.rp .rd-ph figcaption{font-size:11px;margin-top:4px}
+.rp #rd>.card:first-child{margin-top:0}@media(min-width:800px){.rp .rd-ph img{height:220px}}
+.pc-t .badge{vertical-align:2px;margin-left:4px;padding:3px 9px}

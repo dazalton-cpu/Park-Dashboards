@@ -3,10 +3,11 @@
 
 When the TURSO_DATABASE_URL and TURSO_AUTH_TOKEN secrets are set, the master copy is on Turso (hosted SQLite,
 browsable in Turso's website) and each run sends its new rows there. A copy of the file is also kept on GitHub
-as an asset of the release tagged "database"
-(https://github.com/<owner>/<repo>/releases/tag/database), not in the repository itself.
+as an asset of the release tagged "database" in the private repository BACKUP_REPO, because the data sources' terms
+don't allow their data to be offered for download. That needs the BACKUP_TOKEN secret (a fine-grained token with
+Contents: read and write on that repository); without it the release on this repository is used, as before.
 Each collector run downloads it, adds the new readings and uploads it again.
-To look at it yourself, download parks.db.gz from that page, unzip it and open it in the free
+To look at it yourself, download parks.db.gz from that release, unzip it and open it in the free
 "DB Browser for SQLite" app. The views queue_readings and weather_readings show one row per reading.
 
 Tables
@@ -15,6 +16,7 @@ Tables
   queues    one row per ride per sample: open or not, posted wait in minutes
   weather   one row per sample: temperature, rain next hour, wind, cloud, symbol
   hours     advertised opening hours per park per day
+  ride_capacity  published riders per hour, looked up once, each with its source (loaded from capacities.csv)
   files     the collector's cache files (ride catalogue, weather cache), kept between runs
 
 Command line (standard library only; push and pull use the GitHub CLI, as in the workflow)
@@ -27,17 +29,19 @@ Command line (standard library only; push and pull use the GitHub CLI, as in the
 import csv
 import glob
 import gzip
+import hashlib
 import os
 import shutil
 import sqlite3
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
 DB_PATH = os.environ.get("PARKS_DB", os.path.join(DATA, "parks.db"))
 RELEASE_TAG = "database"
+KEEP_DAYS = 730  # keep two years of readings, to keep the database small (Daz, 21 Dec); older days are deleted
 ASSET = "parks.db.gz"
 BACKUP_ASSET = "parks-backup.db.gz"  # the database as it was at the start of each UTC day
 CACHE_FILES = ["cache/met_cache.json", "cache/parks_resolved.json", "cache/themeparks_wiki.json",
@@ -62,6 +66,9 @@ CREATE TABLE IF NOT EXISTS weather (
   wind_ms REAL, cloud_pct REAL, symbol TEXT);
 CREATE TABLE IF NOT EXISTS hours (
   park TEXT NOT NULL, date TEXT NOT NULL, open TEXT, close TEXT, PRIMARY KEY (park, date));
+CREATE TABLE IF NOT EXISTS ride_capacity (
+  park TEXT NOT NULL, ride TEXT NOT NULL, riders_per_hour INTEGER NOT NULL, source TEXT NOT NULL, source_url TEXT NOT NULL,
+  licence TEXT NOT NULL, checked TEXT NOT NULL, PRIMARY KEY (park, ride));
 CREATE TABLE IF NOT EXISTS files (name TEXT PRIMARY KEY, body BLOB NOT NULL, saved_utc TEXT NOT NULL);
 CREATE VIEW IF NOT EXISTS queue_readings AS
   SELECT s.ts_utc, s.day, s.local_time, s.park, r.land, r.ride_id, r.ride, q.is_open, q.wait_minutes
@@ -172,6 +179,31 @@ def save_hours(rows):
     c.executemany("INSERT OR REPLACE INTO hours VALUES (?,?,?,?)",
                   [(r["park"], r["date"], r.get("open", ""), r.get("close", "")) for r in rows])
     c.commit()
+
+
+# ---------- ride capacities ----------
+
+CAP_FIELDS = ["park", "ride", "riders_per_hour", "source", "source_url", "licence", "checked"]
+
+
+def load_capacities():
+    """Bring the table into line with capacities.csv. The figures were looked up once; nothing fetches them again."""
+    p = os.path.join(ROOT, "capacities.csv")
+    if not os.path.exists(p):
+        return
+    rows = [tuple(int(r[k]) if k == "riders_per_hour" else r[k] for k in CAP_FIELDS) for r in _read_csv(p)]
+    c = conn()
+    c.execute("DELETE FROM ride_capacity")
+    c.executemany("INSERT OR REPLACE INTO ride_capacity VALUES (?,?,?,?,?,?,?)", rows)
+    c.commit()
+
+
+def capacities():
+    """{park: {ride: riders per hour}}"""
+    out = {}
+    for park, ride, n in conn().execute("SELECT park, ride, riders_per_hour FROM ride_capacity"):
+        out.setdefault(park, {})[ride] = n
+    return out
 
 
 # ---------- cache files ----------
@@ -354,14 +386,84 @@ def turso_push():
     hrs = c.execute("SELECT park, date, open, close FROM hours WHERE date >= ?", (since,)).fetchall()
     if hrs:
         turso([("INSERT OR REPLACE INTO hours VALUES (?,?,?,?)", list(h)) for h in hrs])
+    q = f"SELECT {', '.join(CAP_FIELDS)} FROM ride_capacity ORDER BY park, ride"
+    caps = [list(x) for x in c.execute(q)]
+    if caps != turso([(q, [])])[0]:  # only after capacities.csv has been edited
+        turso([("DELETE FROM ride_capacity", [])] + [("INSERT INTO ride_capacity VALUES (?,?,?,?,?,?,?)", x) for x in caps])
     print(f"Turso: sent {sent} rows")
 
 
 
+def cutoff_day():
+    """The oldest day kept: anything before this is deleted."""
+    return (datetime.now(timezone.utc).date() - timedelta(days=KEEP_DAYS)).isoformat()
+
+
+def prune():
+    """Delete readings older than KEEP_DAYS, locally and on Turso. Does nothing until there is data that old."""
+    cut = cutoff_day()
+    old = "SELECT id FROM samples WHERE day < ?"
+    stmts = [(f"DELETE FROM queues WHERE sample IN ({old})", [cut]),
+             (f"DELETE FROM weather WHERE sample IN ({old})", [cut]),
+             ("DELETE FROM samples WHERE day < ?", [cut]),
+             ("DELETE FROM hours WHERE date < ?", [cut])]
+    c = conn()
+    if not c.execute("SELECT 1 FROM samples WHERE day < ? LIMIT 1", (cut,)).fetchone() \
+            and not c.execute("SELECT 1 FROM hours WHERE date < ? LIMIT 1", (cut,)).fetchone():
+        return
+    n = c.execute("SELECT COUNT(*) FROM samples WHERE day < ?", (cut,)).fetchone()[0]
+    for q, a in stmts:
+        c.execute(q, a)
+    c.commit()
+    c.execute("VACUUM")
+    if turso_enabled():
+        turso(stmts)
+    print(f"Pruned {n} samples from before {cut} (keeping {KEEP_DAYS} days)")
+
+
 # ---------- keeping the file on the GitHub release ----------
 
-def _gh(*args, check=True):
-    return subprocess.run(["gh", *args], check=check, capture_output=True, text=True)
+BACKUP_REPO = os.environ.get("BACKUP_REPO", "dazalton-cpu/ThemeParkClock-Backups")
+FROM_PRIVATE = os.path.join(DATA, "_from_private")  # left by pull when this run started from the private copy
+
+
+def private():
+    return bool(os.environ.get("BACKUP_TOKEN"))
+
+
+def _gh(*args, check=True, public=False):
+    """Run the GitHub CLI against the private backup repository when its token is set, otherwise this repository."""
+    env = dict(os.environ)
+    if private() and not public:
+        env["GH_TOKEN"] = os.environ["BACKUP_TOKEN"].strip()
+        args = (*args, "-R", BACKUP_REPO)
+    return subprocess.run(["gh", *args], check=check, capture_output=True, text=True, env=env)
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def retire_public_copy(gz):
+    """Once the private copy has been read by a run and holds exactly what this run uploaded, delete the public release."""
+    if not (private() and os.path.exists(FROM_PRIVATE)):
+        return
+    if _gh("release", "view", RELEASE_TAG, check=False, public=True).returncode != 0:
+        return  # already gone
+    tmp = os.path.join(DATA, "_verify")
+    shutil.rmtree(tmp, ignore_errors=True)
+    r = _gh("release", "download", RELEASE_TAG, "-p", ASSET, "-D", tmp, check=False)
+    same = r.returncode == 0 and _sha256(os.path.join(tmp, ASSET)) == _sha256(gz)
+    shutil.rmtree(tmp, ignore_errors=True)
+    if not same:
+        print("::warning::The private backup doesn't match this run's file, so the public copy stays for now.")
+        return
+    d = _gh("release", "delete", RELEASE_TAG, "--yes", "--cleanup-tag", check=False, public=True)
+    print("Deleted the public copy of the database" if d.returncode == 0 else f"::warning::Could not delete the public copy: {d.stderr.strip()}")
 
 
 def _gunzip(src, dst):
@@ -372,19 +474,22 @@ def _gunzip(src, dst):
 
 
 def pull():
-    """Download the database. Falls back to the daily backup, then to building it from CSV files."""
+    """Download the database. Falls back to the daily backup, then to the old public copy, then to Turso."""
     if os.path.exists(DB_PATH):
         print("Using the database already in", DB_PATH)
     else:
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
         tmp = os.path.join(DATA, "_download")
-        for asset in (ASSET, BACKUP_ASSET):
+        places = [(ASSET, False), (BACKUP_ASSET, False)] + ([(ASSET, True)] if private() else [])
+        for asset, public in places:
             shutil.rmtree(tmp, ignore_errors=True)
-            r = _gh("release", "download", RELEASE_TAG, "-p", asset, "-D", tmp, check=False)
+            r = _gh("release", "download", RELEASE_TAG, "-p", asset, "-D", tmp, check=False, public=public)
             if r.returncode == 0:
                 try:
                     _gunzip(os.path.join(tmp, asset), DB_PATH)
-                    print("Downloaded", asset)
+                    print("Downloaded", asset, "from", "this repository" if public or not private() else BACKUP_REPO)
+                    if private() and not public and asset == ASSET:
+                        open(FROM_PRIVATE, "w").close()
                     break
                 except Exception as e:
                     print(f"{asset} could not be read: {e}", file=sys.stderr)
@@ -394,7 +499,7 @@ def pull():
         if not os.path.exists(DB_PATH):
             if turso_enabled():
                 print("No copy on the release: rebuilding the local copy from Turso")
-            elif _gh("release", "view", RELEASE_TAG, check=False).returncode == 0:
+            elif private() or _gh("release", "view", RELEASE_TAG, check=False).returncode == 0:
                 # never start an empty database (and later upload it over the real one) because a download failed
                 sys.exit("The database release exists but could not be downloaded. Stopping so nothing is overwritten.")
             else:
@@ -403,10 +508,12 @@ def pull():
     if os.path.exists(os.path.join(DATA, "queues")):  # old-style CSV files: fold them in (duplicates are ignored)
         print("Imported", import_csv(), "queue readings from CSV files")
     turso_catch_up()
+    load_capacities()
     restore_files()
 
 
 def push():
+    prune()
     turso_push()
     store_files()
     c = conn()
@@ -415,6 +522,18 @@ def push():
     gz = DB_PATH + ".gz"
     with open(DB_PATH, "rb") as fi, gzip.open(gz, "wb", compresslevel=6) as fo:
         shutil.copyfileobj(fi, fo)
+    try:
+        upload(gz)
+    except subprocess.CalledProcessError as e:
+        # An expired backup token must not stop the site: Turso has the readings. Never fall back to a public upload.
+        if not (private() and turso_enabled()):
+            raise
+        print(f"::warning::The private database backup failed (has BACKUP_TOKEN expired?): {(e.stderr or '').strip()}")
+        return
+    retire_public_copy(gz)
+
+
+def upload(gz):
     if _gh("release", "view", RELEASE_TAG, check=False).returncode != 0:
         _gh("release", "create", RELEASE_TAG, "--title", "Queue database",
             "--notes", "The collected queue times, weather and opening hours, as a SQLite database "
@@ -458,6 +577,8 @@ if __name__ == "__main__":
     elif cmd == "turso-push":  # send everything Turso is missing (first load)
         turso_catch_up()
         turso_push()
+    elif cmd == "prune":
+        prune()
     elif cmd == "stats":
         stats()
     else:
