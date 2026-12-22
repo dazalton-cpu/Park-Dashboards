@@ -126,18 +126,18 @@ function strips(x,D,hrs,X){ // X.wide: the ride's own page, with words for label
   const row=(l,c,f)=>`<div class="dpl-g ${c}"><u aria-hidden="true">${l}</u>${hrs.map(f).join('')}</div>`;
   const cell=(h,c,v,t)=>`<i class="${c}${n(v)}" title="${T(h)}${t}">${v}</i>`;
   return `<div class="dpl-s${X.wide?' wide':''}" style="--n:${N};--b:${bi};--w:${last}">`+
-    `<div class="dpl-w2${last&&last<N&&(N-last)/N<0.2?' end':''}">${X.wide?'<b class="sh">Today</b>':''}${last?'<b class="wa">Actual</b>':''}${last<N?'<b class="wf">Forecast</b>':''}</div>`+
+    `<div class="dpl-w2${last&&last<N&&(N-last)/N<0.2?' end':''}">${X.wide?`<b class="sh">${E(X.day||'Today')}</b>`:''}${last?'<b class="wa">Actual</b>':''}${last<N?'<b class="wf">Forecast</b>':''}</div>`+
     row('','ax',h=>`<i${h===bh?' class="b"':''}>${String(h%24).padStart(2,'0')}</i>`)+
     row(X.wide?'Queue':'⏳','q',(h,i)=>{const p=i<last,v=p?a[h]:r.x.includes(h)?null:r.h[h];return v==null?(p?`<i class="hm-down" title="${T(h)}not running"></i>`:`<i class="no" title="${T(h)}not expected to be running"></i>`):
       cell(h,`${p?'bg':'fc-p bd'}-${LV(r5(v),r.ra)}${h===bh?' b':''}`,r5(v),`${p?'actual':'forecast'} queue ${r5(v)} min`);})+
     row(X.wide?'Availability':'🛠️','v',(h,i)=>{const p=i<last,v=p?ar[h]:af[h];return v==null?'<i class="no"></i>':cell(h,`${p?'bg':'fc-p bd'}-${AV(v)}`,v,`${p?'ran':'forecast to run'} ${v}% of the hour`);})+
     (last&&last<N?'<em class="nl"></em>':'')+(bi<0?'':`<div class="dpl-bt"><s>▲ ${x.pin||x.next?'go now':'best'}</s></div>`)+'</div>'+
-    (X.prev?`<div class="dpl-s wide pv" style="--n:${N}"><b class="sh">${E(X.prev.l)}</b>`+ // the last day's queue and availability (Daz, 22 Dec)
-      row('Queue','q',h=>{const v=X.prev.q[h],s=X.prev.v[h];return v==null?(s==null?'<i class="no"></i>':`<i class="hm-down" title="${T(h)}not running"></i>`):cell(h,'bg-'+LV(r5(v),r.ra),r5(v),`${E(X.prev.l)}, queue ${r5(v)} min`);})+
-      row('Availability','v',h=>{const v=X.prev.v[h];return v==null?'<i class="no"></i>':cell(h,'bg-'+AV(v),v,`${E(X.prev.l)}, ran ${v}% of the hour`);})+'</div>':'')+(X.wide?scores(r,X.t):'');}
+    (X.prev||[]).map(P=>`<div class="dpl-s wide pv" style="--n:${N}"><b class="sh">${E(P.l)}</b>`+ // earlier days' queue and availability (Daz, 22 Dec)
+      row('Queue','q',h=>{const v=P.q[h],s=P.v[h];return v==null?(s==null?'<i class="no"></i>':`<i class="hm-down" title="${T(h)}not running"></i>`):cell(h,'bg-'+LV(r5(v),r.ra),r5(v),`${E(P.l)}, queue ${r5(v)} min`);})+
+      row('Availability','v',h=>{const v=P.v[h];return v==null?'<i class="no"></i>':cell(h,'bg-'+AV(v),v,`${E(P.l)}, ran ${v}% of the hour`);})+'</div>').join('')+(X.wide?scores(r,X.t):'');}
 const hours=D=>{const l=[];for(let h=Math.floor(D.o/60);h*60<D.c;h++)if(Math.min(D.c,h*60+60)-Math.max(D.o,h*60)>=15)l.push(h);return l;};
-/* The same strips for one ride, on its own page (Daz, 22 Dec): t = minutes now, at = its best time, prev = {l: label, q: {hour: min}, v: {hour: % running}} */
-const rideStrips=(r,D,t,at,prev)=>strips({r,at:at==null?-60:at},D,hours(D),{t,prev,wide:1});
+/* The same strips for one ride, on its own page (Daz, 22 Dec): t = minutes now, at = its best time, prev = [{l: label, q: {hour: min}, v: {hour: % running}}], day = the heading of the first block */
+const rideStrips=(r,D,t,at,prev,day)=>strips({r,at:at==null?-60:at},D,hours(D),{t,prev,day,wide:1});
 /* Each ride's best time left today, for the Queue times card (Daz, 22 Dec): its slot in the route above (p: 1), or for a ride that
    isn't in the route its quietest hour still to come, as on its own page. any = little or no queue all day. */
 function times(X,D){const T={};if(X.L.day!==D.day||X.t>=D.c)return T;

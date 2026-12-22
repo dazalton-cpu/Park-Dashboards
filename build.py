@@ -4074,11 +4074,13 @@ RIDE_JS = r"""
         head=r.peak&&r.peak.v<5?'<b>Any time</b><span>little or no queue is expected</span>':`<b>${hm(Q.s)}–${hm(Math.min(Q.e,r.z-30))}</b><span>${R5(Q.v)?`expect to queue ${qv(Q.v)}`:'expect to walk on'}</span>`;low=!(r.peak&&r.peak.v<5);
         const own=/^You've/.test(why);body=own?'':why;brief=(own?why:'')+bz(Q.v);}
       const key='Queue is in minutes, to the nearest 5, and availability is the share of each hour the ride is open. Green is a short queue for this ride and red is close to its longest.',fold=t=>`<details class="dpl-how"><summary>How this is worked out</summary><p class="sub dpl-f">${[body,t].filter(Boolean).join(' ')}</p></details>`,line=late+brief?`<p class="sub">${late}${brief}</p>`:'';
-      const dt=`<div class="sub">${wd(r.w.d)} · ${(r.td&&TS?DP.est:DP&&DP.est||!(r.w.oc&&r.w.oc[0]))?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`; /* the date goes under the time when the heading leads into it */
-      const one=r.td&&TS,past=one&&heatRows().find(x=>x.s.day!==PT),ph={},pv={};if(past)for(const h in past.H){const v=past.H[h].filter(x=>x!=null);pv[h]=Math.round(100*v.length/past.H[h].length);if(v.length)ph[h]=v.reduce((x,y)=>x+y,0)/v.length;}
-      /* today: one heat map with what happened, the forecast, the best time and the last day's queues and availability (Daz, 22 Dec) */
-      if(one)return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2${low?' class="rb-low"':''}>🕒 ${low?'Queue expected to be lower at:':(slot?'Best':'Quietest')+' time to ride today'}</h2>${Marks.row(slug,name)}</div>${low?'':dt}`+
-        `<div class="rb-v">${head}</div>${low?dt:''}${line}${DayPlan.rideStrips(TS,DP,nH*60+nM,slot?slot.at:Q&&!(r.peak&&r.peak.v<5)?Q.s:null,past?{l:dayName(past.s.day),q:ph,v:pv}:null)}`+
+      /* one heat map per day: what happened, the forecast, the best time, then the days before (Daz, 22 Dec). Once the attraction has
+         closed, the next open day comes first with today under it. A ride with no hours in the plan keeps the plain bar further down. */
+      const one=r.td?TS:DR&&DP.day===r.w.d&&DR,past=one?heatRows().filter(x=>x.s.day<r.w.d).slice(0,r.td?1:2).map(x=>{const P={l:dayName(x.s.day),q:{},v:{}};
+        for(const h in x.H){const v=x.H[h].filter(y=>y!=null);P.v[h]=Math.round(100*v.length/x.H[h].length);if(v.length)P.q[h]=v.reduce((a,b)=>a+b,0)/v.length;}return P;}):[];
+      const dt=`<div class="sub">${wd(r.w.d)} · ${(one?DP.est:DP&&DP.est||!(r.w.oc&&r.w.oc[0]))?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`; /* the date goes under the time when the heading leads into it */
+      if(one)return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2${low?' class="rb-low"':''}>🕒 ${low?'Queue expected to be lower at:':(slot?'Best':'Quietest')+' time to ride'+(r.td?' today':'')}</h2>${Marks.row(slug,name)}</div>${low?'':dt}`+
+        `<div class="rb-v">${head}</div>${low?dt:''}${line}${DayPlan.rideStrips(one,DP,nH*60+nM,slot?slot.at:Q&&!(r.peak&&r.peak.v<5)?Q.s:null,past,r.td?'Today':dayName(r.w.d))}`+
         `<p class="rd-note">Solid is actual, pale is forecast, striped is a delay.</p>${fold(key)}</section>`;
       return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2${low?' class="rb-low"':''}>🕒 ${low?'Queue expected to be lower at:':(slot?'Best':'Quietest')+' time to ride'+(r.td?' today':'')}</h2>${Marks.row(slug,name)}</div>${low?'':dt}`+
         `<div class="rb-v">${head}</div>${low?dt:''}${line}`+
@@ -4094,7 +4096,7 @@ RIDE_JS = r"""
         const H={},key=t=>{const h=+t.slice(0,2);return h<5?h+24:h;};s.pts.forEach(p=>(H[key(p[0])]=H[key(p[0])]||[]).push(p[1]));
         const ran=Object.keys(H).map(Number).filter(h=>H[h].some(v=>v!=null));
         return {s,H,first:Math.min(...ran),last:Math.max(...ran)};});
-    const dayName=d=>d===PT?'Today':d===add(-1)?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
+    const dayName=d=>d===PT?'Today':d===add(-1)?'Yesterday':d===add(1)?'Tomorrow':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
     const heat=()=>{const rows=heatRows();
       if(!rows.length)return '';
       const a=Math.min(...rows.map(r=>r.first)),z=Math.max(...rows.map(r=>Math.max(r.last,...Object.keys(r.s.fc||{}).map(k=>+k<5?+k+24:+k)))),oc=((D.week||[]).find(w=>w.d===rows[0].s.day)||{}).oc,o0=oc&&oc[0]?+oc[0].slice(0,2):a,o1=oc&&oc[1]?(e=>e<=o0?e+24:e)(+oc[1].slice(0,2)+(oc[1].slice(3)==='00'?0:1))-1:z,hs=[];for(let h=Math.max(a,o0);h<=Math.min(z,o1);h++)hs.push(h);
