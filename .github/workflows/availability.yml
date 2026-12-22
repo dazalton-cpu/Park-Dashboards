@@ -1,15 +1,16 @@
-name: Make today's availability reel
+name: Make the availability reel
 
-# Best ride availability over the last week (availability_reel.py): Europe, the USA and the world's top rides take turns.
-# Started by the collector (collect.yml) from 9am UK time, for posting around midday. Saves to the "reels" release;
-# youtube.yml uploads from there, always as private. The availability reels read only the site's published pages.
-# On Sundays (UK) and Mondays (USA) it makes the biggest queues reel instead (biggest_queues.py), which reads the database.
+# Every Saturday: UK parks by ride availability over the last week (availability_reel.py), public at 9am (Daz, 22 Dec).
+# Started by the collector (collect.yml) from 5am UK time, which leaves hours to try again. Saves to the "reels" release;
+# youtube.yml uploads from there. It reads only the site's published pages.
+# Held for now, and only made when named in "kinds": Europe, the USA, the world's top rides, and the two biggest queues
+# reels (biggest_queues.py), which read the database.
 
 on:
   workflow_dispatch:
     inputs:
       kinds:
-        description: "Make these instead of the one whose turn it is: europe, america, rides (comma separated)"
+        description: "Make these instead of what the timetable says: uk, europe, america, rides, queues-uk, queues-usa (comma separated)"
         required: false
         default: ""
       day:
@@ -57,18 +58,13 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-inter > /dev/null
           pip install -q matplotlib numpy pillow
           fc-cache -f > /dev/null
-      - name: "Sundays and Mondays: download the database for the biggest queues reel (read only, never uploaded)"
-        continue-on-error: true  # without it an availability reel is made instead
+      - name: "Download the database for a biggest queues reel (read only, never uploaded)"
+        if: ${{ contains(inputs.kinds, 'queues-') }}
         env:
-          DAY: ${{ inputs.day }}
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
-        run: |
-          case "$(TZ=Europe/London date -d "${DAY:-now}" +%u)" in
-            7|1) python db.py pull ;;
-            *) echo "Not needed today" ;;
-          esac
+        run: python db.py pull
       - name: Make the reels
         env:
           KINDS: ${{ inputs.kinds }}
