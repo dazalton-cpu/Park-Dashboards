@@ -44,8 +44,12 @@ PER_DAY = 3      # reels a day in total; youtube_upload.py has the same limit
 MIN_DAYS = 3     # recorded days a park or ride needs
 MIN_RIDES = 10   # with a posted queue, so a park with a handful of rides can't win on them alone
 RIDE_OPEN = 95   # "rarely closed": running at least this % of its park's opening hours
-# close-ups of visitors, and models or machines rather than rides
-SKIP_PHOTOS = {"legoland-windsor/fb70cc4bb5.jpg",
+# close-ups of visitors, models or machines rather than rides, a ride as it looked before it was rebuilt (Test Track), and
+# one filed under another ride's name (Dragon's Apprentice, shown for The Dragon)
+SKIP_PHOTOS = {"legoland-windsor/ac99380fda.jpg",
+               "legoland-windsor/0cb450032f.jpg",
+               "epcot/e282d4193f.jpg",
+               "legoland-windsor/fb70cc4bb5.jpg",
                "legoland-deutschland/dbf89cfc8a.jpg",
                "legoland-florida/321a1ecf4e.jpg",
                "legoland-deutschland/14331a3e6d.jpg",
@@ -80,7 +84,7 @@ def load_parks(last):
                 days[k] = max(days.get(k, 0), x[3])
             waits = [x[0] for x in ran if x[0]]
             rides[name] = {"open": sum(x[2] for x in rec.values()), "of": sum(x[3] for x in rec.values()),
-                           "days": len(rec), "queue": sum(waits) / len(waits) if waits else 0, "kind": r.get("kind"),
+                           "days": len(rec), "live": any(x[1] > x[0] for x in ran), "queue": sum(waits) / len(waits) if waits else 0, "kind": r.get("kind"),
                            "rank": (r.get("pop") or [0, 999])[1], "photo": r.get("photo")}
             rides[name]["pct"] = 100 * rides[name]["open"] / rides[name]["of"]
         if len(days) < MIN_DAYS or max(days) < (last - timedelta(days=2)).isoformat():
@@ -107,10 +111,10 @@ def ranking(kind, last, n=5):
     parks = load_parks(last)
     if kind != "rides":
         want = EUROPE if kind == "europe" else {"United States"}
-        # Only rides that posted a queue count. Otherwise playgrounds and model displays, which never close, would lift a park
+        # Only rides whose posted queue moved count: a figure that never changes (Gardaland's 5 minutes all day) isn't live. Otherwise playgrounds and model displays, which never close, would lift a park
         # (LEGOLAND Deutschland's Miniland), and shows and character meets with set times would drag one down.
         for p in parks.values():
-            p["rides"] = {k: x for k, x in p["rides"].items() if x["queue"] and pickable(k, x)}
+            p["rides"] = {k: x for k, x in p["rides"].items() if x["live"] and pickable(k, x)}
             p["pct"] = 100 * sum(x["open"] for x in p["rides"].values()) / max(1, sum(x["of"] for x in p["rides"].values()))
         items = [p for p in parks.values() if p["country"] in want and len(p["rides"]) >= MIN_RIDES]
         items.sort(key=lambda p: -p["pct"])
@@ -299,7 +303,7 @@ def video(kind, day, out, stills=None):
         x0, wd, y0, h = .15, .67, .246, .276
         box(fig, x0, y0, wd, h, "white", .96 * b)
         box(fig, x0, y0 + h - .04, wd, .04, col, b, r=.02)
-        text(fig, x0 + wd / 2, y0 + h - .02, "TIME OPEN TO RIDE" if rides else "RIDE AVAILABILITY", 19, "center", a=b)
+        text(fig, x0 + wd / 2, y0 + h - .02, "AVAILABILITY", 19, "center", a=b)
         shown = it["pct"] * up if up < 1 else it["pct"]
         text(fig, x0 + .03, y0 + h - .08, f"{shown:.1f}%", 58, a=b)
         sub = (f"of {it['label']}'s\nopening hours" if len(it["label"]) < 20 else "of the park's\nopening hours") if rides else \
@@ -343,7 +347,7 @@ def video(kind, day, out, stills=None):
         text(fig, x0 + .1, top + .003, "RIDE" if rides else "PARK", 15, col="#5b6475", a=a)
         if rides:
             text(fig, x0 + wd - .165, top + .003, "AVG QUEUE", 13, "right", "#5b6475", a=a)
-        text(fig, x0 + wd - .025, top + .003, "OPEN" if rides else "AVAILABILITY", 13 if rides else 15, "right", "#5b6475", a=a)
+        text(fig, x0 + wd - .025, top + .003, "AVAILABILITY", 11.5 if rides else 15, "right", "#5b6475", a=a)
         for r, it in enumerate(items):
             b = ease((tt - .25 - r * .12) / .3)
             if b <= 0:
@@ -360,7 +364,7 @@ def video(kind, day, out, stills=None):
                 text(fig, x0 + .1 + dx, y - .013, it["country"], 14, col="#5b6475", a=b)
             text(fig, x0 + wd - .035 + dx, y, f"{it['pct']:.1f}%", 20, "right", a=b, z=9,
                  bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.6", fc=col, ec="none", alpha=b))
-        note = ("Most queued-for rides open at least 95% of the time, one per park" if rides else
+        note = ("Longest queues among rides with 95%+ availability, one per park" if rides else
                 "Share of opening hours that rides with queues were running")
         text(fig, x0 + wd / 2, top - rh * n - .035, note, 13.5, "center", "#5b6475", a=a)
 
@@ -420,13 +424,13 @@ def write_caption(base, kind, items, day, period, full, where):
         yt = f"Top {n} popular rides in the world that hardly ever close"
         lead = (f"🎢 Huge queues, hardly ever closed. These are the most queued-for rides in the parks we track that were open at "
                 f"least {RIDE_OPEN}% of their park's opening hours {when}, one ride per park.")
-        rows = [f"#{i + 1} {it['ride']}, {it['label']}: open {it['pct']:.1f}% of the time, {it['queue']:.0f} min average queue"
+        rows = [f"#{i + 1} {it['ride']}, {it['label']}: {it['pct']:.1f}% availability, {it['queue']:.0f} min average queue"
                 for i, it in enumerate(items)]
         tags = "#ThemePark #RollerCoaster #BestRides"
     else:
         yt = f"Top {n} theme parks {where} for ride availability, {period}"
         lead = (f"🎢 Which parks {where} kept their rides running best {when}? Ranked by the share of opening hours their "
-                f"rides were running. It counts rides with a posted queue (not shows, playgrounds or displays) and leaves out "
+                f"rides were running. It counts rides with a live posted queue (not shows, playgrounds or displays) and leaves out "
                 f"planned closures. Parks need at least {MIN_RIDES} such rides and {MIN_DAYS} recorded days.")
         rows = [f"#{i + 1} {it['label']}, {it['country']}: {it['pct']:.1f}%" for i, it in enumerate(items)]
         tags = "#ThemePark #RideAvailability " + ("#EuropeanThemeParks" if kind == "europe" else "#USAThemeParks")
