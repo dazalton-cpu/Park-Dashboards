@@ -86,6 +86,20 @@ jobs:
               gh api -X POST "repos/${{ github.repository }}/actions/workflows/shorts.yml/dispatches" -f ref=main && echo "Started tonight's reels."
             fi
           fi
+      # From 9am UK time (every park worldwide has finished the day before), start today's availability reel (availability.yml) once.
+      - name: Start today's availability reel
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hour="$(TZ=Europe/London date +%-H)"
+          if [ "$hour" -ge 9 ] && [ "$hour" -lt 19 ]; then
+            runs=$(gh api "repos/${{ github.repository }}/actions/workflows/availability.yml/runs?branch=main&created=%3E%3D$(date -u +%F)T00:00:00Z" --jq '.total_count')
+            if [ "$runs" = "0" ]; then
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/availability.yml/dispatches" -f ref=main && echo "Started today's availability reel."
+            fi
+          fi
       # GitHub's cron often doesn't fire for this repo, so each manual run queues the next one
       # at the following quarter hour. Only one run can wait in the queue, so chains can't pile up.
       # To stop it, disable this workflow in the Actions tab.
