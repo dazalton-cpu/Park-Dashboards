@@ -1,0 +1,55 @@
+"""One-off helper (GitHub Actions): download chosen freely licensed Wikimedia Commons videos/audio, make small
+review copies (480p MP4 with sound, plus the sound as OGG) and save them in the "media-candidates" release so the
+reel scripts can be checked against them. Usage: fetch_media.py "File A.webm|File B.ogg" OUTDIR"""
+import hashlib, os, subprocess, sys, time, urllib.parse, urllib.request
+
+UA = "ThemeParkClockReels/1.0 (https://themeparkclock.co.uk)"
+
+
+def url(name, transcode=None):
+    n = name.replace(" ", "_")
+    h = hashlib.md5(n.encode()).hexdigest()
+    q = urllib.parse.quote(n)
+    base = f"https://upload.wikimedia.org/wikipedia/commons/{h[0]}/{h[:2]}/{q}"
+    if transcode:
+        return f"https://upload.wikimedia.org/wikipedia/commons/transcoded/{h[0]}/{h[:2]}/{q}/{q}.{transcode}"
+    return base
+
+
+def fetch(u, path):
+    for i in range(4):
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=300) as r, open(path, "wb") as f:
+                while True:
+                    b = r.read(1 << 20)
+                    if not b:
+                        break
+                    f.write(b)
+            return True
+        except Exception as e:
+            print("retry", u, e); time.sleep(20 * (i + 1))
+    return False
+
+
+def main(names, out):
+    os.makedirs(out, exist_ok=True)
+    for name in [n.strip() for n in names.split("|") if n.strip()]:
+        stem = os.path.splitext(name.replace(" ", "_"))[0][:60]
+        src = os.path.join(out, "src")
+        video = name.lower().endswith((".webm", ".ogv", ".mp4", ".mpg"))
+        ok = (video and fetch(url(name, "480p.vp9.webm"), src)) or fetch(url(name), src)
+        if not ok:
+            print("FAILED", name); continue
+        if video:
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-t", "300", "-vf", "scale=-2:480",
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-c:a", "aac", "-b:a", "128k",
+                            os.path.join(out, stem + ".mp4")], check=False)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-t", "300", "-vn", "-ac", "2", "-ar", "44100",
+                        "-c:a", "libvorbis", "-q:a", "6", os.path.join(out, stem + ".ogg")], check=False)
+        os.remove(src)
+        print("OK", name)
+        time.sleep(3)
+
+
+main(sys.argv[1], sys.argv[2])
