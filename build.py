@@ -4417,7 +4417,7 @@ DPL_JS = _asset("dayplan.js") + """
 window.dpSkip=(p,n)=>Prof.has(p,'ridden',n)||Prof.has(p,'no',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpHas=(p,k,n)=>Prof.has(p,k,n);window.dpList=(p,k)=>Prof.list(p,k);window.dpMarks=Marks;window.dpHead=p=>Prof.one(p,'go');window.dpAt=p=>(Prof.one(p,'at')||{}).n;
 /* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
    readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
-function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base,nohours:base==='../'}; /* attraction pages have the hours on the Park information card (Daz, 22 Dec) */
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base,nohours:base==='../',inhead:!base}; /* attraction pages have the hours on the Park information card, Your day has the date and hours in its header (Daz, 22 Dec) */
   try{o.kind=localStorage.getItem('qt_dpk')||'';}catch(e){}
   o.onset=(k,v)=>{if(k==='kind')try{localStorage.setItem('qt_dpk',v);}catch(e){}};const go=()=>DayPlan.render(el,D,o);
   let sf=0;el.addEventListener('focusin',e=>{if(e.target.matches('select'))sf=Date.now();});
@@ -4630,7 +4630,11 @@ function show(D){
   const nowH=tnow.slice(0,2),isToday=D.q.day===D.today;
   document.title='Your day · '+D.label;$('dp-title').textContent='Your day at '+D.label;
   if(D.plan.oh&&/^Opens/.test(D.status)&&Date.now()>=D.plan.oh[0]&&Date.now()<D.plan.oh[1])D.status='Open now · today '+(D.q.oc||'')+' · no queue data yet';
-  $('dp-sub').innerHTML=`${E(D.status)} · local time <b>${tnow}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;
+  /* header: the day being planned and its hours, then the attraction's status (Daz, 22 Dec) */
+  const hd=dp=>{const f=o=>new Date().toLocaleString(o.l||'en-GB',{timeZone:D.tz||undefined,...o.o}),day=f({l:'sv-SE',o:{year:'numeric',month:'2-digit',day:'2-digit'}}),HM=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+    const over=D.plan.oh&&/^Open now/.test(D.status)&&Date.now()>=D.plan.oh[1],st=over?'Closed for the day':dp&&dp.L?D.status.split(' · ')[0]:D.status;
+    $('dp-sub').innerHTML=(dp&&dp.L?`<b>${dp.day===day?'Today, ':''}${E(dp.L.replace(/ \d{4}$/,''))} · ${dp.est?'about ':''}${HM(dp.o)}–${HM(dp.c)}</b><br>`:'')+`${E(st)} · local time <b>${f({o:{hour:'2-digit',minute:'2-digit'}})}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;};
+  hd(D.dp);
   $('dp-top').innerHTML=`<section class="card"><h2>🏠 Your attraction today</h2>${picker(D.slug)}</section>`;wirePicker();
   const learn=D.learn<3?' Still learning: only a few days recorded so far.':'';
   let html=`<section class="card" id="dayplan"></section>`;
@@ -4645,6 +4649,7 @@ function show(D){
   html+=D.afc&&D.afc[0]?D.afc[0]:'';
   $('dp-body').innerHTML=html;
   if(D.afc&&D.afc[1])initAfc($('avail-fc'),D.afc[1]);
+  $('dayplan').addEventListener('dpl',e=>hd(e.currentTarget._D));
   dayPlan(D.dp,'',D.slug);
 }
 const want=new URLSearchParams(location.search).get('p'),home=QTHome.get();
