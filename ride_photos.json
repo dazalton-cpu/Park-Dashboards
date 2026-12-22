@@ -92,55 +92,55 @@
  "thorpe-park": {
   "Rush": {
    "img": "Thorpe Park Rush 2024-03-25.jpg",
-   "ok": false
+   "ok": true
   },
   "Quantum": {
    "img": "Thorpe Park Quantum ride.jpg",
-   "ok": false
+   "ok": true
   },
   "Samurai": {
    "img": "Samurai Thorpe Park.jpg",
-   "ok": false
+   "ok": true
   },
   "Zodiac": {
-   "img": "Zodiac thorpe park.jpg",
+   "img": "Zodiac in full spin - geograph.org.uk - 1293263.jpg",
    "ok": false
   },
   "Tidal Wave": {
-   "img": "Tidal Wave (Thorpe Park) 1.jpg",
+   "img": "Tidal Wave (Thorpe Park).jpg",
    "ok": false
   },
   "Storm Surge": {
    "img": "Thorpe Park - Storm Surge.jpg",
-   "ok": false
+   "ok": true
   },
   "Dobble Tea Party": {
    "img": "Thorpe Park Teacups 2024-03-25.jpg",
-   "ok": false
+   "ok": true
   },
   "Detonator": {
    "img": "Thorpe Park Detonator 2024-03-25.jpg",
-   "ok": false
+   "ok": true
   },
   "Depth Charge": {
    "img": "Depth Charge, Thorpe Park - geograph.org.uk - 7393161.jpg",
-   "ok": false
+   "ok": true
   },
   "High Striker": {
    "img": "Thorpe Park High Striker 2024-03-25.jpg",
-   "ok": false
+   "ok": true
   },
   "Big Easy Bumpers": {
    "img": "Thorpe Park Dodgems 2024-03-25.jpg",
-   "ok": false
+   "ok": true
   },
   "Mr Monkey's Banana Ride": {
    "img": "Banana Boat.png",
-   "ok": false
+   "ok": true
   },
   "The Walking Dead©: The Ride": {
    "img": "Thorpe Park Walking Dead 2024-03-25.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "chessington": {
@@ -370,7 +370,7 @@
   },
   "Wallace & Gromit's Thrill-o-Matic": {
    "img": "Wallace & Gromit's Thrill-O-Matic.JPG",
-   "ok": false
+   "ok": true
   }
  },
  "disneyland-park-paris": {
@@ -417,28 +417,16 @@
   "Thunder Mesa Riverboat Landing": {
    "img": "Thunder Mesa Riverboat Landing Disneyland Paris.jpg",
    "ok": true
-  },
-  "Indiana Jones™ and the Temple of Peril": {
-   "img": "Indiana Jones Ride (5977403379).jpg",
-   "ok": false
-  },
-  "Le Pays des Contes de Fées, presented by Vittel": {
-   "img": "Massifs végétaux Pays des Contes de Fées.jpg",
-   "ok": false
   }
  },
  "walt-disney-studios-paris": {
-  "Cars Quatre Roues Rallye": {
-   "img": "Cars Quatre Roues Rallye, Disney Adventure World (4480797857).jpg",
-   "ok": false
-  },
   "Crush's Coaster": {
    "img": "Crush’s Coaster, Worlds of Pixar, Disney Adventure World, Disneyland Paris.jpg",
-   "ok": false
+   "ok": true
   },
   "RC Racer": {
    "img": "RC Racer 2.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "europa-park": {
@@ -500,7 +488,7 @@
   },
   "Wolf Legend": {
    "img": "Wolf Legend il tardo pomeriggio.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "efteling": {
@@ -562,51 +550,35 @@
   },
   "Vogel Rok": {
    "img": "VogelRok1.JPG",
-   "ok": false
-  },
-  "Monorail": {
-   "img": "Kindervreugd vanaf monorail.jpg",
-   "ok": false
-  },
-  "Ravenring": {
-   "img": "Ravenring bouwwerkzaamheden (2026) (1).jpg",
-   "ok": false
-  },
-  "ravenring": {
-   "img": "Ravenring bouwwerkzaamheden (2026) (1).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "toverland": {
   "Magiezijn": {
    "img": "Magiezijn Toverland (2024).jpg",
-   "ok": false
-  },
-  "Morrels Truckjes": {
-   "img": "Toverland Morrels Truckjes.jpg",
-   "ok": false
+   "ok": true
   },
   "Speelkasteel": {
    "img": "Speelkasteel Toverland (2024).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "walibi-holland": {
   "Goliath": {
    "img": "Goliath (Walibi Holland).JPG",
-   "ok": false
+   "ok": true
   },
   "Walibi's World Tour": {
    "img": "Walibi's World Tour.jpg",
-   "ok": false
+   "ok": true
   },
   "YOY CHILL": {
    "img": "Walibi-holland-yoy-chill.jpg",
-   "ok": false
+   "ok": true
   },
   "YOY THRILL": {
    "img": "Walibi-holland-yoy-thrill.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "phantasialand": {
@@ -824,31 +796,31 @@
   },
   "FUN RECORDER": {
    "img": "Walibi's Fun Recorder in Walibi Belgium.jpg",
-   "ok": false
+   "ok": true
   },
   "GUITAR RIFF": {
    "img": "Guitar Riff.jpg",
-   "ok": false
+   "ok": true
   },
   "PONEYS": {
    "img": "Poneys Walibi Belgium.jpg",
-   "ok": false
+   "ok": true
   },
   "SILVERTON": {
    "img": "Silverton Walibi Belgium.jpg",
-   "ok": false
+   "ok": true
   },
   "TCHOU-TCHOU EXPRESS": {
    "img": "Tchou-Tchou-Express.jpg",
-   "ok": false
+   "ok": true
   },
   "TIKI-WAKA": {
    "img": "Tiki-Waka Walibi Belgium.jpg",
-   "ok": false
+   "ok": true
   },
   "WAVE SWINGER": {
    "img": "Walibi Belgium - Wave Swinger (01).JPG",
-   "ok": false
+   "ok": true
   }
  },
  "bobbejaanland": {
@@ -900,35 +872,35 @@
  "walibi-rhone-alpes": {
   "AirBoat": {
    "img": "Airboat WRA.jpg",
-   "ok": false
+   "ok": true
   },
   "Bambooz River": {
    "img": "Bambooz River WRA.jpg",
-   "ok": false
+   "ok": true
   },
   "Carrousel": {
    "img": "Wra carrousel 01.jpg",
-   "ok": false
+   "ok": true
   },
   "Dock'N Roll": {
    "img": "Dock'n Roll WRA.jpg",
-   "ok": false
+   "ok": true
   },
   "Generator": {
    "img": "Generator à Walibi Rhône-Alpes.jpg",
-   "ok": false
+   "ok": true
   },
   "MonORail": {
    "img": "Monorail WRA.jpg",
-   "ok": false
+   "ok": true
   },
   "Mystic": {
    "img": "Mystic - Walibi Rhône-Alpes.jpg",
-   "ok": false
+   "ok": true
   },
   "Tam Tam Aventure": {
    "img": "Tam Tam Aventure WRA.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "nigloland": {
@@ -1104,15 +1076,15 @@
   },
   "Yucatán": {
    "img": "Yucatan - PortAventura.jpg",
-   "ok": false
+   "ok": true
   },
   "Dragon Khan": {
    "img": "Dragonkhanloop.jpg",
-   "ok": false
+   "ok": true
   },
   "Stampida": {
    "img": "Stampida PortAventura.JPG",
-   "ok": false
+   "ok": true
   }
  },
  "ferrari-land": {
@@ -1220,535 +1192,1243 @@
  "liseberg": {
   "AeroSpin": {
    "img": "AeroSpin, Liseberg, 2016-06-09 A1.jpg",
-   "ok": false
+   "ok": true
   },
   "Barnens paradis": {
    "img": "Barnens paradis, Liseberg.jpg",
-   "ok": false
+   "ok": true
   },
   "Bushållplatsen": {
    "img": "Bushållplatsen, Liseberg (1).jpg",
-   "ok": false
+   "ok": true
   },
   "Kraftverket": {
    "img": "Liseberg, Kraftverket.jpg",
-   "ok": false
+   "ok": true
   },
   "Lisebergshjulet": {
    "img": "Lisebergshjulet 2012-07-08.jpg",
-   "ok": false
+   "ok": true
   },
   "Loke": {
    "img": "Loke (Liseberg) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Underlandet": {
    "img": "Underlandet, Liseberg (1).jpg",
-   "ok": false
+   "ok": true
   },
   "Isbanan": {
    "img": "Isbanan, Jul på Liseberg 2008 - panoramio.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "legoland-billund": {
   "DUPLO Express": {
    "img": "Legoland Billund - Duplo Express 01.jpg",
-   "ok": false
+   "ok": true
   },
   "DUPLO® FUN": {
    "img": "Duplo Legeplads.jpg",
-   "ok": false
-  },
-  "DUPLO® Planes": {
-   "img": "Duplo Planes (Legoland Billund Resort).jpg",
-   "ok": false
+   "ok": true
   },
   "DUPLO® Playhouses": {
    "img": "Duplo Legeplads.jpg",
-   "ok": false
+   "ok": true
   },
   "Fire Brigade": {
    "img": "Fire Brigade (2203545826).jpg",
-   "ok": false
+   "ok": true
   },
   "Frog Hopper": {
    "img": "Frog Hopper.jpg",
-   "ok": false
+   "ok": true
   },
   "LEGONDOL®": {
    "img": "Legondol.jpg",
-   "ok": false
-  },
-  "LEGOREDO® River": {
-   "img": "Legoland Legoredo 1978.jpg",
-   "ok": false
+   "ok": true
   },
   "LEGO® Canoe": {
    "img": "Lego Canoe Billund.jpg",
-   "ok": false
+   "ok": true
   },
   "LEGO® Create & Play": {
    "img": "Lego Canoe Billund.jpg",
-   "ok": false
+   "ok": true
   },
   "LEGO® Ferrari Build & Race": {
    "img": "Lego Canoe Billund.jpg",
-   "ok": false
+   "ok": true
   },
   "LEGO® Safari": {
    "img": "Legoland Billund - Lego Safari 01.jpg",
-   "ok": false
+   "ok": true
   },
   "LEGO® Studios": {
    "img": "Lego Canoe Billund.jpg",
-   "ok": false
+   "ok": true
   },
   "LEGO® Train": {
    "img": "Lego Canoe Billund.jpg",
-   "ok": false
+   "ok": true
   },
   "Minifigure Speedway": {
    "img": "Legoland Billund - Minifigure Speedway 01.jpg",
-   "ok": false
+   "ok": true
   },
   "NINJAGO The Ride": {
    "img": "Ninjago The Ride 01.jpg",
-   "ok": false
+   "ok": true
   },
   "Pirate Carousel": {
    "img": "Legoland Billund - Pirate Carousel.jpg",
-   "ok": false
+   "ok": true
   },
   "Pirate Splash Battle": {
    "img": "Legoland Billund - Pirate Splash Battle 01.jpg",
-   "ok": false
+   "ok": true
   },
   "The TEMPLE": {
    "img": "Legoland Billund - The Temple (Adventure Land).jpg",
-   "ok": false
-  },
-  "Western Ride": {
-   "img": "Western Aften.jpg",
-   "ok": false
+   "ok": true
   },
   "X-treme Racers": {
    "img": "X-treme Racers.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "djurs-sommerland": {
   "Hawaii": {
    "img": "Djurs Sommerland Hawaii.JPG",
-   "ok": false
+   "ok": true
   },
   "Juvelen": {
    "img": "Juvelen 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Thors Hammer": {
    "img": "Thor's Hammer 1.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "energylandia": {
-  "Dragon Adventure": {
-   "img": "Energylandia - Formuła, Dragon 2018.jpg",
-   "ok": false
-  },
   "Draken": {
    "img": "Draken (Energylandia).jpg",
-   "ok": false
+   "ok": true
   },
   "Frida": {
    "img": "Frida (Energylandia).jpg",
-   "ok": false
+   "ok": true
   },
   "Speed Water Coaster": {
    "img": "Speed Water Coaster, Energylandia - 2018 Aug 06.jpg",
-   "ok": false
+   "ok": true
   },
   "Tidal Wave Twister": {
    "img": "Tidal Wave Twister.jpg",
-   "ok": false
+   "ok": true
   },
   "Twister": {
    "img": "Tidal Wave Twister.jpg",
-   "ok": false
+   "ok": true
   },
   "Hyperion (141)": {
    "img": "Energylandia - Hyperion - 2018-04-02.jpg",
-   "ok": false
+   "ok": true
   },
   "Zadra (154)": {
    "img": "Energylandia - Zadra - 26-05-2019.jpg",
-   "ok": false
+   "ok": true
   },
   "Tidal Wave Twister (179)": {
    "img": "Tidal Wave Twister.jpg",
-   "ok": false
+   "ok": true
   },
   "Abyssus (184)": {
    "img": "Energylandia - Abyssus - 26-06-2021.jpg",
-   "ok": false
+   "ok": true
   },
   "Boomerang (98)": {
    "img": "Boomerang, Energylandia - 2018 Aug 06.jpg",
-   "ok": false
-  },
-  "Dragon (34)": {
-   "img": "Energylandia - Formuła, Dragon 2018.jpg",
-   "ok": false
-  },
-  "Dragon Adventure (153)": {
-   "img": "Energylandia - Formuła, Dragon 2018.jpg",
-   "ok": false
+   "ok": true
   },
   "Draken (155)": {
    "img": "Draken (Energylandia).jpg",
-   "ok": false
+   "ok": true
   },
   "Frida (157)": {
    "img": "Frida (Energylandia).jpg",
-   "ok": false
+   "ok": true
   },
   "Mayan (43)": {
    "img": "Energylandia - Mayan 2018.jpg",
-   "ok": false
+   "ok": true
   },
   "Speed (80)": {
    "img": "Energylandia - Speed 2018.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "busch-gardens-williamsburg": {
   "DarKoaster®": {
    "img": "DarKoaster 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Der Roto Baron": {
    "img": "Der Roto Baron (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "Der Wirbelwind": {
    "img": "Der Wirbelwind (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "Escape From Pompeii": {
    "img": "Escape from Pompeii 1 (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "Grover's Alpine Express": {
    "img": "Grover's Alpine Express 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Kinder Karussel": {
    "img": "Kinder Karussel (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "Loch Ness Monster: The Legend Lives On": {
    "img": "LochNessMonsterHill.jpg",
-   "ok": false
+   "ok": true
   },
   "Pantheon": {
    "img": "Pantheon (Busch Gardens Williamsburg) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Peppermint Twist": {
    "img": "The \"Peppermint Twist\" in Christmas Livery.JPG",
-   "ok": false
+   "ok": true
   },
   "Roman Rapids": {
    "img": "Roman Rapids - station.jpg",
-   "ok": false
+   "ok": true
   },
   "Skyride (England Station)": {
    "img": "Skyride 1 (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "Skyride (France Station)": {
    "img": "Skyride 1 (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "Skyride (Germany Station)": {
    "img": "Skyride 1 (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "The Battering Ram": {
    "img": "The Battering Ram 1 (Busch Gardens Williamsburg).jpg",
-   "ok": false
-  },
-  "The Big Bad Wolf: The Wolf’s Revenge": {
-   "img": "Big Bad Wolf The Wolf's Revenge 1.jpg",
-   "ok": false
+   "ok": true
   },
   "The Little Balloons": {
    "img": "Little Balloons (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "The Little Gliders": {
    "img": "Little Gliders (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "The Trade Wind": {
    "img": "Tradewinds (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   },
   "Turkish Delight": {
    "img": "Turkish Delight (Busch Gardens Williamsburg).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "carowinds": {
-  "Afterburn": {
-   "img": "Afterburn (Carowinds) 01.JPG",
-   "ok": false
-  },
   "Air Racers": {
    "img": "Air Racers (Carowinds) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Carolina Cyclone": {
    "img": "Carolina Cyclone 0512 (7470299160).jpg",
-   "ok": false
+   "ok": true
   },
   "Carolina Goldrusher": {
    "img": "Carolina Goldrusher 1.jpg",
-   "ok": false
-  },
-  "Carolina Skytower": {
-   "img": "A View of Kiddy Hawk from Carolina Skytower.jpg",
-   "ok": false
+   "ok": true
   },
   "Copperhead Strike": {
    "img": "Copperhead Strike 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Electro-Spin": {
    "img": "Electro Spin (Carowinds) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Gear Spin": {
    "img": "Gear Spin (Carowinds) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Hurler": {
    "img": "Hurler (Carowinds) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Kiddy Hawk": {
    "img": "Kiddy Hawk 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Ricochet": {
    "img": "Ricochet (Carowinds) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Ripcord": {
    "img": "RipCord (Carowinds) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "The Airwalker": {
    "img": "Air Walker (Carowinds) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Thunder Striker": {
    "img": "A Thunder Striker train high on the lift hill, Carowinds, October 2024 - ThrillZing.jpg",
-   "ok": false
+   "ok": true
   },
   "WindSeeker": {
    "img": "WindSeeker (Carowinds) 01.jpg",
-   "ok": false
+   "ok": true
   },
   "Woodstock Express": {
    "img": "Woodstock Express Carowinds.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "cedar-point": {
   "Cadillac Cars": {
    "img": "Cedar Point Cadillac Cars from Sky Ride (14855738762).jpg",
-   "ok": false
+   "ok": true
   },
   "Cedar Point & Lake Erie Railroad": {
    "img": "Cedar Point & Lake Erie Railroad Albert.jpg",
-   "ok": false
+   "ok": true
   },
   "Cedar Point and Lake Erie Railroad - Frontier": {
    "img": "Cedar Point & Lake Erie Railroad Albert.jpg",
-   "ok": false
+   "ok": true
   },
   "Dodgem": {
    "img": "Cedar Point Joe Cool's Dodgem School (4237).jpg",
-   "ok": false
+   "ok": true
   },
   "Giant Wheel": {
    "img": "Cedar Point Giant Wheel (5847052327).jpg",
-   "ok": false
+   "ok": true
   },
   "Joe Cool's Dodgem School": {
    "img": "Cedar Point Joe Cool's Dodgem School (4237).jpg",
-   "ok": false
+   "ok": true
   },
   "Lake Erie Eagles": {
    "img": "Cedar Point Lake Erie Eagles (1567).jpg",
-   "ok": false
-  },
-  "Matterhorn": {
-   "img": "Matterhorn PA130144.jpg",
-   "ok": false
+   "ok": true
   },
   "Midway Carousel": {
    "img": "Midway Carousel at Cedar Point.jpg",
-   "ok": false
+   "ok": true
   },
   "Ocean Motion": {
    "img": "Cedar Point Ocean Motion in motion (9547672597).jpg",
-   "ok": false
+   "ok": true
   },
   "Peanuts 500": {
    "img": "Peanuts 500 CP.jpg",
-   "ok": false
+   "ok": true
   },
   "Pipe Scream": {
    "img": "Cedar Point Pipe Scream sign with ride (1570).jpg",
-   "ok": false
+   "ok": true
   },
   "Power Tower": {
    "img": "Power Tower 057.jpg",
-   "ok": false
-  },
-  "Red Baron": {
-   "img": "Millennium Force's overbanked turn with the Red Baron sign in the foreground at Cedar Point, May 2002 - ThrillZing.jpg",
-   "ok": false
+   "ok": true
   },
   "Skyhawk": {
    "img": "Cedar Point Skyhawk while loading (1638).jpg",
-   "ok": false
+   "ok": true
   },
   "SlingShot": {
    "img": "Cedar Point Slingshot.JPG",
-   "ok": false
-  },
-  "Super Himalaya": {
-   "img": "Cedar Point Super Himalaya (4771).jpg",
-   "ok": false
+   "ok": true
   },
   "Thunder Canyon": {
    "img": "Thunder Canyon sign.jpg",
-   "ok": false
+   "ok": true
   },
   "Troika": {
    "img": "Cedar Point Troika in motion (1676).jpg",
-   "ok": false
+   "ok": true
   },
   "Wave Swinger": {
    "img": "Wave Swinger 2023 (2).png",
-   "ok": false
+   "ok": true
   },
   "Wild Mouse": {
    "img": "Wild Mouse (Cedar Point) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "WindSeeker": {
    "img": "Cedar Point WindSeeker (14677381890).jpg",
-   "ok": false
+   "ok": true
   },
   "maXair": {
    "img": "Cedar Point maXair (9547657323).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "disney-california-adventure": {
   "Animation Academy": {
    "img": "Animation Academy.jpg",
-   "ok": false
+   "ok": true
   },
   "Goofy's Sky School": {
    "img": "Goofy's Sky School (28188881573).jpg",
-   "ok": false
+   "ok": true
   },
   "Incredicoaster": {
    "img": "IncrediCoaster.jpg",
-   "ok": false
+   "ok": true
   },
   "Inside Out Emotional Whirlwind": {
    "img": "Inside Out Emotional Whirlwind 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Pixar Pal-A-Round - Swinging": {
    "img": "0369 Pixar Pal-A-Round.jpg",
-   "ok": false
+   "ok": true
   },
   "Pixar Pal-A-Round – Non-Swinging": {
    "img": "0369 Pixar Pal-A-Round.jpg",
-   "ok": false
-  },
-  "Sorcerer's Workshop": {
-   "img": "Sorcerer's Workshop, Disney California Adventure (4797272103).jpg",
-   "ok": false
+   "ok": true
   },
   "The Bakery Tour": {
    "img": "The Bakery Tour 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Toy Story Midway Mania!": {
    "img": "Toy Story Midway Mania!.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "dollywood": {
   "Barnstormer": {
    "img": "Barnstormer (Dollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Black Bear Trail": {
    "img": "Black Bear Trail - Dollywood.jpg",
-   "ok": false
+   "ok": true
   },
   "Daredevil Falls": {
    "img": "Daredevil Falls 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Dragonflier": {
    "img": "Dragonflier (Dollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Drop Line®": {
    "img": "Drop Line (Dollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Frogs & Fireflies": {
    "img": "Frogs and Fireflies - Dollywood.jpg",
-   "ok": false
+   "ok": true
   },
   "Rockin' Roadway": {
    "img": "Rockin' Roadway 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Sky Rider": {
    "img": "Sky rider Dollywood.jpg",
-   "ok": false
+   "ok": true
   },
   "Smoky Mountain River Rampage": {
    "img": "Smoky Mountain River Rampage 1.jpg",
-   "ok": false
+   "ok": true
   },
   "The Dolly Parton Experience": {
    "img": "DollyPartonCoatOfManyColors.jpg",
-   "ok": false
+   "ok": true
   },
   "The Waltzing Swinger": {
    "img": "Waltzing Swinger - Dollywood.jpg",
-   "ok": false
+   "ok": true
   },
   "Whistle Punk Chaser®": {
    "img": "Whistle Punk Chaser 1.jpg",
+   "ok": true
+  }
+ },
+ "californias-great-america": {
+  "Carousel Columbia": {
+   "img": "7379 Carousel Columbia (51060850501).jpg",
    "ok": false
   },
-  "Wildwood Grove": {
-   "img": "Dollywood Express 192 Wildwood Grove.jpg",
+  "Centrifuge": {
+   "img": "Centrifuge (California's Great America).jpg",
+   "ok": false
+  },
+  "Delirium": {
+   "img": "Delirium (California's Great America) 1 2023-11-14.jpg",
+   "ok": false
+  },
+  "Drop Tower": {
+   "img": "California's Great America - Drop Tower.jpg",
+   "ok": false
+  },
+  "Liberty Twirler": {
+   "img": "Liberty Twirler.jpg",
+   "ok": false
+  },
+  "Mass Effect: New Earth": {
+   "img": "Mass Effect New Earth.jpg",
+   "ok": false
+  },
+  "Orbit": {
+   "img": "Orbit at California's Great America (cropped).jpg",
+   "ok": false
+  },
+  "Psycho Mouse": {
+   "img": "Psycho Mouse 1.jpg",
+   "ok": false
+  },
+  "Star Tower": {
+   "img": "California's Great America Star Tower Summit Panorama 2015.jpg",
+   "ok": false
+  },
+  "Thunder Raceway": {
+   "img": "Thunder Raceway.jpg",
+   "ok": false
+  },
+  "Tiki Twirl": {
+   "img": "Tiki Twirl 01.jpg",
+   "ok": false
+  },
+  "Woodstock Express": {
+   "img": "WoodstockExpressCaliforniasGreatAmerica.jpg",
+   "ok": false
+  },
+  "Xtreme Skyflyer": {
+   "img": "Xtreme Skyflyer (California's Great America) 1 2023-11-14.jpg",
    "ok": false
   }
+ },
+ "hersheypark": {
+  "Candymonium": {
+   "img": "Candymonium 1.jpg",
+   "ok": false
+  },
+  "Coal Cracker": {
+   "img": "Coal Cracker 1.jpg",
+   "ok": false
+  },
+  "Cocoa Cruiser": {
+   "img": "Cocoa Cruiser 001.jpg",
+   "ok": false
+  },
+  "Fahrenheit": {
+   "img": "Fahrenheit 001.jpg",
+   "ok": false
+  },
+  "Ferris Wheel": {
+   "img": "Hersheypark Ferris Wheel 1, 2013-08-10.jpg",
+   "ok": false
+  },
+  "Hershey Triple Tower - Hershey's Kisses Tower": {
+   "img": "Hershey Triple Tower 1.jpg",
+   "ok": false
+  },
+  "Hershey Triple Tower - Hershey's Tower": {
+   "img": "Hershey Triple Tower 1.jpg",
+   "ok": false
+  },
+  "Hershey Triple Tower - Reese's Tower": {
+   "img": "Hershey Triple Tower 1.jpg",
+   "ok": false
+  },
+  "Monorail": {
+   "img": "Hersheypark Monorail, 2013-08-10.jpg",
+   "ok": false
+  },
+  "The Claw": {
+   "img": "Claw (Hersheypark) 1.jpg",
+   "ok": false
+  },
+  "Twin Turnpike - Classic Cars presented by Sunoco": {
+   "img": "Hersheypark Twin Turnpike Sports Height Board.jpg",
+   "ok": false
+  },
+  "Twin Turnpike - Speedway presented by Sunoco": {
+   "img": "Hersheypark Twin Turnpike Sports Height Board.jpg",
+   "ok": false
+  },
+  "Twizzlers Twisted Gravity": {
+   "img": "Twizzlers Twisted Gravity 2025.png",
+   "ok": false
+  },
+  "Twin Turnpike - Classic Cars presented by Sunoco - Featuring Christmas Candylane Overlay": {
+   "img": "Hersheypark Twin Turnpike Sports Height Board.jpg",
+   "ok": false
+  },
+  "Jolly Rancher Remix  - Featuring Christmas Candylane Overlay": {
+   "img": "Jolly Rancher Remix on its first lift hill.jpg",
+   "ok": false
+  },
+  "Twin Turnpike - Speedway presented by Sunoco - Featuring Christmas Candylane Overlay": {
+   "img": "Hersheypark Twin Turnpike Sports Height Board.jpg",
+   "ok": false
+  }
+ },
+ "kennywood": {
+  "Aero 360": {
+   "img": "Aero 360 (Kennywood) 1.jpg",
+   "ok": false
+  },
+  "Auto Race": {
+   "img": "Kennywood Auto Race DSCN2813.JPG",
+   "ok": false
+  },
+  "Black Widow": {
+   "img": "Black Widow at Kennywood 1.jpg",
+   "ok": false
+  },
+  "Cosmic Chaos": {
+   "img": "Cosmic Chaos (Kennywood) 1.jpg",
+   "ok": false
+  },
+  "Ghostwood Estate": {
+   "img": "Ghostwood Estate.jpg",
+   "ok": false
+  },
+  "Kangaroo": {
+   "img": "Kennywood Kangaroo DSCN2833.JPG",
+   "ok": false
+  },
+  "Merry-Go-Round": {
+   "img": "Kennywood's merry go round (28119103).jpg",
+   "ok": false
+  },
+  "Musik Express": {
+   "img": "Musik Express.JPG",
+   "ok": false
+  },
+  "Noah’s Ark": {
+   "img": "Kennywood Noah's Ark.JPG",
+   "ok": false
+  },
+  "Olde Kennywood Railroad": {
+   "img": "Olde Kennywood Railroad.jpg",
+   "ok": false
+  },
+  "Pirate": {
+   "img": "Pirate Kennywood.JPG",
+   "ok": false
+  },
+  "Raging Rapids": {
+   "img": "Raging Rapids.jpg",
+   "ok": false
+  },
+  "SwingShot": {
+   "img": "Swing Shot.JPG",
+   "ok": false
+  },
+  "Turtle": {
+   "img": "Turtle (Kennywood) 1.jpg",
+   "ok": false
+  },
+  "Wave Swinger": {
+   "img": "Wave Swinger Kennywood.JPG",
+   "ok": false
+  },
+  "Whip": {
+   "img": "The Whip.jpg",
+   "ok": false
+  }
+ },
+ "kentucky-kingdom": {
+  "Giant Wheel": {
+   "img": "Kentucky Kingdom - The Giant Wheel.png",
+   "ok": false
+  },
+  "Hollyhock and Roll": {
+   "img": "Hollyhock and Roll 2.jpg",
+   "ok": false
+  },
+  "Lightning Run": {
+   "img": "Lightning Run 1.jpg",
+   "ok": false
+  },
+  "Mile High Falls": {
+   "img": "Mile High Falls 1.jpg",
+   "ok": false
+  },
+  "Skycatcher": {
+   "img": "Skycatcher at Kentucky Kingdom.jpg",
+   "ok": false
+  }
+ },
+ "kings-dominion": {
+  "Americana": {
+   "img": "Americana (Kings Dominion) 1.jpg",
+   "ok": false
+  },
+  "Apple Zapple": {
+   "img": "Apple Zapple 1.jpg",
+   "ok": false
+  },
+  "Boo Blasters on Boo Hill": {
+   "img": "Inside Boo Blasters on Boo Hill at Kings Dominion.jpg",
+   "ok": false
+  },
+  "Drop Tower": {
+   "img": "Kings Dominion Drop Tower ascent.jpg",
+   "ok": false
+  },
+  "Flying Eagles": {
+   "img": "Flying Eagles.jpg",
+   "ok": false
+  },
+  "Racer 75": {
+   "img": "Racer 75 (Kings Dominion) 1.jpg",
+   "ok": false
+  },
+  "Racer 75 - South": {
+   "img": "Racer 75 (Kings Dominion) 1.jpg",
+   "ok": false
+  },
+  "Rapterra": {
+   "img": "Rapterra 1.jpg",
+   "ok": false
+  },
+  "Reptilian": {
+   "img": "Reptilian (Kings Dominion) 1.jpg",
+   "ok": false
+  },
+  "Shenandoah Lumber Co.": {
+   "img": "Shenandoah Lumber Company 1.jpg",
+   "ok": false
+  }
+ },
+ "kings-island": {
+  "Banshee": {
+   "img": "Banshee (roller coaster).jpg",
+   "ok": false
+  },
+  "Congo Falls": {
+   "img": "Congo Falls 1.jpg",
+   "ok": false
+  },
+  "Delirium": {
+   "img": "Delirium KI.jpg",
+   "ok": false
+  },
+  "Diamondback": {
+   "img": "Diamondback (Kings Island) 1.jpg",
+   "ok": false
+  },
+  "Drop Tower": {
+   "img": "Drop Tower Scream Zone (Kings Island) 1.jpg",
+   "ok": false
+  },
+  "Grand Carousel": {
+   "img": "Kings Island Grand Carousel at night 2023.jpg",
+   "ok": false
+  },
+  "Monster": {
+   "img": "Paramount's Kings Island 1996 Monster.jpg",
+   "ok": false
+  },
+  "Rendezvous Run": {
+   "img": "Rendezvous Run.jpg",
+   "ok": false
+  },
+  "Shake, Rattle & Roll": {
+   "img": "Shake, Rattle and Roll in motion (Kings Island).jpg",
+   "ok": false
+  },
+  "Sol Spin": {
+   "img": "Sol Spin (Kings Island) 1.jpg",
+   "ok": false
+  },
+  "The Racer (Blue)": {
+   "img": "Racer (Kings Island) 01.jpg",
+   "ok": false
+  },
+  "The Racer (Red)": {
+   "img": "Racer (Kings Island) 01.jpg",
+   "ok": false
+  },
+  "Viking Fury": {
+   "img": "Viking Fury and fountain (Kings Island).jpg",
+   "ok": false
+  },
+  "WindSeeker": {
+   "img": "Kings Island WindSeeker at Night 2.jpg",
+   "ok": false
+  },
+  "Zephyr": {
+   "img": "Kings Island - Zephyr - Flickr - Stabbur's Master.jpg",
+   "ok": false
+  }
+ },
+ "knoebels": {
+  "Black Diamond": {
+   "img": "Black Diamond exterior at Knoebels.jpg",
+   "ok": false
+  },
+  "Fascination": {
+   "img": "Fascination Machine Knoebels.jpg",
+   "ok": false
+  },
+  "Flying Turns": {
+   "img": "Flying Turns.JPG",
+   "ok": false
+  },
+  "Grand Carousel": {
+   "img": "Knoebels Grand Carousel.jpg",
+   "ok": false
+  },
+  "Impulse": {
+   "img": "Impulse (Knoebels).jpg",
+   "ok": false
+  },
+  "Phoenix": {
+   "img": "Knoebels Phoenix.JPG",
+   "ok": false
+  },
+  "StratosFear": {
+   "img": "StratosFear Knoebels cropped screenshot.png",
+   "ok": false
+  }
+ },
+ "knotts-berry-farm": {
+  "Balloon Race": {
+   "img": "Balloon Race.JPG",
+   "ok": false
+  },
+  "Butterfield Stagecoach": {
+   "img": "Butterfield Stagecoach 1.jpg",
+   "ok": false
+  },
+  "Calico Mine Ride": {
+   "img": "Calico Mine Ride 1.JPG",
+   "ok": false
+  },
+  "Calico Railroad": {
+   "img": "Calico Railroad 2.jpg",
+   "ok": false
+  },
+  "Dragon Swing": {
+   "img": "Dragon Swing.jpg",
+   "ok": false
+  },
+  "Hat Dance": {
+   "img": "Hat Dance 2.jpg",
+   "ok": false
+  },
+  "Jaguar!": {
+   "img": "Jaguar Coaster.jpg",
+   "ok": false
+  },
+  "Knott's Bear-y Tales: Return to the Fair": {
+   "img": "Knott's Bear-y Tales Return to the Fair 10.jpg",
+   "ok": false
+  },
+  "La Revolucion": {
+   "img": "La Revolucion 1.jpg",
+   "ok": false
+  },
+  "Linus Launcher": {
+   "img": "Linus Launcher.jpg",
+   "ok": false
+  },
+  "Pacific Scrambler": {
+   "img": "Pacific Scrambler 2.jpg",
+   "ok": false
+  },
+  "Pony Express": {
+   "img": "Pony Express (Knott's Berry Farm) 1.jpg",
+   "ok": false
+  },
+  "Sierra Sidewinder": {
+   "img": "Sierra Sidewinder (Knott's Berry Farm) 1.jpg",
+   "ok": false
+  },
+  "Snoopy’s Tenderpaw Twister Coaster": {
+   "img": "Snoopy's Tenderpaw Twister Coaster 1.jpg",
+   "ok": false
+  },
+  "Sol Spin": {
+   "img": "Sol Spin 2.jpg",
+   "ok": false
+  },
+  "Supreme Scream": {
+   "img": "Supreme Scream 1.jpg",
+   "ok": false
+  },
+  "Surfside Gliders": {
+   "img": "Surfside Gliders.jpg",
+   "ok": false
+  },
+  "Timber Mountain Log Ride": {
+   "img": "Timber Mountain Log Ride 1.JPG",
+   "ok": false
+  },
+  "Wheeler Dealer Bumper Cars": {
+   "img": "Wheeler Dealer Bumper Cars 2.jpg",
+   "ok": false
+  },
+  "Wipeout": {
+   "img": "Wipeout (Knott's Berry Farm) 2025 1.jpg",
+   "ok": false
+  },
+  "Xcelerator The Ride®": {
+   "img": "Xcelerator (Knott's Berry Farm) 1.jpg",
+   "ok": false
+  }
+ },
+ "legoland-california": {
+  "BIONICLE® Blaster": {
+   "img": "Scott, Aidan and Christian in their Bionicle Blaster.jpg",
+   "ok": false
+  },
+  "Beetle Bounce": {
+   "img": "Beetle Bounce. (4771424449).jpg",
+   "ok": false
+  },
+  "Coast Cruise": {
+   "img": "Coast Cruise (769721613).jpg",
+   "ok": false
+  },
+  "Coastersaurus": {
+   "img": "Coastersaurus (Legoland California) 1.jpg",
+   "ok": false
+  },
+  "DUPLO® Little Dino Trail": {
+   "img": "Old-fashioned roses line the walkways by a Lego toddler play area called Duplo Playtown.jpg",
+   "ok": false
+  },
+  "Dragon Coaster": {
+   "img": "Dragon (Legoland California) 1.jpg",
+   "ok": false
+  },
+  "Driving School": {
+   "img": "Driving School (769689289).jpg",
+   "ok": false
+  },
+  "Dune Raiders": {
+   "img": "Dune Raiders 11282010850 (5270177712).jpg",
+   "ok": false
+  },
+  "Emmet's Flying Adventure Ride": {
+   "img": "Emmet’s Flying Adventure - Masters of Flight 01.jpg",
+   "ok": false
+  },
+  "Galacticoaster": {
+   "img": "Galacticoaster (Legoland California) 1.jpg",
+   "ok": false
+  },
+  "Kid Power Tower": {
+   "img": "Kid Power Towers (1) (3838919370).jpg",
+   "ok": false
+  },
+  "LEGO® City: Deep Sea Adventure": {
+   "img": "DC in Lego (8291266565).jpg",
+   "ok": false
+  },
+  "LEGO® NINJAGO® The Ride": {
+   "img": "DC in Lego (8291266565).jpg",
+   "ok": false
+  },
+  "LEGO® Technic Coaster": {
+   "img": "DC in Lego (8291266565).jpg",
+   "ok": false
+  },
+  "Lost Kingdom Adventure": {
+   "img": "Lost Kingdom Adventure 11282010849 (5269569407).jpg",
+   "ok": false
+  }
+ },
+ "legoland-florida": {
+  "AQUAZONE® Wave Racers": {
+   "img": "Aquazone Wave Racers Legoland Florida.jpg",
+   "ok": false
+  },
+  "Coastersaurus": {
+   "img": "Coastersaurus (Legoland Florida) 1.jpg",
+   "ok": false
+  },
+  "Cypress Gardens": {
+   "img": "Cypress Gardens (40063572660).jpg",
+   "ok": false
+  },
+  "Driving School": {
+   "img": "Driving School Legoland Florida.jpg",
+   "ok": false
+  },
+  "Galacticoaster": {
+   "img": "Galacticoaster (Legoland Florida) 1.jpg",
+   "ok": false
+  },
+  "LEGO® Ferrari Build & Race Experience": {
+   "img": "Lego F1 (6921518609).jpg",
+   "ok": false
+  },
+  "LEGO® NINJAGO® The Ride": {
+   "img": "Lego F1 (6921518609).jpg",
+   "ok": false
+  },
+  "LEGO® Wave Pool (Water Park)": {
+   "img": "Lego F1 (6921518609).jpg",
+   "ok": false
+  },
+  "Lost Kingdom Adventure": {
+   "img": "Lost Kingdom Adventure Legoland Florida.jpg",
+   "ok": false
+  },
+  "MINILAND USA": {
+   "img": "Winter Haven - Legoland Florida - Miniland USA - Las Vegas (9424179072).jpg",
+   "ok": false
+  },
+  "Rescue Academy": {
+   "img": "Winter Haven - Legoland Florida - Lego City - Rescue Academy (9421450915).jpg",
+   "ok": false
+  },
+  "Royal Joust": {
+   "img": "The Royal Joust Legoland Florida.jpg",
+   "ok": false
+  },
+  "Safari Trek": {
+   "img": "Winter Haven - Legoland Florida - Safari Trek - Mom & Pops (9421366627).jpg",
+   "ok": false
+  },
+  "THE LEGO® MOVIE™ Masters of Flight": {
+   "img": "Lego F1 (6921518609).jpg",
+   "ok": false
+  }
+ },
+ "legoland-new-york": {
+  "Brick Party": {
+   "img": "Brick Party Carousel, Legoland New York.jpg",
+   "ok": false
+  },
+  "Jay's Gravity Force Trainer": {
+   "img": "Legoland New York Jay’s Gravity Force Trainer.jpg",
+   "ok": false
+  },
+  "LEGO®  Ferrari Build & Race": {
+   "img": "Lego Factory Adventure Ride Vehicles.jpg",
+   "ok": false
+  },
+  "LEGO® Factory Adventure Ride": {
+   "img": "Lego Factory Adventure Ride Vehicles.jpg",
+   "ok": false
+  },
+  "LEGO® Friends": {
+   "img": "Lego Factory Adventure Ride Vehicles.jpg",
+   "ok": false
+  },
+  "LEGO® NINJAGO® The Ride": {
+   "img": "Lego Factory Adventure Ride Vehicles.jpg",
+   "ok": false
+  },
+  "Miniland New York City": {
+   "img": "Legoland New York Miniland New York City.jpg",
+   "ok": false
+  },
+  "The Dragon": {
+   "img": "Dragon (Legoland New York) 1.jpg",
+   "ok": false
+  },
+  "The Dragon's Apprentice": {
+   "img": "Dragon's Apprentice (Legoland New York) 1.jpg",
+   "ok": false
+  }
+ },
+ "michigans-adventure": {
+  "Carousel": {
+   "img": "Loop close-up with the carousel behind, Corkscrew, June 2002 - ThrillZing.jpg",
+   "ok": false
+  },
+  "Funland Farms": {
+   "img": "Michigan's Adventure - Funland Farm sign - June 2017 (2374).jpg",
+   "ok": false
+  },
+  "Giant Gondola Wheel": {
+   "img": "Michigan's Adventure Giant Gondola Wheel at night (7769035020).jpg",
+   "ok": false
+  },
+  "Grand Rapids": {
+   "img": "Michigan's Adventure Grand Rapids (3651573936).jpg",
+   "ok": false
+  },
+  "Lakeside Gliders": {
+   "img": "Lakeside Gliders 1.jpg",
+   "ok": false
+  },
+  "Logger’s Run": {
+   "img": "Michigan's Adventure Logger's Run entrance sign (4985286548).jpg",
+   "ok": false
+  },
+  "Mad Mouse": {
+   "img": "Mad Mouse (Michigan's Adventure) 1.jpg",
+   "ok": false
+  },
+  "Ripcord": {
+   "img": "Michigan's Adventure RipCord (3930431720).jpg",
+   "ok": false
+  },
+  "Scrambler": {
+   "img": "Michigans Adventure - Scrambler.jpg",
+   "ok": false
+  },
+  "Shivering Timbers": {
+   "img": "Shivering Timbers (Michigan's Adventure) 1.jpg",
+   "ok": false
+  },
+  "Thunderhawk": {
+   "img": "Thunderhawk (Michigan's Adventure) 2021 1.jpg",
+   "ok": false
+  },
+  "Timbertown Railway": {
+   "img": "Michigan's Adventure - Timbertown Railway locomotive - June 2017 (2355).jpg",
+   "ok": false
+  },
+  "Wolverine Wildcat": {
+   "img": "Michigan's Adventure - Wolverine Wildcat - June 2017 (2288).jpg",
+   "ok": false
+  },
+  "Woodstock Express": {
+   "img": "Woodstock Express (Michigan's Adventure) 1.jpg",
+   "ok": false
+  },
+  "Zach’s Zoomer": {
+   "img": "Zach's Zoomer 1.jpg",
+   "ok": false
+  }
+ },
+ "seaworld-san-antonio": {
+  "Barracuda Strike": {
+   "img": "Barracuda Strike 1.jpg",
+   "ok": false
+  },
+  "Beach Rescue Racer": {
+   "img": "Beach Rescue Racer 1.jpg",
+   "ok": false
+  },
+  "Catapult Falls": {
+   "img": "Catapult Falls 1.jpg",
+   "ok": false
+  },
+  "Rio Loco": {
+   "img": "Rio Loco (SeaWorld San Antonio) 1.jpg",
+   "ok": false
+  },
+  "Texas Stingray": {
+   "img": "Texas Stingray 1.jpg",
+   "ok": false
+  },
+  "Tidal Surge": {
+   "img": "Tidal Surge (SeaWorld San Antonio) 1.jpg",
+   "ok": false
+  },
+  "Wave Breaker": {
+   "img": "Wave Breaker The Rescue Coaster 1.jpg",
+   "ok": false
+  }
+ },
+ "_rejected": {
+  "alton-towers": [
+   "Skyride at Alton Towers 2023-10-31.png",
+   "Heave Ho (6647693).jpg"
+  ],
+  "chessington": [
+   "Chessington Canopy Capers.jpg",
+   "Chessington Jungle Bus.jpg"
+  ],
+  "legoland-windsor": [
+   "Junior driving school, Legoland - geograph.org.uk - 422133.jpg",
+   "Windsor , Legoland Driving School - geograph.org.uk - 1250166.jpg"
+  ],
+  "paultons-park": [
+   "Peppa Pig World Level Crossing (1).jpg"
+  ],
+  "blackpool-pleasure-beach": [
+   "Ice Blast Blackpool.jpg"
+  ],
+  "disneyland-park-paris": [
+   "Indianajonesdecors.JPG",
+   "Le Pays des Contes de Fées (9743231698).jpg",
+   "Orbitron, Disneyland Paris (9163315260).jpg",
+   "Indiana Jones Ride (5977403379).jpg",
+   "Massifs végétaux Pays des Contes de Fées.jpg"
+  ],
+  "europa-park": [
+   "1 Voletarium en oct 2026 (2).jpg"
+  ],
+  "gardaland": [
+   "Peppa pig land Gardaland.png",
+   "Rocket Factory Gardaland.png",
+   "Otrobruco Tour e Super Baby Gardaland.JPG",
+   "Stazioine del TransGardaland Express Gardaland.JPG",
+   "Wolf legend di sera.jpg"
+  ],
+  "efteling": [
+   "Monorail efteling.jpg",
+   "Ravenring Efteling.jpg",
+   "EftelingHotelzonderVogelrok.jpg",
+   "Kindervreugd vanaf monorail.jpg",
+   "Ravenring bouwwerkzaamheden (2026) (1).jpg"
+  ],
+  "movie-park-germany": [
+   "Movie-Park-Studio-Tour-New-York-Szene.jpg"
+  ],
+  "legoland-deutschland": [
+   "LEGO Ninjago World pavilion in Legoland Deutschland Guenzburg.jpg"
+  ],
+  "portaventura-park": [
+   "DragonKhan.jpg",
+   "Stampida On Ride.jpg"
+  ],
+  "walt-disney-studios-paris": [
+   "Cars Quatre Roues Rallye, Disney Adventure World (4480797857).jpg"
+  ],
+  "toverland": [
+   "Toverland Morrels Truckjes.jpg"
+  ],
+  "legoland-billund": [
+   "Duplo Planes (Legoland Billund Resort).jpg",
+   "Legoland Legoredo 1978.jpg",
+   "Western Aften.jpg"
+  ],
+  "energylandia": [
+   "Energylandia - Formuła, Dragon 2018.jpg"
+  ],
+  "busch-gardens-williamsburg": [
+   "Big Bad Wolf The Wolf's Revenge 1.jpg"
+  ],
+  "carowinds": [
+   "Afterburn (Carowinds) 01.JPG",
+   "A View of Kiddy Hawk from Carolina Skytower.jpg"
+  ],
+  "cedar-point": [
+   "Matterhorn PA130144.jpg",
+   "Millennium Force's overbanked turn with the Red Baron sign in the foreground at Cedar Point, May 2002 - ThrillZing.jpg",
+   "Cedar Point Super Himalaya (4771).jpg"
+  ],
+  "disney-california-adventure": [
+   "Sorcerer's Workshop, Disney California Adventure (4797272103).jpg"
+  ],
+  "dollywood": [
+   "Dollywood Express 192 Wildwood Grove.jpg"
+  ]
  }
 }
