@@ -426,25 +426,20 @@ def add_sound(silent, out, total, t_intro, starts, s_end, top):
 
 
 def write_caption(base, kind, items, day, period, full, where):
-    rides, yt = kind == "rides", question(kind, items).replace("\n", " ")
+    # Daz: the description never gives away the results, so no names, places or figures, and nothing in ranking order
+    yt = question(kind, items).replace("\n", " ")
     when = f"in the last week ({period})" if full else f"over {period}"
-    if rides:
-        lead = (f"🎢 Huge queues, hardly ever closed. These are the most queued-for rides in the parks we track that were open at "
-                f"least {RIDE_OPEN}% of their park's opening hours {when}, one ride per park.")
-        rows = [f"#{i + 1} {it['ride']}, {it['label']}: {it['pct']:.1f}% availability, {it['queue']:.0f} min average queue"
-                for i, it in enumerate(items)]
-        tags = "#ThemePark #RollerCoaster #BestRides"
+    if kind == "rides":
+        lead = f"🎢 Huge queues, hardly ever closed: the popular rides you could count on {when}. Is your favourite in the countdown?"
+        tags = "#ThemePark #RollerCoaster #BestRides #Shorts"
     else:
-        lead = (f"🎢 The parks {where} with the best ride availability {when}, ranked by the share of opening hours their "
-                f"rides were running. It counts rides with a live posted queue (not shows, playgrounds or displays) and leaves out "
-                f"planned closures. Parks need at least {MIN_RIDES} such rides and {MIN_DAYS} recorded days.")
-        rows = [f"#{i + 1} {it['label']}, {it['country']}: {it['pct']:.1f}%" for i, it in enumerate(items)]
-        tags = "#ThemePark #RideAvailability " + ("#EuropeanThemeParks" if kind == "europe" else "#USAThemeParks")
-    tags += " " + " ".join("#" + re.sub(r"[^A-Za-z0-9]", "", it["label"].title()) for it in items[:4]) + " #Shorts"
-    credits = "".join(f"{it['label']} photos: " + "; ".join(dict.fromkeys(c for _, c, _ in it["photos"])) + " (Wikimedia Commons)\n"
-                      for it in items if it["photos"])
+        lead = (f"🎢 We tracked ride availability at the parks {where} {when}. Can you guess which one came out on top? "
+                "Watch the countdown to find out.")
+        tags = "#ThemePark #RideAvailability " + ("#EuropeanThemeParks" if kind == "europe" else "#USAThemeParks") + " #Shorts"
+    who = sorted({c for it in items for _, c, _ in it["photos"]}, key=str.lower)
+    credits = "Photos from Wikimedia Commons: " + "; ".join(who) + "\n" if who else ""
     sounds = shorts.sound_credits()
-    text = (f"{lead}\n\n" + "\n".join(rows) + f"\n\n🔔 Like, share and follow {shorts.CHANNEL.title()} for more.\n\n"
+    text = (f"{lead}\n\n🔔 Like, share and follow {shorts.CHANNEL.title()} for more.\n\n"
             f"{shorts.DISCLAIMER}\n\n{shorts.CREDITS}\n{credits}" + (sounds + "\n" if sounds else "") + f"\n{tags}")
     text = re.sub("[<>]", "", text)
     if len(text.encode()) > 5000:
@@ -452,7 +447,8 @@ def write_caption(base, kind, items, day, period, full, where):
     with open(base + ".txt", "w", encoding="utf-8") as f:
         f.write(f"TITLE\n{yt}\n\nDESCRIPTION\n{text}\n")
     with open(base + ".json", "w", encoding="utf-8") as f:
-        json.dump({"title": yt[:100], "description": text, "tags": [h[1:] for h in tags.split()], "date": day.isoformat(),
+        json.dump({"title": yt[:100], "description": text, "date": day.isoformat(),
+                   "tags": [h[1:] for h in tags.split()] + sorted(re.sub(r"[^A-Za-z0-9]", "", it["label"].title()) for it in items),
                    "parks": [it["label"] for it in items]}, f, ensure_ascii=False, indent=1)
 
 
