@@ -432,10 +432,6 @@
   "Crush's Coaster": {
    "img": "Crush’s Coaster, Worlds of Pixar, Disney Adventure World, Disneyland Paris.jpg",
    "ok": true
-  },
-  "RC Racer": {
-   "img": "RC Racer 2.jpg",
-   "ok": true
   }
  },
  "europa-park": {
@@ -2344,7 +2340,8 @@
   ],
   "walt-disney-studios-paris": [
    "Cars Quatre Roues Rallye, Disney Adventure World (4480797857).jpg",
-   "The Twilight Zone Tower of Terror - Walt Disney Studios Park sign.jpg"
+   "The Twilight Zone Tower of Terror - Walt Disney Studios Park sign.jpg",
+   "RC Racer 2.jpg"
   ],
   "toverland": [
    "Toverland Morrels Truckjes.jpg"
@@ -2486,7 +2483,8 @@
    "Frog Choir (43334648891).jpg"
   ],
   "universal-studios-florida": [
-   "Revenge of the Mummy ride (6952715059).jpg"
+   "Revenge of the Mummy ride (6952715059).jpg",
+   "Despicable Me Minion Mayhem1.jpg"
   ],
   "futuroscope": [
    "Gyrotour-2009 1112.JPG",
@@ -4061,10 +4059,6 @@
   }
  },
  "universal-studios-florida": {
-  "Despicable Me Minion Mayhem™": {
-   "img": "Despicable Me Minion Mayhem1.jpg",
-   "ok": true
-  },
   "Harry Potter and the Escape from Gringotts™": {
    "img": "Harry Potter and the Escape from Gringotts.JPG",
    "ok": true
