@@ -74,10 +74,11 @@ function nextUp(X,D){
   return best;}
 /* the day, the time and the rides as they stand now; mode 'now' plans the rest of today, 'day' the whole day */
 function context(D,opt,mode){
+  if(root.dpEnds&&D.end)root.dpEnds[D.slug]=D.end; // the visitor's choices reset at this closing time
   const L=localNow(D.tz);let t=L.t;
   if(L.day!==D.day)t=(new Date(L.day)-new Date(D.day))/6e4+L.t; // minutes since the plan day's midnight, also after midnight or before the day
   const live=t>=D.o&&t<D.c;if(!live)mode='day';else if(!mode)mode='now';
-  const now=mode==='now'?t:null,skip=n=>now!=null&&n===opt.from||!!(root.dpRidden&&root.dpRidden(D.slug,n)),fav=n=>!!(root.dpFav&&root.dpFav(D.slug,n));
+  const now=mode==='now'?t:null,skip=n=>now!=null&&n===opt.from||!!(root.dpSkip&&root.dpSkip(D.slug,n)),fav=n=>!!(root.dpFav&&root.dpFav(D.slug,n));
   const hd=now!=null&&root.dpHead?root.dpHead(D.slug):null,last=now!=null&&!opt.from&&root.dpAt?root.dpAt(D.slug):null; // the ride they're heading for, and the one they last got off
   const rides=D.rides.map(r=>D.live!=null&&t-D.live>45?{...r,w:null,s:''}:{...r}).filter(r=>!opt.kind||r.k===opt.kind||fav(r.n)||hd&&r.n===hd.n); // an old reading says nothing about now
   let start=D.start,me=false;if(now!=null&&opt.here){const m=metres(opt.here,D.start);if(m!=null&&m<1500){start=opt.here;me=true;}}
@@ -129,13 +130,13 @@ function render(el,D,opt){
   const url=n=>`${opt.base||''}ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}`,walkOn=w=>w?`~${w} min`:'walk on';
   const arr=r=>Math.round(t+walkMin(X.start,r.pos)),go=(r,l,c)=>now==null?'':`<button type="button" class="${c}" data-go="${E(r.n)}" data-p="${E(D.slug)}" data-a="${arr(r)}" aria-pressed="false" title="Lock this in as your next ride" aria-label="${E(r.n)}: lock in as your next ride">${l}</button>`;
   const item=(x,first)=>`<li class="dpl-r${first||x.pin?' nx':''}">${x.pin?"<div class=\"dpl-nx\">🔒 Locked in as your next ride</div>":first?'<div class="dpl-nx">▶ Ride this next</div>':''}<div class="dpl-h"><span class="dpl-t">${hm(x.at)}</span><div class="dpl-n"><a href="${url(x.r.n)}">${E(x.r.n)} ›</a>`+
-    `<small>${x.r.fav?'★ Starred':x.next?'⚡ Short queue nearby':x.r.rk?`👥 ${x.r.rk==='1st'?'Most':x.r.rk+' most'} popular`:''}</small></div><div class="dpl-b">${M?M.row(D.slug,x.r.n):''}${x.pin?unlock(x.r):go(x.r,'🔓 Lock in','dpl-go')}</div>`+
+    `<small>${x.r.fav?'★ Starred':x.next?'⚡ Short queue nearby':x.r.rk?`👥 ${x.r.rk==='1st'?'Most':x.r.rk+' most'} popular`:''}</small></div><div class="dpl-b">${M?M.row(D.slug,x.r.n):''}${x.pin?unlock(x.r):go(x.r,'🔓','dpl-go')}</div>`+
     `<small class="dpl-m1">🚶 ${x.walk} min${x.from?'':me?' from where you are':at?` from ${E(at.n)}`:' from the entrance'} · ⏳ ${walkOn(x.wait)}${fresh&&x.r.s==='open'&&!x.next?` (now ${x.r.w?x.r.w:'walk on'})`:''} · off by <b>${hm(x.rideEnd)}</b>${x.r.s==='down'&&now!=null?' · temporary delay right now':''}</small></div>${strips(x,D,hrs,X)}</li>`;
-  const unlock=r=>`<button type="button" class="dpl-go on" data-go="" data-p="${E(D.slug)}" aria-pressed="true" title="Locked in, tap to unlock" aria-label="${E(r.n)}: locked in, tap to unlock">🔒 Locked</button>`;
+  const unlock=(r,l)=>`<button type="button" class="dpl-go on" data-go="" data-p="${E(D.slug)}" aria-pressed="true" title="Locked in, tap to unlock" aria-label="${E(r.n)}: locked in, tap to unlock">${l||'🔒'}</button>`;
   const why={down:'has a temporary delay',done:'has closed for the day',allday:"hasn't opened today",scheduled:'is closed for planned work'};
   const alt=X.next||(out[0]&&out[0].r.s==='open'&&out[0].at-out[0].walk-t<20?out[0]:null);
-  const stopped=pin&&pin.bad?`<div class="dpl-stop"><b>🔒 ${E(pin.r.n)} ${why[pin.r.s]||"isn't running right now"}.</b> ${alt?`The best ride to go to instead is ${E(alt.r.n)} (🚶 ${alt.walk} min, ⏳ ${walkOn(alt.wait)}).`:'The rest of your plan is below.'} We'll put it back at the top if it reopens.<div class="dpl-pb">${alt?go(alt.r,`🔓 Lock in ${E(alt.r.n)}`,'dpl-done'):''}${unlock(pin.r)}</div></div>`:'';
-  const link=x=>`<span><span>${hm(x.at)} <a href="${url(x.r.n)}">${E(x.r.n)}</a> (${walkOn(x.wait)})</span>${go(x.r,'🔓','dpl-g1')}</span>`;
+  const stopped=pin&&pin.bad?`<div class="dpl-stop"><b>🔒 ${E(pin.r.n)} ${why[pin.r.s]||"isn't running right now"}.</b> ${alt?`The best ride to go to instead is ${E(alt.r.n)} (🚶 ${alt.walk} min, ⏳ ${walkOn(alt.wait)}).`:'The rest of your plan is below.'} We'll put it back at the top if it reopens.<div class="dpl-pb">${alt?go(alt.r,`🔓 Lock in ${E(alt.r.n)}`,'dpl-done'):''}${unlock(pin.r,'🔒 Locked')}</div></div>`:'';
+  const link=x=>`<span><span>${hm(x.at)} <a href="${url(x.r.n)}">${E(x.r.n)}</a> (${walkOn(x.wait)})</span><span class="dpl-b2">${go(x.r,'🔓','dpl-g1')}${M?M.no(D.slug,x.r.n):''}</span></span>`;
   const gapRow=(from,to,list,end)=>{const g=Math.floor((to-from)/STEP)*STEP;if(!list.length&&g<30)return '';const a=list.slice(0,3),b=list.slice(3);
     return `<li class="dpl-gap">☕ <b>${dur(g)} ${end?`left until closing at ${hm(D.c)}`:'free'}</b>${a.length?`, room for:<div class="dpl-fl">${a.map(link).join('')}</div>`:' for food and shows'}${b.length?`<details><summary>${b.length} more</summary><div class="dpl-fl">${b.map(link).join('')}</div></details>`:''}</li>`;};
   const main=X.all.filter(x=>x.next||x.pin||out.some(y=>y.r===x.r));let rows='',prev=now==null?D.o:Math.max(D.o,t),i=0;
@@ -143,8 +144,8 @@ function render(el,D,opt){
   if(main.length)rows+=gapRow(prev,D.c,X.all.slice(i),1);
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length,nf=out.filter(x=>x.r.fav).length,np=n-nf,undo=M?M.undo(D.slug):'',kd=opt.kind?opt.kind+' ':'';
   const pop=pin&&!pin.bad?`the next ${np===1?'popular ride':np+' popular rides'}`:np===1?`the most popular ${kd}ride`:`the ${np} most popular ${kd}rides`,who=!nf?pop:`${nf===1?'your starred ride':`your ${nf} starred rides`}${np?` and ${np===1?'1 popular ride':`${np} popular rides`}`:''}`;
-  const head=n?`About <b>${total?dur(total):'no time'}</b> queuing for ${who}${undo&&np?' you haven\'t ridden yet':''}.`:
-    !chosen.length&&undo?'You\'ve ticked off every ride we can plan.':!chosen.length&&kd?`No ${kd}rides to plan here.`:now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
+  const head=n?`About <b>${total?dur(total):'no time'}</b> queuing for ${who}${undo&&np?' still on your list':''}.`:
+    !chosen.length&&undo?'You\'ve ticked off or excluded every ride we can plan.':!chosen.length&&kd?`No ${kd}rides to plan here.`:now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
   const open=el.querySelector('.dpl-how[open]'),sel=(k,l,o,v)=>`<select data-s="${k}" aria-label="${l}">${o.map(z=>`<option value="${E(z[0])}"${z[0]===v?' selected':''}>${E(z[1])}</option>`).join('')}</select>`;
   const from=at?at.n:me?'me':'entrance',names=D.rides.filter(r=>r.pos[0]!=null).map(r=>r.n).sort((a,b)=>a.localeCompare(b));
   el.innerHTML=`<h2>🗓️ Best time to ride</h2>
@@ -152,7 +153,7 @@ function render(el,D,opt){
 <div class="sub dpl-up">🔄 Updated <b>${hm(L.t)}</b>${fresh?`, using live queues from ${hm(D.live)}`:''}. Updates by itself while this page is open.</div>
 <div class="dpl-c">${now!=null?sel('from','Start from',(near?[['me','📍 Where you are']]:[]).concat([['entrance','📍 Entrance']],names.map(z=>[z,'📍 '+z])),from):''}${D.rides.some(r=>r.k==='thrill')&&D.rides.some(r=>r.k==='family')?sel('kind','Kind of ride',[['','All rides'],['family','👨‍👩‍👧 Family rides'],['thrill','⚡ Thrill rides']],opt.kind||''):''}</div>
 ${stopped}${rows?`<div class="dpl-k"><span>⏳ queue, minutes</span><span>🛠️ running, % of the hour</span></div><div class="dpl"><ol>${rows}</ol></div>`:''}
-${undo}${M&&n?'<p class="sub mk-t">★ gives a ride priority, ✓ takes it off once you\'ve ridden it'+(now!=null?', and 🔓 locks a ride in at the top. Tap the lock again to undo it':'')+'. The times are then worked out again.</p>':''}
+${undo}${M&&n?'<p class="sub mk-t"><b>★</b> give it priority · <b>✓</b> ridden · '+(now!=null?'<b>🔓</b> lock it in as your next ride, tap again to undo · ':'')+'<b>✕</b> exclude it. Everything resets when the attraction closes.</p>':''}
 ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
 <details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. For hours gone by, the forecast is the one made that morning. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Check height limits and opening times with the attraction.</p></details>`;
   el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
