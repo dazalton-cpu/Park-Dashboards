@@ -35,7 +35,7 @@ COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 REFRESH_DAYS = 7
 MAX_PER_PARK = 80
 THUMB_W = 640
-FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)?( \d(\.\d)?)?)", re.I)
+FREE = re.compile(r"^(cc0|public domain|pd|cc by(-sa)?)(?![-\w])", re.I)  # never NC (non-commercial) or ND
 
 
 def get(url, params=None, accept="application/json", raw=False):
