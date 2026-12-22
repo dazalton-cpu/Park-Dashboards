@@ -1407,11 +1407,11 @@ def countdown_video(args):
     cx, cy = W / 2, H * .5
     R_PARK = 16000  # zoom on each park (about 150 km across the screen)
 
-    T_INTRO, T_EACH, T_RECAP, T_END = (4.0, 4.0, 3.2, 4.5) if n <= 4 else (3.5, 4.0, 2.7, 3.6)  # always under 30 s
+    T_INTRO, T_EACH, T_RECAP, T_END = (4.0, 4.0, 4.2, 4.5) if n <= 4 else (3.3, 4.0, 3.7, 2.9)  # always under 30 s
     s_count = T_INTRO
     s_recap = s_count + n * T_EACH  # the full table, before the end card (Daz, 22 Dec)
     s_end = s_recap + T_RECAP
-    total = s_end + T_END  # 27.7 s with 4 parks, 29.8 s with 5
+    total = s_end + T_END  # 28.7 s with 4 parks, 29.9 s with 5
 
     def project(lat, lon, lat0, lon0, r):
         la, lo, la0, lo0 = map(math.radians, (lat, lon, lat0, lon0))
