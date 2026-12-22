@@ -129,7 +129,7 @@ function strips(x,D,hrs,X){ // X.wide: the ride's own page, with words for label
   const row=(l,c,f)=>`<div class="dpl-g ${c}"><u aria-hidden="true">${l}</u>${hrs.map(f).join('')}</div>`;
   const cell=(h,c,v,t)=>`<i class="${c}${n(v)}" title="${T(h)}${t}">${v}</i>`;
   return `<div class="dpl-s${X.wide?' wide':''}" style="--n:${N};--b:${bi};--w:${last}">`+
-    `<div class="dpl-w2${last&&N-last===1?' end':''}">${last?'<b class="wa">Actual</b>':''}${last<N?'<b class="wf">Forecast</b>':''}</div>`+
+    `<div class="dpl-w2${last&&last<N&&(N-last)/N<0.2?' end':''}">${last?'<b class="wa">Actual</b>':''}${last<N?'<b class="wf">Forecast</b>':''}</div>`+
     row('','ax',h=>`<i${h===bh?' class="b"':''}>${String(h%24).padStart(2,'0')}</i>`)+
     row(X.wide?'Queue':'⏳','q',(h,i)=>{const p=i<last,v=p?a[h]:r.x.includes(h)?null:r.h[h];return v==null?(p?`<i class="hm-down" title="${T(h)}not running"></i>`:`<i class="no" title="${T(h)}not expected to be running"></i>`):
       cell(h,`${p?'bg':'fc-p bd'}-${LV(r5(v),r.ra)}${h===bh?' b':''}`,r5(v),`${p?'actual':'forecast'} queue ${r5(v)} min`);})+
