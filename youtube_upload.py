@@ -3,6 +3,7 @@
   python youtube_upload.py           upload the waiting reels
   python youtube_upload.py --again ID   upload a reel that was remade after it had already gone up
   python youtube_upload.py --again ID --deleted VIDEO   upload it again because Daz deleted that YouTube video
+  python youtube_upload.py --manual ID  note that Daz has just uploaded this reel by hand; uploads nothing
   python youtube_upload.py --waiting print how many reels could go up right now (the collector asks this); uploads nothing
   python youtube_upload.py --check   only test that the Google sign-in works; uploads nothing
 
@@ -18,7 +19,7 @@ reckoning, and on 22 Dec it refused the 11th. So every upload counts towards MAX
 Order: tomorrow's top parks, then the ride timeline, then the others, which leave room for those two.
 A reel that has to wait, or that YouTube refuses because of its limit, is tried again by itself: the collector
 (collect.yml) starts youtube.yml again when there's room. For --again that is remembered in <id>.again.json on the release.
-Videos Daz uploads by hand use up YouTube's limit too, but can't be counted here.
+Videos Daz uploads by hand use up YouTube's limit too, but only count here once they're noted with --manual.
 --now ignores MAX_IN_24H and doesn't try again later. A reel whose .json says "hold": true only goes up with --again.
 
 Before a reel is sent, <id>.youtube.json is added to the release. GitHub refuses a second file with
@@ -315,12 +316,26 @@ def main():
     ap.add_argument("--again", metavar="ID", help="upload this remade reel, although an earlier version went up")
     ap.add_argument("--deleted", metavar="VIDEO", help="with --again: YouTube id of the earlier upload Daz has deleted")
     ap.add_argument("--now", action="store_true", help="with --again: try even if MAX_IN_24H is reached, and don't try again later")
+    ap.add_argument("--manual", metavar="ID", help="note that Daz has just uploaded this reel by hand")
     ap.add_argument("--waiting", action="store_true", help="print how many reels could go up right now")
     args = ap.parse_args()
     now = datetime.now(timezone.utc)
     today = now.astimezone(ZoneInfo("Europe/London")).date()
     if args.waiting:
         print(len(choose(get_release(os.environ["GITHUB_REPOSITORY"])[1], today, now)[0]))
+        return 0
+    if args.manual:
+        release, assets = get_release(os.environ["GITHUB_REPOSITORY"])
+        if args.manual + ".json" not in assets:
+            print(f"::error::{args.manual} isn't a reel on the release.")
+            return 1
+        info = {"reel": args.manual, "manual": now.isoformat(timespec="seconds")}
+        # the plain marker stops the reel being sent; if it's already there, a second one counts this upload
+        if args.manual + MARKER in assets or not add_marker(release, args.manual + MARKER, info):
+            add_marker(release, f"{args.manual}.manual-{now:%H%M%S}{MARKER}", info)
+        if args.manual + AGAIN in assets:
+            gh("DELETE", assets[args.manual + AGAIN]["url"])
+        print(f"{args.manual}: noted as uploaded by hand.")
         return 0
     if args.deleted and not (args.again and re.fullmatch(r"[\w-]{11}", args.deleted)):
         print("::error::--deleted needs --again and an 11-character YouTube video id.")

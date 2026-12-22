@@ -22,6 +22,10 @@ on:
         description: "With again: try even if our own 24-hour limit is reached, and don't try again later"
         type: boolean
         default: false
+      manual:
+        description: "Id of a reel Daz has just uploaded by hand: count it and never send it, upload nothing"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -51,7 +55,9 @@ jobs:
           AGAIN: ${{ inputs.again }}
           DELETED: ${{ inputs.deleted }}
           NOW: ${{ inputs.now }}
+          MANUAL: ${{ inputs.manual }}
         run: |
           if [ "$CHECK" = "true" ]; then python youtube_upload.py --check
+          elif [ -n "$MANUAL" ]; then python youtube_upload.py "--manual=$MANUAL"
           elif [ -n "$AGAIN" ]; then python youtube_upload.py "--again=$AGAIN" "--deleted=$DELETED" $([ "$NOW" = "true" ] && echo --now)
           else python youtube_upload.py; fi
