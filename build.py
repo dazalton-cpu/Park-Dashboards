@@ -228,6 +228,24 @@ def uk_day(days):
     return next((d for d in reversed(days) if d <= uk), days[-1]) if days else None
 
 
+def local_days(days, all_metrics):
+    """Each attraction's own day (Daz, 22 Dec: when Japan moves on it's a new day, with nothing from yesterday in it).
+    Returns ({park: day}, {park: day}): attractions that have opened on their own local date, and those still to open, with
+    the day before. The second lot are shown as yesterday's and never counted in today's figures."""
+    on, waiting = {}, {}
+    for park in {p for d in days[-3:] for p in all_metrics[d]}:
+        now = park_now(park, PARK_TZ.get(park))
+        today, yday = now.date().isoformat(), (now.date() - timedelta(days=1)).isoformat()
+        got = lambda d: (all_metrics.get(d) or {}).get(park)
+        adv, m = advertised_hours().get((park, today)), got(today)
+        if m and not m["avail"].get("stale") and (not (adv and adv[3].tzinfo) or datetime.fromisoformat(m["last_ts"]) >= adv[3]):
+            on[park] = today
+        elif got(yday) and not got(yday)["avail"].get("stale") and (
+                now < adv[3] + timedelta(minutes=45) if adv and adv[3].tzinfo else now.hour < 10):
+            waiting[park] = yday
+    return on, waiting
+
+
 def classify_closures(days, all_metrics, cfg):
     """Split rides that never opened on a day into scheduled closures and unplanned all-day closures.
 
@@ -565,6 +583,11 @@ def analyse_day(day, cfg=None):
         samples = defaultdict(list)          # ts -> rows
         for r in rows:
             samples[r["ts_utc"]].append(r)
+        # a late night runs past midnight: those readings belong to the night before, so they don't start the new day
+        eve = advertised_hours().get((park, (date.fromisoformat(day) - timedelta(days=1)).isoformat()))
+        if eve and eve[4].tzinfo and eve[4].date().isoformat() == day:
+            for t in [t for t in samples if datetime.fromisoformat(t) < eve[4] + timedelta(minutes=40)]:
+                del samples[t]
         ts_sorted = sorted(samples)
         if not ts_sorted:
             continue
@@ -2160,9 +2183,10 @@ def avail_forecast(slug, before, days, all_metrics, lookback=30):
     return {"pct": pf, "n": len(hist), "rides": rides, "expect": expect, "hours": hours, "hourly": hourly}
 
 
-def week_ahead(slug, days, all_metrics, n=7):
-    """Availability forecast for the next n days, with the advertised schedule deciding open, closed or not announced."""
-    fc = avail_forecast(slug, (date.today() + timedelta(days=1)).isoformat(), days, all_metrics)  # today so far counts too
+def week_ahead(slug, days, all_metrics, n=7, start=None):
+    """Availability forecast for n days from the attraction's own date today (or `start`), with the advertised schedule deciding open, closed or not announced."""
+    start = start or park_now(slug, PARK_TZ.get(slug)).date()
+    fc = avail_forecast(slug, (start + timedelta(days=1)).isoformat(), days, all_metrics)  # today so far counts too
     e = tpw().get(slug, {})
     sched = {x["date"] for x in e.get("schedule", []) if x.get("type") == "OPERATING"}
     last = max(sched) if sched else ""
@@ -2170,7 +2194,7 @@ def week_ahead(slug, days, all_metrics, n=7):
     rides = {k: v for k, v in fc["rides"].items() if k in fc["expect"] and live.get(norm(k)) != "REFURBISHMENT"}
     out = []
     for i in range(n):
-        d = (date.today() + timedelta(days=i)).isoformat()
+        d = (start + timedelta(days=i)).isoformat()
         adv = advertised_hours().get((slug, d))
         oc = (adv[0], adv[1]) if adv else None
         if adv:
@@ -2341,16 +2365,24 @@ AVAIL_NOTE = ('<div class="card availnote"><span class="an-i">💜</span><div><b
               'border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));font-size:14.5px;line-height:1.5}.availnote .an-i{font-size:22px;line-height:1}</style>')
 
 
-def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
-    metrics = {p: m for p, m in all_metrics[day].items() if not m["avail"].get("stale")}
+def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day, live=False):
+    """One date's page or, with live, the "today" page: every attraction on its own local day (local_days)."""
     current = uk_day(days)
-    parks = sorted(metrics, key=lambda p: (metrics[p]["avail"]["pct"] if metrics[p]["avail"]["pct"] is not None else 101, labels.get(p, p)))
+    if live:
+        on, waiting = local_days(days, all_metrics)
+    else:
+        on, waiting = {p: day for p, m in all_metrics[day].items() if not m["avail"].get("stale")}, {}
+    own = {**waiting, **on}  # park -> the day its row shows
+    metrics = {p: all_metrics[d][p] for p, d in own.items()}
+    rank = lambda p: (metrics[p]["avail"]["pct"] if metrics[p]["avail"]["pct"] is not None else 101, labels.get(p, p))
+    parks = sorted(on, key=rank)  # counted in the totals
+    later = sorted(waiting, key=rank)  # still to open: listed with yesterday's figures, not counted
     colour = {p: PARK_COLOURS[i % len(PARK_COLOURS)]
               for i, p in enumerate(sorted({p for d in days for p in all_metrics[d]}, key=lambda p: labels.get(p, p).lower()))}
     pills = ['<a class="pill" href="../index.html">← Home</a>']
     if prev_day:
         pills.append(f'<a class="pill" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>')
-    if next_day:
+    if next_day and not live:
         pills.append(f'<a class="pill" href="{next_day}.html">{nice_date(next_day, False)} ›</a>')
     pills.append(f'<a class="pill solid" href="../days/{day}.html">Queue times for this day</a>')
     last_ts = max((metrics[p]["last_ts"] for p in metrics), default=None)
@@ -2360,28 +2392,31 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         lt = datetime.fromisoformat(last_ts).astimezone(ZoneInfo("Europe/London"))
         updated = f'<strong>Last updated {lt.strftime("%H:%M")} UK time.</strong> '
     hero = ('<span class="eyebrow">🛠️ Ride availability</span>'
-            f'<h1>Ride Availability on {date.fromisoformat(day).strftime("%a %-d %b %Y")}</h1>'
+            f'<h1>Ride Availability {"Today" if live else "on " + date.fromisoformat(day).strftime("%a %-d %b %Y")}</h1>'
             f'<p class="lead">{updated}The hours each attraction was open compared with the hours its rides were really running, '
-            'and how much was lost to temporary delays or rides opening late and closing early.</p>'
+            'and how much was lost to temporary delays or rides opening late and closing early.'
+            + (" Each attraction is shown on its own local day." if live else "") + '</p>'
             f'<div class="pills">{"".join(pills)}</div>')
     body = [AVAIL_NOTE]
-    if day > current:
+    if day > current and not live:
         body.append(f'<div class="card"><b>This day has only just started.</b> It is already {date.fromisoformat(day).strftime("%A")} in some time zones, so only '
                     f'attractions there are shown so far. <a href="{current}.html">See {nice_date(current, False)} →</a></div>')
     if not parks:
-        body.append('<div class="card"><h2>No visitor attractions open</h2><p class="sub">No visitor attraction recorded any data on this day.</p></div>')
+        body.append('<div class="card"><h2>No visitor attractions open</h2><p class="sub">' + ("No visitor attraction has opened yet on its own local day." if live else "No visitor attraction recorded any data on this day.") + '</p></div>')
 
     # last 7 days (calendar days ending on this day), planned closures already excluded from "possible"
-    start7 = (date.fromisoformat(day) - timedelta(days=6)).isoformat()
-    week = [d for d in days if start7 <= d <= day]
+    def week_to(d_last):
+        start7 = (date.fromisoformat(d_last) - timedelta(days=6)).isoformat()
+        return [d for d in days if start7 <= d <= d_last]
+    week = week_to(max(own.values(), default=day))
     def park7(p):
-        act = sum(all_metrics[d][p]["avail"]["actual_h"] for d in week if p in all_metrics[d])
-        pos = sum(all_metrics[d][p]["avail"]["possible_h"] for d in week if p in all_metrics[d])
-        n = sum(1 for d in week if p in all_metrics[d])
+        act = sum(all_metrics[d][p]["avail"]["actual_h"] for d in week_to(own[p]) if p in all_metrics[d])
+        pos = sum(all_metrics[d][p]["avail"]["possible_h"] for d in week_to(own[p]) if p in all_metrics[d])
+        n = sum(1 for d in week_to(own[p]) if p in all_metrics[d])
         return (min(100.0, 100 * act / pos) if pos else None), n
     def ride7(p):
         out = defaultdict(lambda: [0, 0])
-        for d in week:
+        for d in week_to(own[p]):
             if p not in all_metrics[d]:
                 continue
             a_ = all_metrics[d][p]["avail"]
@@ -2390,16 +2425,17 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             for r in a_.get("unplanned", []):
                 out[r["ride"]][1] += a_["park_hours"] * 60
         return {k: min(100.0, 100 * o / pos) if pos else None for k, (o, pos) in out.items()}
-    p7 = {p: park7(p) for p in parks}
-    fcd = {p: avail_forecast(p, day, days, all_metrics) for p in parks}
+    p7 = {p: park7(p) for p in own}
+    fcd = {p: avail_forecast(p, own[p], days, all_metrics) for p in own}
     fcp = lambda p: fcd[p]["pct"] if fcd[p]["n"] else None
     tot = lambda key, ds: sum(all_metrics[d][p]["avail"][key] for d in ds for p in all_metrics[d])
-    today_pct = 100 * tot("actual_h", [day]) / tot("possible_h", [day]) if parks and tot("possible_h", [day]) else None
+    now_tot = lambda key: sum(metrics[p]["avail"][key] for p in parks)
+    today_pct = 100 * now_tot("actual_h") / now_tot("possible_h") if now_tot("possible_h") else None
     week_pct = 100 * tot("actual_h", week) / tot("possible_h", week) if parks and tot("possible_h", week) else None
     fw = [(fcp(p), metrics[p]["avail"]["possible_h"]) for p in parks if fcp(p) is not None]
     fc_all = sum(v * w for v, w in fw) / sum(w for _, w in fw) if fw and sum(w for _, w in fw) else None
     if parks:
-        day_word = "Today" if day == datetime.now(ZoneInfo("Europe/London")).date().isoformat() else nice_date(day, False)
+        day_word = "Today" if live else nice_date(day, False)
         # rides with temporary delays and unplanned all-day closures, for the drill-down panels
         delays = sorted(((p, r) for p in parks for r in metrics[p]["rides"] if r["down_min"]), key=lambda x: -x[1]["down_min"])
         shut = [(p, x) for p in parks for x in metrics[p]["avail"]["unplanned"]]
@@ -2411,13 +2447,13 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
                           f'<td class="n tx-vbusy">{r["down_min"]} min</td></tr>' for p, r in delays) or '<tr><td colspan="3" class="sub">No temporary delays recorded.</td></tr>'
         sh_rows = "".join(f'<tr><td>{rlink(p, x["ride"])}</td><td><a href="#av-{esc(p)}" class="go">{esc(labels.get(p, p))}</a></td></tr>' for p, x in shut) \
             or '<tr><td colspan="2" class="sub">No unplanned all-day closures.</td></tr>'
-        lost_h = tot("down_h", [day]) + tot("allday_h", [day]) + tot("edge_h", [day])
+        lost_h = now_tot("down_h") + now_tot("allday_h") + now_tot("edge_h")
         tile = lambda tgt, ic, k, v, sub, cls="": (f'<a class="tile dtile" href="#{tgt}" data-t="{tgt}"><div class="k"><span class="ic">{ic}</span>{k}</div>'
                                                   f'<div class="v {cls}">{v}</div><div class="s">{sub}</div><div class="more">Details ›</div></a>')
         body.append(f"""<section class="card"><div class="tiles dash">
 {tile("sec-list", "✅", ("Today" if day_word == "Today" else day_word), fmt(min(100, today_pct) if today_pct is not None else None, "%", 0), f"{len(parks)} attraction{'s' if len(parks) != 1 else ''}" + (f" · forecast {fc_all:.0f}%" if fc_all is not None else ""), "tx-" + avail_level(today_pct))}
 {tile("sec-trend" if len(week) > 1 else "sec-list", "📅", "Last 7 days", fmt(min(100, week_pct) if week_pct is not None else None, "%", 0), f"{len(week)} day{'s' if len(week) != 1 else ''} recorded", "tx-" + avail_level(week_pct))}
-{tile("sec-delays", "⏸️", "Delays", len(delays), f"rides · {hrs(tot('down_h', [day]))} lost", "tx-vbusy" if delays else "")}
+{tile("sec-delays", "⏸️", "Delays", len(delays), f"rides · {hrs(now_tot('down_h'))} lost", "tx-vbusy" if delays else "")}
 {tile("sec-shut", "🚫", "Closed all day", len(shut), "rides that usually run", "tx-busy" if shut else "")}
 {tile("sec-list", "⏱️", "Time lost", hrs(lost_h), "all causes", "")}
 {tile("av-" + worst, "⚠️", "Worst, 7 days", f'<span style="font-size:18px">{esc(labels.get(worst, worst))}</span>', f"{fmt(p7[worst][0], '%', 0)} available")}
@@ -2428,9 +2464,9 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 <div class="avpop" id="sec-shut"><h3>🚫 Unplanned all-day closures</h3><div class="sub">Ran in the last {LOOKBACK_DAYS} open days but did not open today.</div>
 <div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th></tr></thead><tbody>{sh_rows}</tbody></table></div></div></div>""")
 
-    if day == current:
+    if live:
         allp = sorted({p for d in days for p in all_metrics[d] if not all_metrics[d][p]["avail"].get("stale")}, key=lambda p: labels.get(p, p).lower())
-        wk = {p: week_ahead(p, days, all_metrics) for p in allp}
+        wk = {p: week_ahead(p, days, all_metrics, start=datetime.now(ZoneInfo("Europe/London")).date()) for p in allp}
         dates = [x["date"] for x in next(iter(wk.values()))[0]] if wk else []
         hc = lambda v: "quiet" if v >= 97 else "moderate" if v >= 92 else "busy" if v >= 85 else "vbusy"
         frows = []
@@ -2452,7 +2488,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             nm = (f'<a class="hm-n" href="#av-{esc(p)}">{esc(labels.get(p, p))}</a>' if p in metrics
                   else f'<a class="hm-n" href="../parks/{esc(p)}.html">{esc(labels.get(p, p))}</a>')
             frows.append(nm + cells)
-        head = "".join(f'<div class="hm-t">{"Today" if i == 0 else date.fromisoformat(d).strftime("%a<br>%-d")}</div>' for i, d in enumerate(dates))
+        head = "".join(f'<div class="hm-t">{date.fromisoformat(d).strftime("%a<br>%-d")}</div>' for d in dates)
         if frows:
             body.append(f"""<section class="card" id="sec-fc"><h2>Forecast availability, next 7 days</h2>
 <div class="sub">The share of ride time we expect each attraction's rides to be running, from how its rides have behaved on recent days (recent days count most). Planned closures excluded. Hover or tap a square for the hours likely to be lost and the rides most likely to have delays.</div>
@@ -2463,7 +2499,9 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
     cmp_data, rows = [], []
     def names(lst):
         return ", ".join(esc(x["ride"]) for x in sorted(lst, key=lambda x: x["ride"].lower())) or "None"
-    for p in parks:
+    for p in parks + later:
+        if later and p == later[0]:
+            rows.append('<h3 style="margin:20px 0 2px">Not open yet</h3><div class="sub" style="margin-bottom:8px">Yesterday\'s figures, not counted in today\'s totals.</div>')
         m, a = metrics[p], metrics[p]["avail"]
         poss = a["possible_h"] or 1
         seg = [("quiet", a["actual_h"]), ("vbusy", a["down_h"]), ("busy", a["allday_h"]), ("moderate", a["edge_h"])]
@@ -2515,7 +2553,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
         learning = ("" if a.get("history_days", 0) >= 3 else
                     ' <em>Still learning this attraction, so rides that have not opened yet count as seasonal closures.</em>')
         rows.append(f"""<details class="avrow" id="av-{esc(p)}"><summary>
-<div class="av-name"><strong>{esc(labels.get(p, p))}</strong><div class="sub">Open {m['first']}–{m['last']} · {a['rides']} rides ran</div></div>
+<div class="av-name"><strong>{esc(labels.get(p, p))}</strong><div class="sub">{nice_date(own[p], False) + " · " if live else ""}Open {m['first']}–{m['last']} · {a['rides']} rides ran</div></div>
 <div class="av-bar"><div class="stack">{bar}</div><div class="sub">{lost}</div></div>
 <div class="av-pct"><span class="chip lv-{avail_level(a['pct'])}">{fmt(a['pct'], '%', 0)}</span><div class="sub">actual</div></div>
 <div class="av-pct"><span class="chip ghost tx-{avail_level(fcp(p))}">{fmt(fcp(p), '%', 0)}</span><div class="sub">forecast</div></div>
@@ -2526,7 +2564,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 🗓️ <strong>Seasonal closures ({len(a['scheduled'])}):</strong> not counted against the attraction. <a href="#" class="showlist">Show list</a><span class="list" hidden> {names(a['scheduled'])}</span>{learning}</p>
 {rheat}
 <p style="margin:8px 0 0"><a href="../parks/{esc(p)}.html">Go to the {esc(labels.get(p, p))} page ›</a></p></div></details>""")
-    if parks:
+    if parks or later:
         body.append(f"""<section class="card" id="sec-list"><h2>By Visitor Attraction</h2>
 <div class="sub">The share of possible ride time each attraction actually delivered, worst first, with the forecast we made from the days before (dashed). Planned closures excluded. Click an attraction to see each of its rides.</div>
 <div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="bg-vbusy"></i>Temporary delay</span><span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-moderate"></i>Opened late / closed early</span></div>
@@ -2535,7 +2573,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
     labels_t, sets = [], []
 
     # trend over the last 30 days
-    recent = [d for d in days if d <= day][-30:]
+    recent = [d for d in days if d <= max(own.values(), default=day)][-30:]
     trend_parks = sorted({p for d in recent for p in all_metrics[d]}, key=lambda p: labels.get(p, p).lower())
     trend = {"labels": [date.fromisoformat(d).strftime("%-d %b") for d in recent],
              "sets": [{"label": labels.get(p, p), "col": colour[p],
@@ -2566,7 +2604,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
     script = (f'<script src="{CHART_JS}"></script><script>const CMP={json.dumps(cmp_data)};'
               f'const DAYLINES={json.dumps({"labels": labels_t, "sets": sets})};const TREND={json.dumps(trend)};'
               + CHART_HELPERS + AVAIL_JS + '</script>')
-    return page(f"Ride availability {day}", hero, "".join(body), cfg, script)
+    return page("Ride availability today" if live else f"Ride availability {day}", hero, "".join(body), cfg, script)
 
 
 WEEKDAY_PRIOR = [0.85, 0.8, 0.8, 0.85, 0.95, 1.25, 1.15]  # Mon..Sun, typical theme park pattern
@@ -3456,6 +3494,8 @@ function autoHome(p){if(!window.QTHome||QTHome.get()||!p)return;const r=x=>x*Mat
 def index_page(days, all_metrics, labels, cfg):
     # "Today in full" follows the UK date: Riyadh passes midnight hours before the rest, leaving a one-park day
     latest = uk_day(days)
+    own_day = local_days(days, all_metrics)[0]  # attractions that have opened on their own local date, for today's availability
+    today_m = {sl: all_metrics[d][sl] for sl, d in own_day.items()}
     title = cfg.get("site_title", "Theme Park Queue Tracker")
     info = park_info()
     mp = load_map()
@@ -3609,12 +3649,12 @@ def index_page(days, all_metrics, labels, cfg):
                     longest = (slug, r["ride"], r["wait"])
                 if r["state"] == "down":
                     down += 1
-        av = [m["avail"] for m in (m for sl, m in (all_metrics[latest].items() if latest else []) if sl in scope)]
+        av = [m["avail"] for m in (m for sl, m in today_m.items() if sl in scope)]
         poss, act = sum(a["possible_h"] for a in av), sum(a["actual_h"] for a in av)
         avail_pct = round(min(100.0, 100 * act / poss), 1) if poss else None
         # today's forecast availability, weighted by each attraction's ride-hours like the actual figure
-        _af = {sl: avail_forecast(sl, latest, days, all_metrics)["pct"] for sl, m in (all_metrics[latest].items() if latest else []) if sl in scope}
-        _fw = [(_af[sl], m["avail"]["possible_h"]) for sl, m in all_metrics[latest].items() if sl in _af and m["avail"]["possible_h"]] if latest else []
+        _af = {sl: avail_forecast(sl, own_day[sl], days, all_metrics)["pct"] for sl, m in today_m.items() if sl in scope}
+        _fw = [(_af[sl], m["avail"]["possible_h"]) for sl, m in today_m.items() if sl in _af and m["avail"]["possible_h"]]
         avail_fc = round(sum(f * w for f, w in _fw) / sum(w for _, w in _fw), 1) if _fw else None
         avg_now = statistics.mean(now_avgs) if now_avgs else None
         L = "Live"
@@ -3686,7 +3726,7 @@ def index_page(days, all_metrics, labels, cfg):
                f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>')
             for ride, sl, st in sorted(downs, key=lambda x: (x[2] != "down", labels.get(x[1], x[1]), x[0]))],
             "Every ride that should be running is running. Seasonal and refurbishment closures are not counted."))
-        av_rows = sorted(((sl, m) for sl, m in (all_metrics[latest].items() if latest else []) if sl in scope), key=lambda x: -(x[1]["avail"]["pct"] or 0))
+        av_rows = sorted(((sl, m) for sl, m in today_m.items() if sl in scope), key=lambda x: -(x[1]["avail"]["pct"] or 0))
         pops.append(pop("Ride availability today", [
             li(f'<a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(m["avail"]["pct"], avail_level(m["avail"]["pct"]), "%"),
                f'{m["avail"]["actual_h"]:.0f} of {m["avail"]["possible_h"]:.0f} ride-hours · {m["avail"]["down_h"]:.1f} h temporary delays'
@@ -4888,9 +4928,11 @@ def main():
         html_out = availability_page(d, days, all_metrics, labels, cfg, prev_day, next_day)
         with open(os.path.join(OUT, "availability", f"{d}.html"), "w", encoding="utf-8") as f:
             f.write(html_out)
-        if d == uk_day(days):
-            with open(os.path.join(OUT, "availability", "index.html"), "w", encoding="utf-8") as f:
-                f.write(html_out)
+    if days:
+        d = uk_day(days)
+        i = days.index(d)
+        with open(os.path.join(OUT, "availability", "index.html"), "w", encoding="utf-8") as f:
+            f.write(availability_page(d, days, all_metrics, labels, cfg, days[i - 1] if i else None, None, live=True))
     info = park_info()
     fcs = {}
     for slug, p in info.items():
