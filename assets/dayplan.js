@@ -138,6 +138,8 @@ function strips(x,D,hrs,X){ // X.wide: the ride's own page, with words for label
 const hours=D=>{const l=[];for(let h=Math.floor(D.o/60);h*60<D.c;h++)if(Math.min(D.c,h*60+60)-Math.max(D.o,h*60)>=15)l.push(h);return l;};
 /* The same strips for one ride, on its own page (Daz, 22 Dec): t = minutes now, at = its best time, prev = [{l: label, q: {hour: min}, v: {hour: % running}}], day = the heading of the first block */
 const rideStrips=(r,D,t,at,prev,day)=>strips({r,at:at==null?-60:at},D,hours(D),{t,prev,day,wide:1});
+/* The same strips under each ride in the Queue times list (Daz, 22 Dec): at = its best time, or null for no marker */
+const strip=(r,D,at,now)=>strips({r,at:at==null?-60:at,next:now},D,hours(D),{});
 /* Each ride's best time left today, for the Queue times card (Daz, 22 Dec): its slot in the route above (p: 1), or for a ride that
    isn't in the route its quietest hour still to come, as on its own page. any = little or no queue all day. */
 function times(X,D){const T={};if(X.L.day!==D.day||X.t>=D.c)return T;
@@ -190,6 +192,6 @@ ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${no
   el._D=D;el._times=times(X,D);el.dispatchEvent(new Event('dpl'));
   el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
 }
-root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,score,scores,rideStrips,render};
+root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,score,scores,rideStrips,strip,render};
 if(typeof module!=='undefined')module.exports=root.DayPlan;
 })(typeof window!=='undefined'?window:globalThis);

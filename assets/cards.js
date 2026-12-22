@@ -23,7 +23,19 @@
       cells.forEach(e=>{const t=T[e.dataset.r],rn=e.querySelector('.rn');let el=rn.querySelector('.rbt');if(!t){if(el)el.remove();return;}
         if(!el){el=document.createElement('small');el.className='rbt';rn.appendChild(el);}
         el.innerHTML=t.p?`Best to join queue at: <b>${hm(t.at)}</b>`:t.any?'Any time, little or no queue':t.go?'Quietest <b>right now</b>':`Quietest around: <b>${hm(t.at)}</b>`;});
-      const b=bar.querySelector('[data-s=best]');if(b)b.hidden=!n;if(mode==='best')draw();};
+      const b=bar.querySelector('[data-s=best]');if(b)b.hidden=!n;cells.forEach(e=>e._h=0);if(mode==='best')draw();else heat();};
+    /* the queue and its buttons share the right-hand column, so they never wrap under a short name */
+    cells.forEach(e=>{const w=e.querySelector(':scope>.wf,:scope>.w'),k=e.querySelector('.rk');if(!w||!k)return;const c=document.createElement('span');c.className='rr';w.before(c);c.append(w,k);});
+    /* a queue and availability heat map under each ride, the same as in Your daily plan (Daz, 22 Dec). Only the rides on show are drawn */
+    const key=document.createElement('div');key.className='dpl-k hk';key.hidden=true;rides.before(key);let D0=null;
+    const heat=()=>{const D=dp&&dp._D;if(!D||!D.rides||!window.DayPlan)return;const T=dp._times||{},srch=rides.classList.contains('srch');let any=0;
+      if(D!==D0){D0=D;cells.forEach(e=>e._h=0);}
+      cells.forEach(e=>{if(e._h||e.classList.contains('cut')&&!srch){any|=!!e._h;return;}
+        const r=D.rides.find(x=>x.n===e.dataset.r);let el=e.querySelector('.rh');if(!r){if(el)el.remove();return;}
+        if(!el){el=document.createElement('div');el.className='rh';e.appendChild(el);}
+        const t=T[r.n];el.innerHTML=DayPlan.strip(r,D,t&&!t.any?t.at:null,t&&t.go);e._h=1;any=1;});
+      key.hidden=!any;const td=new Date().toLocaleDateString('sv-SE',{timeZone:D.tz||undefined});
+      key.innerHTML=`<span>⏳ queue in minutes</span><span>🛠️ availability %</span>${D.day===td?'':`<b>Forecast for ${E(D.L.replace(/ \d{4}$/,''))}</b>`}`;};
     bar.querySelector('[data-s=short]').insertAdjacentHTML('afterend','<button type="button" class="chipbtn" data-s="best">Best time</button>');
     const num=(a,k)=>+a.dataset[k];
     const draw=()=>{let list=orig;rides.classList.toggle('flat',mode!=='area');
@@ -31,13 +43,13 @@
       if(mode!=='area')orig.filter(e=>!cells.includes(e)).forEach(e=>rides.appendChild(e));
       list.forEach(e=>rides.appendChild(e));
       cells.forEach(e=>e.classList.remove('cut'));if(mode!=='area'&&!full)list.slice(N).forEach(e=>e.classList.add('cut'));
-      btn.hidden=mode==='area'||cells.length<=N;btn.textContent=full?'Show fewer':`Show all ${cells.length} rides`;};
+      btn.hidden=mode==='area'||cells.length<=N;btn.textContent=full?'Show fewer':`Show all ${cells.length} rides`;heat();};
     if(!cells.some(a=>num(a,'rk')<999))bar.querySelector('[data-s=pop]').remove(),mode='short',bar.querySelector('[data-s=short]').classList.add('on');
     /* keep the visitor's choice for next time, at every attraction that has areas */
     try{const sv=localStorage.getItem('qt_sort'),b=sv&&bar.querySelector(`[data-s="${sv}"]`);if(b){mode=sv;bar.querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x===b));}}catch(e){}
     bar.hidden=false;bar.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;mode=b.dataset.s;try{localStorage.setItem('qt_sort',mode);}catch(x){}bar.querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x===b));draw();});
     btn.addEventListener('click',()=>{full=!full;draw();if(!full)$('#queues').scrollIntoView({block:'start'});});
-    const inp=$('#queues input[data-filter]');if(inp)inp.addEventListener('input',()=>rides.classList.toggle('srch',!!inp.value.trim()));
+    const inp=$('#queues input[data-filter]');if(inp)inp.addEventListener('input',()=>{rides.classList.toggle('srch',!!inp.value.trim());heat();});
     draw();best();if(dp)dp.addEventListener('dpl',best);const my=$('#queues .mybar'),nw=$('#queues .now');if(my&&nw)nw.after(my);}
   /* crowd forecast: a tap opens the month */
   const fc=$('#forecast');
