@@ -3,7 +3,8 @@
    Used by the park pages and "Your day"; the data comes from day_plan() in build.py. Times are minutes from midnight. */
 (function(root){
 'use strict';
-const STEP=5,ONOFF=5,TOP=5,MAX=7,LASTJOIN=30,up5=x=>Math.ceil(x/STEP-1e-9)*STEP;
+const STEP=5,ONOFF=5,TOP=5,MAX=7,LASTJOIN=30,up5=x=>Math.ceil(x/STEP-1e-9)*STEP,
+  r5=x=>Math.round(x/5+1e-7)*5; // queues as visitors see them, in 5-minute steps like posted queues; same rounding as r5 in build.py
 const metres=(a,b)=>{if(!a||!b||a[0]==null||b[0]==null)return null;const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
   const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))*1.3;}; // paths aren't straight
 const walkMin=(a,b)=>{const m=metres(a,b);return m==null?6:Math.max(1,Math.round(m/70));};
@@ -23,7 +24,7 @@ function solve(rides,o,c,start,now){
   const N=rides.length;if(!N||c<=o)return [];
   const t0=up5(Math.max(o,now==null?o:now)),T=Math.floor((c-t0)/STEP)+1;if(T<2)return [];
   const slot=rides.map(r=>Array.from({length:T},(_,i)=>{const t=t0+i*STEP;if(t>c-LASTJOIN||now!=null&&r.s==='down'&&t<now+60)return null; // queues often shut before the gates do
-    const q=queueAt(r,t,now);if(q==null)return null;const wait=up5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));
+    const q=queueAt(r,t,now);if(q==null)return null;const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));
     return ready>c?null:{q,wait,end,ready};}));
   const walk=(i,j)=>walkMin(i<0?start:rides[i].pos,rides[j].pos);
   const best=new Map();/* "mask,last" -> cheapest way to have finished by each time */
@@ -50,7 +51,7 @@ function fill(slots,rides,o,c,start,now){
   const out=slots.slice(),t0=up5(Math.max(o,now==null?o:now));
   for(const r of rides){let best=null;
     const T=[];for(let t=t0;t<=c-LASTJOIN;t+=STEP){if(now!=null&&r.s==='down'&&t<now+60)continue;const q=queueAt(r,t,now);if(q==null)continue;
-      const wait=up5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if(ready<=c)T.push({t,q,wait,end,ready});}
+      const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if(ready<=c)T.push({t,q,wait,end,ready});}
     for(let i=0;i<=out.length;i++){const a=out[i-1],b=out[i],w1=walkMin(a?a.r.pos:start,r.pos),w2=b?walkMin(r.pos,b.r.pos):0,lo=(a?a.ready:t0)+w1,hi=b?b.at-w2:c;
       if(hi-lo<r.m+ONOFF+5)continue;
       for(const x of T){if(x.t<lo||x.ready>hi)continue;
@@ -88,7 +89,7 @@ function render(el,D,opt){
   const axis='<div class="dpl-ax" aria-hidden="true">'+hrs.map(h=>`<span style="${cw(h)}">${Math.min(D.c,h*60+60)-Math.max(D.o,h*60)<25?'':String(h%24).padStart(2,'0')+`<em>${hm(Math.max(D.o,h*60)).slice(2)}</em>`}</span>`).join('')+'</div>'; // on every ride's strip (Daz, 22 Dec)
   const nowl=live?`<i class="dpl-now" style="left:${pc(t)}"></i>`:'';
   const strip=x=>{const r=x.r;return '<div class="dpl-tr">'+axis+'<div class="dpl-q">'+hrs.map(h=>{const v=r.x.includes(h)?null:r.h[h];
-      return `<span class="${v==null?'bg-none':'bg-'+LV(v,r.ra)}" style="${cw(h)}" title="${E(r.n)} · ${hm(h*60)} · ${v==null?'not expected to be running':'about '+Math.round(v)+' min'}">${v==null?'':Math.round(v)}</span>`;}).join('')+'</div>'+
+      return `<span class="${v==null?'bg-none':'bg-'+LV(r5(v),r.ra)}" style="${cw(h)}" title="${E(r.n)} · ${hm(h*60)} · ${v==null?'not expected to be running':'about '+r5(v)+' min'}">${v==null?'':r5(v)}</span>`;}).join('')+'</div>'+
     `<div class="dpl-l" title="${E(`${r.n}: join ${hm(x.at)}, off by ${hm(x.rideEnd)}`)}"><i class="wk" style="left:${pc(x.at-x.walk)};width:${(100*x.walk/span).toFixed(2)}%"></i>`+
     `<i class="qu" style="left:${pc(x.at)};width:${(100*x.wait/span).toFixed(2)}%"></i><i class="ri" style="left:${pc(x.at+x.wait)};width:${(100*(x.rideEnd-x.at-x.wait)/span).toFixed(2)}%"></i>${nowl}</div></div>`;};
   const peak=r=>{let b=null;for(const h of hrs){const v=r.x.includes(h)?null:r.h[h];if(v!=null&&(!b||v>b[1]))b=[h,v];}return b;};
@@ -98,7 +99,7 @@ function render(el,D,opt){
     rows+=`<li><div class="dpl-h"><span class="dpl-t">${hm(x.at)}</span><div class="dpl-n"><a href="${opt.base||''}ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(x.r.n)}">${E(x.r.n)} ›</a></div>`+
       (M?M.row(D.slug,x.r.n):'')+
       `<small>${[x.r.rk?`<span class="dpl-p" title="Popularity rank here, from how long its queues usually are">👥 ${x.r.rk==='1st'?'':x.r.rk+' '}most popular</span>`:'',`<span class="dpl-w">🚶 ${x.walk} min from ${x.from?E(x.from):me?'where you are':'the entrance'}</span>`,(x.wait?`⏳ queue ~${x.wait} min`:'⏳ walk on')+(opt.now&&opt.now[x.r.n]!=null?` (now ${opt.now[x.r.n]?opt.now[x.r.n]+' min':'walk on'})`:''),`🎢 ride ~${x.r.m} min`,`off by <b>${hm(x.rideEnd)}</b>`,
-        p&&p[1]>=x.wait+10?`busiest around ${hm(p[0]*60)} (~${Math.round(p[1])} min)`:'',x.r.s==='down'&&now!=null?'temporary delay right now':''].filter(Boolean).map(z=>z.startsWith('<span')?z:`<span>${z}</span>`).join(' · ')}</small></div>${strip(x)}</li>`;prev=x.ready;});
+        p&&p[1]>=x.wait+10?`busiest around ${hm(p[0]*60)} (~${r5(p[1])} min)`:'',x.r.s==='down'&&now!=null?'temporary delay right now':''].filter(Boolean).map(z=>z.startsWith('<span')?z:`<span>${z}</span>`).join(' · ')}</small></div>${strip(x)}</li>`;prev=x.ready;});
   if(out.length&&D.c-prev>=30)rows+=`<li class="dpl-gap">☕ ${dur(Math.floor((D.c-prev)/STEP)*STEP)} left until closing at ${hm(D.c)}</li>`;
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length,nf=out.filter(x=>x.r.fav).length,np=n-nf,undo=M?M.undo(D.slug):'';
   const pop=np===1?'the most popular ride':`the ${np} most popular rides`,who=!nf?pop:`${nf===1?'your starred ride':`your ${nf} starred rides`}${np?` and ${np===1?'1 popular ride':`${np} popular rides`}`:''}`;
