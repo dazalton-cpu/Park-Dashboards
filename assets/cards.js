@@ -23,7 +23,7 @@
     const best=()=>{const T=dp&&dp._times||{},n=Object.keys(T).length;
       cells.forEach(e=>{const t=T[e.dataset.r],rn=e.querySelector('.rn');let el=rn.querySelector('.rbt');if(!t){if(el)el.remove();return;}
         if(!el){el=document.createElement('small');el.className='rbt';rn.appendChild(el);}
-        el.innerHTML=t.p?`Best to join queue at: <b>${hm(t.at)}</b>`:t.any?'Any time, little or no queue':`Quietest around: <b>${hm(t.at)}</b>`;});
+        el.innerHTML=t.p?`Best to join queue at: <b>${hm(t.at)}</b>`:t.any?'Any time, little or no queue':t.go?'Quietest <b>right now</b>':`Quietest around: <b>${hm(t.at)}</b>`;});
       const b=bar.querySelector('[data-s=best]');if(b)b.hidden=!n;if(mode==='best')draw();};
     bar.querySelector('[data-s=short]').insertAdjacentHTML('afterend','<button type="button" class="chipbtn" data-s="best">Best time</button>');
     const num=(a,k)=>+a.dataset[k];

@@ -145,7 +145,7 @@ function times(X,D){const T={};if(X.L.day!==D.day||X.t>=D.c)return T;
   D.rides.forEach(r=>{const x=X.all.find(y=>y.r.n===r.n);if(x){T[r.n]={at:x.at,w:x.wait,p:1};return;}
     if(X.skip(r.n)||X.pin&&X.pin.r.n===r.n||['allday','scheduled','done'].includes(r.s))return;
     const L=hours(D).filter(h=>!(r.x||[]).includes(h)&&r.h[h]!=null&&h*60<D.c-30&&(X.now==null||h*60+30>X.t)).map(h=>({at:Math.max(D.o,h*60,X.now==null?0:X.t),w:r5(r.h[h]),v:r.h[h]}));
-    if(!L.length)return;const b=L.reduce((m,y)=>y.w<m.w||y.w===m.w&&y.v<m.v?y:m);T[r.n]={at:b.at,w:b.w,any:Math.max(...L.map(y=>y.v))<5?1:0};});
+    if(!L.length)return;const b=L.reduce((m,y)=>y.w<m.w||y.w===m.w&&y.v<m.v?y:m);T[r.n]={at:b.at,w:b.w,go:X.now!=null&&b.at<=X.t?1:0,any:Math.max(...L.map(y=>y.v))<5?1:0};});
   return T;}
 /* One list (Daz, 22 Dec): the ride to go to now, then the most popular rides at their best times, with other rides for the gaps. */
 function render(el,D,opt){
