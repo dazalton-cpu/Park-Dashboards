@@ -53,3 +53,8 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 .fc7-a{white-space:nowrap;margin-left:-4px;margin-right:-4px;width:calc(100% + 8px)}.fc7-a i{font-style:normal;font-size:10px;margin-right:2px}@media(max-width:360px){.fc7-a{font-size:10.5px}.fc7-a i{font-size:8.5px;margin-right:1px}}
 .ride .rn .rbt{color:var(--ink);margin-top:2px}.ride .rn .rbt b{color:var(--accent)}
 .pc-day{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}.pc-day:hover{text-decoration:none}.pc-day .pc-a{transform:rotate(-45deg);margin:0 4px 0 auto}
+/* Queue times: the queue and buttons on the right, the heat map across the full width underneath */
+#queues .ride{flex-wrap:wrap}#queues .ride .rn{flex:1;min-width:0}.rr{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}.rr .rk{margin:0;gap:6px}
+.rh{flex:0 0 100%}.rh .dpl-s{margin-top:2px}.hk{margin:0 0 8px}.hk b{color:var(--ink)}
+/* a shut ride is dimmed, its heat map isn't */
+#queues .ride.shut{opacity:1}#queues .ride.shut>:not(.rh){opacity:.6}

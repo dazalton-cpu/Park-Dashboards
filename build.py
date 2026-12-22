@@ -1725,6 +1725,7 @@ MYRIDES_JS = """
     k.innerHTML='<i class="kf" title="Favourite: give this ride priority">★</i><i class="kr" title="Ridden: stop recommending it">✓</i>';const rn=a.querySelector('.rn');const sm=rn&&rn.querySelector('small');if(sm)rn.insertBefore(k,sm);else(rn||a).appendChild(k);
     k.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const w=e.target.closest('i');if(!w)return;
       const kf=w.classList.contains('kf');Prof.toggle(P,kf?'fav':'ridden',a.dataset.r);if(kf&&Prof.has(P,'fav',a.dataset.r)&&Prof.has(P,'no',a.dataset.r))Prof.toggle(P,'no',a.dataset.r);Marks.changed();});});
+  window.myRidesChanged=update; /* so a tap shows straight away */
   update();
 })();
 """
