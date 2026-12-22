@@ -35,6 +35,12 @@ Edit `config.json`:
 
 If a named park isn't covered by Queue-Times, the run logs a warning and skips it. To see exactly what is covered, run `python list_parks.py` on your own computer.
 
+## YouTube uploads
+The nightly job leaves finished reels on the "reels" release, and `youtube.yml` uploads them to the channel as
+**private**. Watch each one in YouTube Studio and make it public there. It needs the repository secrets
+`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and `YOUTUBE_REFRESH_TOKEN`; without them it does nothing.
+See `youtube_upload.py` for the details.
+
 ## Notes
 
 - Nothing is recorded while a park is closed, so winter days for UK parks will show "closed / no data".
