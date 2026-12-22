@@ -16,7 +16,7 @@ html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on
 @media (hover:none),(pointer:coarse),(max-width:640px){
  .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
 }
-@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.qheat .hm-c{height:14px;border-radius:2px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
+@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
 
 .mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
 .mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
@@ -50,7 +50,7 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 
 .hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
 .hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
-a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.qheat{margin-top:14px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.qheat .hm-c{height:16px}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
+a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
 .hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
 
 .tiles.dash{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:0}.tiles.dash .tile{padding:10px 11px}.tiles.dash .k{font-size:11px;white-space:nowrap}.tiles.dash .k .ic{margin-right:4px}.tiles.dash .v{font-size:24px}.tiles.dash .v span{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles.dash .s{font-size:12px}
@@ -208,7 +208,7 @@ a.pcard:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 
 .park-top>.minimap svg.mini{height:150px}.park-top .facts{padding:10px 14px!important}.park-top .facts h3{margin-bottom:4px!important}.park-top .facts dl{gap:2px 10px!important;font-size:13px!important}
 @media(min-width:1000px){.park-top.has-right{grid-template-columns:minmax(0,1fr) 320px}}
 @media(max-width:999px){.park-top{display:flex;flex-direction:column;gap:14px}.park-topmain{display:contents}.park-top>.minimap{order:-2}.park-topmain>.fc7wrap{order:-1;margin:0}}
-@media(max-width:999px){.park-body{display:flex;flex-direction:column}.park-main,.park-side{display:contents}.park-main>*{order:1}.park-side>*{order:3}.park-main>.chart,.park-main>.qheat{order:2}}
+@media(max-width:999px){.park-body{display:flex;flex-direction:column}.park-main,.park-side{display:contents}.park-main>*{order:1}.park-side>*{order:3}.park-main>.chart{order:2}}
 .park-side .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .park-side h3{margin:0 0 8px;font-size:15px;font-weight:700}
 @media(min-width:1000px){
@@ -292,6 +292,9 @@ button.pill{font-family:inherit;cursor:pointer}
 .rd-tbl tr{cursor:pointer}
 .rb-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 4px}.rb-v b{font-size:28px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}.rb-v span{font-size:15px;font-weight:600}
 #rd-best .dpl-q .rb-past{opacity:.35}
+.rq{display:grid;gap:3px;margin-top:12px;align-items:center}.rq-t{font-size:11px;font-weight:600;color:var(--mute);text-align:center}.rq-n{font-size:12.5px;font-weight:700;white-space:nowrap;padding-right:6px}
+.rq-c{height:38px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#0f1e33;min-width:0;overflow:hidden}.rq-c.hm-down{color:#fff}.rq-f{font-weight:500;color:var(--mute)}.rq-fc{border:2px solid var(--line);color:var(--ink);font-weight:600}.bd-quiet{border-color:var(--quiet)}.bd-moderate{border-color:var(--moderate)}.bd-busy{border-color:var(--busy)}.bd-vbusy{border-color:var(--vbusy)}.rq-c.rq-x{background:var(--soft);border:1px dashed var(--line)}
+@media(max-width:640px){.rq{gap:2px}.rq-c{height:32px;font-size:10.5px;border-radius:4px}.rq-fc{border-width:1.5px}.rq-t{font-size:9.5px}.rq-n{font-size:11px;padding-right:3px}}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 
 .dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-cur{font-size:16px;margin-right:4px}
@@ -314,21 +317,22 @@ button.pill{font-family:inherit;cursor:pointer}
 .dpl-n a{font-weight:700;color:var(--ink);text-decoration:none}.dpl-n a:hover{text-decoration:underline}
 .dpl-h small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.5}.dpl-h small span:not(:first-child){white-space:nowrap}
 .dpl-p{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap;padding-top:3px}
-.dpl-ax,.dpl-q,.dpl-l{position:relative}.dpl-ax{height:18px}.dpl-q{height:20px}.dpl-l{height:12px;margin-top:3px;background:var(--soft);border-radius:4px}
+.dpl-ax,.dpl-q,.dpl-l{position:relative}.dpl-ax{height:16px}.dpl-q{height:20px}.dpl-l{height:12px;margin-top:3px;background:var(--soft);border-radius:4px}
 .dpl-ax span,.dpl-q span{position:absolute;top:0;box-sizing:border-box}
 .dpl-ax span{font-size:11px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.dpl-ax span{white-space:nowrap}.dpl-ax em{font-style:normal}.dpl ol>li:first-child{border-top:0}
 .dpl-q span{height:20px;line-height:20px;text-align:center;font-size:11px;font-weight:700;color:#0f1e33;border-right:2px solid var(--card);border-radius:4px;overflow:hidden}
 .dpl-q .bg-none{background:var(--soft)}
 .dpl-l i{position:absolute;top:0;height:12px;min-width:2px}
 .dpl .wk,.dpl-k .wk{background:var(--mute)}.dpl .qu,.dpl-k .qu{background:var(--accent2)}.dpl .ri,.dpl-k .ri{background:var(--accent)}
 .dpl-l .dpl-now{width:2px;background:var(--ink);top:-3px;height:18px}
 .dpl-k{margin:6px 0 0}.dpl-k i{border-radius:3px}.dpl-f{font-size:12px;margin:8px 0 0}
-@media(max-width:640px){.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}.dpl-h{column-gap:9px}.dpl-t{font-size:17px}.dpl-h small{font-size:12.5px}}
+@media(max-width:640px){.dpl-ax em{display:none}.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}.dpl-h{column-gap:9px}.dpl-t{font-size:17px}.dpl-h small{font-size:12.5px}}
 .dpl-box{margin:16px 0}.dpl-box h2{margin-top:0}.dpl-d{margin-top:14px}.dpl-d>.dpl-box{margin-top:8px}
 .dpl-m .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.dpl-m .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .dpl-box+.planner{margin-bottom:16px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p><p>Theme Park Clock · updated 22 Dec 2026, 09:29 UTC</p></footer></main>
+<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p><p>Theme Park Clock · updated 22 Dec 2026, 09:46 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -460,9 +464,9 @@ function render(el,D,opt){
   const span=D.c-D.o,pc=x=>(100*(x-D.o)/span).toFixed(2)+'%',hrs=[];
   for(let h=Math.floor(D.o/60);h*60<D.c;h++)hrs.push(h);
   const cw=h=>{const a=Math.max(D.o,h*60),b=Math.min(D.c,h*60+60);return `left:${pc(a)};width:${(100*(b-a)/span).toFixed(2)}%`;};
-  const axis='<div class="dpl-ax" aria-hidden="true">'+hrs.map(h=>`<span style="${cw(h)}">${Math.min(D.c,h*60+60)-Math.max(D.o,h*60)<45?'':String(h%24).padStart(2,'0')}</span>`).join('')+'</div>';
+  const axis='<div class="dpl-ax" aria-hidden="true">'+hrs.map(h=>`<span style="${cw(h)}">${Math.min(D.c,h*60+60)-Math.max(D.o,h*60)<25?'':String(h%24).padStart(2,'0')+`<em>${hm(Math.max(D.o,h*60)).slice(2)}</em>`}</span>`).join('')+'</div>'; // on every ride's strip (Daz, 22 Dec)
   const nowl=live?`<i class="dpl-now" style="left:${pc(t)}"></i>`:'';
-  const strip=x=>{const r=x.r;return '<div class="dpl-tr"><div class="dpl-q">'+hrs.map(h=>{const v=r.x.includes(h)?null:r.h[h];
+  const strip=x=>{const r=x.r;return '<div class="dpl-tr">'+axis+'<div class="dpl-q">'+hrs.map(h=>{const v=r.x.includes(h)?null:r.h[h];
       return `<span class="${v==null?'bg-none':'bg-'+LV(v,r.ra)}" style="${cw(h)}" title="${E(r.n)} · ${hm(h*60)} · ${v==null?'not expected to be running':'about '+Math.round(v)+' min'}">${v==null?'':Math.round(v)}</span>`;}).join('')+'</div>'+
     `<div class="dpl-l" title="${E(`${r.n}: join ${hm(x.at)}, off by ${hm(x.rideEnd)}`)}"><i class="wk" style="left:${pc(x.at-x.walk)};width:${(100*x.walk/span).toFixed(2)}%"></i>`+
     `<i class="qu" style="left:${pc(x.at)};width:${(100*x.wait/span).toFixed(2)}%"></i><i class="ri" style="left:${pc(x.at+x.wait)};width:${(100*(x.rideEnd-x.at-x.wait)/span).toFixed(2)}%"></i>${nowl}</div></div>`;};
@@ -472,7 +476,7 @@ function render(el,D,opt){
     if(gap>=30)rows+=`<li class="dpl-gap">☕ ${dur(Math.floor(gap/STEP)*STEP)} free for other rides, food and shows</li>`;
     rows+=`<li><div class="dpl-h"><span class="dpl-t">${hm(x.at)}</span><div class="dpl-n"><a href="${opt.base||''}ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(x.r.n)}">${E(x.r.n)} ›</a></div>`+
       `<span class="dpl-p" title="Popularity rank here, from how long its queues usually are">👥 ${x.r.rk}</span>`+
-      `<small>${[`🚶 ${x.walk} min from ${x.from?E(x.from):me?'where you are':'the entrance'}`,x.wait?`⏳ queue ~${x.wait} min`:'⏳ walk on',`🎢 ride ~${x.r.m} min`,`off by <b>${hm(x.rideEnd)}</b>`,
+      `<small>${[`🚶 ${x.walk} min from ${x.from?E(x.from):me?'where you are':'the entrance'}`,(x.wait?`⏳ queue ~${x.wait} min`:'⏳ walk on')+(opt.now&&opt.now[x.r.n]!=null?` (now ${opt.now[x.r.n]?opt.now[x.r.n]+' min':'walk on'})`:''),`🎢 ride ~${x.r.m} min`,`off by <b>${hm(x.rideEnd)}</b>`,
         p&&p[1]>=x.wait+10?`busiest around ${hm(p[0]*60)} (~${Math.round(p[1])} min)`:'',x.r.s==='down'&&now!=null?'temporary delay right now':''].filter(Boolean).map(z=>`<span>${z}</span>`).join(' · ')}</small></div>${strip(x)}</li>`;prev=x.ready;});
   if(out.length&&D.c-prev>=30)rows+=`<li class="dpl-gap">☕ ${dur(Math.floor((D.c-prev)/STEP)*STEP)} left until closing at ${hm(D.c)}</li>`;
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length;
@@ -481,8 +485,8 @@ function render(el,D,opt){
   el.innerHTML=`<h2>🗓️ Day plan: best times for the top ${n>1?n:''} rides</h2>
 <div class="sub"><b>${E(D.L)}</b> · ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b> (${dur(span)}). ${head}</div>
 ${live?`<div class="chips dpl-m"><button type="button" class="chipbtn${mode==='now'?' on':''}" data-m="now">⏱️ Rest of today</button><button type="button" class="chipbtn${mode==='day'?' on':''}" data-m="day">🗓️ Whole day</button></div>`:''}
-${n?`<div class="dpl">${axis}<ol>${rows}</ol></div>
-<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span><span>Numbers: forecast queue (min) in each hour</span></div>`:''}
+${n?`<div class="dpl"><ol>${rows}</ol></div>
+<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span><span>Top row: hour of the day. Coloured boxes: forecast queue (min) in that hour</span></div>`:''}
 ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
 <p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${mode==="now"&&D.live!=null&&t-D.live<=45?`the live queues at ${hm(D.live)} and `:''}the queue forecast. Each slot allows for the walk, the forecast queue, the ride and at least 5 minutes spare, so rides don't overlap. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Check height limits and opening times with the attraction.</p>`;
   el.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{el.dataset.mode=b.dataset.m;render(el,D,opt);}));
@@ -494,7 +498,7 @@ if(typeof module!=='undefined')module.exports=root.DayPlan;
 window.dpRidden=(p,n)=>Prof.has(p,'ridden',n);
 /* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
    readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
-function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};const go=()=>DayPlan.render(el,D,o);
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};if(typeof PLAN!=='undefined'&&PLAN.open&&PLAN.rides)o.now=Object.fromEntries(PLAN.rides.map(r=>[r.n,r.w])); /* actual queue next to the forecast */const go=()=>DayPlan.render(el,D,o);
   const fresh=()=>fetch(base+'day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
     .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=j.dp;go();}).catch(()=>{if(el.isConnected)go();});
   clearInterval(window._dpt);window._dpt=setInterval(fresh,300000);window.dayPlanAgain=go;window._dpf=fresh;go();fresh();
@@ -597,11 +601,30 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf()
         body=why+(r.peak&&r.peak.v>=Q.v+5?`Busiest around ${hm(r.peak.s)} (about ${Math.round(r.peak.v)} min).`:'');}
       return `<section class="card" id="rd-best" data-route="${slot?1:0}"><h2>🕒 ${slot?'Best time to ride':'Quietest time to ride'} ${r.td?'today':'on '+wd(r.w.d)}</h2><div class="sub">${r.td?wd(r.w.d)+' · ':''}${DP&&DP.est||!(r.w.oc&&r.w.oc[0])?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`+
         `<div class="rb-v">${head}</div><p class="sub">${late}${body}</p>`+
-        `<div class="dpl"><div class="dpl-ax" aria-hidden="true">${r.H.map(x=>`<span style="left:${pc(x.s)};width:${wid(x.e-x.s)}">${x.e-x.s<45?'':p2(x.h%24)}</span>`).join('')}</div>`+
+        `<div class="dpl"><div class="dpl-ax" aria-hidden="true">${r.H.map(x=>`<span style="left:${pc(x.s)};width:${wid(x.e-x.s)}">${x.e-x.s<25?'':p2(x.h%24)+'<em>'+hm(x.s).slice(2)+'</em>'}</span>`).join('')}</div>`+
         `<div class="dpl-q">${r.H.map(x=>`<span class="${x.v==null?'bg-none':'bg-'+LV(Math.round(x.v))}${x.past?' rb-past':''}" style="left:${pc(x.s)};width:${wid(x.e-x.s)}" title="${hm(x.s)} · ${x.v==null?'no forecast':'about '+Math.round(x.v)+' min'}">${x.v==null?'':Math.round(x.v)}</span>`).join('')}</div>`+
         (slot?`<div class="dpl-l"><i class="wk" style="left:${pc(slot.at-slot.walk)};width:${wid(slot.walk)}"></i><i class="qu" style="left:${pc(slot.at)};width:${wid(slot.wait)}"></i><i class="ri" style="left:${pc(slot.at+slot.wait)};width:${wid(slot.rideEnd-slot.at-slot.wait)}"></i></div></div>`+
           `<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span></div>`:'</div>')+
-        `<p class="rd-note">Numbers are the forecast queue in minutes for each hour${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}</p></section>`;};
+        `<p class="rd-note">The top row is the hour of the day, and the coloured boxes are the forecast queue in minutes${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}</p></section>`;};
+    /* this ride's actual queues, hour by hour: one row a day (Daz, 22 Dec: moved here from the attraction page) */
+    const heatCard=()=>{const rows=[R.s0,R.s1].filter(s=>s&&s.pts&&s.pts.some(p=>p[1]!=null)).map(s=>{
+        /* hours after midnight belong to the evening before, so they go at the end of the row */
+        const H={},key=t=>{const h=+t.slice(0,2);return h<5?h+24:h;};s.pts.forEach(p=>(H[key(p[0])]=H[key(p[0])]||[]).push(p[1]));
+        const ran=Object.keys(H).map(Number).filter(h=>H[h].some(v=>v!=null));
+        return {s,H,first:Math.min(...ran),last:Math.max(...ran)};});
+      if(!rows.length)return '';
+      const a=Math.min(...rows.map(r=>r.first)),z=Math.max(...rows.map(r=>Math.max(r.last,...Object.keys(r.s.fc||{}).map(k=>+k<5?+k+24:+k)))),oc=((D.week||[]).find(w=>w.d===rows[0].s.day)||{}).oc,o0=oc&&oc[0]?+oc[0].slice(0,2):a,o1=oc&&oc[1]?(e=>e<=o0?e+24:e)(+oc[1].slice(0,2)+(oc[1].slice(3)==='00'?0:1))-1:z,hs=[];for(let h=Math.max(a,o0);h<=Math.min(z,o1);h++)hs.push(h);
+      if(!hs.length)return '';
+      const nm=d=>d===PT?'Today':d===add(-1)&&last===PT?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
+      const cell=(r,h)=>{const v=(r.H[h]||[]).filter(x=>x!=null),t=p2(h%24)+':00';
+        if(v.length){const m=Math.round(v.reduce((x,y)=>x+y,0)/v.length);return `<div class="rq-c bg-${LV(m)}" title="${nm(r.s.day)} ${t} · ${m?'average queue '+m+' min':'walk on'}">${m}</div>`;}
+        const live=r.s.day===PT&&now&&now.day===PT&&now.state==='down';
+        if(r.H[h]&&h>r.first&&(h<r.last||live))return `<div class="rq-c hm-down" title="${nm(r.s.day)} ${t} · temporary delay"></div>`;
+        return `<div class="rq-c rq-x" title="${nm(r.s.day)} ${t} · no reading"></div>`;};
+      return `<section class="card" id="rd-heat"><h2>🌡️ Queues through the day</h2><div class="sub">Average queue in minutes, each hour: solid squares are the actual queue, outlined ones our forecast.</div>`+
+        `<div class="rq" style="grid-template-columns:auto repeat(${hs.length},minmax(0,1fr))"><div></div>${hs.map(h=>`<div class="rq-t">${p2(h%24)}</div>`).join('')}`+
+        rows.map((r,i)=>`<div class="rq-n">${nm(r.s.day)}</div>${hs.map(h=>cell(r,h)).join('')}`+(r.s.fc&&!i?`<div class="rq-n rq-f">Forecast</div>${hs.map(h=>{const v=r.s.fc[p2(h%24)];return v==null?'<div class="rq-c rq-x"></div>':`<div class="rq-c rq-fc bd-${LV(Math.round(v))}" title="${nm(r.s.day)} ${p2(h%24)}:00 · forecast ${Math.round(v)} min">${Math.round(v)}</div>`;}).join('')}`:'')).join('')+`</div>`+
+        `<p class="rd-note">Green is a short queue for this ride and red is close to its longest. Striped squares are temporary delays.</p></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,(stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'&&!stale?'tx-'+LV(now.wait):'','rd-nowtile')}
       ${tile('🕒',best&&best.q?'Quietest time left today':'Best time to ride today',best?best.h||'Not today':'–',!best?'needs a few days of history, or no open day is announced':best.h?(best.q?'usual':'expected')+` queue about <b>${best.w} min</b>`:`next: ${new Date(best.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}${best.later?' at <b>'+best.later+'</b>':''}`,best&&best.h?'tx-quiet':'')}
@@ -609,7 +632,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf()
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',(t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run')+'<span class="acc2">🎯 Forecast accuracy '+(R.aacc?`<b class="tx-${R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'}">${R.aacc[0]}%</b> over ${R.aacc[1]} day${R.aacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase(),'','rd-dltile')}
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':''),'','rd-poptile'):''}
-    </div></section>${bestCard()}
+    </div></section>${bestCard()}${heatCard()}
     <section class="card"><h2>Queues and availability through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div><div class="lleg" id="rd-leg"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>${fcCard()}
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Planned closures excluded. Click a period to see it day by day.</div>
@@ -843,4 +866,4 @@ function steps(){
 document.addEventListener('click',function(e){var b=e.target.closest('.instb');if(!b)return;e.preventDefault();
  if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;});return;}
  if(window.openSheet)openSheet(steps());});
-})();</script><script>(function(){var B='20261222092931';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+})();</script><script>(function(){var B='20261222094556';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
