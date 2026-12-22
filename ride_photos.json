@@ -426,7 +426,11 @@
    "img": "Pirates of the Caribbean Disneyland Paris.JPG",
    "ok": true
   },
-  "Star Tours: The Adventures Continue*": null
+  "Star Tours: The Adventures Continue*": null,
+  "Indiana Jones™ and the Temple of Peril": {
+   "img": "Indiana Jones Ride (5977416501).jpg",
+   "ok": false
+  }
  },
  "walt-disney-studios-paris": {
   "Crush's Coaster": {
@@ -564,6 +568,14 @@
   "Monorail": {
    "img": "Volk van Laaf monorail 1.JPG",
    "ok": true
+  },
+  "Ravenring": {
+   "img": "Ravenring bouwwerkzaamheden (2026) (3).jpg",
+   "ok": false
+  },
+  "ravenring": {
+   "img": "Ravenring bouwwerkzaamheden (2026) (3).jpg",
+   "ok": false
   }
  },
  "toverland": {
@@ -1737,6 +1749,10 @@
   "Xtreme Skyflyer": {
    "img": "Xtreme Skyflyer (California's Great America) 1 2023-11-14.jpg",
    "ok": true
+  },
+  "Star Tower": {
+   "img": "California's Great America Star Tower Summit Panorama 2015 (cropped) (downscaled).jpg",
+   "ok": false
   }
  },
  "hersheypark": {
@@ -2113,6 +2129,18 @@
   "Lost Kingdom Adventure": {
    "img": "Lost Kingdom Adventure 11282010849 (5269569407).jpg",
    "ok": true
+  },
+  "LEGO® City: Deep Sea Adventure": {
+   "img": "DC in Lego (8291268237).jpg",
+   "ok": false
+  },
+  "LEGO® NINJAGO® The Ride": {
+   "img": "DC in Lego (8291268237).jpg",
+   "ok": false
+  },
+  "LEGO® Technic Coaster": {
+   "img": "DC in Lego (8291268237).jpg",
+   "ok": false
   }
  },
  "legoland-florida": {
@@ -2155,6 +2183,22 @@
   "Cypress Gardens": {
    "img": "Cypress Gardens Legoland Florida 2.jpg",
    "ok": true
+  },
+  "LEGO® Ferrari Build & Race Experience": {
+   "img": "Lego Factory Legoland Florida.jpg",
+   "ok": false
+  },
+  "LEGO® NINJAGO® The Ride": {
+   "img": "Lego Factory Legoland Florida.jpg",
+   "ok": false
+  },
+  "LEGO® Wave Pool (Water Park)": {
+   "img": "Lego Factory Legoland Florida.jpg",
+   "ok": false
+  },
+  "THE LEGO® MOVIE™ Masters of Flight": {
+   "img": "Lego Factory Legoland Florida.jpg",
+   "ok": false
   }
  },
  "legoland-new-york": {
@@ -2177,6 +2221,22 @@
   "The Dragon's Apprentice": {
    "img": "Dragon's Apprentice (Legoland New York) 1.jpg",
    "ok": true
+  },
+  "LEGO®  Ferrari Build & Race": {
+   "img": "Legoland New York Lego City Statue Of Liberty.jpg",
+   "ok": false
+  },
+  "LEGO® Factory Adventure Ride": {
+   "img": "Professor Brick Model Lego Factory Adventure Ride.jpg",
+   "ok": false
+  },
+  "LEGO® Friends": {
+   "img": "Legoland New York Lego City Statue Of Liberty.jpg",
+   "ok": false
+  },
+  "LEGO® NINJAGO® The Ride": {
+   "img": "Legoland New York Lego City Statue Of Liberty.jpg",
+   "ok": false
   }
  },
  "michigans-adventure": {
@@ -2473,6 +2533,10 @@
   "Tom & Huck's RiverBlast": {
    "img": "Tom & Huck's RiverBlast.jpg",
    "ok": true
+  },
+  "Fire In The Hole": {
+   "img": "Fire in the Hole (Silver Dollar City) 2.jpg",
+   "ok": false
   }
  },
  "six-flags-america": {
@@ -2609,6 +2673,10 @@
   "Woodstock Express": {
    "img": "Woodstock Express (Dorney Park) 1.jpg",
    "ok": true
+  },
+  "Zephyr": {
+   "img": "1936 - Dorney Park Zephyr - Dorney Park - Allentown PA.jpg",
+   "ok": false
   }
  },
  "seaworld-orlando": {
@@ -2627,6 +2695,10 @@
   "Sunny Day Carousel": {
    "img": "Sunny Day Carousel at SeaWorld Orlando.jpg",
    "ok": true
+  },
+  "Sky Tower": {
+   "img": "The Park Entrance gate at SeaWorld Orlando with the Sky Tower behind it, SeaWorld Orlando, March 2021 - ThrillZing.jpg",
+   "ok": false
   }
  },
  "seaworld-san-diego": {
@@ -2751,6 +2823,10 @@
   "Tornado": {
    "img": "Tornado at Six Flags Fiesta Texas.jpg",
    "ok": true
+  },
+  "Pandemonium": {
+   "img": "Pandemonium at Fiesta Texas.jpg",
+   "ok": false
   }
  },
  "six-flags-frontier-city": {
@@ -2769,6 +2845,10 @@
   "Wildcat": {
    "img": "Wildcat (Frontier City) 1.jpg",
    "ok": true
+  },
+  "Diamondback": {
+   "img": "Diamond Back (Frontier City) 2.jpg",
+   "ok": false
   }
  },
  "six-flags-great-adventure": {
@@ -2921,6 +3001,22 @@
   "The Lobster": {
    "img": "The Lobster SFGAm.jpg",
    "ok": true
+  },
+  "Sprocket Rockets": {
+   "img": "Sprocket Rockets 2.jpg",
+   "ok": false
+  },
+  "THE DARK KNIGHT™ Coaster": {
+   "img": "Dark Knight (Six Flags Great America) 2.jpg",
+   "ok": false
+  },
+  "THE FLASH™: Vertical Velocity": {
+   "img": "The Flash Vertical Velocity (Six Flags Great America) 2.jpg",
+   "ok": false
+  },
+  "Triple Play": {
+   "img": "Triple Play - Six Flags Great America.png",
+   "ok": false
   }
  },
  "six-flags-great-escape": {
@@ -2991,8 +3087,82 @@
   "Pinocchio's Daring Journey": null
  },
  "magic-kingdom": {
-  "Peter Pan's Flight": null,
-  "The Many Adventures of Winnie the Pooh": null
+  "Peter Pan's Flight": {
+   "img": "PeterPansFlight.JPG",
+   "ok": false
+  },
+  "The Many Adventures of Winnie the Pooh": {
+   "img": "Many Adventures of Winnie the Pooh MK.jpg",
+   "ok": false
+  },
+  "Astro Orbiter": {
+   "img": "Astro Orbiter (28581637303).jpg",
+   "ok": false
+  },
+  "Big Thunder Mountain Railroad": {
+   "img": "Big Thunder Mountain Railroad (29420440523).jpg",
+   "ok": false
+  },
+  "Buzz Lightyear’s Space Ranger Spin": {
+   "img": "Buzz Lightyear's Space Ranger Spin Entrance (4730826024).jpg",
+   "ok": false
+  },
+  "Casey Jr. Splash 'N' Soak Station": {
+   "img": "Casey Jr. Splash 'N' Soak Station, Magic Kingdom (14247201642).jpg",
+   "ok": false
+  },
+  "Dumbo the Flying Elephant": {
+   "img": "Dumbo the Flying Elephant Close-up.jpg",
+   "ok": false
+  },
+  "Enchanted Tales with Belle": {
+   "img": "Enchanted Tales with Belle.jpg",
+   "ok": false
+  },
+  "Jingle Cruise": {
+   "img": "Jingle Cruise sign.jpg",
+   "ok": false
+  },
+  "Main Street Vehicles": {
+   "img": "Main Street Vehicles (Magic Kingdom) - Fire Engine and Horse-Drawn Streetcar.jpg",
+   "ok": false
+  },
+  "Mickey's PhilharMagic": {
+   "img": "Mickey's PhilharMagic, Magic Kingdom (8209367531).jpg",
+   "ok": false
+  },
+  "Monsters, Inc. Laugh Floor": {
+   "img": "Monsters, Inc. Laugh Floor 1.jpg",
+   "ok": false
+  },
+  "Pirates of the Caribbean": {
+   "img": "Pirates of the Caribbean (43309001611).jpg",
+   "ok": false
+  },
+  "TRON Lightcycle / Run": {
+   "img": "Tron Lightcycle Run.jpg",
+   "ok": false
+  },
+  "The Barnstormer": {
+   "img": "Barnstormer (Magic Kingdom) 1.jpg",
+   "ok": false
+  },
+  "The Magic Carpets of Aladdin": {
+   "img": "Camel statue spraying water on the Magic Carpets of Aladdin - Magic Kingdom - Flickr - JeffChristiansen.jpg",
+   "ok": false
+  },
+  "Tiana's Bayou Adventure": {
+   "img": "Tiana's Bayou Adventure (Magic Kingdom) 1.jpg",
+   "ok": false
+  },
+  "Tomorrowland Speedway": {
+   "img": "Tomorrowland Speedway (22801305973).jpg",
+   "ok": false
+  },
+  "Under the Sea - Journey of The Little Mermaid": {
+   "img": "Under the Sea Journey of the Little Mermaid - Magic Kingdom.jpg",
+   "ok": false
+  }
  },
  "shanghai-disneyland": {
   "Peter Pan’s Flight": null,
@@ -3623,6 +3793,90 @@
   },
   "Xtreme Swing": {
    "img": "Xtreme Swing 1.jpg",
+   "ok": false
+  }
+ },
+ "worlds-of-fun": {
+  "Boomerang": {
+   "img": "Boomerang (Worlds of Fun) 1.jpg",
+   "ok": false
+  },
+  "Flying Dutchman": {
+   "img": "WOF-FlyingDutchman.JPG",
+   "ok": false
+  },
+  "Le TaxiTour": {
+   "img": "LeTaxiTour1.JPG",
+   "ok": false
+  },
+  "Sea Dragon": {
+   "img": "WOF-SeaDragon.JPG",
+   "ok": false
+  },
+  "Skyliner": {
+   "img": "Skyliner (Worlds of Fun).JPG",
+   "ok": false
+  },
+  "SteelHawk": {
+   "img": "SteelHawk (Worlds of Fun) 1.jpg",
+   "ok": false
+  },
+  "Zambezi Zinger": {
+   "img": "Zambezi Zinger first drop (September 2023).png",
+   "ok": false
+  },
+  "Zulu": {
+   "img": "Zulu - panoramio.jpg",
+   "ok": false
+  }
+ },
+ "cinecitta-world": {
+  "Altair": {
+   "img": "Altair cinecitta world.jpg",
+   "ok": false
+  }
+ },
+ "grona-lund": {
+  "Cirkuskarusellen": {
+   "img": "Cirkuskarusellen.jpg",
+   "ok": false
+  },
+  "Lyktan": {
+   "img": "Gröna Lund, Lyktan, Winter wonderland, 20230108.jpg",
+   "ok": false
+  }
+ },
+ "parque-de-atracciones-madrid": {
+  "TNT - Tren de la Mina": {
+   "img": "TNT Tren de la Mina - Parque de Atracciones de Madrid.jpg",
+   "ok": false
+  },
+  "Patrulla Canina": {
+   "img": "Patrulla Canina - Parque de Atracciones de Madrid.jpg",
+   "ok": false
+  },
+  "La Jungla": {
+   "img": "Jungla Parque de Atracciones de Madrid.jpg",
+   "ok": false
+  },
+  "Padrinos Voladores": {
+   "img": "Padrinos Voladores - Parque de Atracciones de Madrid.jpg",
+   "ok": false
+  },
+  "Cazamedusas de Patricio": {
+   "img": "Cazamedusas de Patricio - Parque de Atracciones de Madrid.jpg",
+   "ok": false
+  },
+  "Star Flyer": {
+   "img": "Star Flyer.jpg",
+   "ok": false
+  },
+  "Top Spin": {
+   "img": "Top Spin - Parque de Atracciones de Madrid.jpg",
+   "ok": false
+  },
+  "Tornado": {
+   "img": "Tornado PdA Corkscrew.JPG",
    "ok": false
   }
  }
