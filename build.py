@@ -3849,6 +3849,11 @@ def ride_history(slug, days, all_metrics, cfg):
         for name, hh in ride_queue_forecast(slug, week[0]["d"], days, all_metrics, cfg).items():
             if name in rides and hh:
                 rides[name]["qfh"] = hh
+        if len(week) > 1 and week[0]["d"] in have:  # later days also learn from today's readings so far, as in qfc_for
+            f1 = day_factor(date.fromisoformat(week[1]["d"]), ctry, cfg)[0] or 1
+            for name, hh in ride_queue_forecast(slug, week[1]["d"], days, all_metrics, cfg).items():
+                if name in rides and hh:
+                    rides[name]["qfn"] = {h: round(v * f0 / f1, 4) for h, v in hh.items()}
         for w in week:
             w["f"] = round(day_factor(date.fromisoformat(w["d"]), ctry, cfg)[0] / f0, 6)
     # How good the forecasts have been. Each day's forecast only used the days before it, so this is a fair check.
@@ -3944,7 +3949,7 @@ RIDE_JS = r"""
     fetch('day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>j.dp).catch(()=>null)]).then(X=>{window.rideAgain=()=>show(X);show(X);})
     .catch(()=>{$('rd').innerHTML='<div class="card"><p class="sub">Could not load this ride\'s history. Try again in a minute.</p></div>';});
   function show([D,DP]){
-    const R=D.rides[name];
+    const R=D.rides[name],QF=w=>w.d===D.week[0].d?R.qfh:R.qfn||R.qfh; /* the hourly queue forecast behind day w */
     document.title=name+' · '+D.label;
     $('rd-title').textContent=name;
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
@@ -4005,8 +4010,8 @@ RIDE_JS = r"""
     /* the forecast hour by hour for one day, and its quietest hour still to come */
     const hoursFor=w=>{let F=null,a,z,shut=h=>(R.afh||{})[p2(h%24)]<80;const td=w.d===PT;
       if(DR&&w.d===DP.day){F=h=>DR.h[h];a=DP.o;z=DP.c;shut=h=>DR.x.includes(h);}
-      else if(R.qfh&&R.afc!=null){const ks=Object.keys(R.qfh).map(Number).sort((x,y)=>x-y);if(!ks.length)return null;
-        F=h=>{const v=R.qfh[p2(h%24)];return v==null?null:v*(w.f||1);};a=ks[0]*60;z=ks[ks.length-1]*60+60;if(w.oc&&w.oc[0]){a=mins(w.oc[0]);z=mins(w.oc[1]);if(z<=a)z+=1440;}}
+      else if(QF(w)&&R.afc!=null){const Q=QF(w),ks=Object.keys(Q).map(Number).sort((x,y)=>x-y);if(!ks.length)return null;
+        F=h=>{const v=Q[p2(h%24)];return v==null?null:v*(w.f||1);};a=ks[0]*60;z=ks[ks.length-1]*60+60;if(w.oc&&w.oc[0]){a=mins(w.oc[0]);z=mins(w.oc[1]);if(z<=a)z+=1440;}}
       else return null;
       const H=[];for(let h=Math.floor(a/60);h*60<z;h++){const v=F(h),s=Math.max(a,h*60),past=td&&(h<nH||h===nH&&nM>=30);
         H.push({h,s,e:Math.min(z,h*60+60),v:v==null?null:v,past,ok:v!=null&&!past&&s<z-30&&!shut(h)});}
@@ -4206,10 +4211,10 @@ RIDE_JS = r"""
       document.querySelectorAll('.mfc-go').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));
       const lab=new Date(w.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
       let h0=9,h1=18;if(w.oc&&w.oc[0]&&w.oc[1]){h0=+w.oc[0].slice(0,2);h1=+w.oc[1].slice(0,2)+(+w.oc[1].slice(3)>0?1:0);if(h1<=h0)h1+=24;}
-      else{const ks=Object.keys(R.afh||R.qfh||{}).map(Number).sort((a,b)=>a-b);if(ks.length){h0=ks[0];h1=ks[ks.length-1]+1;}}
+      else{const ks=Object.keys(R.afh||QF(w)||{}).map(Number).sort((a,b)=>a-b);if(ks.length){h0=ks[0];h1=ks[ks.length-1]+1;}}
       const labs=[];for(let h=h0;h<h1;h++)labs.push(String(h%24).padStart(2,'0')+':00');
       const nf=(F,t)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return F[h];const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return F[b];};
-      const q=R.qfh?labs.map(t=>{const v=nf(R.qfh,t);return v==null?null:Math.round(v*(w.f||1));}):null;
+      const q=QF(w)?labs.map(t=>{const v=nf(QF(w),t);return v==null?null:Math.round(v*(w.f||1));}):null;
       const av=labs.map(t=>{const v=nf(R.afh,t);return v!=null?Math.round(v):Math.round(R.afc);});
       const avc=c('--accent2'),sets=[];
       /* a day we already have readings for (today): what actually happened, hour by hour, as solid lines */
