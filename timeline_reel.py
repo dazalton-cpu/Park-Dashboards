@@ -37,6 +37,10 @@ STOP_COLS = ["#FFD23F", "#14E0C6", "#FF8C42", "#5CC8FF", "#FF7AB6"]
 X0, X1 = 80, 1000  # the whole day runs along the track between these
 TRACK_LOW, TRACK_HIGH = 1650, 1465
 T_HOOK, T_FIRST, T_STOP, T_LIST, T_END = 2.5, 4.6, 4.05, 7.0, 3.5  # 33.8 s with 5 rides (Daz: more time to read the summary)
+# YouTube covers part of a Short while it plays (measured on Daz's iPhone, 22 Dec): icons above y=250, the channel name
+# and title below y=1500, the like and share buttons right of x=900 from y=1010 down, and about 40 px cropped off each side.
+# All text stays clear of those; only scenery goes under them.
+MID, MID_W = 478, 836  # centre and width of anything below y=1010
 T_HIT = 1.3  # how long a ride's best time stays lit before the next ride
 
 
@@ -238,7 +242,7 @@ class World:
         return TRACK_LOW - (TRACK_LOW - TRACK_HIGH) * np.interp(t, self.ts, self.q)
 
     def ground(self, night):
-        """Skyline, grass, supports, rails and hour labels. Drawn once at twice the size."""
+        """Skyline, grass, supports and rails. Drawn once at twice the size."""
         s, y0 = 2, 1300
         im = Image.new("RGBA", (W * s, (H - y0) * s), "#00000000")
         d = ImageDraw.Draw(im)
@@ -276,10 +280,6 @@ class World:
             for x in range(8, W, 32):
                 y = float(self.track_y(min(max(x, X0), X1)))
                 d.ellipse(P((x - 5, y - 5), (x + 5, y + 5)), fill="#fffbe0")
-        for h in range(math.ceil(self.o / 60), self.c // 60 + 1):  # hours along the grass
-            x = self.x(h * 60)
-            d.text(((x) * s, (1748 - y0) * s), f"{h % 24}", font=font(34 * s), fill=WHITE, anchor="mm",
-                   stroke_width=4 * s, stroke_fill="#0c4a30")
         return im.resize((W, H - y0), Image.LANCZOS)
 
     def make_wheel(self):
@@ -460,8 +460,8 @@ class Reel:
         return Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3].copy())
 
     # rides: photo, the ride's own heat map scrolling through the day, and its best time, all on one screen (Daz, 22 Dec)
-    CW, LEFT, VIEW, HEAD_X = 204, 62, 956, 430  # width of an hour, left edge and width of the window, where "now" sits
-    TOP, HQ, HA = 930, 156, 100  # top of the heat map card, heights of the queue and the availability cells
+    CW, LEFT, VIEW, HEAD_X = 204, 78, 800, 370  # width of an hour, left edge and width of the window, where "now" sits
+    TOP, HQ, HA = 990, 156, 100  # top of the heat map card, heights of the queue and the availability cells
 
     def strip(self, p):
         """The ride's whole day, drawn once: hours, forecast queue and chance of running, in the site's colours."""
@@ -528,23 +528,23 @@ class Reel:
         prev = self.plan[i - 1]["at"] if i else o
         fr = self.w.frame(prev + (p["at"] - prev) * smooth(t / .8), clock, train=False)
         self.w.train(fr, now)
-        put(fr, self.head, W / 2, 96)
+        put(fr, self.head, W / 2, 142)
         if i == 0:
-            put(fr, pill("GO HERE FIRST", 68, WHITE, HOT, 42, border=7), W / 2, 208,
+            put(fr, pill("GO HERE FIRST", 68, WHITE, HOT, 42, border=7), W / 2, 292,
                 scale=(.5 + .5 * pop(t + .1)) * (1 + .03 * math.sin(clock * 9)))
         else:
-            put(fr, pill("THEN" if i < n - 1 else "FINISH WITH", 50, INK, STOP_COLS[i % 5], 40), W / 2, 208, scale=.5 + .5 * pop(t + .1))
+            put(fr, pill("THEN" if i < n - 1 else "FINISH WITH", 50, INK, STOP_COLS[i % 5], 40), W / 2, 292, scale=.5 + .5 * pop(t + .1))
         k = ease((t + .12) / .4)
-        put(fr, text(p["n"], 72, WHITE, 10, max_w=1010), W / 2 - (1 - k) * 1100, 320)
+        put(fr, text(p["n"], 72, WHITE, 10, max_w=940), W / 2 - (1 - k) * 1100, 398)
         card = self.cards[i].at(t / long, i % 2).rotate((-1.5, 1.5)[i % 2], Image.BICUBIC, expand=True)
-        put(fr, card, W / 2 + (1 - k) * 1100, 640)
+        put(fr, card, W / 2 + (1 - k) * 1100, 702)
         # the heat map
         st, y0 = self.strips[i], self.TOP
         px = (now - o) / 60 * self.CW
         off = round(min(max(px - (self.HEAD_X - self.LEFT), 0), max(0, st.width - self.VIEW)))
         slide = round((1 - k) * 1100)
         ph = st.height + 36
-        put(fr, rrect(1020, ph, 34, WHITE), W / 2 + slide, y0 + ph / 2)
+        put(fr, rrect(MID_W, ph, 34, WHITE), MID + slide, y0 + ph / 2)
         win = st.crop((off, 0, off + self.VIEW, st.height))
         fr.paste(win, (self.LEFT + slide, y0 + 14), win)
         put(fr, text("Forecast queue", 34, "#5a4f86", weight=800), self.LEFT + slide, y0 + 88, anchor="l")
@@ -564,9 +564,9 @@ class Reel:
                 d = ImageDraw.Draw(fr, "RGBA")
                 d.line([x, y0 + 40, x, y0 + ph - 14], fill=INK, width=14)
                 d.line([x, y0 + 40, x, y0 + ph - 16], fill=HOT, width=8)
-            put(fr, pill(hm(p["at"] if lit else now // 5 * 5), 52, WHITE, HOT, border=5), min(max(x, 140), W - 140), y0 + 28)
+            put(fr, pill(hm(p["at"] if lit else now // 5 * 5), 52, WHITE, HOT, border=5), min(max(x, 145), MID + MID_W / 2 - 85), y0 + 28)
             if lit:
-                put(fr, self.ticket(i), 735, 792, scale=pop(t - hit + .06, .32))
+                put(fr, self.ticket(i), 735, 852, scale=pop(t - hit + .06, .32))
                 if i == 0:
                     confetti(fr, t - hit)
         return fr
@@ -577,57 +577,57 @@ class Reel:
         fr = self.w.frame(max(o, self.w.sr + 75), clock, train=False)
         x = -150 + 1350 * (t / T_HOOK)  # the train runs the whole track once
         self.w.train(fr, o + (x - X0) / (X1 - X0) * (self.P["c"] - o))
-        put(fr, self.head, W / 2, 96)
-        put(fr, pill(self.label, 46, INK, GOLD, max_w=900), W / 2, 204)
+        put(fr, self.head, W / 2, 142)
+        put(fr, pill(self.label, 46, INK, GOLD, max_w=900), W / 2, 292)
         beat = 1 + .025 * math.sin(clock * 10.5)
-        put(fr, text("WHICH RIDE", 142, WHITE, 14, max_w=1000), W / 2, 342)
-        put(fr, text("SHOULD YOU DO", 112, WHITE, 13, max_w=1000), W / 2, 478)
-        put(fr, text("FIRST?", 220, GOLD, 18), W / 2, 646, scale=beat)
+        put(fr, text("WHICH RIDE", 142, WHITE, 14, max_w=940), W / 2, 418)
+        put(fr, text("SHOULD YOU DO", 112, WHITE, 13, max_w=940), W / 2, 546)
+        put(fr, text("FIRST?", 220, GOLD, 18), W / 2, 704, scale=beat)
         shots = [i for i, p in enumerate(self.plan) if p["photo"]] or [0]
-        spots = [(290, 935, -7), (785, 950, 6), (290, 1235, 5), (785, 1240, -5)]
+        spots = [(290, 985, -6), (780, 995, 5), (290, 1262, 4), (780, 1268, -4)]
         for j, i in enumerate(shots[:4] if len(shots) > 1 else shots):
-            sx, sy, ang = spots[j] if len(shots) > 1 else (540, 1080, -3)
+            sx, sy, ang = spots[j] if len(shots) > 1 else (MID, 1108, -3)
             put(fr, self.small(i, ang, len(shots) == 1), sx, sy, scale=1 + .05 * math.sin(clock * 5 + j * 1.6))
-        put(fr, pill(f"Forecast for {self.day:%A %-d %B}", 46, WHITE, HOT, border=5), W / 2, 1420)
+        put(fr, pill(f"Forecast for {self.day:%A %-d %B}", 46, WHITE, HOT, border=5, max_w=MID_W - 80), MID, 1440)
         return fr
 
     @lru_cache(None)
     def small(self, i, ang, big):
         c = self.cards[i].at(.3)
-        k = (900 if big else 530) / c.width
+        k = (780 if big else 485) / c.width
         return c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS).rotate(ang, Image.BICUBIC, expand=True)
 
     def draw_list(self, t, clock):
         fr = self.w.frame(self.plan[-1]["at"], clock)
-        put(fr, self.head, W / 2, 96)
-        put(fr, text("FORECAST DAY PLAN", 104, GOLD, 12, max_w=1000), W / 2, 222)
-        put(fr, text(self.label, 50, WHITE, 7, max_w=1000), W / 2, 318)
+        put(fr, self.head, W / 2, 142)
+        put(fr, text("FORECAST DAY PLAN", 104, GOLD, 12, max_w=940), W / 2, 296)
+        put(fr, text(self.label, 50, WHITE, 7, max_w=940), W / 2, 378)
         n = len(self.plan)
         for i, p in enumerate(self.plan):
-            y = 470 + i * 166
+            y = 472 + i * 124
             k = ease((t + .1 - i * .08) / .3)
             put(fr, self.list_row(i), W / 2 + (1 - k) * 1100, y)
         tot = sum(p["wait"] for p in self.plan)
-        y = 470 + n * 166 - 4
+        y = 472 + n * 124 + 26
         said = f"Forecast: about {tot} min queuing in total" if tot else "Forecast: barely any queuing all day"
-        put(fr, pill(said, 44, WHITE, HOT, border=5), W / 2, y, scale=pop(t - .6) if t > .6 else 0)
-        put(fr, text("Forecasts can change. Check ride status on the day.", 30, WHITE, 5), W / 2, y + 78)
+        put(fr, pill(said, 44, WHITE, HOT, border=5, max_w=MID_W - 80), MID, y, scale=pop(t - .6) if t > .6 else 0)
+        put(fr, text("Forecasts can change. Check ride status on the day.", 30, WHITE, 5, max_w=MID_W), MID, y + 82)
         return fr
 
     @lru_cache(None)
     def list_row(self, i):
         p = self.plan[i]
-        im = rrect(980, 146, 34, WHITE).copy()
-        b = rrect(214, 114, 24, STOP_COLS[i % 5], shadow=False)
-        im.alpha_composite(b, (24 + 16 - 24, 24 + 16 - 24))
+        im = rrect(960, 114, 30, WHITE).copy()
+        b = rrect(214, 86, 22, STOP_COLS[i % 5], shadow=False)
+        im.alpha_composite(b, (24 + 14 - 24, 24 + 14 - 24))
         a = text(hm(p["at"]), 66, INK)
-        im.alpha_composite(a, (24 + 16 + (214 - a.width) // 2, 24 + (146 - a.height) // 2))
-        a = text(p["n"], 42, INK, max_w=700)
-        im.alpha_composite(a, (24 + 254, 24 + 50 - a.height // 2))
+        im.alpha_composite(a, (24 + 14 + (214 - a.width) // 2, 24 + (114 - a.height) // 2))
+        a = text(p["n"], 42, INK, max_w=680)
+        im.alpha_composite(a, (24 + 254, 24 + 38 - a.height // 2))
         sub = (f"Forecast: {p['wait']} min queue" if p["wait"] else "Forecast: no queue") + (
             f"  ·  {p['avh']}% likely running" if p["avh"] is not None else "")
-        a = text(sub, 32, "#5a4f86", weight=700, max_w=700)
-        im.alpha_composite(a, (24 + 254, 24 + 103 - a.height // 2))
+        a = text(sub, 32, "#5a4f86", weight=700, max_w=680)
+        im.alpha_composite(a, (24 + 254, 24 + 83 - a.height // 2))
         return im
 
     # -------------------------------------------------------------
