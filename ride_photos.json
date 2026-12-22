@@ -2493,7 +2493,9 @@
   ],
   "magic-kingdom": [
    "Big Thunder Mountain Railroad (29420440523).jpg",
-   "Big Thunder Mountain Railroad (29963904051).jpg"
+   "Big Thunder Mountain Railroad (29963904051).jpg",
+   "Big Thunder Mountain Railroad (29420442173).jpg",
+   "Walt Disney's Enchanted Tiki Room at Magic Kingdom.jpg"
   ],
   "shanghai-disneyland": [
    "Buzz Lightyear Planet Rescue (28998292243).jpg",
@@ -2510,7 +2512,8 @@
    "Canada's Wonderland - Pump house (6176936660).jpg",
    "Riptide Racer at Splash Works.jpg",
    "Yukon Striker's underwater plunge (31582221728).jpg",
-   "Canada's Wonderland Whirlwinds.jpg"
+   "Canada's Wonderland Whirlwinds.jpg",
+   "LL-Q44676 (mis)-Andrepoiy-Riptide.wav"
   ],
   "legoland-japan": [
    "Lego Potato 20170621.jpg",
@@ -2536,7 +2539,8 @@
    "Main Street Opera House 2026.jpg",
    "Walt Disney's Carousel of Progress (29419641154).jpg",
    "Jambalaya Jazz (33631282833).jpg",
-   "Dapper Dans (27765484834).jpg"
+   "Dapper Dans (27765484834).jpg",
+   "Disneyland Railroad (27765475214).jpg"
   ],
   "tokyo-disneyland": [
    "Tokyo Disneyland The Happy Ride with Baymax (53440870822).jpg"
@@ -3112,7 +3116,10 @@
    "img": "Fantasmic! (14838626130).jpg",
    "ok": true
   },
-  "Snow White's Enchanted Wish": null,
+  "Snow White's Enchanted Wish": {
+   "img": "Snow White's Enchanted Wish (Disneyland) 1.jpg",
+   "ok": true
+  },
   "\"it's a small world\" Holiday": {
    "img": "\"it's a small world\" holiday (27682838523).jpg",
    "ok": true
@@ -3171,6 +3178,22 @@
   },
   "A Christmas Fantasy Parade": {
    "img": "A Christmas Fantasy Parade (34852647053).jpg",
+   "ok": true
+  },
+  "Autopia": {
+   "img": "Autopia at Disneyland, Nov 2005 - DL05 039.jpg",
+   "ok": true
+  },
+  "Disneyland Monorail": {
+   "img": "Disneyland Monorail Bear Left 2013.JPG",
+   "ok": true
+  },
+  "Millennium Falcon: Smugglers Run": {
+   "img": "Millennium Falcon at night, Disneyland Anaheim.jpg",
+   "ok": true
+  },
+  "Opera House - Walt Disney - A Magical Life": {
+   "img": "Opera House sign at Disneyland.jpg",
    "ok": true
   }
  },
@@ -3508,6 +3531,10 @@
   },
   "RC Racer": {
    "img": "RC Racer 2.jpg",
+   "ok": true
+  },
+  "Hyperspace Mountain": {
+   "img": "Hyperspace Mountain (Hong Kong Disneyland) 2.jpg",
    "ok": true
   }
  },
