@@ -2828,15 +2828,42 @@ def load_map():
 
 
 _PHOTOS = None
+_PICKED = None
+
+
+def picked_photo(slug, ride):
+    """(True, photo or None) when ride_photos.json decides this ride's photo, (False, None) when it has no say."""
+    global _PICKED
+    if _PICKED is None:
+        _PICKED = {}
+        try:
+            with open(os.path.join(ROOT, "ride_photos.json"), encoding="utf-8") as f:
+                picks = json.load(f)
+            with open(os.path.join(OUT, "photos", "picked.json"), encoding="utf-8") as f:
+                files = json.load(f)
+        except (OSError, ValueError):
+            picks = files = {}
+        for s, rides in picks.items():
+            for name, e in rides.items():
+                if e is None:
+                    _PICKED[(s, norm(name))] = None
+                elif e.get("ok") and (files.get(s) or {}).get(e["img"]):
+                    _PICKED[(s, norm(name))] = files[s][e["img"]]
+    k = (slug, norm(ride))
+    return k in _PICKED, _PICKED.get(k)
 
 
 def ride_photo(slug, ride, lands=(), others=()):
     """A freely licensed photo for this ride (docs/photos, from photos.py), matched by name, or None.
+    A hand-picked photo (ride_photos.json) comes first.
     An exact name match always wins. Otherwise the photo's name must appear as whole words in the
     ride's name (or the other way round); the longest such name wins. A loose match is refused when the
     name is one of the park's lands/areas (a photo of the area, not the ride), or when it also fits another
     of the park's rides (e.g. "Nemesis" in both Nemesis Reborn and Nemesis Sub-Terra)."""
     global _PHOTOS
+    decided, ph = picked_photo(slug, ride)
+    if decided:
+        return ph
     if _PHOTOS is None:
         try:
             with open(os.path.join(OUT, "photos", "photos.json"), encoding="utf-8") as f:
