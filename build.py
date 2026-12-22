@@ -941,6 +941,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.instb');i
 
 ATTRIBUTION = (
     '<p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> '
+    '· <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> '
     '· Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">'
     'data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p>'
     '<p>Wait times are the posted times reported by each park, sampled every few minutes. '
@@ -1185,7 +1186,7 @@ def now_html(park, m, is_latest, group=False):
         pop, rk = round(r.get("pop") or 0), r.get("poprank") or 0
         ordn = lambda n: f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
         popt = (f' · <span class="popr" title="Popularity: {ordn(rk)} most popular of {r.get("poptotal")} rides here (score {pop}/100, '
-                f'from how long its queues usually are)">👥 {ordn(rk)}</span>') if rk and pop else ""
+                f'from its usual queues)">👥 {ordn(rk)}</span>') if rk and pop else ""
         ph = ride_photo(park, r["ride"], {x.get("land") for x in m["now"]} | {area(x) for x in m["now"]}, [x["ride"] for x in m["now"]])
         thumb = f'<img class="rthumb" src="../photos/{esc(ph["f"])}" alt="" loading="lazy">' if ph else ""
         name = f'{thumb}<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
@@ -1871,7 +1872,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(park_section(slug, all_metrics[last][slug], title, "c0", True,
                                  f' · <a href="../days/{last}.html">all attractions that day →</a>',
                                  side_top=planner, top_right=map_card, group=True, top_extra=wk_card,
-                                 side_bottom=popularity_card(popularity(slug, days, all_metrics))))
+                                 side_bottom=popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))))
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
@@ -3541,25 +3542,68 @@ def index_page(days, all_metrics, labels, cfg):
 
 # ---------- ride drill-down ----------
 
+CAP_TOP, CAP_NEED = 5, 4  # capacities count only where the busiest ride and at least 4 of the 5 busiest have a published figure
+_CAPS = None
+
+
+def ride_capacities(slug, days, all_metrics):
+    """{ride: riders per hour} for every ride with a queue, or None if capacity isn't used at this attraction.
+    Rides without a published figure get a cautious one, the lower quartile of all the published figures, so that a guess
+    can't lift a ride past ones we know about."""
+    global _CAPS
+    if _CAPS is None:
+        _CAPS = {p: {norm(r): n for r, n in v.items()} for p, v in db.capacities().items()}
+    known = _CAPS.get(slug)
+    if not known:
+        return None
+    waits = defaultdict(list)
+    for d in days:
+        for r in (all_metrics[d].get(slug) or {}).get("rides", []):
+            waits[r["ride"]].append(r["avg"])
+    rides = [r for r in waits if statistics.mean(waits[r]) > 0]
+    busiest = sorted((r for r in rides if not NO_PICK.search(r)), key=lambda r: -statistics.mean(waits[r]))[:CAP_TOP]
+    if len(busiest) < CAP_TOP or norm(busiest[0]) not in known or sum(norm(r) in known for r in busiest) < CAP_NEED:
+        return None
+    guess = statistics.quantiles([n for v in _CAPS.values() for n in v.values()], n=4)[0]
+    return {r: known.get(norm(r), guess) for r in waits}
+
+
 def popularity(slug, days, all_metrics):
-    """Popularity rank from queues: each day, a ride's average wait as a share of the attraction's busiest ride
-    (0-100), averaged over every day it ran. Long queues day after day = popular. Returns {ride: (score, rank, total, days)}."""
+    """Popularity rank from queues: each day, a ride's queue as a share of the attraction's biggest queue (0-100),
+    averaged over every day it ran. The size of a queue is the average wait x riders per hour (about how many people are
+    waiting) where the busiest rides' capacities are published (see ride_capacities), otherwise the average wait.
+    Returns {ride: (score, rank, total, days)}."""
+    cap = ride_capacities(slug, days, all_metrics)
+    size = lambda r: r["avg"] * (cap[r["ride"]] / 60 if cap else 1)
     sc = defaultdict(list)
     for d in days:
         m = all_metrics[d].get(slug)
         if not m:
             continue
-        top = max((r["avg"] for r in m["rides"]), default=0)
+        top = max((size(r) for r in m["rides"]), default=0)
         if top <= 0:
             continue
         for r in m["rides"]:
-            sc[r["ride"]].append(100 * r["avg"] / top)
+            sc[r["ride"]].append(100 * size(r) / top)
     avg = {k: statistics.mean(v) for k, v in sc.items()}
     order = sorted(avg, key=lambda k: -avg[k])
     return {k: (round(avg[k]), i + 1, len(order), len(sc[k])) for i, k in enumerate(order)}
 
 
-def popularity_card(pop):
+CAP_CREDIT = ('Capacities: <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, '
+              '<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>; estimated where none is published.')
+
+
+def popularity_note(by_people):
+    """One sentence on how the score is worked out, for the park and ride pages."""
+    if by_people:
+        return ("Score out of 100: about how many people are usually queuing for each ride (queue time × riders per hour) compared with "
+                "the attraction's biggest queue, averaged over every day we have recorded. " + CAP_CREDIT)
+    return ("Score out of 100: how long each ride's queue is compared with the busiest ride, "
+            "averaged over every day we have recorded.")
+
+
+def popularity_card(pop, by_people=False):
     if not pop:
         return ""
     top = sorted(pop.items(), key=lambda kv: kv[1][1])[:5]
@@ -3568,8 +3612,7 @@ def popularity_card(pop):
         f'<div class="bar"><i style="width:{max(4, p[0])}%;background:var(--accent)"></i></div></div><span class="val">{p[0]}</span></li>'
         for n, p in top)
     return ('<div class="lbcard"><h3>👥 Most popular rides</h3><ol class="lb">' + items + '</ol>'
-            '<p class="sub" style="margin:6px 0 0;font-size:12px">Score out of 100: how long each ride\'s queue is compared with the busiest ride, '
-            'averaged over every day we have recorded.</p></div>')
+            f'<p class="sub" style="margin:6px 0 0;font-size:12px">{popularity_note(by_people)}</p></div>')
 
 
 def ride_history(slug, days, all_metrics, cfg):
@@ -3692,7 +3735,8 @@ def ride_history(slug, days, all_metrics, cfg):
                 r["s1"] = r["s0"]
                 r["s0"] = {"day": today, "pts": [], "fc": qf[name], "nodata": True,
                            **({"afh": {h: round(v) for h, v in af["hourly"][name].items()}} if af["hourly"].get(name) else {})}
-    return {"park": slug, "label": park_info()[slug]["label"], "tz": tz, "days": have, "rides": rides, "week": week}
+    return {"park": slug, "label": park_info()[slug]["label"], "tz": tz, "days": have, "rides": rides, "week": week,
+            "popnote": popularity_note(bool(ride_capacities(slug, days, all_metrics)))}
 
 
 RIDE_CSS = """
@@ -3870,7 +3914,7 @@ RIDE_JS = r"""
     function popCard(){const L=Object.entries(D.rides).filter(([n,x])=>x.pop).sort((a,b)=>a[1].pop[1]-b[1].pop[1]);if(!L.length)return;
       const rows=L.map(([n,x])=>`<li class="${n===name?'me':''}"><span class="pr-r">${x.pop[1]}</span><a href="ride.html?p=${encodeURIComponent(slug)}&r=${encodeURIComponent(n)}">${n}</a>`+
         `<span class="pr-b"><i style="width:${Math.max(3,x.pop[0])}%"></i></span><b>${x.pop[0]}</b></li>`).join('');
-      openSheet(`<div class="fcday"><h3>Most popular rides at ${D.label}</h3><div class="sub">Score out of 100: each ride's average daily queue as a share of the attraction's busiest ride, averaged over the days we have. ${name} is highlighted.</div><ol class="poprank">${rows}</ol></div>`,'wide');
+      openSheet(`<div class="fcday"><h3>Most popular rides at ${D.label}</h3><div class="sub">${D.popnote} ${name} is highlighted.</div><ol class="poprank">${rows}</ol></div>`,'wide');
       const me=document.querySelector('.msheet .poprank li.me');if(me){const sh=document.querySelector('.msheet');sh.scrollTop=Math.max(0,me.offsetTop-sh.clientHeight/2);}}
     {const pt=$('rd-poptile');if(pt){pt.classList.add('tapme','tapme-list');pt.addEventListener('click',e=>{e.stopPropagation();popCard();});
       pt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();popCard();}});}}
