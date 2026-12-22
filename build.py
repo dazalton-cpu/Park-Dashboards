@@ -3841,7 +3841,7 @@ RIDE_JS = r"""
     document.title=name+' · '+D.label;
     $('rd-title').textContent=name;
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
-    $('rd-back').href='parks/'+slug+'.html';
+    $('rd-back').href='parks/'+slug+'.html';$('rd-home').href='day.html?p='+encodeURIComponent(slug);
     if(R&&R.photo){const P=R.photo;$('rd-photo').innerHTML=`<figure class="rd-ph"><img src="photos/${P.f}" alt="${name}" loading="lazy">`+
       `<figcaption>Photo: ${(P.by&&!/^unknown/i.test(P.by))?P.by.replace(/</g,'&lt;'):'author named on the file page'} · <a href="${P.page}" target="_blank" rel="noopener">${P.lic}</a>, via Wikimedia Commons</figcaption></figure>`;}
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
@@ -4516,11 +4516,12 @@ def day_planner_page(cfg):
 
 
 def ride_page(cfg):
-    hero = ('<span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p><div id="rd-photo"></div>'
-            '<div class="pills"><a class="pill" href="index.html">← All attractions</a><a class="pill" id="rd-back" href="index.html">← Back to the attraction</a></div>')
-    body = f'<style>{RIDE_CSS}{DAYP_CSS}{DPL_CSS}</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
+    hero = ('<div class="ch"><a class="ch-b" id="rd-back" href="index.html" aria-label="Back to the attraction" title="Back to the attraction">←</a>'
+            '<div><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p></div>'
+            '<a class="ch-b" id="rd-home" href="day.html" aria-label="Plan my day here" title="Plan my day here">🏠</a></div>')
+    body = f'<style>{RIDE_CSS}{DAYP_CSS}{DPL_CSS}{CARDS_CSS}</style><div id="rd-photo"></div><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
     script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + PROFILE_JS + DPL_JS + RIDE_JS + '</script>'
-    return page("Ride details", hero, body, cfg, script, body_class="wide")
+    return page("Ride details", hero, body, cfg, script, body_class="wide rp")
 
 
 def main():
