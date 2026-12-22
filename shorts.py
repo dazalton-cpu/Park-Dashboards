@@ -638,6 +638,10 @@ def park_sfx_stereo(total, lift_from, drop_at, passes):
     L, R = mono.copy(), mono.copy()
     for i, at in enumerate([drop_at] + list(passes)):
         x, pan = _passby()
+        rides = sound_clips().get("ride")
+        if rides:  # a real on-ride recording of the train at speed, panned the same way
+            r = rides[i % len(rides)][:len(x)]
+            x = np.zeros(len(x)); x[:len(r)] = r
         if i % 2:
             pan = -pan  # alternate direction
         _add(L, at - .55, x * np.sqrt((1 - pan) / 2), 1.0)
@@ -664,28 +668,46 @@ def sfx_moments(total, at_list, width=1.4):
     return d
 
 
-def recordings(total, drop_at, passes):
-    """(time, samples) for any recorded sounds in assets/sounds: 'scream*' clips on the drop and pass-bys,
-    'laugh*' and 'crowd*' clips after them. Empty when there are none."""
+def sound_clips():
+    """Recorded clips in assets/sounds, by kind ('ride', 'scream', 'laugh'), each normalised to peak 1."""
     d = os.path.join(ROOT, "assets", "sounds")
-    if not os.path.isdir(d):
-        return []
     clips = {}
-    for f in sorted(os.listdir(d)):
-        if f.endswith(".wav"):
-            with wave.open(os.path.join(d, f)) as w:
-                a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)
-                if w.getnchannels() == 2:
-                    a = a.reshape(-1, 2).mean(1)
-            clips.setdefault(re.sub(r"\d*\.wav$", "", f), []).append(a / (np.abs(a).max() + 1e-9))
+    if os.path.isdir(d):
+        for f in sorted(os.listdir(d)):
+            if f.endswith(".wav"):
+                with wave.open(os.path.join(d, f)) as w:
+                    a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)
+                    if w.getnchannels() == 2:
+                        a = a.reshape(-1, 2).mean(1)
+                clips.setdefault(re.sub(r"\d*\.wav$", "", f), []).append(a / (np.abs(a).max() + 1e-9))
+    return clips
+
+
+def sound_credits():
+    """'Sounds: by (licence), ...' for the caption, from assets/sounds/credits.json (CC BY needs a credit)."""
+    f = os.path.join(ROOT, "assets", "sounds", "credits.json")
+    if not os.path.exists(f):
+        return ""
+    seen = []
+    for c in json.load(open(f, encoding="utf-8")).values():
+        x = f"{c['by']} ({c['lic']})"
+        if x not in seen:
+            seen.append(x)
+    return "Sounds from Wikimedia Commons: " + ", ".join(seen)
+
+
+def recordings(total, drop_at, passes):
+    """(time, samples) for recorded happy screams on the drop and pass-bys, and laughter after every other one."""
+    clips = sound_clips()
     out, times = [], [drop_at] + list(passes)
+    fade = lambda c: c * np.minimum(1, (len(c) - np.arange(len(c))) / (.3 * SR))
     for i, at in enumerate(times):
         if clips.get("scream"):
-            c = clips["scream"][i % len(clips["scream"])][:int(2.2 * SR)]
-            out.append((at - .2, c * np.minimum(1, (len(c) - np.arange(len(c))) / (.3 * SR)) * .6))
+            c = clips["scream"][i % len(clips["scream"])][:int(3.5 * SR)]
+            out.append((at - .4, fade(c) * .7))
         if clips.get("laugh") and i % 2 == 1:
-            c = clips["laugh"][i // 2 % len(clips["laugh"])][:int(1.6 * SR)]
-            out.append((at + 1.6, c * np.minimum(1, (len(c) - np.arange(len(c))) / (.3 * SR)) * .4))
+            c = clips["laugh"][i // 2 % len(clips["laugh"])][:int(1.8 * SR)]
+            out.append((at + 1.8, fade(c) * .35))
     return out
 
 
@@ -1652,6 +1674,7 @@ def countdown_video(args):
           f"for the top {n} for {nxt.strftime('%A %-d %B')}.\n\n"
         f"{DISCLAIMER}\n\n{CREDITS}\n"
         + "".join(f"{it['label']} photos: {it['credit']} (Wikimedia Commons)\n" for it in items if it.get("credit"))
+        + (sound_credits() + "\n" if sound_credits() and not args.no_music else "")
         + f"\n{hashtags}")
     base = os.path.splitext(args.out)[0]
     with open(base + ".txt", "w") as f:
