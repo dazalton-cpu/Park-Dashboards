@@ -9,6 +9,10 @@ on:
         description: "Only test the Google sign-in, upload nothing"
         type: boolean
         default: false
+      again:
+        description: "Id of a remade reel to upload again, such as uk-top5-2026-12-23"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -35,5 +39,8 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           CHECK: ${{ inputs.check }}
+          AGAIN: ${{ inputs.again }}
         run: |
-          if [ "$CHECK" = "true" ]; then python youtube_upload.py --check; else python youtube_upload.py; fi
+          if [ "$CHECK" = "true" ]; then python youtube_upload.py --check
+          elif [ -n "$AGAIN" ]; then python youtube_upload.py "--again=$AGAIN"
+          else python youtube_upload.py; fi

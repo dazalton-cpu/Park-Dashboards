@@ -1,6 +1,7 @@
 """Upload finished reels to the YouTube channel, always as PRIVATE.
 
   python youtube_upload.py           upload the waiting reels
+  python youtube_upload.py --again ID   upload a reel that was remade after it had already gone up
   python youtube_upload.py --check   only test that the Google sign-in works; uploads nothing
 
 The nightly reel job leaves each reel on this repository's "reels" release as two files:
@@ -12,6 +13,9 @@ Before a reel is sent, <id>.youtube.json is added to the release. GitHub refuses
 the same name, so a reel can't go up twice, even if two runs overlap. If an upload breaks off in a
 way that leaves it unclear whether YouTube kept the video, that file stays and the reel isn't tried
 again: look in YouTube Studio, and delete the file from the release to retry.
+
+--again works only when the video on the release is newer than the one already sent, and only once per
+video file. It can't remove the old video from YouTube: delete that in YouTube Studio.
 
 There is deliberately no option to publish: Daz watches each reel in YouTube Studio and makes it
 public there.
@@ -96,9 +100,9 @@ def get_release(repo):
         page += 1
 
 
-def add_marker(release, reel_id, info):
-    """Returns the new asset, or None if the reel already has a marker."""
-    url = release["upload_url"].split("{")[0] + "?name=" + urllib.parse.quote(reel_id + MARKER)
+def add_marker(release, name, info):
+    """Returns the new asset, or None if there already is one with this name."""
+    url = release["upload_url"].split("{")[0] + "?name=" + urllib.parse.quote(name)
     try:
         return gh("POST", url, json.dumps(info, indent=1).encode())
     except urllib.error.HTTPError as e:
@@ -172,7 +176,7 @@ def upload(token, details, video):
 
 # --------------------------------------------------------------------------------------------------
 
-def send_reel(token, release, assets, reel_id):
+def send_reel(token, release, assets, reel_id, marker_name):
     """Upload one reel. Returns True if it was sent."""
     meta = json.loads(gh("GET", assets[reel_id + ".json"]["url"], accept="application/octet-stream"))
     if date.fromisoformat(meta["date"]) < datetime.now(ZoneInfo("Europe/London")).date():
@@ -181,7 +185,7 @@ def send_reel(token, release, assets, reel_id):
     details = video_details(meta)
     video = gh("GET", assets[reel_id + ".mp4"]["url"], accept="application/octet-stream")
     started = datetime.now(ZoneInfo("UTC")).isoformat(timespec="seconds")
-    marker = add_marker(release, reel_id, {"reel": reel_id, "started": started})
+    marker = add_marker(release, marker_name, {"reel": reel_id, "started": started})
     if marker is None:
         print(f"{reel_id}: another run has already taken it, skipped.")
         return False
@@ -198,6 +202,7 @@ def send_reel(token, release, assets, reel_id):
 def main():
     ap = argparse.ArgumentParser(description="Upload finished reels to YouTube as private videos.")
     ap.add_argument("--check", action="store_true", help="only test the Google sign-in")
+    ap.add_argument("--again", metavar="ID", help="upload this remade reel, although an earlier version went up")
     args = ap.parse_args()
 
     missing = [k for k in KEYS if not os.environ.get(k, "").strip()]
@@ -214,16 +219,26 @@ def main():
         return 0
 
     release, assets = get_release(os.environ["GITHUB_REPOSITORY"])
-    waiting = sorted(n[:-5] for n in assets
-                     if n.endswith(".json") and not n.endswith(MARKER)
-                     and n[:-5] + ".mp4" in assets and n[:-5] + MARKER not in assets)
+    if args.again:
+        video, sent = assets.get(args.again + ".mp4"), assets.get(args.again + MARKER)
+        if not video or args.again + ".json" not in assets or not sent:
+            print(f"::error::{args.again} isn't a finished reel that has been sent before.")
+            return 1
+        if video["updated_at"] <= sent["updated_at"]:
+            print(f"::error::{args.again} hasn't been remade since it was sent.")
+            return 1
+        waiting = {args.again: f"{args.again}.{video['id']}{MARKER}"}
+    else:
+        waiting = {n[:-5]: n[:-5] + MARKER for n in sorted(assets)
+                   if n.endswith(".json") and not n.endswith(MARKER)
+                   and n[:-5] + ".mp4" in assets and n[:-5] + MARKER not in assets}
     if not waiting:
         print("No new reels to upload.")
         return 0
     failed = False
-    for reel_id in waiting:
+    for reel_id, marker_name in waiting.items():
         try:
-            send_reel(token, release, assets, reel_id)
+            send_reel(token, release, assets, reel_id, marker_name)
         except UploadError as e:
             failed = True
             note = " It won't be retried: check YouTube Studio for it first." if e.unsure else ""
