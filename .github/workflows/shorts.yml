@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Get the code
-        run: git clone --depth 1 --branch main "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+        run: git clone --depth 1 --branch "${{ github.ref_name }}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

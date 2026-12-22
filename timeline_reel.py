@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Daily "timeline" reel for one park (Daz, 22 Dec): the day runs from opening to closing along a roller coaster track,
-showing the forecast queue and the chance of running for the 5 most popular rides, the best time to join each queue and
-which ride to go to first.
+"""Daily "timeline" reel for one park (Daz, 22 Dec): for each of the 5 most popular rides, its photo and its own heat map
+scrolling through the day (forecast queue and chance of running) until its best time lights up, starting with the ride to
+go to first. A roller coaster train follows the day along the bottom, and a day plan closes it.
 
   python timeline_reel.py --park chessington --day 2026-12-23 --out reels/uk-timeline-chessington-2026-12-23.mp4
 
@@ -36,7 +36,8 @@ INK, WHITE, GOLD, HOT = "#160a3a", "#ffffff", "#FFD23F", "#FF2E63"
 STOP_COLS = ["#FFD23F", "#14E0C6", "#FF8C42", "#5CC8FF", "#FF7AB6"]
 X0, X1 = 80, 1000  # the whole day runs along the track between these
 TRACK_LOW, TRACK_HIGH = 1650, 1465
-T_HOOK, T_BOARD, T_FIRST, T_STOP, T_LIST, T_END = 2.6, 9.0, 3.1, 2.15, 3.0, 3.6  # 29.9 s: Shorts here stay under 30 s
+T_HOOK, T_FIRST, T_STOP, T_LIST, T_END = 2.5, 4.6, 4.05, 3.1, 3.5  # 29.9 s with 5 rides: Shorts here stay under 30 s
+T_HIT = 1.3  # how long a ride's best time stays lit before the next ride
 
 
 # ---------------------------------------------------------------- data
@@ -77,12 +78,12 @@ def load(slug, day):
         return None
     top = {x["n"]: x for x in D["rides"]}
     tomorrow = (datetime.now(ZoneInfo(D["tz"])).date() + timedelta(days=1)).isoformat()
-    for i, p in enumerate(plan):
+    for p in plan:
         x, ride = top[p["n"]], R.get(p["n"], {})
         shut = set(x.get("x") or [])
         p["h"] = {int(h): v for h, v in x["h"].items()}
         p["shut"] = {int(h) for h in shut}  # more likely shut than running
-        p["ra"], p["order"] = x.get("ra") or 0, i
+        p["ra"] = x.get("ra") or 0
         if day.isoformat() == tomorrow:  # the ride data's availability forecast is for tomorrow
             p["avs"] = {h: ride["afh"][f"{h % 24:02d}"] for h in range(D["o"] // 60, (D["c"] - 1) // 60 + 1)
                         if f"{h % 24:02d}" in (ride.get("afh") or {})}
@@ -92,8 +93,7 @@ def load(slug, day):
         ph = ride.get("photo")
         f = ph and os.path.join(ROOT, "docs", "photos", ph["f"])
         p["photo"] = (f, f"{ph['by']}, {ph['lic']}") if f and os.path.exists(f) and ph.get("lic") else None
-    return {"slug": slug, "D": D, "o": D["o"], "c": D["c"], "plan": plan,  # board: most popular first
-            "board": [next(p for p in plan if p["n"] == x["n"]) for x in D["rides"] if any(p["n"] == x["n"] for p in plan)]}
+    return {"slug": slug, "D": D, "o": D["o"], "c": D["c"], "plan": plan}
 
 
 def sun_times(lat, lon, day, tz):
@@ -365,19 +365,19 @@ class Card:
         zoom = 1.22
         if p["photo"]:
             im = Image.open(p["photo"][0]).convert("RGB")
-            asp = min(max(im.width / im.height, .86), 1.5)
-            w, h = (900, int(900 / asp)) if 900 / asp <= 650 else (int(650 * asp), 650)
+            asp = min(max(im.width / im.height, 1.1), 1.6)
+            w, h = int(480 * asp), 480
             im = Image.fromarray(shorts._cover(im, (int(w * zoom), int(h * zoom))))
             im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.25)).enhance(1.06)
         else:
-            w, h = 900, 560
+            w, h = 800, 480
             im = Image.new("RGB", (int(w * zoom), int(h * zoom)), col)
             d = ImageDraw.Draw(im, "RGBA")
             cx, cy = im.width / 2, im.height / 2
             for i in range(0, 24, 2):
                 d.polygon([(cx, cy)] + [(cx + 1100 * math.cos(v), cy + 1100 * math.sin(v))
                                         for v in (i * math.pi / 12, (i + 1) * math.pi / 12)], fill=(255, 255, 255, 90))
-            t = text("\n".join(wrap(p["n"], 14)), 104, WHITE, 10, max_w=780)
+            t = text("\n".join(wrap(p["n"], 14)), 96, WHITE, 10, max_w=700)
             im.paste(t, ((im.width - t.width) // 2, (im.height - t.height) // 2), t)
         self.im, self.w, self.h = im, w, h
         self.frame = rrect(w + 36, h + 36, 30, WHITE)
@@ -397,7 +397,7 @@ class Card:
         x, y = (self.im.width - vw) * (1 - u if flip else u), (self.im.height - vh) * .4
         im = self.im.resize((self.w, self.h), Image.BILINEAR, box=(x, y, x + vw, y + vh))
         if self.credit:
-            im.paste(self.credit, (0, self.h - 34), self.credit)
+            im.paste(self.credit, (0, 0), self.credit)  # at the top, clear of the best-time sticker
         out = self.frame.copy()
         out.paste(im, (42, 42), self.mask)
         return out
@@ -416,15 +416,14 @@ class Reel:
         self.label = cfg["label"]
         lat, lon = P["D"]["start"]
         self.w = World(P, *sun_times(lat, lon, day, P["D"]["tz"]))
-        self.plan, self.board = P["plan"], P["board"]
+        self.plan = P["plan"]
         self.cards = [Card(p, STOP_COLS[i % 5]) for i, p in enumerate(self.plan)]
         n = len(self.plan)
-        self.s_board = T_HOOK
-        self.s_stops = [T_HOOK + T_BOARD + (T_FIRST + (i - 1) * T_STOP if i else 0) for i in range(n)]
+        self.s_stops = [T_HOOK + (T_FIRST + (i - 1) * T_STOP if i else 0) for i in range(n)]
         self.s_list = self.s_stops[-1] + (T_STOP if n > 1 else T_FIRST)
         self.s_end = self.s_list + T_LIST
         self.total = self.s_end + T_END
-        self.rows, self.strips = [self.row(p) for p in self.board], [self.strip(p) for p in self.board]
+        self.strips = [self.strip(p) for p in self.plan]
         logo = Image.open(os.path.join(ROOT, "assets", "channel-logo-192.png")).convert("RGBA").resize((64, 64), Image.LANCZOS)
         self.head = pill("        " + shorts.CHANNEL, 32, WHITE, INK).copy()
         m = Image.new("L", (256, 256), 0)
@@ -443,117 +442,116 @@ class Reel:
         fig.canvas.draw()
         return Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3].copy())
 
-    # board: a heat map that scrolls through the day (Daz, 22 Dec) --------
-    ROW_H, ROW_Y, GAP = 200, 356, 12
-    CW, LEFT, VIEW, HEAD_X = 232, 50, 980, 400  # width of an hour, left edge and width of the window, where "now" sits
-
-    def row(self, p):
-        """The fixed part of a ride's row: white card and name."""
-        im = rrect(1020, self.ROW_H, 30, WHITE).copy()
-        t = text(p["n"], 40, INK, max_w=640)
-        im.alpha_composite(t, (24 + 24, 24 + 32 - t.height // 2))
-        return im
+    # rides: photo, the ride's own heat map scrolling through the day, and its best time, all on one screen (Daz, 22 Dec)
+    CW, LEFT, VIEW, HEAD_X = 204, 62, 956, 430  # width of an hour, left edge and width of the window, where "now" sits
+    TOP, HQ, HA = 930, 156, 100  # top of the heat map card, heights of the queue and the availability cells
 
     def strip(self, p):
-        """One ride's whole day, drawn once: forecast queue on top, chance of running below, in the site's colours."""
+        """The ride's whole day, drawn once: hours, forecast queue and chance of running, in the site's colours."""
         o, c = self.P["o"], self.P["c"]
-        im = Image.new("RGBA", (math.ceil((c - o) / 60 * self.CW), 134), "#ffffff00")
+        yq, ya = 104, 104 + self.HQ + 54
+        im = Image.new("RGBA", (math.ceil((c - o) / 60 * self.CW), ya + self.HA), "#ffffff00")
         for h in range(o // 60, (c - 1) // 60 + 1):
             a, b = max(o, h * 60), min(c, h * 60 + 60)
-            x, w = round((a - o) / 60 * self.CW), round((b - a) / 60 * self.CW) - 6
+            x, w = round((a - o) / 60 * self.CW), round((b - a) / 60 * self.CW) - 8
+            t = text(hm(a), 38, INK, max_w=w)
+            im.alpha_composite(t, (x + 4, 22 - t.height // 2 + 6))
             v, av = p["h"].get(h), p["avs"].get(h)
             if v is None:
-                self.cell(im, x, 0, w, 84, "#dcd8ee", "not open", 32, "#6f6894")
+                self.cell(im, x, yq, w, self.HQ, "#dcd8ee", "not open", "", 36, "#6f6894")
+                self.cell(im, x, ya, w, self.HA, "#dcd8ee", "–", "", 44, "#6f6894")
+                continue
+            q = r5(v)
+            self.cell(im, x, yq, w, self.HQ, shorts.band(q, p["ra"] if p["ra"] >= 10 else 60), str(q), "min", 88)
+            if av is None:
+                self.cell(im, x, ya, w, self.HA, "#dcd8ee", "–", "", 44, "#6f6894")
             else:
-                q = r5(v)
-                self.cell(im, x, 0, w, 84, shorts.band(q, p["ra"] if p["ra"] >= 10 else 60), f"{q} min", 54)
-            if av is not None and v is not None:
-                self.cell(im, x, 90, w, 44, avail_colour(av), f"{av}% running", 28)
-            else:
-                self.cell(im, x, 90, w, 44, "#dcd8ee", "–", 28, "#6f6894")
+                self.cell(im, x, ya, w, self.HA, avail_colour(av), f"{av}%", "", 58)
         return im
 
     @staticmethod
-    def cell(im, x, y, w, h, bg, txt, size, fg=WHITE):
-        b = rrect(w, h, 14, bg, shadow=False).crop((24, 24, 24 + w, 24 + h))
-        im.alpha_composite(b, (x, y))
-        t = text(txt, size, fg, 0 if fg != WHITE else 3, max_w=w - 12, edge="#160a3a99")
-        im.alpha_composite(t, (x + (w - t.width) // 2, y + (h - t.height) // 2))
+    def cell(im, x, y, w, h, bg, txt, unit, size, fg=WHITE):
+        im.alpha_composite(rrect(w, h, 18, bg, shadow=False).crop((24, 24, 24 + w, 24 + h)), (x, y))
+        edge = 4 if fg == WHITE else 0
+        t = text(txt, size, fg, edge, max_w=w - 14, edge="#160a3a99")
+        im.alpha_composite(t, (x + (w - t.width) // 2, y + h // 2 - t.height // 2 - (20 if unit else 0)))
+        if unit:
+            u = text(unit, 36, fg, 3, max_w=w - 14, edge="#160a3a99")
+            im.alpha_composite(u, (x + (w - u.width) // 2, y + h - 30 - u.height // 2))
 
     @lru_cache(None)
-    def ticket(self, at, wait):
-        im = rrect(212, 142, 26, GOLD, 8, INK).copy()
-        for txt, size, y in (("JOIN AT", 24, 28), (at, 62, 68), (f"{wait} min" if wait else "walk on", 32, 113)):
-            t = text(txt, size, INK)
+    def ticket(self, i):
+        """The big gold sticker: best time to join, with the queue and the chance of running then."""
+        p = self.plan[i]
+        im = rrect(500, 262, 40, GOLD, 10, INK).copy()
+        lines = [("BEST TIME TO JOIN", 38, 44), (hm(p["at"]), 138, 128),
+                 ((f"{p['wait']} min queue" if p["wait"] else "Walk straight on"), 42, 216)]
+        for txt, size, y in lines:
+            t = text(txt, size, HOT if size == 38 else INK, max_w=450)
             im.alpha_composite(t, ((im.width - t.width) // 2, 24 + y - t.height // 2))
-        return im
+        return im.rotate(3, Image.BICUBIC, expand=True)
 
-    def draw_board(self, t, clock):
-        o, c = self.P["o"], self.P["c"]
-        run0, run1 = .7, T_BOARD - .9
-        now = o + (c - o) * min(max((t - run0) / (run1 - run0), 0), 1)
-        at_px = (now - o) / 60 * self.CW  # how far through the strip we are; the strip slides under a fixed "now" line
-        off = min(max(at_px - (self.HEAD_X - self.LEFT), 0), max(0, self.strips[0].width - self.VIEW))
-        x = self.LEFT + at_px - off
-        fr = self.w.frame(now, clock)
-        put(fr, self.head, W / 2, 96)
-        put(fr, text("Queues & ride availability", 66, WHITE, 9, max_w=1000), W / 2, 186)
-        put(fr, text("Forecast for the day  ·  green is best", 36, GOLD, 6), W / 2, 252)
-        for h in range(math.ceil(o / 60), (c - 1) // 60 + 1):
-            hx = self.LEFT + (h * 60 - o) / 60 * self.CW - off
-            put(fr, text(f"{h % 24:02d}:00", 34, WHITE, 5), hx, 316)  # on the line where the hour starts
-        for i, p in enumerate(self.board):
-            y = self.ROW_Y + i * (self.ROW_H + self.GAP)
-            slide = round((1 - ease((t + .2 - i * .07) / .4)) * 1100) * (1 if i % 2 else -1)
-            put(fr, self.rows[i], W / 2 + slide, y + self.ROW_H / 2)
-            win = self.strips[i].crop((round(off), 0, round(off) + self.VIEW, 134))
-            fr.paste(win, (self.LEFT + slide, y + 56), win)
-        d = ImageDraw.Draw(fr, "RGBA")
-        end = self.ROW_Y + len(self.board) * (self.ROW_H + self.GAP) - self.GAP
-        d.line([x, 330, x, end + 6], fill=INK, width=12)
-        d.line([x, 330, x, end + 4], fill=HOT, width=6)
-        for i, p in enumerate(self.board):  # each best time pops as "now" reaches it, then stays by the ride's name
-            y = self.ROW_Y + i * (self.ROW_H + self.GAP)
-            tt = (now - p["at"]) / (c - o) * (run1 - run0) + (t - run1 if t > run1 else 0)
-            if tt > -.12:
-                k = pop(tt + .12, .4)
-                put(fr, pill(f"Best {hm(p['at'])}", 36, INK, GOLD, 20), 1018, y + 32, a=min(1, k), scale=k if k > 0 else 0, anchor="r")
-                tx = self.LEFT + (p["at"] - o) / 60 * self.CW - off
-                put(fr, self.ticket(hm(p["at"]), p["wait"]), min(tx, W - 130), y + 124, a=min(max((tx + 60) / 160, 0), 1), scale=k)
-        put(fr, pill(hm(now // 5 * 5), 50, WHITE, HOT, border=5), min(max(x, 125), W - 125), 316)
-        return fr
+    @lru_cache(None)
+    def ring(self, w, h):
+        im = Image.new("RGBA", ((w + 24) * 2, (h + 24) * 2), GOLD + "00")
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([2, 2, im.width - 3, im.height - 3], 50, outline=INK, width=28)
+        d.rounded_rectangle([7, 7, im.width - 8, im.height - 8], 46, outline=GOLD, width=18)
+        return im.resize((w + 24, h + 24), Image.LANCZOS)
 
-    # stops ------------------------------------------------------
     def draw_stop(self, i, t, clock):
-        p, prev = self.plan[i], self.plan[i - 1]["at"] if i else self.P["o"]
-        u = min(t / .8, 1)
-        u = u * u * (3 - 2 * u)
-        fr = self.w.frame(prev + (p["at"] - prev) * u, clock)
-        col = STOP_COLS[i % 5]
+        p, n, long = self.plan[i], len(self.plan), T_STOP if i else T_FIRST
+        o, c = self.P["o"], self.P["c"]
+        hit = long - T_HIT
+        smooth = lambda u: (lambda v: v * v * (3 - 2 * v))(min(max(u, 0), 1))
+        # "now" runs from opening to closing, then flies back to the ride's best time and lands on it
+        run = min(max((t - .35) / (hit - .5 - .35), 0), 1)
+        now = o + (c - o) * run
+        now += (p["at"] - now) * smooth((t - hit + .45) / .45)
+        prev = self.plan[i - 1]["at"] if i else o
+        fr = self.w.frame(prev + (p["at"] - prev) * smooth(t / .8), clock, train=False)
+        self.w.train(fr, now)
         put(fr, self.head, W / 2, 96)
         if i == 0:
-            put(fr, pill("GO HERE FIRST", 74, WHITE, HOT, 44, border=7), W / 2, 226, scale=pop(t) * (1 + .03 * math.sin(clock * 9)))
+            put(fr, pill("GO HERE FIRST", 68, WHITE, HOT, 42, border=7), W / 2, 208,
+                scale=(.5 + .5 * pop(t + .1)) * (1 + .03 * math.sin(clock * 9)))
         else:
-            put(fr, pill("THEN" if i < len(self.plan) - 1 else "FINISH WITH", 52, INK, col, 40), W / 2, 226, scale=pop(t))
-        shown = prev + (p["at"] - prev) * u
-        put(fr, text(hm(p["at"] if u > .97 else shown // 5 * 5), 230, WHITE, 16), W / 2, 402,
-            scale=1 + .1 * math.sin(math.pi * min(max((t - .75) / .3, 0), 1)))
-        k = ease((t - .1) / .45)
-        card = self.cards[i].at(t / (T_STOP if i else T_FIRST), i % 2)
-        put(fr, card.rotate((-2.5, 2)[i % 2], Image.BICUBIC, expand=True), W / 2 + (1 - k) * 1100, 860)
-        a = pop(t - .4)
-        if t > .4:
-            put(fr, text("\n".join(wrap(p["n"], 36)[:2]), 66, WHITE, 9, max_w=1000), W / 2, 1268, scale=.7 + .3 * a, a=min(1, a))
-        chips = [pill(f"{p['wait']} min queue" if p["wait"] else "Walk straight on", 42, INK, GOLD)]
-        if p["avh"] is not None:
-            chips.append(pill(f"{p['avh']}% likely running", 42, INK, WHITE))
-        tot = sum(c.width - 48 for c in chips) + 22 * (len(chips) - 1)
-        x = W / 2 - tot / 2
-        for j, c in enumerate(chips):
-            put(fr, c, x + (c.width - 48) / 2, 1376, scale=pop(t - .6 - j * .15) if t > .6 + j * .15 else 0)
-            x += c.width - 48 + 22
-        if i == 0 and t > .75:
-            confetti(fr, t - .75)
+            put(fr, pill("THEN" if i < n - 1 else "FINISH WITH", 50, INK, STOP_COLS[i % 5], 40), W / 2, 208, scale=.5 + .5 * pop(t + .1))
+        k = ease((t + .12) / .4)
+        put(fr, text(p["n"], 72, WHITE, 10, max_w=1010), W / 2 - (1 - k) * 1100, 320)
+        card = self.cards[i].at(t / long, i % 2).rotate((-1.5, 1.5)[i % 2], Image.BICUBIC, expand=True)
+        put(fr, card, W / 2 + (1 - k) * 1100, 640)
+        # the heat map
+        st, y0 = self.strips[i], self.TOP
+        px = (now - o) / 60 * self.CW
+        off = round(min(max(px - (self.HEAD_X - self.LEFT), 0), max(0, st.width - self.VIEW)))
+        slide = round((1 - k) * 1100)
+        ph = st.height + 36
+        put(fr, rrect(1020, ph, 34, WHITE), W / 2 + slide, y0 + ph / 2)
+        win = st.crop((off, 0, off + self.VIEW, st.height))
+        fr.paste(win, (self.LEFT + slide, y0 + 14), win)
+        put(fr, text("Forecast queue", 34, "#5a4f86", weight=800), self.LEFT + slide, y0 + 88, anchor="l")
+        put(fr, text("Chance it's running", 34, "#5a4f86", weight=800), self.LEFT + slide, y0 + 14 + 104 + self.HQ + 28, anchor="l")
+        put(fr, text("green is best", 30, "#0b9d68", weight=800), self.LEFT + self.VIEW + slide, y0 + 88, anchor="r")
+        x = self.LEFT + px - off
+        if k >= 1:
+            lit = t >= hit - .02
+            h = p["at"] // 60
+            a, b = max(o, h * 60), min(c, h * 60 + 60)
+            cx, cw = self.LEFT + ((a + b) / 2 - o) / 60 * self.CW - off - 4, round((b - a) / 60 * self.CW) - 8
+            if lit:
+                s = 1 + .25 * max(0, 1 - (t - hit) / .25) + .02 * math.sin(clock * 11)
+                for yy, hh in ((104, self.HQ), (104 + self.HQ + 54, self.HA)):
+                    put(fr, self.ring(cw, hh), cx, y0 + 14 + yy + hh / 2, scale=s)
+            else:
+                d = ImageDraw.Draw(fr, "RGBA")
+                d.line([x, y0 + 40, x, y0 + ph - 14], fill=INK, width=14)
+                d.line([x, y0 + 40, x, y0 + ph - 16], fill=HOT, width=8)
+            put(fr, pill(hm(p["at"] if lit else now // 5 * 5), 52, WHITE, HOT, border=5), min(max(x, 140), W - 140), y0 + 28)
+            if lit:
+                put(fr, self.ticket(i), 735, 792, scale=pop(t - hit + .06, .32))
+                if i == 0:
+                    confetti(fr, t - hit)
         return fr
 
     # hook and list ----------------------------------------------
@@ -569,7 +567,7 @@ class Reel:
         put(fr, text("SHOULD YOU DO", 112, WHITE, 13, max_w=1000), W / 2, 478)
         put(fr, text("FIRST?", 220, GOLD, 18), W / 2, 646, scale=beat)
         shots = [i for i, p in enumerate(self.plan) if p["photo"]] or [0]
-        spots = [(300, 950, -7), (775, 960, 6), (300, 1235, 5), (775, 1240, -5)]
+        spots = [(290, 935, -7), (785, 950, 6), (290, 1235, 5), (785, 1240, -5)]
         for j, i in enumerate(shots[:4] if len(shots) > 1 else shots):
             sx, sy, ang = spots[j] if len(shots) > 1 else (540, 1080, -3)
             put(fr, self.small(i, ang, len(shots) == 1), sx, sy, scale=1 + .05 * math.sin(clock * 5 + j * 1.6))
@@ -579,7 +577,7 @@ class Reel:
     @lru_cache(None)
     def small(self, i, ang, big):
         c = self.cards[i].at(.3)
-        k = (840 if big else 480) / max(c.width, c.height * 1.3)
+        k = (900 if big else 530) / c.width
         return c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS).rotate(ang, Image.BICUBIC, expand=True)
 
     def draw_list(self, t, clock):
@@ -617,10 +615,8 @@ class Reel:
 
     # -------------------------------------------------------------
     def draw(self, t):
-        if t < self.s_board:
-            return self.draw_hook(t, t)
         if t < self.s_stops[0]:
-            return self.draw_board(t - self.s_board, t)
+            return self.draw_hook(t, t)
         if t < self.s_list:
             i = max(k for k, s in enumerate(self.s_stops) if t >= s)
             return self.draw_stop(i, t - self.s_stops[i], t)
@@ -631,11 +627,13 @@ class Reel:
         return end if u >= 1 else Image.blend(self.draw_list(T_LIST, t), end, max(0, u))
 
     def sound(self):
-        """Fairground waltz with the park under it: the chain lift climbs while the day runs, then a train roars by at each stop."""
-        hits = [self.s_board] + self.s_stops + [self.s_list, self.s_end]
-        music = shorts.score_magical(self.total, hits, 0, 0, self.s_board, self.s_stops[0]).astype(float) / 32767
-        passes = self.s_stops
-        fx = shorts.park_sfx_stereo(self.total, self.s_board + .4, passes[0], passes[1:])[:len(music)]
+        """Fairground waltz with the park under it: the chain lift climbs as the first ride's day runs, then a train roars by
+        as each best time lands."""
+        lands = [s + (T_STOP if i else T_FIRST) - T_HIT for i, s in enumerate(self.s_stops)]
+        hits = self.s_stops + [self.s_list, self.s_end]
+        music = shorts.score_magical(self.total, hits, 0, 0, self.s_stops[0], lands[0]).astype(float) / 32767
+        passes = lands
+        fx = shorts.park_sfx_stereo(self.total, self.s_stops[0] + .3, passes[0], passes[1:])[:len(music)]
         fx = fx / (np.abs(fx).max() + 1e-9)
         duck = 1 - .55 * shorts.sfx_moments(self.total, passes)[:len(music)]  # the music dips as each train rushes past
         mix = np.tanh((music[:, None] * (.8 * duck)[:, None] + fx * .75) * 1.1)
