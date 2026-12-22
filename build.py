@@ -1912,6 +1912,10 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             q_sub += f'<br>Longest: {esc(big["ride"])}, {big["wait"]} min'
         elif lm.get("busiest_ride"):
             q_sub += f'<br>Busiest: {esc(lm["busiest_ride"])}'
+        nd = new_day_status(slug, lm)
+        early = bool(nd) and title == "Today"  # only rides testing before the gates open: no averages yet
+        if early:
+            q_sub = f'Rides open at {nd["hours"][:5]}' if nd["state"] == "before" else "Closed today"
         body.append(fold("info", "ℹ️", "Park information", info_sub + (f' · {sec["weather"]}' if title == "Today" and sec["weather"] != "–" and not lt else ""), info_body))
         td = fc["days"][0] if fc else {}
         if title == "Today" and live_now and td.get("open"):  # what we forecast for today, next to how it's going
@@ -1919,7 +1923,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(crowd)
         af, act = avail_forecast(slug, last, days, all_metrics), lm["avail"]["pct"]
         a_sub = "Ride availability and past days"
-        if act is not None:
+        if act is not None and not early:
             a_sub = f"Rides running {when_l} {act:.0f}%" + (f", forecast {af['pct']:.0f}%" if af["n"] else "")
         # order (Daz, 22 Dec): day plan, next 5 rides, queue times, queues through the day
         body.append(fold("plan", "🗓️", "Day plan", "Best times for the 5 most popular rides",
@@ -1928,7 +1932,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + sub_fold(f"Averages, weather and delays {when_l}",
                          f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
                          + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
-        if sec["qheat"]:
+        if sec["qheat"] and not early:
             body.append(fold("qday", "🌡️", "Queues through the day", f"Every ride {when_l}, quiet to busy", sec["qheat"]))
         rows = []
         for d in reversed(have):

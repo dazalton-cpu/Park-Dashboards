@@ -1,6 +1,8 @@
 /* attraction pages: folded cards, sort buttons for the queue list, and the month behind the crowd forecast */
 (function(){
   const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  /* the page may be a few minutes old, so put the clock right straight away */
+  all('[data-tz]').forEach(e=>{try{e.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:e.dataset.tz,hour:'2-digit',minute:'2-digit'});}catch(x){}});
   /* the page reloads itself when new readings arrive, so remember which cards were open during this visit */
   const K='qt_cards_'+SLUG,cards=all('details.pc');let open=null;try{open=JSON.parse(sessionStorage.getItem(K));}catch(e){}
   cards.forEach(d=>{if(open)d.open=open.includes(d.id);
