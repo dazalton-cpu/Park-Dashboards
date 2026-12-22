@@ -1473,8 +1473,12 @@ def countdown_video(args):
             b = ease((t - 1.5) / .35)
             if b:
                 for i, ln in enumerate(title.split("\n")):
-                    say(fig, .5, .25 - i * .062, ln, 52 if i == 0 else 46, fg=INK if i else "#0a0a23",
+                    say(fig, .5, .36 - i * .062, ln, 52 if i == 0 else 46, fg=INK if i else "#0a0a23",
                         bg=None if i else POP[2], a=b)
+                # how the list is ranked (Daz, 22 Dec), kept above YouTube's caption area at the bottom
+                b2 = ease((t - 1.85) / .35)
+                for i, ln in enumerate(("based on forecast queues,", "opening hours & ride availability")):
+                    say(fig, .5, .225 - i * .048, ln, 36, fg="#0a0a23", bg=POP[0], a=b2)
             return
         k = min(int((t - s_count) / T_EACH), n - 1)  # 0 shows #n, the last shows #1
         tt = t - s_count - k * T_EACH
