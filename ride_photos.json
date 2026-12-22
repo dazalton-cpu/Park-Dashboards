@@ -2479,6 +2479,31 @@
    "Dark Knight (Six Flags Great America) 1.jpg",
    "The Flash Vertical Velocity (Six Flags Great America) 1.jpg",
    "Triple Play (Six Flags Great America) 1.jpg"
+  ],
+  "disneys-animal-kingdom": [
+   "Zootopia Better Zoogether! logo.png"
+  ],
+  "six-flags-magic-mountain": [
+   "CraZanity (Six Flags Magic Mountain) 1.jpg",
+   "Goliath (Six Flags Magic Mountain) 1.jpg"
+  ],
+  "six-flags-new-england": [
+   "Blizzard River 1.jpg"
+  ],
+  "six-flags-over-texas": [
+   "Tormenta Rampaging Run construction 1.jpg"
+  ],
+  "universal-epic-universe": [
+   "Mario Kart Bowser's Challenge (Universal Epic Universe) 1.jpg"
+  ],
+  "universal-islands-of-adventure": [
+   "Doctor Doom's Fearfall 1.jpg",
+   "The Amazing Adventures of Spider-Man (Universal's Islands of Adventure) 1.jpg",
+   "The High in the Sky Seuss Trolley Train Ride, Universal Islands of Adventure (5180727301).jpg",
+   "Frog Choir (41525208450).jpg"
+  ],
+  "universal-studios-florida": [
+   "Revenge of the Mummy ride (6952715059).jpg"
   ]
  },
  "silver-dollar-city": {
@@ -3048,19 +3073,19 @@
  "disneys-hollywood-studios": {
   "Star Wars: Rise of the Resistance": {
    "img": "Star Wars Rise of the Resistance 04.jpg",
-   "ok": false
+   "ok": true
   },
   "Star Tours – The Adventures Continue": {
    "img": "Star Tours – The Adventures Continue (Disney's Hollywood Studios) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Fantasmic!": {
    "img": "Fantasmic! (Disney's Hollywood Studios) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Millennium Falcon: Smugglers Run": {
    "img": "Millennium Falcon- Smugglers Run at Disney's Hollywood Studios May 2023 (5).jpg",
-   "ok": false
+   "ok": true
   },
   "The Twilight Zone™ Tower of Terror": {
    "img": "Disney's-Hollywood-Studios - The Twilight Zone Tower of Terror - 20080115.jpg",
@@ -3068,7 +3093,7 @@
   },
   "Indiana Jones™ Epic Stunt Spectacular!": {
    "img": "Indiana Jones (18523662584).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "tokyo-disneysea": {
@@ -3183,617 +3208,569 @@
  "disneys-animal-kingdom": {
   "Gorilla Falls Exploration Trail": {
    "img": "Suricata suricatta in the Gorilla falls Exploration Trail at Disney's Animal Kingdom.jpg",
-   "ok": false
+   "ok": true
   },
   "Discovery Island Trails": {
    "img": "Discovery Island Trails, Disney's Animal Kingdom (8209470189).jpg",
-   "ok": false
+   "ok": true
   },
   "Kali River Rapids": {
    "img": "Kali River Rapids 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Kilimanjaro Safaris: Twilight Tales — Limited Time Offering": {
    "img": "Kilimanjaro Safaris (27043947474).jpg",
-   "ok": false
+   "ok": true
   },
   "The Oasis Exhibits": {
    "img": "Ara macao in the Oasis Exhibits at Disney's Animal Kingdom.jpg",
-   "ok": false
+   "ok": true
   },
   "Wildlife Express Train": {
    "img": "Animal Kingdom Wildlife Express Train 01.jpg",
-   "ok": false
-  },
-  "Zootopia: Better Zoogether!": {
-   "img": "Zootopia Better Zoogether! logo.png",
-   "ok": false
+   "ok": true
   },
   "Finding Nemo: The Big Blue... and Beyond!": {
    "img": "Theater in the Wild - Finding Nemo The Big Blue... And Beyond.jpg",
-   "ok": false
+   "ok": true
   },
   "Tree of Life Awakenings": {
    "img": "Tree of Life Awakenings (27045228153).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "six-flags-magic-mountain": {
   "BATMAN™ The Ride": {
    "img": "Batman The Ride at Six Flags Magic Mountain 01.jpg",
-   "ok": false
-  },
-  "CraZanity": {
-   "img": "CraZanity (Six Flags Magic Mountain) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Gold Rusher": {
    "img": "Goldrusher (Six Flags Magic Mountain) 1.jpg",
-   "ok": false
-  },
-  "Goliath": {
-   "img": "Goliath (Six Flags Magic Mountain) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "JUSTICE LEAGUE™: Battle for Metropolis": {
    "img": "Justice League at Six Flags Magic Mountain - September 2018.jpg",
-   "ok": false
+   "ok": true
   },
   "Jet Stream": {
    "img": "Jet Stream (Six Flags Magic Mountain) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "LEX LUTHOR™: Drop of Doom": {
    "img": "Lex Luthor Drop of Doom 1.jpg",
-   "ok": false
+   "ok": true
   },
   "TEEN TITANS™ Turbo Spin": {
    "img": "Teen Titans Turbo Spin 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Tatsu": {
    "img": "Six Flags Magic Mountain Tatsu.jpg",
-   "ok": false
+   "ok": true
   },
   "West Coast Racers": {
    "img": "Six Flags Magic Mountain West Coast Racers.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "six-flags-new-england": {
-  "Adventure River": {
-   "img": "Blizzard River 1.jpg",
-   "ok": false
-  },
   "BATMAN THE DARK KNIGHT™": {
    "img": "Batman - The Dark Knight 1.jpg",
-   "ok": false
-  },
-  "Blizzard River": {
-   "img": "Blizzard River 1.jpg",
-   "ok": false
+   "ok": true
   },
   "CATWOMAN™ Whip": {
    "img": "Entrance Catwoman's Whip.jpg",
-   "ok": false
+   "ok": true
   },
   "CYBORG™ Hyper Drive": {
    "img": "Cyborg Hyper Drive 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Flashback": {
    "img": "Flashback (53815349111).jpg",
-   "ok": false
+   "ok": true
   },
   "GOTHAM CITY GAUNTLET ESCAPE FROM ARKHAM ASYLUM™": {
    "img": "Gotham City Gauntlet Escape from Arkham Asylum 1.jpg",
-   "ok": false
+   "ok": true
   },
   "GOTHAM CITY™ Crime Wave": {
    "img": "Gotham City Gauntlet Escape from Arkham Asylum 1.jpg",
-   "ok": false
+   "ok": true
   },
   "HARLEY QUINN™ Spinsanity": {
    "img": "Harley Quinn Spinsanity (Six Flags New England) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "New England SkyScreamer": {
    "img": "New England SkyScreamer 05-2014.jpg",
-   "ok": false
+   "ok": true
   },
   "Quantum Accelerator": {
    "img": "Quantum Accelerator 1.jpg",
-   "ok": false
+   "ok": true
   },
   "SUPERMAN™ The Ride": {
    "img": "Superman The Ride 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Scream": {
    "img": "Scream @ sfne.jpg",
-   "ok": false
+   "ok": true
   },
   "THE JOKER™ 4D Free Fly Coaster": {
    "img": "Joker (Six Flags New England) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "THE RIDDLER™ Revenge": {
    "img": "Riddler Revenge (Six Flags New England) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "The Great Chase": {
    "img": "Great Chase (Six Flags New England) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Thunderbolt": {
    "img": "Thunderbolt (53815793350).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "six-flags-over-georgia": {
   "Acrophobia": {
    "img": "Acrophobia (Six Flags Over Georgia) 01.jpg",
-   "ok": false
+   "ok": true
   },
   "BATMAN™ The Ride": {
    "img": "Batman The Ride (Six Flags Over Georgia) 01.jpg",
-   "ok": false
+   "ok": true
   },
   "CATWOMAN Whip": {
    "img": "Catwoman Whip (Six Flags Over Georgia) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Dahlonega Mine Train": {
    "img": "Dahlonega Mine Train - Six Flags Over Georgia.jpg",
-   "ok": false
+   "ok": true
   },
   "Dare Devil Dive": {
    "img": "Dare Devil Dive (Six Flags Over Georgia) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Georgia Gold Rusher": {
    "img": "Georgia Gold Rusher 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Georgia Scorcher": {
    "img": "Georgia Scorcher (Six Flags Over Georgia) 01.jpg",
-   "ok": false
+   "ok": true
   },
   "Goliath": {
    "img": "Goliath (Six Flags Over Georgia) 01.JPG",
-   "ok": false
+   "ok": true
   },
   "HARLEY QUINN™ Wild Whirl": {
    "img": "Harley Quinn Wild Whirl - Six Flags Over Georgia.jpg",
-   "ok": false
+   "ok": true
   },
   "JUSTICE LEAGUE™: Battle for Metropolis": {
    "img": "Justice League - Six Flags Over Georgia.jpg",
-   "ok": false
+   "ok": true
   },
   "Monster Mansion": {
    "img": "Monster Mansion - Six Flags Over Georgia.jpg",
-   "ok": false
+   "ok": true
   },
   "POISON IVY Toxic Spin": {
    "img": "Poison Ivy Toxic Spin - Six Flags Over Georgia.jpg",
-   "ok": false
+   "ok": true
   },
   "Pandemonium": {
    "img": "Pandemonium (Six Flags Over Georgia) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "SUPERMAN™: Ultimate Flight": {
    "img": "Superman (Fly).JPG",
-   "ok": false
+   "ok": true
   },
   "SUPERMAN™:Tower of Power": {
    "img": "Superman (Fly).JPG",
-   "ok": false
+   "ok": true
   },
   "SkyScreamer": {
    "img": "SkyScreamer (Six Flags Over Georgia) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "THE JOKER™ Funhouse Coaster": {
    "img": "Joker Funhouse Coaster 1.jpg",
-   "ok": false
+   "ok": true
   },
   "THE RIDDLER Mindbender": {
    "img": "The Riddler Mindbender logo - Six Flags Over Georgia.jpg",
-   "ok": false
+   "ok": true
   },
   "The Great American Scream Machine": {
    "img": "Great American Scream Machine (Six Flags Over Georgia) 01.jpg",
-   "ok": false
+   "ok": true
   },
   "Thunder River": {
    "img": "Thunder River - Six Flags Over Georgia.jpg",
-   "ok": false
+   "ok": true
   },
   "Twisted Cyclone": {
    "img": "SFOG TwistedCyclone.JPG",
-   "ok": false
+   "ok": true
   }
  },
  "six-flags-over-texas": {
   "AQUAMAN: Power Wave": {
    "img": "Aquaman Power Wave 1.jpg",
-   "ok": false
+   "ok": true
   },
   "BATMAN™ The Ride": {
    "img": "Batman The Ride (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "BATWING": {
    "img": "Batwing (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "CATWOMAN Whip": {
    "img": "Catwoman Whip (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Caddo Lake Barge": {
    "img": "Caddo Lake Barge 1.jpg",
-   "ok": false
+   "ok": true
   },
   "El Aserradero": {
    "img": "El Aserradero 1.jpg",
-   "ok": false
+   "ok": true
   },
   "El Sombrero": {
    "img": "El Sombrero SFOT.jpg",
-   "ok": false
+   "ok": true
   },
   "Gunslinger": {
    "img": "Gunslinger (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "JUSTICE LEAGUE™: Battle for METROPOLIS": {
    "img": "Justice League Battle For Metropolis SFOT.jpg",
-   "ok": false
+   "ok": true
   },
   "Judge Roy Scream": {
    "img": "Judge Roy Scream 1.jpg",
-   "ok": false
+   "ok": true
   },
   "MR. FREEZE": {
    "img": "Mr Freeze.jpg",
-   "ok": false
+   "ok": true
   },
   "Mini Mine Train": {
    "img": "Mini Mine Train (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Oil Derrick": {
    "img": "Oil Derrick.jpg",
-   "ok": false
+   "ok": true
   },
   "Pandemonium": {
    "img": "Pandemonium (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Pirates of Speelunker Cave": {
    "img": "Pirates of Speelunker Cave 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Roaring Rapids": {
    "img": "Roaring Rapids (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Rodeo": {
    "img": "Rodeo SFOT.jpg",
-   "ok": false
+   "ok": true
   },
   "Runaway Mine Train": {
    "img": "Runaway Mine Train (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Runaway Mountain": {
    "img": "Runaway Mountain 1.jpg",
-   "ok": false
+   "ok": true
   },
   "SUPERMAN: Tower of Power": {
    "img": "Superman Tower of Power (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Shock Wave": {
    "img": "Shockwave (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Sidewinder": {
    "img": "Sidewinder SFOT.jpg",
-   "ok": false
+   "ok": true
   },
   "Silver Star Carousel": {
    "img": "Silver Star Carousel 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Six Flags & Texas Railroad": {
    "img": "Six Flags & Texas Railroad.jpg",
-   "ok": false
+   "ok": true
   },
   "THE JOKER": {
    "img": "Joker (Six Flags Over Texas) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "THE RIDDLER™'s Revenge": {
    "img": "The Riddler Revenge SFOT.jpg",
-   "ok": false
+   "ok": true
   },
   "Texas SkyScreamer": {
    "img": "Texas SkyScreamer 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Titan": {
    "img": "Titan (Six Flags Over Texas) 1.jpg",
-   "ok": false
-  },
-  "Tormenta Rampaging Run": {
-   "img": "Tormenta Rampaging Run construction 1.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "universal-epic-universe": {
   "Constellation Carousel": {
    "img": "Constellation Carousel.jpg",
-   "ok": false
+   "ok": true
   },
   "Curse of the Werewolf": {
    "img": "Curse of the Werewolf 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Dragon Racer's Rally": {
    "img": "Dragon Racer's Rally, Universal Epic Universe (55138932123).jpg",
-   "ok": false
+   "ok": true
   },
   "Fyre Drill": {
    "img": "Fyre Drill, Universal Epic Universe (55138996484).jpg",
-   "ok": false
+   "ok": true
   },
   "Hiccup's Wing Gliders": {
    "img": "Hiccup's Wing Gliders 1.jpg",
-   "ok": false
-  },
-  "Mario Kart™: Bowser's Challenge": {
-   "img": "Mario Kart Bowser's Challenge (Universal Epic Universe) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Mine-Cart Madness™": {
    "img": "Mine-Cart Madness on-ride view - Universal Epic Universe.png",
-   "ok": false
+   "ok": true
   },
   "Monsters Unchained: The Frankenstein Experiment": {
    "img": "Monsters Unchained The Frankenstein Experiment.jpg",
-   "ok": false
+   "ok": true
   },
   "Yoshi's Adventure™": {
    "img": "Yoshi's Adventure, Universal Epic Universe (55137850167).jpg",
-   "ok": false
+   "ok": true
   },
   "Le Cirque Arcanus™": {
    "img": "Preshow tent Le Cirque Arcanus Epic Universe.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "universal-islands-of-adventure": {
   "Camp Jurassic™": {
    "img": "Camp Jurassic 2.jpg",
-   "ok": false
+   "ok": true
   },
   "Caro-Seuss-el™": {
    "img": "Caro-Seuss-el.jpg",
-   "ok": false
-  },
-  "Doctor Doom's Fearfall®": {
-   "img": "Doctor Doom's Fearfall 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Flight of the Hippogriff™": {
    "img": "Flight of the Hippogriff at Islands of Adventure.jpg",
-   "ok": false
+   "ok": true
   },
   "Harry Potter and the Forbidden Journey™": {
    "img": "Harry Potter and the Forbidden Journey (16388460902).jpg",
-   "ok": false
+   "ok": true
   },
   "Hogwarts Express™ - Hogsmeade™ Station": {
    "img": "Hogwarts Express (16243766974).jpg",
-   "ok": false
+   "ok": true
   },
   "Jurassic Park Discovery Center": {
    "img": "Universal-Islands-of-Adventure-Jurassic-Park-Discovery-Center-8862.jpg",
-   "ok": false
+   "ok": true
   },
   "Jurassic Park River Adventure": {
    "img": "Jurassic Park River Adventure 1.jpg",
-   "ok": false
+   "ok": true
   },
   "One Fish, Two Fish, Red Fish, Blue Fish™": {
    "img": "OneFishTwoFishRedFishBlueFishEntrance.JPG",
-   "ok": false
+   "ok": true
   },
   "Popeye & Bluto's Bilge-Rat Barges®": {
    "img": "Popeye and Blutos Bilge-Rat Barges 01.jpg",
-   "ok": false
+   "ok": true
   },
   "Pteranodon Flyers": {
    "img": "Pteranodon Flyers (Islands of Adventure).jpg",
-   "ok": false
-  },
-  "The Amazing Adventures of Spider-Man®": {
-   "img": "The Amazing Adventures of Spider-Man (Universal's Islands of Adventure) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "The Cat in The Hat™": {
    "img": "The Cat in the Hat (ride) May 2023.jpg",
-   "ok": false
-  },
-  "The High in the Sky Seuss Trolley Train Ride!™": {
-   "img": "The High in the Sky Seuss Trolley Train Ride, Universal Islands of Adventure (5180727301).jpg",
-   "ok": false
+   "ok": true
   },
   "The Incredible Hulk Coaster®": {
    "img": "IncredibleHulkCoaster.jpg",
-   "ok": false
+   "ok": true
   },
   "Ollivanders™ Experience in Hogsmeade™": {
    "img": "Ollivanders.JPG",
-   "ok": false
-  },
-  "Frog Choir": {
-   "img": "Frog Choir (41525208450).jpg",
-   "ok": false
+   "ok": true
   }
  },
  "universal-studios-florida": {
   "Despicable Me Minion Mayhem™": {
    "img": "Despicable Me Minion Mayhem1.jpg",
-   "ok": false
+   "ok": true
   },
   "Harry Potter and the Escape from Gringotts™": {
    "img": "Harry Potter and the Escape from Gringotts.JPG",
-   "ok": false
+   "ok": true
   },
   "Hogwarts Express™ - King's Cross Station": {
    "img": "Hogwarts Express (16243766974).jpg",
-   "ok": false
+   "ok": true
   },
   "Hogwarts™ Express - First Train": {
    "img": "Hogwarts Express (16243766974).jpg",
-   "ok": false
+   "ok": true
   },
   "Hogwarts™ Express - Last Train": {
    "img": "Hogwarts Express (16243766974).jpg",
-   "ok": false
+   "ok": true
   },
   "Kang & Kodos' Twirl 'n' Hurl": {
    "img": "Kang & Kodos' Twirl 'n' Hurl May 2023.JPG",
-   "ok": false
+   "ok": true
   },
   "MEN IN BLACK™ Alien Attack!": {
    "img": "MEN IN BLACK™ Alien Attack!™ at Universal Studios Florida (2026-07-27 lvsk).jpg",
-   "ok": false
-  },
-  "Revenge of the Mummy": {
-   "img": "Revenge of the Mummy ride (6952715059).jpg",
-   "ok": false
+   "ok": true
   },
   "TRANSFORMERS™: The Ride-3D": {
    "img": "Transformers The Ride - Universal Studios Florida.JPG",
-   "ok": false
+   "ok": true
   },
   "The Simpsons Ride™": {
    "img": "SimpsonsRide - Florida.jpg",
-   "ok": false
+   "ok": true
   },
   "Trolls Trollercoaster": {
    "img": "Trolls Trollercoaster, Universal Studios Florida (55138664573).jpg",
-   "ok": false
+   "ok": true
   },
   "The Bourne Stuntacular": {
    "img": "The Bourne Stuntacular 1.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "universal-studios-hollywood": {
   "Despicable Me Minion Mayhem": {
    "img": "Despicable Me - Minion Mayhem, Universal Studios Hollywood.jpg",
-   "ok": false
+   "ok": true
   },
   "Fast & Furious: Hollywood Drift": {
    "img": "Fast & Furious Hollywood Drift (Universal Studios Hollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Flight of the Hippogriff™": {
    "img": "Flight of the Hippogriff (Universal Studios Hollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Mario Kart™: Bowser’s Challenge": {
    "img": "Mario Kart Koopa's Challenge (Universal Studios Hollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Revenge of the Mummy – The Ride": {
    "img": "Revenge of the Mummy (Universal Studios Hollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Silly Swirly": {
    "img": "Silly Swirly.jpg",
-   "ok": false
+   "ok": true
   },
   "TRANSFORMERS™: The Ride-3D": {
    "img": "Transformers The Ride (Universal Studios Hollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "The Secret Life of Pets: Off the Leash": {
    "img": "The Secret Life of Pets Off the Leash (Universal Studios Hollywood) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "The Simpsons Ride™": {
    "img": "SimpsonsRideHollywood.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "valleyfair": {
   "Corkscrew": {
    "img": "Corkscrew (Valleyfair) 2016 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Cosmic Coaster": {
    "img": "Cosmic Coaster (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Delirious": {
    "img": "Delirious (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Flying Eagles": {
    "img": "Flying Eagles (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "High Roller": {
    "img": "High Roller (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Mad Mouse": {
    "img": "Mad Mouse (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Monster": {
    "img": "Monster Valleyfair.jpg",
-   "ok": false
+   "ok": true
   },
   "North Star": {
    "img": "North Star (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Northern Lights": {
    "img": "Northern Lights (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Power Tower": {
    "img": "Power Tower (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Steel Venom": {
    "img": "SteelVenom.jpg",
-   "ok": false
+   "ok": true
   },
   "The Wave": {
    "img": "The Wave (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Thunder Canyon": {
    "img": "Thunder Canyon (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Tilter": {
    "img": "Tilter (Valleyfair) 1.jpg",
-   "ok": false
+   "ok": true
   },
   "Xtreme Swing": {
    "img": "Xtreme Swing 1.jpg",
-   "ok": false
+   "ok": true
   }
  },
  "worlds-of-fun": {
@@ -3877,6 +3854,94 @@
   },
   "Tornado": {
    "img": "Tornado PdA Corkscrew.JPG",
+   "ok": false
+  }
+ },
+ "canadas-wonderland": {
+  "AlpenFury": {
+   "img": "AlpenFury 1.jpg",
+   "ok": false
+  },
+  "Black Hole": {
+   "img": "Black Hole Splash Works.jpg",
+   "ok": false
+  },
+  "Dark Ride": {
+   "img": "CW Drop Tower- Scream Zone with dark clouds.jpg",
+   "ok": false
+  },
+  "Drop Tower": {
+   "img": "Drop Tower (7412094174).jpg",
+   "ok": false
+  },
+  "Frequent Flyers": {
+   "img": "Canada's Wonderland Frequent Flyers.jpg",
+   "ok": false
+  },
+  "KidZville Station": {
+   "img": "Boy driving vehicle at KidZville Station - Canada's Wonderland.jpg",
+   "ok": false
+  },
+  "Krachenwagen": {
+   "img": "Krachenwagen panoramic, June 2018 (2).jpg",
+   "ok": false
+  },
+  "Lazy River": {
+   "img": "Canada's Wonderland Lazy River.jpg",
+   "ok": false
+  },
+  "Pumphouse": {
+   "img": "Canada's Wonderland - Pump house (6176936660).jpg",
+   "ok": false
+  },
+  "Riptide": {
+   "img": "Riptide Racer at Splash Works.jpg",
+   "ok": false
+  },
+  "Riptide Racer": {
+   "img": "Riptide Racer at Splash Works.jpg",
+   "ok": false
+  },
+  "Shockwave": {
+   "img": "Shockwave (4887223026).jpg",
+   "ok": false
+  },
+  "Silver Streak": {
+   "img": "Silver Streak overview.jpg",
+   "ok": false
+  },
+  "SlingShot": {
+   "img": "SlingShot at Canada's Wonderland (2).jpg",
+   "ok": false
+  },
+  "Snoopy’s Racing Railway": {
+   "img": "Snoopy’s Racing Railway 01.jpg",
+   "ok": false
+  },
+  "Speed City Raceway": {
+   "img": "CW Medieval Faire Speed City Raceway.JPG",
+   "ok": false
+  },
+  "The Plunge": {
+   "img": "Yukon Striker's underwater plunge (31582221728).jpg",
+   "ok": false
+  },
+  "The Pumpkin Patch": {
+   "img": "Canadas Wonderland Planet Snoopy Pumpkin Patch ride.jpg",
+   "ok": false
+  },
+  "Whirlwinds": {
+   "img": "Canada's Wonderland Whirlwinds.jpg",
+   "ok": false
+  }
+ },
+ "six-flags-qiddiya-city": {
+  "Iron Rattler": {
+   "img": "Iron Rattler (Six Flags Qiddiya City) 1.jpg",
+   "ok": false
+  },
+  "Spitfire": {
+   "img": "Spitfire (Six Flags Qiddiya City) 1.jpg",
    "ok": false
   }
  }
