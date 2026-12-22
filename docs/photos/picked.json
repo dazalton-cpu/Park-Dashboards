@@ -366,12 +366,6 @@
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:California%27s_Great_America_-_Drop_Tower.jpg"
 },
-"California's Great America Star Tower Summit Panorama 2015 (cropped).jpg": {
-"by": "Leijurv",
-"f": "californias-great-america/6a61c8be55.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:California%27s_Great_America_Star_Tower_Summit_Panorama_2015_(cropped).jpg"
-},
 "Centrifuge (California's Great America).jpg": {
 "by": "Jeremy Thompson",
 "f": "californias-great-america/cb13da4283.jpg",
@@ -439,12 +433,6 @@
 "f": "carowinds/c5bfe2de0a.jpg",
 "lic": "CC BY 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:A_Thunder_Striker_train_high_on_the_lift_hill,_Carowinds,_October_2024_-_ThrillZing.jpg"
-},
-"A view of Copperhead Strike from Carolina Skytower.jpg": {
-"by": "ZackyWacky",
-"f": "carowinds/996a863d75.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:A_view_of_Copperhead_Strike_from_Carolina_Skytower.jpg"
 },
 "Afterburn (Carowinds) 02.JPG": {
 "by": "Coasterman1234 at English Wikipedia",
@@ -782,12 +770,6 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Inside_Out_Emotional_Whirlwind_1.jpg"
 },
-"Silly Symphony Swings (28188888993).jpg": {
-"by": "Theme Park Tourist",
-"f": "disney-california-adventure/4d360f4910.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Silly_Symphony_Swings_(28188888993).jpg"
-},
 "The Bakery Tour 1.jpg": {
 "by": "Jeremy Thompson",
 "f": "disney-california-adventure/42aeb41923.jpg",
@@ -825,12 +807,6 @@
 "f": "disneyland-park-paris/cc78fa7fe8.jpg",
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Horse-Drawn_Streetcars_-_Disneyland_Park_-_3845639371.jpg"
-},
-"Indiana Jones Ride (5977411889).jpg": {
-"by": "Sean MacEntee from Monaghan, Ireland",
-"f": "disneyland-park-paris/4f7dd5e218.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Indiana_Jones_Ride_(5977411889).jpg"
 },
 "It's a small world, Disneyland Paris (49715454757).jpg": {
 "by": "Regine G.",
@@ -885,6 +861,95 @@
 "f": "disneyland-park-paris/7b2da1b862.jpg",
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Thunder_Mesa_Riverboat_Landing_Disneyland_Paris.jpg"
+}
+},
+"disneys-animal-kingdom": {
+"Animal Kingdom Wildlife Express Train 01.jpg": {
+"by": "Michael Gray",
+"f": "disneys-animal-kingdom/f4082dc9cd.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Animal_Kingdom_Wildlife_Express_Train_01.jpg"
+},
+"Ara macao in the Oasis Exhibits at Disney's Animal Kingdom.jpg": {
+"by": "Trifonneke",
+"f": "disneys-animal-kingdom/e89ead4c63.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Ara_macao_in_the_Oasis_Exhibits_at_Disney%27s_Animal_Kingdom.jpg"
+},
+"Discovery Island Trails, Disney's Animal Kingdom (8209470189).jpg": {
+"by": "Jeremy Thompson",
+"f": "disneys-animal-kingdom/cce7c82faf.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Discovery_Island_Trails,_Disney%27s_Animal_Kingdom_(8209470189).jpg"
+},
+"Kali River Rapids 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "disneys-animal-kingdom/93f3f47425.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kali_River_Rapids_1.jpg"
+},
+"Kilimanjaro Safaris (27043947474).jpg": {
+"by": "Theme Park Tourist",
+"f": "disneys-animal-kingdom/7d4a43b9ec.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_Safaris_(27043947474).jpg"
+},
+"Suricata suricatta in the Gorilla falls Exploration Trail at Disney's Animal Kingdom.jpg": {
+"by": "Trifonneke",
+"f": "disneys-animal-kingdom/15feb72732.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Suricata_suricatta_in_the_Gorilla_falls_Exploration_Trail_at_Disney%27s_Animal_Kingdom.jpg"
+},
+"Theater in the Wild - Finding Nemo The Big Blue... And Beyond.jpg": {
+"by": "Jeremy Thompson",
+"f": "disneys-animal-kingdom/dc87bfbffe.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Theater_in_the_Wild_-_Finding_Nemo_The_Big_Blue..._And_Beyond.jpg"
+},
+"Tree of Life Awakenings (27045228153).jpg": {
+"by": "Theme Park Tourist",
+"f": "disneys-animal-kingdom/4f759dd6fc.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tree_of_Life_Awakenings_(27045228153).jpg"
+},
+"Zootopia Better Zoogether! logo.png": {
+"by": "The Walt Disney Company",
+"f": "disneys-animal-kingdom/a190c830ae.jpg",
+"lic": "Public domain",
+"page": "https://commons.wikimedia.org/wiki/File:Zootopia_Better_Zoogether!_logo.png"
+}
+},
+"disneys-hollywood-studios": {
+"Disney's-Hollywood-Studios - The Twilight Zone Tower of Terror - 20080115.jpg": null,
+"Fantasmic! (Disney's Hollywood Studios) 1.jpg": {
+"by": "HarshLight",
+"f": "disneys-hollywood-studios/eeb46cb01f.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Fantasmic!_(Disney%27s_Hollywood_Studios)_1.jpg"
+},
+"Indiana Jones (18523662584).jpg": {
+"by": "Sam Howzit",
+"f": "disneys-hollywood-studios/acf27bfc91.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Indiana_Jones_(18523662584).jpg"
+},
+"Millennium Falcon- Smugglers Run at Disney's Hollywood Studios May 2023 (5).jpg": {
+"by": "Benoît Prieur",
+"f": "disneys-hollywood-studios/e15424dc01.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Millennium_Falcon-_Smugglers_Run_at_Disney%27s_Hollywood_Studios_May_2023_(5).jpg"
+},
+"Star Tours – The Adventures Continue (Disney's Hollywood Studios) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "disneys-hollywood-studios/f25fba67a5.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Star_Tours_%E2%80%93_The_Adventures_Continue_(Disney%27s_Hollywood_Studios)_1.jpg"
+},
+"Star Wars Rise of the Resistance 04.jpg": {
+"by": "Cory Doctorow",
+"f": "disneys-hollywood-studios/5217d3eab8.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Star_Wars_Rise_of_the_Resistance_04.jpg"
 }
 },
 "djurs-sommerland": {
@@ -982,30 +1047,6 @@
 }
 },
 "dorney-park": {
-"1930 - The Whip - Dorney Park - Allentown PA.jpg": {
-"by": "Self Scanned",
-"f": "dorney-park/1d1521f9f6.jpg",
-"lic": "Public domain",
-"page": "https://commons.wikimedia.org/wiki/File:1930_-_The_Whip_-_Dorney_Park_-_Allentown_PA.jpg"
-},
-"1944 Dorney Park Zephyr.jpg": {
-"by": "Unknown authorUnknown author",
-"f": "dorney-park/c676422d49.jpg",
-"lic": "Public domain",
-"page": "https://commons.wikimedia.org/wiki/File:1944_Dorney_Park_Zephyr.jpg"
-},
-"1964 Dorney Park Scrambler.jpg": {
-"by": "Unknown authorUnknown author",
-"f": "dorney-park/840838e59a.jpg",
-"lic": "Public domain",
-"page": "https://commons.wikimedia.org/wiki/File:1964_Dorney_Park_Scrambler.jpg"
-},
-"1975 - Tilting Ferris Wheel - Dorne Park - Postcard - Allentown PA.jpg": {
-"by": "Self Scanned",
-"f": "dorney-park/d3906a4ab3.jpg",
-"lic": "Public domain",
-"page": "https://commons.wikimedia.org/wiki/File:1975_-_Tilting_Ferris_Wheel_-_Dorne_Park_-_Postcard_-_Allentown_PA.jpg"
-},
 "Demon Drop (Dorney Park) 1.jpg": {
 "by": "DD Lover",
 "f": "dorney-park/4034b96a4a.jpg",
@@ -1103,12 +1144,6 @@
 "f": "efteling/dbf9a932c4.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Max_%26_Moritz_(1)_01.jpg"
-},
-"Ravenring bouwwerkzaamheden (2026) (2).jpg": {
-"by": "Sander Perquin",
-"f": "efteling/2a8082ad79.jpg",
-"lic": "CC BY 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Ravenring_bouwwerkzaamheden_(2026)_(2).jpg"
 },
 "Stoomcarrousel in Efteling.jpg": {
 "by": "Klankbeeld",
@@ -1952,12 +1987,6 @@
 "lic": "CC BY 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Ninjago_The_Ride_01.jpg"
 },
-"RattleSnakes til Western Aften.jpg": {
-"by": "Legoland Billund Resort",
-"f": "legoland-billund/2d7be13e3c.jpg",
-"lic": "CC BY 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:RattleSnakes_til_Western_Aften.jpg"
-},
 "X-treme Racers.jpg": {
 "by": "Legoland Billund Resort",
 "f": "legoland-billund/0462f91e7d.jpg",
@@ -1977,12 +2006,6 @@
 "f": "legoland-california/c6ecd16e56.jpg",
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Coastersaurus_(Legoland_California)_1.jpg"
-},
-"DC in Lego (8291267391).jpg": {
-"by": "Theresa O'Connor from San Francisco, USA",
-"f": "legoland-california/9d534e898c.jpg",
-"lic": "CC BY-SA 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:DC_in_Lego_(8291267391).jpg"
 },
 "Dragon (Legoland California) 1.jpg": {
 "by": "Jeremy Thompson",
@@ -2108,12 +2131,6 @@
 "lic": "CC BY 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Galacticoaster_(Legoland_Florida)_1.jpg"
 },
-"Lego Factory Legoland Florida 2.jpg": {
-"by": "RangerRick",
-"f": "legoland-florida/2dd4b1a145.jpg",
-"lic": "CC BY-SA 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Lego_Factory_Legoland_Florida_2.jpg"
-},
 "Lost Kingdom Adventure Legoland Florida.jpg": {
 "by": "hyku",
 "f": "legoland-florida/bd705c5ea2.jpg",
@@ -2163,12 +2180,6 @@
 "f": "legoland-new-york/35323039a2.jpg",
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Dragon%27s_Apprentice_(Legoland_New_York)_1.jpg"
-},
-"Lego Factory Adventure Ride Loading Area.jpg": {
-"by": "Theme Parks and Entertainment",
-"f": "legoland-new-york/3ce68330fa.jpg",
-"lic": "Public domain",
-"page": "https://commons.wikimedia.org/wiki/File:Lego_Factory_Adventure_Ride_Loading_Area.jpg"
 },
 "Legoland New York Jay’s Gravity Force Trainer.jpg": {
 "by": "Jeremy Thompson",
@@ -3094,23 +3105,11 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Penguin_Trek_1.jpg"
 },
-"Sea World Sky Tower Panorama.jpg": {
-"by": "Debarguy",
-"f": "seaworld-orlando/f9c98b1353.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Sea_World_Sky_Tower_Panorama.jpg"
-},
 "Sunny Day Carousel at SeaWorld Orlando.jpg": {
 "by": "HyenaWaltz",
 "f": "seaworld-orlando/6c08425896.jpg",
 "lic": "CC0",
 "page": "https://commons.wikimedia.org/wiki/File:Sunny_Day_Carousel_at_SeaWorld_Orlando.jpg"
-},
-"Super Grover's Box Car Derby (SeaWorld Orlando) 1.jpg": {
-"by": "Jeremy Thompson",
-"f": "seaworld-orlando/5d45b96633.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Super_Grover%27s_Box_Car_Derby_(SeaWorld_Orlando)_1.jpg"
 }
 },
 "seaworld-san-antonio": {
@@ -3207,12 +3206,6 @@
 "f": "silver-dollar-city/8f91e26ce6.jpg",
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Electro_Spin_at_Silver_Dollar_City_1.jpg"
-},
-"Fire in the Hole (Silver Dollar City) 1.jpg": {
-"by": "sheffieldb",
-"f": "silver-dollar-city/2ea27e9a41.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Fire_in_the_Hole_(Silver_Dollar_City)_1.jpg"
 },
 "Firefall (Silver Dollar City) 1.jpg": {
 "by": "sheffieldb",
@@ -3438,18 +3431,6 @@
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Gully_Washer_station.JPG"
 },
-"Joker Carnival of Chaos (Six Flags Fiesta Texas) 1.jpg": {
-"by": "Wacky Windjammer",
-"f": "six-flags-fiesta-texas/4424a9bd52.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Joker_Carnival_of_Chaos_(Six_Flags_Fiesta_Texas)_1.jpg"
-},
-"Pandemonium (Six Flags Fiesta Texas) 1.jpg": {
-"by": "Wacky Windjammer",
-"f": "six-flags-fiesta-texas/7734c053cc.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Pandemonium_(Six_Flags_Fiesta_Texas)_1.jpg"
-},
 "Road Runner Express (Six Flags Fiesta Texas) 1.jpg": {
 "by": "Brent Schmidt from Mashpee, USA",
 "f": "six-flags-fiesta-texas/c963791057.jpg",
@@ -3470,12 +3451,6 @@
 }
 },
 "six-flags-frontier-city": {
-"Diamond Back (Frontier City) 1.jpg": {
-"by": "Martin Lewison from Forest Hills, NY, U.S.A.",
-"f": "six-flags-frontier-city/93edb215e5.jpg",
-"lic": "CC BY-SA 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Diamond_Back_(Frontier_City)_1.jpg"
-},
 "Frankie's Mine Train (Frontier City) 1.jpg": {
 "by": "Jeremy Thompson",
 "f": "six-flags-frontier-city/027d2185b6.jpg",
@@ -3636,12 +3611,6 @@
 "lic": "CC0",
 "page": "https://commons.wikimedia.org/wiki/File:DC_Super_Villains_Swing_Six_Flags_Great_America.jpg"
 },
-"Dark Knight (Six Flags Great America) 1.jpg": {
-"by": "Jeremy Thompson",
-"f": "six-flags-great-america/fd65d87688.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Dark_Knight_(Six_Flags_Great_America)_1.jpg"
-},
 "Demon (Six Flags Great America) 1.jpg": {
 "by": "Jeremy Thompson",
 "f": "six-flags-great-america/f317d6178e.jpg",
@@ -3720,35 +3689,17 @@
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Sky_Striker_1.jpg"
 },
-"Sprocket Rockets 1.jpg": {
-"by": "Wacky Windjammer",
-"f": "six-flags-great-america/7b8d697399.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Sprocket_Rockets_1.jpg"
-},
 "Superman - Ultimate Flight (Six Flags Great America) 01.jpg": {
 "by": "William M",
 "f": "six-flags-great-america/c2442c09bd.jpg",
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Superman_-_Ultimate_Flight_(Six_Flags_Great_America)_01.jpg"
 },
-"The Flash Vertical Velocity (Six Flags Great America) 1.jpg": {
-"by": "Wacky Windjammer",
-"f": "six-flags-great-america/05dea42b89.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:The_Flash_Vertical_Velocity_(Six_Flags_Great_America)_1.jpg"
-},
 "The Lobster SFGAm.jpg": {
 "by": "Harobouri",
 "f": "six-flags-great-america/3c3abd4de5.jpg",
 "lic": "CC0",
 "page": "https://commons.wikimedia.org/wiki/File:The_Lobster_SFGAm.jpg"
-},
-"Triple Play (Six Flags Great America) 1.jpg": {
-"by": "Wacky Windjammer",
-"f": "six-flags-great-america/da6d9034f4.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Triple_Play_(Six_Flags_Great_America)_1.jpg"
 }
 },
 "six-flags-great-escape": {
@@ -3775,6 +3726,458 @@
 "f": "six-flags-great-escape/291d1a2778.jpg",
 "lic": "CC BY-SA 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:The_Comet_-_Great_Escape.jpg"
+}
+},
+"six-flags-magic-mountain": {
+"Batman The Ride at Six Flags Magic Mountain 01.jpg": {
+"by": "Jeremy Thompson from United States of America",
+"f": "six-flags-magic-mountain/1df2dbc113.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Batman_The_Ride_at_Six_Flags_Magic_Mountain_01.jpg"
+},
+"CraZanity (Six Flags Magic Mountain) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-magic-mountain/dfc56eafb9.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:CraZanity_(Six_Flags_Magic_Mountain)_1.jpg"
+},
+"Goldrusher (Six Flags Magic Mountain) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-magic-mountain/1dbfabaff4.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Goldrusher_(Six_Flags_Magic_Mountain)_1.jpg"
+},
+"Goliath (Six Flags Magic Mountain) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-magic-mountain/e1bd6c8d33.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Goliath_(Six_Flags_Magic_Mountain)_1.jpg"
+},
+"Jet Stream (Six Flags Magic Mountain) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-magic-mountain/3fc16debc1.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Jet_Stream_(Six_Flags_Magic_Mountain)_1.jpg"
+},
+"Justice League at Six Flags Magic Mountain - September 2018.jpg": {
+"by": "Thank You (25 Millions ) views",
+"f": "six-flags-magic-mountain/0b34b8495d.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Justice_League_at_Six_Flags_Magic_Mountain_-_September_2018.jpg"
+},
+"Lex Luthor Drop of Doom 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-magic-mountain/a660e8cc2c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lex_Luthor_Drop_of_Doom_1.jpg"
+},
+"Six Flags Magic Mountain Tatsu.jpg": {
+"by": "Jeff Turner from Santa Clarita, CA, United States",
+"f": "six-flags-magic-mountain/5a335b91c3.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Six_Flags_Magic_Mountain_Tatsu.jpg"
+},
+"Six Flags Magic Mountain West Coast Racers.jpg": {
+"by": "Roller Coaster Philosophy",
+"f": "six-flags-magic-mountain/642a2f5112.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Six_Flags_Magic_Mountain_West_Coast_Racers.jpg"
+},
+"Teen Titans Turbo Spin 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-magic-mountain/75105d9216.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Teen_Titans_Turbo_Spin_1.jpg"
+}
+},
+"six-flags-new-england": {
+"Batman - The Dark Knight 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-new-england/716b565c96.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Batman_-_The_Dark_Knight_1.jpg"
+},
+"Blizzard River 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-new-england/0350494ca1.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Blizzard_River_1.jpg"
+},
+"Cyborg Hyper Drive 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-new-england/3cecdc061e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cyborg_Hyper_Drive_1.jpg"
+},
+"Entrance Catwoman's Whip.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-new-england/a8fd92b68f.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Entrance_Catwoman%27s_Whip.jpg"
+},
+"Flashback (53815349111).jpg": {
+"by": "Ethan Long",
+"f": "six-flags-new-england/252df0f013.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Flashback_(53815349111).jpg"
+},
+"Gotham City Gauntlet Escape from Arkham Asylum 1.jpg": {
+"by": "Jeremy Thompson from Los Angeles, California",
+"f": "six-flags-new-england/ab4e3ac932.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Gotham_City_Gauntlet_Escape_from_Arkham_Asylum_1.jpg"
+},
+"Great Chase (Six Flags New England) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-new-england/a85c62b7e2.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Great_Chase_(Six_Flags_New_England)_1.jpg"
+},
+"Harley Quinn Spinsanity (Six Flags New England) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-new-england/1aaf37281f.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Harley_Quinn_Spinsanity_(Six_Flags_New_England)_1.jpg"
+},
+"Joker (Six Flags New England) 1.jpg": {
+"by": "Jeremy Thompson from Los Angeles, California",
+"f": "six-flags-new-england/b63e41c66c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Joker_(Six_Flags_New_England)_1.jpg"
+},
+"New England SkyScreamer 05-2014.jpg": {
+"by": "McDoobAU93 at English Wikipedia",
+"f": "six-flags-new-england/22a36c5a9d.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:New_England_SkyScreamer_05-2014.jpg"
+},
+"Quantum Accelerator 1.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-new-england/5a8636050c.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Quantum_Accelerator_1.jpg"
+},
+"Riddler Revenge (Six Flags New England) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-new-england/efde484d0c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Riddler_Revenge_(Six_Flags_New_England)_1.jpg"
+},
+"Scream @ sfne.jpg": {
+"by": "Andrew",
+"f": "six-flags-new-england/29ec8924d9.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Scream_@_sfne.jpg"
+},
+"Superman The Ride 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-new-england/7dad28cea8.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Superman_The_Ride_1.jpg"
+},
+"Thunderbolt (53815793350).jpg": {
+"by": "Ethan Long",
+"f": "six-flags-new-england/062d98b1fc.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Thunderbolt_(53815793350).jpg"
+}
+},
+"six-flags-over-georgia": {
+"Acrophobia (Six Flags Over Georgia) 01.jpg": {
+"by": "hagerman",
+"f": "six-flags-over-georgia/8e60628eb8.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Acrophobia_(Six_Flags_Over_Georgia)_01.jpg"
+},
+"Batman The Ride (Six Flags Over Georgia) 01.jpg": {
+"by": "hagerman",
+"f": "six-flags-over-georgia/2fe54aafc6.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Batman_The_Ride_(Six_Flags_Over_Georgia)_01.jpg"
+},
+"Catwoman Whip (Six Flags Over Georgia) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-georgia/c946621cbc.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Catwoman_Whip_(Six_Flags_Over_Georgia)_1.jpg"
+},
+"Dahlonega Mine Train - Six Flags Over Georgia.jpg": {
+"by": "Chris Hagerman",
+"f": "six-flags-over-georgia/eccc751e5a.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dahlonega_Mine_Train_-_Six_Flags_Over_Georgia.jpg"
+},
+"Dare Devil Dive (Six Flags Over Georgia) 1.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-over-georgia/5c50cda2b4.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dare_Devil_Dive_(Six_Flags_Over_Georgia)_1.jpg"
+},
+"Georgia Gold Rusher 1.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-over-georgia/01e4eccbe8.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Georgia_Gold_Rusher_1.jpg"
+},
+"Georgia Scorcher (Six Flags Over Georgia) 01.jpg": {
+"by": "Hagerman",
+"f": "six-flags-over-georgia/9273db916c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Georgia_Scorcher_(Six_Flags_Over_Georgia)_01.jpg"
+},
+"Goliath (Six Flags Over Georgia) 01.JPG": {
+"by": "Coasterman1234",
+"f": "six-flags-over-georgia/bba1913938.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Goliath_(Six_Flags_Over_Georgia)_01.JPG"
+},
+"Great American Scream Machine (Six Flags Over Georgia) 01.jpg": {
+"by": "hagerman",
+"f": "six-flags-over-georgia/9af890cdbc.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Great_American_Scream_Machine_(Six_Flags_Over_Georgia)_01.jpg"
+},
+"Harley Quinn Wild Whirl - Six Flags Over Georgia.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-georgia/59aa656d1c.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Harley_Quinn_Wild_Whirl_-_Six_Flags_Over_Georgia.jpg"
+},
+"Joker Funhouse Coaster 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-georgia/10baa710df.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Joker_Funhouse_Coaster_1.jpg"
+},
+"Justice League - Six Flags Over Georgia.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-georgia/2742610251.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Justice_League_-_Six_Flags_Over_Georgia.jpg"
+},
+"Monster Mansion - Six Flags Over Georgia.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-georgia/9688e2cb0e.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Monster_Mansion_-_Six_Flags_Over_Georgia.jpg"
+},
+"Pandemonium (Six Flags Over Georgia) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-georgia/ebfab95c2a.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pandemonium_(Six_Flags_Over_Georgia)_1.jpg"
+},
+"Poison Ivy Toxic Spin - Six Flags Over Georgia.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-georgia/9dae8ccad4.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Poison_Ivy_Toxic_Spin_-_Six_Flags_Over_Georgia.jpg"
+},
+"SFOG TwistedCyclone.JPG": {
+"by": "McDoobAU93",
+"f": "six-flags-over-georgia/e25b684357.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:SFOG_TwistedCyclone.JPG"
+},
+"SkyScreamer (Six Flags Over Georgia) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-georgia/87b2355b5e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:SkyScreamer_(Six_Flags_Over_Georgia)_1.jpg"
+},
+"Superman (Fly).JPG": {
+"by": "Coasterman1234 at en.wikipedia",
+"f": "six-flags-over-georgia/43bc194c9c.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Superman_(Fly).JPG"
+},
+"The Riddler Mindbender logo - Six Flags Over Georgia.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-georgia/3c331b45e0.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Riddler_Mindbender_logo_-_Six_Flags_Over_Georgia.jpg"
+},
+"Thunder River - Six Flags Over Georgia.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-georgia/5f787071b1.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Thunder_River_-_Six_Flags_Over_Georgia.jpg"
+}
+},
+"six-flags-over-texas": {
+"Aquaman Power Wave 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/6013649245.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Aquaman_Power_Wave_1.jpg"
+},
+"Batman The Ride (Six Flags Over Texas) 1.jpg": {
+"by": "Brent Schmidt",
+"f": "six-flags-over-texas/a669b67a66.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Batman_The_Ride_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Batwing (Six Flags Over Texas) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/8b1ec958d6.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Batwing_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Caddo Lake Barge 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/a60d5ab838.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Caddo_Lake_Barge_1.jpg"
+},
+"Catwoman Whip (Six Flags Over Texas) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/e36f1b0b61.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Catwoman_Whip_(Six_Flags_Over_Texas)_1.jpg"
+},
+"El Aserradero 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/6449eb7c92.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:El_Aserradero_1.jpg"
+},
+"El Sombrero SFOT.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-texas/d3d13e1395.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:El_Sombrero_SFOT.jpg"
+},
+"Gunslinger (Six Flags Over Texas) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/0fb69b86a3.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Gunslinger_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Joker (Six Flags Over Texas) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/3cabd93ef2.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Joker_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Judge Roy Scream 1.jpg": {
+"by": "slgckgc",
+"f": "six-flags-over-texas/084459dee6.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Judge_Roy_Scream_1.jpg"
+},
+"Justice League Battle For Metropolis SFOT.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-texas/c745d9ad1b.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Justice_League_Battle_For_Metropolis_SFOT.jpg"
+},
+"Mini Mine Train (Six Flags Over Texas) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/02b71099b1.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mini_Mine_Train_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Mr Freeze.jpg": {
+"by": "Chris Hagerman from New Port Richey, FL, US",
+"f": "six-flags-over-texas/4fe0aef37c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mr_Freeze.jpg"
+},
+"Oil Derrick.jpg": {
+"by": "Cstrs101",
+"f": "six-flags-over-texas/19e6fceff0.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Oil_Derrick.jpg"
+},
+"Pandemonium (Six Flags Over Texas) 1.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-over-texas/1a3aa6ea10.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pandemonium_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Pirates of Speelunker Cave 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/aab2e802cb.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pirates_of_Speelunker_Cave_1.jpg"
+},
+"Roaring Rapids (Six Flags Over Texas) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/aa9d63953a.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Roaring_Rapids_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Rodeo SFOT.jpg": {
+"by": "Cstrs101",
+"f": "six-flags-over-texas/bab13206d0.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Rodeo_SFOT.jpg"
+},
+"Runaway Mine Train (Six Flags Over Texas) 1.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-over-texas/71e5065dd8.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Runaway_Mine_Train_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Runaway Mountain 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/275c080664.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Runaway_Mountain_1.jpg"
+},
+"Shockwave (Six Flags Over Texas) 1.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-over-texas/0abce484c5.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Shockwave_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Sidewinder SFOT.jpg": {
+"by": "Cstrs101",
+"f": "six-flags-over-texas/340ad1f27e.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sidewinder_SFOT.jpg"
+},
+"Silver Star Carousel 1.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-over-texas/3e3abef757.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Silver_Star_Carousel_1.jpg"
+},
+"Six Flags & Texas Railroad.jpg": {
+"by": "Cstrs101",
+"f": "six-flags-over-texas/7d223b3e87.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Six_Flags_%26_Texas_Railroad.jpg"
+},
+"Superman Tower of Power (Six Flags Over Texas) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/b9e711a467.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Superman_Tower_of_Power_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Texas SkyScreamer 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "six-flags-over-texas/6064af7ba5.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Texas_SkyScreamer_1.jpg"
+},
+"The Riddler Revenge SFOT.jpg": {
+"by": "Freddo",
+"f": "six-flags-over-texas/0d29bfa0bb.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Riddler_Revenge_SFOT.jpg"
+},
+"Titan (Six Flags Over Texas) 1.jpg": {
+"by": "Chris Hagerman",
+"f": "six-flags-over-texas/1b1bf9216e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Titan_(Six_Flags_Over_Texas)_1.jpg"
+},
+"Tormenta Rampaging Run construction 1.jpg": {
+"by": "Martin Lewison",
+"f": "six-flags-over-texas/b79deaa29a.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tormenta_Rampaging_Run_construction_1.jpg"
 }
 },
 "thorpe-park": {
@@ -3869,6 +4272,382 @@
 "f": "toverland/901f06e4d4.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Speelkasteel_Toverland_(2024).jpg"
+}
+},
+"universal-epic-universe": {
+"Constellation Carousel.jpg": {
+"by": "Gfgbeach",
+"f": "universal-epic-universe/da87304b80.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Constellation_Carousel.jpg"
+},
+"Curse of the Werewolf 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-epic-universe/70dee4bcf1.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Curse_of_the_Werewolf_1.jpg"
+},
+"Dragon Racer's Rally, Universal Epic Universe (55138932123).jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-epic-universe/fa61a16c50.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dragon_Racer%27s_Rally,_Universal_Epic_Universe_(55138932123).jpg"
+},
+"Fyre Drill, Universal Epic Universe (55138996484).jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-epic-universe/7ecdb94f62.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Fyre_Drill,_Universal_Epic_Universe_(55138996484).jpg"
+},
+"Hiccup's Wing Gliders 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-epic-universe/ad46388e84.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hiccup%27s_Wing_Gliders_1.jpg"
+},
+"Mario Kart Bowser's Challenge (Universal Epic Universe) 1.jpg": {
+"by": "Martin Lewison",
+"f": "universal-epic-universe/b8e8b4bc11.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mario_Kart_Bowser%27s_Challenge_(Universal_Epic_Universe)_1.jpg"
+},
+"Mine-Cart Madness on-ride view - Universal Epic Universe.png": {
+"by": "Brunnofernando",
+"f": "universal-epic-universe/68cbf46767.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mine-Cart_Madness_on-ride_view_-_Universal_Epic_Universe.png"
+},
+"Monsters Unchained The Frankenstein Experiment.jpg": {
+"by": "Martin Lewison",
+"f": "universal-epic-universe/5a5977913c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Monsters_Unchained_The_Frankenstein_Experiment.jpg"
+},
+"Preshow tent Le Cirque Arcanus Epic Universe.jpg": {
+"by": "Gfgbeach",
+"f": "universal-epic-universe/4fc96b7ee0.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Preshow_tent_Le_Cirque_Arcanus_Epic_Universe.jpg"
+},
+"Yoshi's Adventure, Universal Epic Universe (55137850167).jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-epic-universe/7537a6d2b6.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Yoshi%27s_Adventure,_Universal_Epic_Universe_(55137850167).jpg"
+}
+},
+"universal-islands-of-adventure": {
+"Camp Jurassic 2.jpg": {
+"by": "Jeremy Thompson from United States of America",
+"f": "universal-islands-of-adventure/6426d688ba.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Camp_Jurassic_2.jpg"
+},
+"Caro-Seuss-el.jpg": {
+"by": "Jeremy Thompson from United States of America",
+"f": "universal-islands-of-adventure/30ae30bb50.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Caro-Seuss-el.jpg"
+},
+"Doctor Doom's Fearfall 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "universal-islands-of-adventure/9c3816ffd9.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Doctor_Doom%27s_Fearfall_1.jpg"
+},
+"Flight of the Hippogriff at Islands of Adventure.jpg": {
+"by": "popculturegeek.com from Los Angeles, CA, USA",
+"f": "universal-islands-of-adventure/69e732a3e9.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Flight_of_the_Hippogriff_at_Islands_of_Adventure.jpg"
+},
+"Frog Choir (41525208450).jpg": {
+"by": "HarshLight from San Jose, CA, USA",
+"f": "universal-islands-of-adventure/1d874b08e9.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Frog_Choir_(41525208450).jpg"
+},
+"Harry Potter and the Forbidden Journey (16388460902).jpg": {
+"by": "Luis Brizzante",
+"f": "universal-islands-of-adventure/d3fec86075.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Harry_Potter_and_the_Forbidden_Journey_(16388460902).jpg"
+},
+"Hogwarts Express (16243766974).jpg": {
+"by": "elisfkc from Orlando, FL, United States",
+"f": "universal-islands-of-adventure/34039a2a1a.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hogwarts_Express_(16243766974).jpg"
+},
+"IncredibleHulkCoaster.jpg": {
+"by": "Skorp at English Wikipedia",
+"f": "universal-islands-of-adventure/b7ab8d1c2e.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:IncredibleHulkCoaster.jpg"
+},
+"Jurassic Park River Adventure 1.jpg": {
+"by": "Jeremy Thompson from United States of America",
+"f": "universal-islands-of-adventure/941c9c0e71.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Jurassic_Park_River_Adventure_1.jpg"
+},
+"Ollivanders.JPG": {
+"by": "Snowman Guy (talk)",
+"f": "universal-islands-of-adventure/e185263529.jpg",
+"lic": "Public domain",
+"page": "https://commons.wikimedia.org/wiki/File:Ollivanders.JPG"
+},
+"OneFishTwoFishRedFishBlueFishEntrance.JPG": {
+"by": "Snowman Guy (talk)",
+"f": "universal-islands-of-adventure/ecf55b100d.jpg",
+"lic": "Public domain",
+"page": "https://commons.wikimedia.org/wiki/File:OneFishTwoFishRedFishBlueFishEntrance.JPG"
+},
+"Popeye and Blutos Bilge-Rat Barges 01.jpg": {
+"by": "Jeremy Thompson from United States of America",
+"f": "universal-islands-of-adventure/4c4214f1c9.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Popeye_and_Blutos_Bilge-Rat_Barges_01.jpg"
+},
+"Pteranodon Flyers (Islands of Adventure).jpg": {
+"by": "bea & txema from Dublin, Ireland",
+"f": "universal-islands-of-adventure/a14c2899b6.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pteranodon_Flyers_(Islands_of_Adventure).jpg"
+},
+"The Amazing Adventures of Spider-Man (Universal's Islands of Adventure) 1.jpg": {
+"by": "Theme Park Tourist",
+"f": "universal-islands-of-adventure/1564691e2a.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Amazing_Adventures_of_Spider-Man_(Universal%27s_Islands_of_Adventure)_1.jpg"
+},
+"The Cat in the Hat (ride) May 2023.jpg": {
+"by": "Benoît Prieur",
+"f": "universal-islands-of-adventure/eb517d485d.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Cat_in_the_Hat_(ride)_May_2023.jpg"
+},
+"The High in the Sky Seuss Trolley Train Ride, Universal Islands of Adventure (5180727301).jpg": {
+"by": "Martin Lewison",
+"f": "universal-islands-of-adventure/5f6180b44d.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_High_in_the_Sky_Seuss_Trolley_Train_Ride,_Universal_Islands_of_Adventure_(5180727301).jpg"
+},
+"Universal-Islands-of-Adventure-Jurassic-Park-Discovery-Center-8862.jpg": {
+"by": "Loadmaster (David R. Tribble) This image was made by Loadmaster (David R. Tribbl",
+"f": "universal-islands-of-adventure/1ad6d32ac5.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Universal-Islands-of-Adventure-Jurassic-Park-Discovery-Center-8862.jpg"
+}
+},
+"universal-studios-florida": {
+"Despicable Me Minion Mayhem1.jpg": {
+"by": "Jesse James",
+"f": "universal-studios-florida/e9f367c200.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Despicable_Me_Minion_Mayhem1.jpg"
+},
+"Harry Potter and the Escape from Gringotts.JPG": {
+"by": "Eliedion",
+"f": "universal-studios-florida/2d7267802c.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Harry_Potter_and_the_Escape_from_Gringotts.JPG"
+},
+"Hogwarts Express (16243766974).jpg": {
+"by": "elisfkc from Orlando, FL, United States",
+"f": "universal-studios-florida/34039a2a1a.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hogwarts_Express_(16243766974).jpg"
+},
+"Kang & Kodos' Twirl 'n' Hurl May 2023.JPG": {
+"by": "Benoît Prieur",
+"f": "universal-studios-florida/4d813199d4.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Kang_%26_Kodos%27_Twirl_%27n%27_Hurl_May_2023.JPG"
+},
+"MEN IN BLACK™ Alien Attack!™ at Universal Studios Florida (2026-07-27 lvsk).jpg": {
+"by": "CoasterCredit",
+"f": "universal-studios-florida/9f33de6d6b.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:MEN_IN_BLACK%E2%84%A2_Alien_Attack!%E2%84%A2_at_Universal_Studios_Florida_(2026-07-27_lvsk).jpg"
+},
+"Revenge of the Mummy ride (6952715059).jpg": {
+"by": "Ivan Bandura",
+"f": "universal-studios-florida/9f44872e4f.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Revenge_of_the_Mummy_ride_(6952715059).jpg"
+},
+"SimpsonsRide - Florida.jpg": {
+"by": "Joe Shlabotnik",
+"f": "universal-studios-florida/4e36ae4079.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:SimpsonsRide_-_Florida.jpg"
+},
+"The Bourne Stuntacular 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-studios-florida/bdc6141345.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Bourne_Stuntacular_1.jpg"
+},
+"Transformers The Ride - Universal Studios Florida.JPG": {
+"by": "Eliedion",
+"f": "universal-studios-florida/596a1d5aee.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Transformers_The_Ride_-_Universal_Studios_Florida.JPG"
+},
+"Trolls Trollercoaster, Universal Studios Florida (55138664573).jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-studios-florida/68b4a847f7.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Trolls_Trollercoaster,_Universal_Studios_Florida_(55138664573).jpg"
+}
+},
+"universal-studios-hollywood": {
+"Despicable Me - Minion Mayhem, Universal Studios Hollywood.jpg": {
+"by": "Prayitno",
+"f": "universal-studios-hollywood/2b806df834.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Despicable_Me_-_Minion_Mayhem,_Universal_Studios_Hollywood.jpg"
+},
+"Fast & Furious Hollywood Drift (Universal Studios Hollywood) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-studios-hollywood/5ac2c1083c.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Fast_%26_Furious_Hollywood_Drift_(Universal_Studios_Hollywood)_1.jpg"
+},
+"Flight of the Hippogriff (Universal Studios Hollywood) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-studios-hollywood/f2643264df.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Flight_of_the_Hippogriff_(Universal_Studios_Hollywood)_1.jpg"
+},
+"Mario Kart Koopa's Challenge (Universal Studios Hollywood) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-studios-hollywood/d7cc553780.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mario_Kart_Koopa%27s_Challenge_(Universal_Studios_Hollywood)_1.jpg"
+},
+"Revenge of the Mummy (Universal Studios Hollywood) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-studios-hollywood/7071f8be36.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Revenge_of_the_Mummy_(Universal_Studios_Hollywood)_1.jpg"
+},
+"Silly Swirly.jpg": {
+"by": "Gzzz",
+"f": "universal-studios-hollywood/27271d0f2f.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Silly_Swirly.jpg"
+},
+"SimpsonsRideHollywood.jpg": {
+"by": "Valley2city",
+"f": "universal-studios-hollywood/88408c02f1.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:SimpsonsRideHollywood.jpg"
+},
+"The Secret Life of Pets Off the Leash (Universal Studios Hollywood) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-studios-hollywood/4c22c69cd7.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Secret_Life_of_Pets_Off_the_Leash_(Universal_Studios_Hollywood)_1.jpg"
+},
+"Transformers The Ride (Universal Studios Hollywood) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "universal-studios-hollywood/a251dbeec4.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Transformers_The_Ride_(Universal_Studios_Hollywood)_1.jpg"
+}
+},
+"valleyfair": {
+"Corkscrew (Valleyfair) 2016 1.jpg": {
+"by": "Jeremy Thompson from Los Angeles, California",
+"f": "valleyfair/072c4b28ea.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Corkscrew_(Valleyfair)_2016_1.jpg"
+},
+"Cosmic Coaster (Valleyfair) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/197c319535.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cosmic_Coaster_(Valleyfair)_1.jpg"
+},
+"Delirious (Valleyfair) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/0ec8bd8d4f.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Delirious_(Valleyfair)_1.jpg"
+},
+"Flying Eagles (Valleyfair) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/654e064219.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Flying_Eagles_(Valleyfair)_1.jpg"
+},
+"High Roller (Valleyfair) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "valleyfair/a3aa9ab9bf.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:High_Roller_(Valleyfair)_1.jpg"
+},
+"Mad Mouse (Valleyfair) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "valleyfair/84794f6509.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mad_Mouse_(Valleyfair)_1.jpg"
+},
+"Monster Valleyfair.jpg": {
+"by": "Larry Pieniazek - User:Lar",
+"f": "valleyfair/30bf6cc8c1.jpg",
+"lic": "CC BY 2.5",
+"page": "https://commons.wikimedia.org/wiki/File:Monster_Valleyfair.jpg"
+},
+"North Star (Valleyfair) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/dc1e693825.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:North_Star_(Valleyfair)_1.jpg"
+},
+"Northern Lights (Valleyfair) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/4f235a1ae7.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Northern_Lights_(Valleyfair)_1.jpg"
+},
+"Power Tower (Valleyfair) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/89533b7b71.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Power_Tower_(Valleyfair)_1.jpg"
+},
+"SteelVenom.jpg": {
+"by": "TheBlueFlamingo at en.wikipedia",
+"f": "valleyfair/5589cc2def.jpg",
+"lic": "Public domain",
+"page": "https://commons.wikimedia.org/wiki/File:SteelVenom.jpg"
+},
+"The Wave (Valleyfair) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/a8cddd45c2.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Wave_(Valleyfair)_1.jpg"
+},
+"Thunder Canyon (Valleyfair) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "valleyfair/2f10303ca9.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Thunder_Canyon_(Valleyfair)_1.jpg"
+},
+"Tilter (Valleyfair) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/884c01e0b0.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tilter_(Valleyfair)_1.jpg"
+},
+"Xtreme Swing 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "valleyfair/7059953990.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Xtreme_Swing_1.jpg"
 }
 },
 "walibi-belgium": {
@@ -4004,12 +4783,6 @@
 "f": "walt-disney-studios-paris/a49546ddc4.jpg",
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:RC_Racer_2.jpg"
-},
-"The Twilight Zone Tower of Terror - Walt Disney Studios Park sign.jpg": {
-"by": "David Jafra",
-"f": "walt-disney-studios-paris/3bd84d0631.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:The_Twilight_Zone_Tower_of_Terror_-_Walt_Disney_Studios_Park_sign.jpg"
 }
 }
 }
