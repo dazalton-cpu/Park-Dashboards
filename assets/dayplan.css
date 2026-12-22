@@ -4,8 +4,8 @@
 .dpl-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;margin-bottom:8px}
 .dpl-t{font-size:19px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--accent)}
 .dpl-n a{font-weight:700;color:var(--ink);text-decoration:none}.dpl-n a:hover{text-decoration:underline}
-.dpl-h small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.5}.dpl-h small span:not(:first-child){white-space:nowrap}
-.dpl-p{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap;padding-top:3px}
+.dpl-h small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.5}.dpl-h small span:not(.dpl-w){white-space:nowrap}
+.dpl-p{font-weight:700;white-space:nowrap}
 .dpl-ax,.dpl-q,.dpl-l{position:relative}.dpl-ax{height:16px}.dpl-q{height:20px}.dpl-l{height:12px;margin-top:3px;background:var(--soft);border-radius:4px}
 .dpl-ax span,.dpl-q span{position:absolute;top:0;box-sizing:border-box}
 .dpl-ax span{font-size:11px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -20,3 +20,8 @@
 .dpl-box{margin:16px 0}.dpl-box h2{margin-top:0}.dpl-d{margin-top:14px}.dpl-d>.dpl-box{margin-top:8px}
 .dpl-m .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.dpl-m .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .dpl-box+.planner{margin-bottom:16px}
+.mk{display:inline-flex;gap:6px;flex:none}.mk-b{font:inherit;font-size:17px;line-height:1;width:38px;height:36px;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--mute);cursor:pointer;touch-action:manipulation}
+@media(hover:hover){.mk-b:hover{border-color:var(--accent);color:var(--ink)}}
+.mk-b[data-mk=fav][aria-pressed=true]{background:#ffb02e;border-color:#ffb02e;color:#0f1e33}.mk-b[data-mk=ridden][aria-pressed=true]{background:var(--quiet);border-color:var(--quiet);color:#0f1e33}
+.mk-u{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}.mk-u .chipbtn{min-height:34px;font:inherit;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-align:left}
+.mk-t{font-size:12.5px;margin:10px 0 0}.plan-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
