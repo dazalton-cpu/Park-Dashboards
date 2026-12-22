@@ -617,6 +617,9 @@ def _crowd(total):
     return x * (.4 + mod / mod.max()) / (np.abs(x).max() + 1e-9)
 
 
+SYNTH_SCREAMS = False  # Daz wants happy on-ride screams; the code-made ones sounded more frightened, so they're off
+
+
 def park_sfx_stereo(total, lift_from, drop_at, passes):
     """Theme park sound effects, made in code so there's nothing to license (Daz, 22 Dec: coasters, screams,
     laughing). A chain lift clacking up to the first drop, then on the drop and each reveal a coaster rushing past
@@ -639,6 +642,8 @@ def park_sfx_stereo(total, lift_from, drop_at, passes):
             pan = -pan  # alternate direction
         _add(L, at - .55, x * np.sqrt((1 - pan) / 2), 1.0)
         _add(R, at - .55, x * np.sqrt((1 + pan) / 2), 1.0)
+        if not SYNTH_SCREAMS:
+            continue
         sc = _scream()
         _add(L, at - .35, sc * np.sqrt((1 - pan[:len(sc)]) / 2) if len(pan) >= len(sc) else sc * .7, .55)
         _add(R, at - .35, sc * np.sqrt((1 + pan[:len(sc)]) / 2) if len(pan) >= len(sc) else sc * .7, .55)
