@@ -142,7 +142,7 @@ function render(el,D,opt){
   main.forEach((x,k)=>{const j=X.all.indexOf(x);if(!x.pin)rows+=gapRow(prev,x.at-x.walk,X.all.slice(i,j));rows+=item(x,k===0&&!x.pin&&fresh&&x.at-x.walk-t<20);prev=x.ready;i=j+1;});
   if(main.length)rows+=gapRow(prev,D.c,X.all.slice(i),1);
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length,nf=out.filter(x=>x.r.fav).length,np=n-nf,undo=M?M.undo(D.slug):'',kd=opt.kind?opt.kind+' ':'';
-  const pop=np===1?`the most popular ${kd}ride`:`the ${np} most popular ${kd}rides`,who=!nf?pop:`${nf===1?'your starred ride':`your ${nf} starred rides`}${np?` and ${np===1?'1 popular ride':`${np} popular rides`}`:''}`;
+  const pop=pin&&!pin.bad?`the next ${np===1?'popular ride':np+' popular rides'}`:np===1?`the most popular ${kd}ride`:`the ${np} most popular ${kd}rides`,who=!nf?pop:`${nf===1?'your starred ride':`your ${nf} starred rides`}${np?` and ${np===1?'1 popular ride':`${np} popular rides`}`:''}`;
   const head=n?`About <b>${total?dur(total):'no time'}</b> queuing for ${who}${undo&&np?' you haven\'t ridden yet':''}.`:
     !chosen.length&&undo?'You\'ve ticked off every ride we can plan.':!chosen.length&&kd?`No ${kd}rides to plan here.`:now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
   const open=el.querySelector('.dpl-how[open]'),sel=(k,l,o,v)=>`<select data-s="${k}" aria-label="${l}">${o.map(z=>`<option value="${E(z[0])}"${z[0]===v?' selected':''}>${E(z[1])}</option>`).join('')}</select>`;
