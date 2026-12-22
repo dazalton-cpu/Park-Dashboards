@@ -193,8 +193,8 @@ def tidy(name, n):
     return name if len(name) <= n else name[:n - 1].rstrip(" -:,") + "…"
 
 
-def video(kind, day, out, stills=None):
-    last = day - timedelta(days=1)
+def video(kind, day, out, stills=None, until=None):
+    last = until or day - timedelta(days=1)
     items = ranking(kind, last)
     n = len(items)
     if n < 3:
@@ -506,7 +506,7 @@ def daily(out):
             break
         base = os.path.join(out, f"availability-{kind}-{day.isoformat()}")
         subprocess.run([sys.executable, os.path.abspath(__file__), "video", "--kind", kind, "--day", day.isoformat(),
-                        "--out", base + ".mp4"])
+                        "--out", base + ".mp4"] + (["--until", os.environ["UNTIL"]] if os.environ.get("UNTIL") else []))
         if os.path.exists(base + ".json"):
             made += 1
         else:  # leave nothing half-made behind for the publish step
@@ -520,13 +520,15 @@ def main():
     ap.add_argument("step", choices=["video", "daily"])
     ap.add_argument("--kind", choices=KINDS)
     ap.add_argument("--day", help="YYYY-MM-DD the reel is posted (default today, UK); it covers the 7 days before")
+    ap.add_argument("--until", help="YYYY-MM-DD last day the reel covers (default the day before --day), for a remake posted later")
     ap.add_argument("--out", required=True)
     ap.add_argument("--stills", help="comma separated seconds: save PNGs instead of a video")
     a = ap.parse_args()
     if a.step == "daily":
         return daily(a.out)
     import reels
-    video(a.kind, date.fromisoformat(a.day) if a.day else reels.uk_today(), a.out, a.stills)
+    video(a.kind, date.fromisoformat(a.day) if a.day else reels.uk_today(), a.out, a.stills,
+          date.fromisoformat(a.until) if a.until else None)
 
 
 if __name__ == "__main__":
