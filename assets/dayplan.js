@@ -139,6 +139,14 @@ function strips(x,D,hrs,X){ // X.wide: the ride's own page, with words for label
 const hours=D=>{const l=[];for(let h=Math.floor(D.o/60);h*60<D.c;h++)if(Math.min(D.c,h*60+60)-Math.max(D.o,h*60)>=15)l.push(h);return l;};
 /* The same strips for one ride, on its own page (Daz, 22 Dec): t = minutes now, at = its best time, prev = {l: label, q: {hour: min}} */
 const rideStrips=(r,D,t,at,prev)=>strips({r,at:at==null?-60:at},D,hours(D),{t,prev,wide:1});
+/* Each ride's best time left today, for the Queue times card (Daz, 22 Dec): its slot in the route above (p: 1), or for a ride that
+   isn't in the route its quietest hour still to come, as on its own page. any = little or no queue all day. */
+function times(X,D){const T={};if(X.L.day!==D.day||X.t>=D.c)return T;
+  D.rides.forEach(r=>{const x=X.all.find(y=>y.r.n===r.n);if(x){T[r.n]={at:x.at,w:x.wait,p:1};return;}
+    if(X.skip(r.n)||X.pin&&X.pin.r.n===r.n||['allday','scheduled','done'].includes(r.s))return;
+    const L=hours(D).filter(h=>!(r.x||[]).includes(h)&&r.h[h]!=null&&h*60<D.c-30&&(X.now==null||h*60+30>X.t)).map(h=>({at:Math.max(D.o,h*60,X.now==null?0:X.t),w:r5(r.h[h]),v:r.h[h]}));
+    if(!L.length)return;const b=L.reduce((m,y)=>y.w<m.w||y.w===m.w&&y.v<m.v?y:m);T[r.n]={at:b.at,w:b.w,any:Math.max(...L.map(y=>y.v))<5?1:0};});
+  return T;}
 /* One list (Daz, 22 Dec): the ride to go to now, then the most popular rides at their best times, with other rides for the gaps. */
 function render(el,D,opt){
   if(!el||!D)return;opt=opt||{};
@@ -174,6 +182,7 @@ ${stopped}${rows?`<div class="dpl-k"><span>⏳ queue, minutes</span><span>🛠�
 ${undo}${M&&n?'<p class="sub mk-t"><b>★</b> give it priority · <b>✓</b> ridden · '+(now!=null?'<b>🔓</b> lock it in as your next ride, tap again to undo · ':'')+'<b>✕</b> exclude it. Everything resets when the attraction closes.</p>':''}
 ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
 <details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the running score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Some rides close their queue a little before the attraction does, so check with the staff late in the day. Check height limits and opening times with the attraction.</p></details>`;
+  el._times=times(X,D);el.dispatchEvent(new Event('dpl'));
   el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
 }
 root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,score,scores,rideStrips,render};
