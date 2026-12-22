@@ -29,11 +29,12 @@ import matplotlib
 import matplotlib.colors
 
 matplotlib.use("Agg")
+matplotlib.rcParams["font.family"] = ["Inter", "DejaVu Sans"]  # Inter like the site (apt: fonts-inter)
 import matplotlib.patheffects as pe  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.collections import PolyCollection  # noqa: E402
-from matplotlib.patches import Arc, Circle, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
+from matplotlib.patches import Arc, Circle, Ellipse, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHANNEL = "THEME PARK CLOCK"
@@ -126,6 +127,97 @@ def next_forecast_day(country, day, cfg):
         opens.update(w["d"] for w in week if w.get("s") == "open" and w.get("oc"))  # with published hours
     later = sorted(d for d in opens if d > day.isoformat())
     return date.fromisoformat(later[0]) if later else day + timedelta(days=1)
+
+
+# Countdown look (Daz, 22 Dec: "colourful and bright and eye catching"). Change these to restyle the reels.
+POP = ["#FFD23F", "#FF4F81", "#14E0C6", "#3DA5FF", "#FF8C42"]  # one bright colour per rank (#1 first)
+POP_BG = ("#2a0a7a", "#7b2ff7", "#ff4f81")  # vivid violet-to-pink backdrop, used when a park has no photos
+PHOTO_SIZE = (640, 1138)  # photos are kept at this size (a little bigger than 9:16) and slowly panned
+
+
+def _cover(img, size):
+    """Crop and scale a PIL image to fill `size` (w, h), keeping the middle (a little above centre)."""
+    from PIL import Image
+    w, h = img.size
+    tw, th = size
+    sc = max(tw / w, th / h)
+    img = img.resize((max(tw, round(w * sc)), max(th, round(h * sc))), Image.LANCZOS)
+    w, h = img.size
+    x0, y0 = (w - tw) // 2, max(0, (h - th) // 3)
+    return np.asarray(img.crop((x0, y0, x0 + tw, y0 + th)).convert("RGB"))
+
+
+def park_photos(slug, rides=(), k=3):
+    """Freely licensed photos of a park, credited: the site's ride photos (docs/photos/photos.json, from Wikimedia
+    Commons under CC licences that allow commercial use with credit) with the rides named on screen first, then
+    assets/park-photos. Returns [(image as uint8 array, credit text)]."""
+    from PIL import Image
+    picks = []
+    try:
+        with open(os.path.join(ROOT, "docs", "photos", "photos.json"), encoding="utf-8") as fh:
+            meta = json.load(fh).get("parks", {}).get(slug) or {}
+    except (OSError, ValueError):
+        meta = {}
+    want = [r.lower() for r in rides]
+    entries = [e for e in meta.get("rides", []) if e.get("f") and e.get("lic")]
+    entries.sort(key=lambda e: 0 if any(n.lower() in want or any(n.lower() in w or w in n.lower() for w in want)
+                                          for n in e.get("names", [])) else 1)
+    for e in entries:
+        by = re.sub(r"[^\w .,'&()-]", "", e.get("by") or "", flags=re.A).strip() or "Wikimedia Commons"  # fonts lack emoji/CJK
+        picks.append((os.path.join(ROOT, "docs", "photos", e["f"]), f"Photo: {by}, {e['lic']}"))
+    try:
+        with open(os.path.join(PHOTO_DIR, "credits.json")) as fh:
+            c = json.load(fh).get(slug)
+        if c and os.path.exists(os.path.join(PHOTO_DIR, slug + ".jpg")):
+            picks.append((os.path.join(PHOTO_DIR, slug + ".jpg"), f"Photo: {c['author']}, {c['licence']}"))
+    except (OSError, ValueError):
+        pass
+    out = []
+    for f, credit in picks:
+        try:
+            out.append((_cover(Image.open(f), PHOTO_SIZE), credit))
+        except Exception as e:  # a broken download shouldn't stop the video
+            print(f"Skipping photo {f}: {e}", file=sys.stderr)
+        if len(out) == k:
+            break
+    return out
+
+
+def _vgrad(cols, n=96):
+    y = np.linspace(0, 1, n)[:, None, None]
+    c = [np.array(matplotlib.colors.to_rgb(x)) for x in cols]
+    seg = (len(c) - 1) * y
+    i = np.clip(seg.astype(int), 0, len(c) - 2)
+    f = seg - i
+    return np.take(np.stack(c), i[..., 0], axis=0) * (1 - f) + np.take(np.stack(c), i[..., 0] + 1, axis=0) * f
+
+
+_SHADE = None
+
+
+def shade(fig, z=2):
+    """Dark fades at the top and bottom of a photo so white text stays readable on a phone."""
+    global _SHADE
+    if _SHADE is None:
+        y = np.linspace(0, 1, 240)
+        a = np.clip(np.maximum((.34 - y) / .34 * .7, (y - .55) / .45 * .8), 0, 1)
+        _SHADE = np.zeros((240, 4, 4))
+        _SHADE[..., 3] = a[:, None]
+        _SHADE[..., :3] = matplotlib.colors.to_rgb("#0a0a23")
+    ax = fig.add_axes([0, 0, 1, 1], zorder=z)
+    ax.imshow(_SHADE, aspect="auto", interpolation="bilinear")
+    ax.axis("off")
+
+
+def show_photo(fig, img, u, alpha=1.0, z=1):
+    """Full-screen photo, panned across by u (0..1), with a slight zoom."""
+    ih, iw = img.shape[:2]
+    vw, vh = int(iw / 1.08), int(ih / 1.08)
+    x0 = int((iw - vw) * u)
+    y0 = int((ih - vh) * (.5 + .3 * (u - .5)))
+    ax = fig.add_axes([0, 0, 1, 1], zorder=z)
+    ax.imshow(img[y0:y0 + vh, x0:x0 + vw], aspect="auto", alpha=alpha, interpolation="bilinear")
+    ax.axis("off")
 
 
 def best_window(db, park, day, daytime):
@@ -917,6 +1009,27 @@ def popular_rides(slug, k=3):
     return out
 
 
+def frozen_parks(slugs, cfg):
+    """Parks whose live feed has stopped: advertised open yesterday, or open for an hour already today, but with no
+    readings that day in the database. They're left out of the countdown (their numbers would be stale)."""
+    path = os.environ.get("PARKS_DB", os.path.join(ROOT, "data", "parks.db"))
+    if not os.path.exists(path):
+        return set()
+    out = set()
+    with sqlite3.connect(path) as c:
+        for sl in slugs:
+            now = datetime.now(ZoneInfo(cfg.get(sl, {}).get("tz") or "Europe/London"))
+            for d in (now.date() - timedelta(days=1), now.date()):
+                row = c.execute("SELECT open FROM hours WHERE park = ? AND date = ?", (sl, d.isoformat())).fetchone()
+                if not row or not row[0]:
+                    continue
+                if d == now.date() and now < datetime.fromisoformat(row[0]) + timedelta(hours=1):
+                    continue
+                if not c.execute("SELECT 1 FROM samples WHERE park = ? AND day = ? LIMIT 1", (sl, d.isoformat())).fetchone():
+                    out.add(sl)
+    return out
+
+
 def tomorrow_ranking(country, n=5, day=None):
     """The site's 'Best attractions to visit ...' list for one country and day, read from the built home page
     (docs/index.html), so the video always matches the site. Before the parks open the site lists today,
@@ -943,6 +1056,12 @@ def tomorrow_ranking(country, n=5, day=None):
                           "hours": hours.group(1) if hours else "Hours to be confirmed",
                           "rating": rating.group(1) if rating else "", "holiday": "School holidays" in sub})
         if items and all(i["slug"] in in_country for i in items):
+            frozen = frozen_parks([i["slug"] for i in items], cfg)
+            if len(frozen) * 2 > len(items):
+                sys.exit("Most parks have no recent readings: the collector may have stalled, so no video was made")
+            if frozen:
+                print("Leaving out (live data has stopped): " + ", ".join(sorted(frozen)))
+                items = [i for i in items if i["slug"] not in frozen]
             for it in items[:n]:
                 it["top_rides"] = popular_rides(it["slug"])
             return items[:n]
@@ -965,10 +1084,12 @@ def countdown_video(args):
     nxt = next_forecast_day(args.country, day, cfg)  # next video covers this day, posted the day before
     check_back = f"Check back {(nxt - timedelta(days=1)).strftime('%A %-d %b')}\nfor {nxt.strftime('%A %-d %b')}'s top {n}"
     title = f"Top {n} {country_short} theme parks\nto visit {day.strftime('%a %-d %B')}"
-    PH_Y0, PH_H = .405, .29  # photo band between the park name and the rides card
     for it in items:
         it["loc"] = PARK_LATLON.get(it["slug"]) or park_location(it["slug"], cfg, None)
-        it["photo"], it["credit"] = (None, None) if args.no_photos else park_photo(it["slug"], W / (H * PH_H))
+        it["photos"] = [] if args.no_photos else park_photos(it["slug"], [r for r, _ in it.get("top_rides") or []])
+        it["credit"] = "; ".join(sorted({c[7:] for _, c in it["photos"]})) or None
+        print(f"{it['label']}: {len(it['photos'])} photo(s)")
+    montage = [it["photos"][0][0] for it in reversed(items) if it["photos"]]
     missing = [it["label"] for it in items if not it["loc"]]
     if missing:
         sys.exit("No map position for " + ", ".join(missing) + " (pull the database first, or add 'latlon' in config)")
@@ -1009,109 +1130,119 @@ def countdown_video(args):
     def stroke(w=8):
         return [pe.withStroke(linewidth=w, foreground=NAVY)]
 
+    def say(fig, x, y, txt, size, fg=INK, bg=None, a=1.0, z=8, **kw):
+        """Bold text, either with a dark outline or on a bright rounded label."""
+        box = dict(boxstyle="round,pad=0.32,rounding_size=0.5", fc=bg, ec="none", alpha=a) if bg else None
+        fig.text(x, y, txt, ha="center", va="center", color=fg, fontsize=size, fontweight="bold", alpha=a,
+                 zorder=z, bbox=box, linespacing=1.15,
+                 path_effects=None if bg else [pe.withStroke(linewidth=size / 5, foreground="#0a0a23")], **kw)
+
+    def vivid(fig):
+        ax = fig.add_axes([0, 0, 1, 1], zorder=-5)
+        ax.imshow(_vgrad(POP_BG), aspect="auto", interpolation="bilinear")
+        ax.axis("off")
+
     def draw(fig, t):
         if t >= s_end:
             end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow=check_back)
             return
-        backdrop(fig)
-        ax = map_axes(fig)
-        if t < s_count:  # spin the globe and fly in to the country
-            u = min(max((t - .3) / 3.0, 0), 1)
-            u = u * u * (3 - 2 * u)
-            lon0 = -70 + (lon_c + 70) * u
-            lat0 = 20 + (lat_c - 20) * u
-            r = 420 + (r_map - 420) * u ** 2.6
-            globe.draw(ax, lon0, lat0, cx, cy, r)
+        if t < s_count:  # fast colourful photo montage with the hook (the first seconds decide if people stay)
+            if montage:
+                k = int(t / .5) % len(montage)
+                show_photo(fig, montage[k], (t % .5) / .5)
+                shade(fig)
+            else:
+                vivid(fig)
+                ax = map_axes(fig)
+                u = ease((t - .3) / 3.0)
+                globe.draw(ax, -70 + (lon_c + 70) * u, 20 + (lat_c - 20) * u, cx, cy, 420 + (r_map - 420) * u ** 2.6)
             header(fig)
-            fig.text(.5, .84, hook, ha="center", va="center", color=INK, fontsize=50, fontweight="bold",
-                     linespacing=1.2, alpha=ease(t / .5), zorder=6, path_effects=stroke(10))
-            fig.text(.5, .22, title, ha="center", va="center", color=ACCENT, fontsize=50, fontweight="bold",
-                     linespacing=1.2, alpha=ease((t - 1.6) / .5), zorder=6, path_effects=stroke(10))
+            pop = 1 + .08 * math.sin(min(t / .35, 1) * math.pi)
+            lines = hook.split("\n")
+            for i, ln in enumerate(lines):
+                say(fig, .5, .80 - i * .062, ln, 44 * pop, fg="#0a0a23", bg=POP[i % 2], a=ease((t - i * .15) / .3))
+            b = ease((t - 1.5) / .35)
+            if b:
+                for i, ln in enumerate(title.split("\n")):
+                    say(fig, .5, .25 - i * .062, ln, 52 if i == 0 else 46, fg=INK if i else "#0a0a23",
+                        bg=None if i else POP[2], a=b)
             return
         k = min(int((t - s_count) / T_EACH), n - 1)  # 0 shows #n, the last shows #1
         tt = t - s_count - k * T_EACH
         rank = n - k
         it = items[rank - 1]
-        # camera: glide from the last park (or the country view) to this one, pulling out a little on the way
-        la0, lo0, r0 = (lat_c, lon_c, r_map) if k == 0 else (*items[rank]["loc"], R_PARK)
-        la1, lo1 = it["loc"]
-        u = min(tt / .8, 1)
-        u = u * u * (3 - 2 * u)
-        cam_lat, cam_lon = la0 + (la1 - la0) * u, lo0 + (lo1 - lo0) * u
-        cam_r = (r0 + (R_PARK - r0) * u) * (1 - .4 * math.sin(math.pi * u) * (k > 0))
-        globe.draw(ax, cam_lon, cam_lat, cx, cy, cam_r)
+        col = POP[(rank - 1) % len(POP)]
+        photos = it["photos"]
+        t_ph = .55 if photos else 99  # the map shows only while the pin drops, then the photos take over
+        if tt < t_ph + .3:
+            vivid(fig)
+            ax = map_axes(fig)
+            la0, lo0, r0 = (lat_c, lon_c, r_map) if k == 0 else (*items[rank]["loc"], R_PARK)
+            la1, lo1 = it["loc"]
+            u = ease(tt / .45)
+            cam_lat, cam_lon = la0 + (la1 - la0) * u, lo0 + (lo1 - lo0) * u
+            cam_r = (r0 + (R_PARK - r0) * u) * (1 - .4 * math.sin(math.pi * u) * (k > 0))
+            globe.draw(ax, cam_lon, cam_lat, cx, cy, cam_r)
+            x, y = project(*it["loc"], cam_lat, cam_lon, cam_r)
+            drop = ease((tt - .3) / .25)
+            pin(ax, x, y + (1 - drop) * 260, drop, big=rank == 1, label=str(rank))
+        if photos and tt >= t_ph:
+            seg = (T_EACH - t_ph) / len(photos)
+            q = min(int((tt - t_ph) / seg), len(photos) - 1)
+            show_photo(fig, photos[q][0], (tt - t_ph - q * seg) / seg, alpha=ease((tt - t_ph) / .3) if q == 0 else 1)
+            if q > 0 and tt - t_ph - q * seg < .25:  # quick crossfade from the previous photo
+                show_photo(fig, photos[q - 1][0], 1, alpha=1 - (tt - t_ph - q * seg) / .25, z=1.5)
+            shade(fig)
+            fig.text(.97, .445, photos[q][1], ha="right", va="center", color="white", fontsize=15, alpha=.9, zorder=6,
+                     path_effects=[pe.withStroke(linewidth=3, foreground="black")])
         header(fig, date_txt)
-        # parks already counted down stay as small numbered dots
-        for j in range(k):
-            rr = n - j
-            x, y = project(*items[rr - 1]["loc"], cam_lat, cam_lon, cam_r)
-            ax.add_patch(Circle((x, y), 26, color=NAVY, alpha=.85, zorder=3))
-            ax.add_patch(Circle((x, y), 26, fill=False, ec=ACCENT, lw=3, zorder=3))
-            ax.text(x, y, str(rr), ha="center", va="center", color=ACCENT, fontsize=22, fontweight="bold", zorder=3)
-        x, y = project(*it["loc"], cam_lat, cam_lon, cam_r)
-        drop = ease((tt - .7) / .4)
-        for q in range(2):  # pulse rings
-            ph = ((max(tt - .7, 0) + q * .5) % 1.0)
-            ax.add_patch(Circle((x, y), 20 + 110 * ph, fill=False, ec=ACCENT, lw=4, alpha=(1 - ph) * drop, zorder=3))
-        pin(ax, x, y + (1 - drop) * 260, drop, big=rank == 1, label=str(rank))
-        # a real photo of the park slides in once the pin has landed
-        if it.get("photo") is not None:
-            pa = ease((tt - 1.2) / .45)
-            if pa > 0:
-                img = it["photo"]
-                ih, iw = img.shape[:2]
-                vw = int(iw / 1.12)
-                x0 = int((iw - vw) * min(max((tt - 1.2) / (T_EACH - 1.2), 0), 1))  # slow pan
-                pax = fig.add_axes([0, PH_Y0, 1, PH_H], zorder=4)
-                pax.imshow(img[:, x0:x0 + vw], aspect="auto", alpha=pa, interpolation="bilinear")
-                pax.axis("off")
-                fig.patches.append(Rectangle((0, PH_Y0 + PH_H - .003), 1, .006, transform=fig.transFigure,
-                                             color=ACCENT, alpha=pa, zorder=5))
-                fig.patches.append(Rectangle((0, PH_Y0 - .003), 1, .006, transform=fig.transFigure,
-                                             color=ACCENT, alpha=pa, zorder=5))
-                fig.text(.985, PH_Y0 + .012, it["credit"], ha="right", va="bottom", color="white", fontsize=15,
-                         alpha=.9 * pa, zorder=6, path_effects=[pe.withStroke(linewidth=4, foreground="black")])
-        # rank and name
-        a = ease((tt - .1) / .4)
-        big = 1 + .15 * math.sin(min(tt / .5, 1) * math.pi)
-        fig.text(.5, .835, f"#{rank}", ha="center", va="center", color=ACCENT, fontsize=120 * big,
-                 fontweight="bold", alpha=a, zorder=6, path_effects=stroke(12))
-        name = "\n".join(textwrap.wrap(it["label"], 22))
-        fig.text(.5, .745, name, ha="center", va="center", color=INK, fontsize=54 if "\n" not in name else 46,
-                 fontweight="bold", alpha=ease((tt - .45) / .4), zorder=6, linespacing=1.1, path_effects=stroke(10))
+        # rank badge and park name
+        a = ease(tt / .3)
+        big = 1 + .22 * math.sin(min(tt / .45, 1) * math.pi)
+        dw, dh = .19 * big, .19 * big * W / H  # a true circle in figure coordinates
+        fig.patches.append(Ellipse((.5, .80), dw, dh, transform=fig.transFigure, color=col, alpha=a, zorder=7))
+        fig.patches.append(Ellipse((.5, .80), dw, dh, transform=fig.transFigure, fill=False, ec="white", lw=6,
+                                   alpha=a, zorder=7))
+        fig.text(.5, .80, f"#{rank}", ha="center", va="center", color="#0a0a23", fontsize=92 * big,
+                 fontweight="bold", alpha=a, zorder=8, transform=fig.transFigure)
+        name = "\n".join(textwrap.wrap(it["label"], 20))
+        say(fig, .5, .675 if "\n" not in name else .66, name, 58 if "\n" not in name else 50, a=ease((tt - .2) / .3))
         # card: the most popular rides and their average queues, plus opening hours
-        b = ease((tt - .9) / .4)
+        b = ease((tt - .7) / .35)
         top = it.get("top_rides") or []
-        h_card = .075 + .045 * max(len(top), 1)
-        y0 = .17
-        fig.patches.append(FancyBboxPatch((.06, y0), .88, h_card, boxstyle="round,pad=0,rounding_size=.03",
-                                          transform=fig.transFigure, color=NAVY, alpha=.9 * b, zorder=5))
-        ytop = y0 + h_card - .028
-        fig.text(.1, ytop, "MOST POPULAR RIDES", ha="left", va="center", color=MUTE, fontsize=20,
-                 fontweight="bold", alpha=b, zorder=6)
-        fig.text(.9, ytop, "AVERAGE QUEUE", ha="right", va="center", color=MUTE, fontsize=20, fontweight="bold",
-                 alpha=b, zorder=6)
+        h_card = .08 + .05 * max(len(top), 1)
+        y0 = .12
+        fig.patches.append(FancyBboxPatch((.05, y0), .90, h_card, boxstyle="round,pad=0,rounding_size=.03",
+                                          transform=fig.transFigure, color="white", alpha=.96 * b, zorder=7))
+        fig.patches.append(FancyBboxPatch((.05, y0 + h_card - .045), .90, .045, boxstyle="round,pad=0,rounding_size=.02",
+                                          transform=fig.transFigure, color=col, alpha=b, zorder=7))
+        ytop = y0 + h_card - .0225
+        fig.text(.09, ytop, "MOST POPULAR RIDES", ha="left", va="center", color="#0a0a23", fontsize=22,
+                 fontweight="bold", alpha=b, zorder=8)
+        fig.text(.91, ytop, "AVERAGE QUEUE", ha="right", va="center", color="#0a0a23", fontsize=22,
+                 fontweight="bold", alpha=b, zorder=8)
         for i, (ride, avg) in enumerate(top):
-            yy = ytop - .045 * (i + 1)
-            a2 = ease((tt - 1.1 - i * .2) / .35)
-            nm = ride if len(ride) <= 25 else ride[:24].rstrip() + "…"  # leaves room for "NN min avg"
-            fig.text(.1, yy, nm, ha="left", va="center", color=INK, fontsize=30, fontweight="bold", alpha=a2,
-                     zorder=6)
-            fig.text(.9, yy, f"{avg} min avg", ha="right", va="center", color=band(avg, 60), fontsize=32,
-                     fontweight="bold", alpha=a2, zorder=6)
+            yy = ytop - .05 * (i + 1) - .006
+            a2 = ease((tt - .9 - i * .18) / .3)
+            nm = ride if len(ride) <= 24 else ride[:23].rstrip() + "…"  # leaves room for "NN min avg"
+            fig.text(.09, yy, nm, ha="left", va="center", color="#0a0a23", fontsize=31, fontweight="bold",
+                     alpha=a2, zorder=8)
+            fig.text(.91, yy, f"{avg} min avg", ha="right", va="center", color="white", fontsize=29,
+                     fontweight="bold", alpha=a2, zorder=9,
+                     bbox=dict(boxstyle="round,pad=0.3,rounding_size=0.6", fc=band(avg, 60), ec="none", alpha=a2))
         if not top:
-            fig.text(.5, ytop - .045, "Not enough ride data yet", ha="center", va="center", color=MUTE,
-                     fontsize=28, alpha=b, zorder=6)
+            fig.text(.5, ytop - .05, "Not enough ride data yet", ha="center", va="center", color="#555",
+                     fontsize=28, alpha=b, zorder=8)
         hours = it["hours"]
-        fig.text(.5, y0 - .025, f"Open {hours}" if not hours.startswith("Hours") else "Opening hours not yet published",
-                 ha="center", va="center", color=INK, fontsize=28, fontweight="bold",
-                 alpha=b, zorder=6, path_effects=stroke(8))
-        if rank == 1 and tt > 1.0:  # a little celebration for number one
-            for q in range(14):
-                ang = q / 14 * 2 * math.pi
-                d = 60 + 260 * ease((tt - 1.0) / .9)
-                ax.add_patch(Circle((x + d * math.cos(ang), y + 52 * 1.4 + d * math.sin(ang)), 9,
-                                    color=[ACCENT, MODERATE, "white"][q % 3], alpha=max(0, 1 - (tt - 1.0) / 1.3), zorder=4))
+        say(fig, .5, y0 - .04, f"Open {hours}" if not hours.startswith("Hours") else "Opening hours not yet published",
+            30, fg="#0a0a23", bg=col, a=b)
+        if rank == 1 and tt > .9:  # confetti for number one
+            for q in range(26):
+                ang = q / 26 * 2 * math.pi + q
+                d = (.05 + .38 * ease((tt - .9) / 1.1)) * (0.6 + .4 * ((q * 7) % 5) / 4)
+                fig.patches.append(Ellipse((.5 + d * math.cos(ang) * .9, .80 + d * math.sin(ang) * .5), .024,
+                                           .024 * W / H, transform=fig.transFigure, color=POP[q % len(POP)],
+                                          alpha=max(0, 1 - (tt - .9) / 2.2), zorder=9))
 
     if args.stills:
         fig = plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor=BG)
@@ -1148,20 +1279,33 @@ def countdown_video(args):
     park_tags = " ".join("#" + re.sub(r"[^A-Za-z0-9]", "", it["label"].replace("World of Adventures", "")
                                          .replace("LEGOLAND", "Legoland").title().replace(" ", ""))
                          for it in items[:4])
-    with open(os.path.splitext(args.out)[0] + ".txt", "w") as f:  # Daz's posted description is the template
-        f.write(f"TITLE\nTop {n} {country_short} theme parks to visit {day.strftime('%A %-d %B')}\n\n"
-                f"DESCRIPTION\nBeat the queues tomorrow 🎢 Here's the rundown of the top {n} {country_short} theme parks to visit "
-                f"on {date_txt}, ranked by forecast queues, opening hours and forecast ride availability.\n\n"
-                + (f"📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: "
-                   f"{SITE}\n\n" if SITE else "")
-                + f"🔔 Like and follow {CHANNEL.title()}, and check back on {(nxt - timedelta(days=1)).strftime('%A %-d %B')} "
-                  f"for the top {n} for {nxt.strftime('%A %-d %B')}.\n\n"
-                f"{DISCLAIMER}\n\n{CREDITS}\n"
-                + "".join(f"{it['label']} photo: {it['credit'][7:]}\n" for it in items if it.get("credit"))
-                + "\n"
-                f"{args.tags or f'#ThemePark #{country_short}ThemeParks #FamilyDayOut'} {park_tags} #Shorts\n\n"
+    # Daz's posted description is the template
+    yt_title = f"Top {n} {country_short} theme parks to visit {day.strftime('%A %-d %B')}"
+    hashtags = f"{args.tags or f'#ThemePark #{country_short}ThemeParks #FamilyDayOut'} {park_tags} #Shorts"
+    description = (
+        f"Beat the queues tomorrow 🎢 Here's the rundown of the top {n} {country_short} theme parks to visit "
+        f"on {date_txt}, ranked by forecast queues, opening hours and forecast ride availability.\n\n"
+        + (f"📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: "
+           f"{SITE}\n\n" if SITE else "")
+        + f"🔔 Like and follow {CHANNEL.title()}, and check back on {(nxt - timedelta(days=1)).strftime('%A %-d %B')} "
+          f"for the top {n} for {nxt.strftime('%A %-d %B')}.\n\n"
+        f"{DISCLAIMER}\n\n{CREDITS}\n"
+        + "".join(f"{it['label']} photos: {it['credit']} (Wikimedia Commons)\n" for it in items if it.get("credit"))
+        + f"\n{hashtags}")
+    base = os.path.splitext(args.out)[0]
+    with open(base + ".txt", "w") as f:
+        f.write(f"TITLE\n{yt_title}\n\nDESCRIPTION\n{description}\n\n"
                 f"(For your notes, not the description) The countdown with average queues on each park's most "
                 f"popular rides:\n{lines}\n")
+    # for the YouTube upload job: title <= 100 chars, description <= 5000 bytes, no angle brackets
+    clean = lambda x: x.replace("<", "").replace(">", "")
+    while len(clean(description).encode()) > 5000:
+        description = description.rsplit("\n", 1)[0]
+    with open(base + ".json", "w") as f:
+        json.dump({"title": clean(yt_title)[:100], "description": clean(description),
+                   "tags": [h.lstrip("#") for h in hashtags.split() if h.startswith("#")],
+                   "date": day.isoformat(), "country": args.country,
+                   "parks": [it["label"] for it in items]}, f, ensure_ascii=False, indent=1)
     print(f"Wrote {args.out} ({total:.1f}s): " + ", ".join(f"#{i + 1} {it['label']}" for i, it in enumerate(items)))
 
 
