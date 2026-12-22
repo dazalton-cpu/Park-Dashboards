@@ -13,6 +13,10 @@ on:
         description: "Id of a remade reel to upload again, such as uk-top5-2026-12-23"
         type: string
         default: ""
+      deleted:
+        description: "With again: YouTube id of the earlier upload that Daz has deleted"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -40,7 +44,8 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           CHECK: ${{ inputs.check }}
           AGAIN: ${{ inputs.again }}
+          DELETED: ${{ inputs.deleted }}
         run: |
           if [ "$CHECK" = "true" ]; then python youtube_upload.py --check
-          elif [ -n "$AGAIN" ]; then python youtube_upload.py "--again=$AGAIN"
+          elif [ -n "$AGAIN" ]; then python youtube_upload.py "--again=$AGAIN" "--deleted=$DELETED"
           else python youtube_upload.py; fi
