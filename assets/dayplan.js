@@ -78,7 +78,7 @@ function localNow(tz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz||u
   return {day:`${p.year}-${p.month}-${p.day}`,t:+p.hour*60+ +p.minute};}
 function render(el,D,opt){
   if(!el||!D)return;opt=opt||{};
-  if(D.msg){el.innerHTML=`<h2>🗓️ Day plan</h2><p class="sub">${E(D.msg)}</p>`;return;}
+  if(D.msg){el.innerHTML=`<h2>🗓️ Best time to ride</h2><p class="sub">${E(D.msg)}</p>`;return;}
   const {L,t,live,mode,now,me,chosen,out}=context(D,opt,el.dataset.mode),left=chosen.filter(r=>!out.some(x=>x.r.n===r.n));
   const span=D.c-D.o,pc=x=>(100*(x-D.o)/span).toFixed(2)+'%',hrs=[];
   for(let h=Math.floor(D.o/60);h*60<D.c;h++)hrs.push(h);
@@ -101,7 +101,7 @@ function render(el,D,opt){
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length;
   const head=n?`${n===1?'The most popular ride':`The ${n} most popular rides`}${n<TOP&&now==null&&!left.length?' with recorded queues':''}, about <b>${total?dur(total):'no time'}</b> queuing in total.`:
     now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
-  el.innerHTML=`<h2>🗓️ Day plan: best times for the top ${n>1?n:''} rides</h2>
+  el.innerHTML=`<h2>🗓️ Best time to ride${n>1?`: top ${n} rides`:''}</h2>
 <div class="sub"><b>${E(D.L)}</b> · ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b> (${dur(span)}). ${head}</div>
 ${live?`<div class="chips dpl-m"><button type="button" class="chipbtn${mode==='now'?' on':''}" data-m="now">⏱️ Rest of today</button><button type="button" class="chipbtn${mode==='day'?' on':''}" data-m="day">🗓️ Whole day</button></div>`:''}
 ${n?`<div class="dpl"><ol>${rows}</ol></div>

@@ -28,7 +28,9 @@
       cells.forEach(e=>e.classList.remove('cut'));if(mode!=='area'&&!full)list.slice(N).forEach(e=>e.classList.add('cut'));
       btn.hidden=mode==='area'||cells.length<=N;btn.textContent=full?'Show fewer':`Show all ${cells.length} rides`;};
     if(!cells.some(a=>num(a,'rk')<999))bar.querySelector('[data-s=pop]').remove(),mode='short',bar.querySelector('[data-s=short]').classList.add('on');
-    bar.hidden=false;bar.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;mode=b.dataset.s;bar.querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x===b));draw();});
+    /* keep the visitor's choice for next time, at every attraction that has areas */
+    try{const sv=localStorage.getItem('qt_sort'),b=sv&&bar.querySelector(`[data-s="${sv}"]`);if(b){mode=sv;bar.querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x===b));}}catch(e){}
+    bar.hidden=false;bar.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;mode=b.dataset.s;try{localStorage.setItem('qt_sort',mode);}catch(x){}bar.querySelectorAll('.chipbtn').forEach(x=>x.classList.toggle('on',x===b));draw();});
     btn.addEventListener('click',()=>{full=!full;draw();if(!full)$('#queues').scrollIntoView({block:'start'});});
     const inp=$('#queues input[data-filter]');if(inp)inp.addEventListener('input',()=>rides.classList.toggle('srch',!!inp.value.trim()));
     draw();const my=$('#queues .mybar'),nw=$('#queues .now');if(my&&nw)nw.after(my);}
