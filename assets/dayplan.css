@@ -58,3 +58,8 @@
 .tl-g .tl-b{white-space:nowrap;flex:none}
 .tl-m{font:inherit;font-weight:700;width:100%;min-height:46px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--accent);cursor:pointer}
 .tl-g{margin:10px 0 0;border-top:1px solid var(--line)}.tl-g>summary{padding:12px 0 2px;font-size:14px;font-weight:600;cursor:pointer}.tl-g>div:not(.dpl-c){display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:14.5px}.tl-g>div>a{color:var(--ink);font-weight:600}
+/* saved plan and its alert (Daz, 22 Dec) */
+.dpl-sv{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;font-size:13.5px;color:var(--mute)}.dpl-sv .tl-b{flex:none}
+.dpl-al{position:sticky;top:8px;z-index:4;border:2px solid var(--accent);border-radius:14px;padding:12px 14px;margin:12px 0 4px;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px;line-height:1.45}
+.dpl-al>b{font-size:15.5px}.dpl-al p{margin:4px 0 0}.dpl-al .dpl-g1{width:auto;height:auto;min-height:42px;padding:6px 14px;font-size:14px;font-weight:600}
+.tl-bad{color:var(--ink);font-weight:700;white-space:normal}
