@@ -359,9 +359,10 @@ class World:
 
 class Card:
     """A ride's picture in a white frame with its credit. at(u) gives the frame for u from 0 to 1: a photo pans and zooms.
-    Rides without a free photo get a sunburst with their name."""
+    Rides without a free photo get a sunburst with a turning big wheel and a coaster train."""
 
-    def __init__(self, p, col):
+    def __init__(self, p, col, world):
+        self.world = None if p["photo"] else world
         zoom = 1.22
         if p["photo"]:
             im = Image.open(p["photo"][0]).convert("RGB")
@@ -377,8 +378,6 @@ class Card:
             for i in range(0, 24, 2):
                 d.polygon([(cx, cy)] + [(cx + 1100 * math.cos(v), cy + 1100 * math.sin(v))
                                         for v in (i * math.pi / 12, (i + 1) * math.pi / 12)], fill=(255, 255, 255, 90))
-            t = text("\n".join(wrap(p["n"], 14)), 96, WHITE, 10, max_w=700)
-            im.paste(t, ((im.width - t.width) // 2, (im.height - t.height) // 2), t)
         self.im, self.w, self.h = im, w, h
         self.frame = rrect(w + 36, h + 36, 30, WHITE)
         m = Image.new("L", (w * 2, h * 2), 0)
@@ -396,11 +395,29 @@ class Card:
         vw, vh = self.im.width * k, self.im.height * k
         x, y = (self.im.width - vw) * (1 - u if flip else u), (self.im.height - vh) * .4
         im = self.im.resize((self.w, self.h), Image.BILINEAR, box=(x, y, x + vw, y + vh))
+        if self.world:
+            self.art(im, u)
         if self.credit:
             im.paste(self.credit, (0, 0), self.credit)  # at the top, clear of the best-time sticker
         out = self.frame.copy()
         out.paste(im, (42, 42), self.mask)
         return out
+
+    def art(self, im, u):
+        """A drawn fairground: the wheel turns while a train runs over a hill in front of it."""
+        put(im, self.world.wheel.rotate(-70 * u, Image.BILINEAR), 215, 215)
+        hill = lambda x: 345 - 130 * math.exp(-((x - 560) / 170) ** 2)
+        xs = range(-10, self.w + 20, 10)
+        d = ImageDraw.Draw(im)
+        for x in range(20, self.w, 48):
+            d.line([x, hill(x), x, self.h], fill=WHITE, width=8)
+        d.line([(x, hill(x) + 12) for x in xs], fill="#5b2bd9", width=12, joint="curve")
+        d.line([(x, hill(x)) for x in xs], fill=WHITE, width=12, joint="curve")
+        for i, car in enumerate(self.world.cars):
+            x = 120 + 640 * u - i * 88
+            ang = math.degrees(math.atan2(hill(x - 18) - hill(x + 18), 36))
+            put(im, car.resize((135, 135), Image.LANCZOS).rotate(ang, Image.BICUBIC), x - 40 * math.sin(math.radians(ang)),
+                hill(x) - 40 * math.cos(math.radians(ang)))
 
 
 def wrap(s, n):
@@ -417,7 +434,7 @@ class Reel:
         lat, lon = P["D"]["start"]
         self.w = World(P, *sun_times(lat, lon, day, P["D"]["tz"]))
         self.plan = P["plan"]
-        self.cards = [Card(p, STOP_COLS[i % 5]) for i, p in enumerate(self.plan)]
+        self.cards = [Card(p, STOP_COLS[i % 5], self.w) for i, p in enumerate(self.plan)]
         n = len(self.plan)
         self.s_stops = [T_HOOK + (T_FIRST + (i - 1) * T_STOP if i else 0) for i in range(n)]
         self.s_list = self.s_stops[-1] + (T_STOP if n > 1 else T_FIRST)
@@ -485,7 +502,7 @@ class Reel:
         p = self.plan[i]
         im = rrect(500, 262, 40, GOLD, 10, INK).copy()
         lines = [("FORECAST BEST TIME", 38, 44), (hm(p["at"]), 138, 128),
-                 ((f"{p['wait']} min forecast queue" if p["wait"] else "No queue forecast"), 40, 216)]
+                 ((f"{p['wait']} min forecast queue" if p["wait"] else "No queue expected"), 40, 216)]
         for txt, size, y in lines:
             t = text(txt, size, HOT if size == 38 else INK, max_w=450)
             im.alpha_composite(t, ((im.width - t.width) // 2, 24 + y - t.height // 2))
@@ -661,7 +678,7 @@ def words(P, label, day):
     title = f"Which ride first at {label}? Forecast for {day:%A %-d %B}"
     if len(title) > 100:
         title = f"{label}: forecast ride times, {day:%A %-d %B}"
-    lines = "\n".join(f"{hm(p['at'])} {p['n']} ({str(p['wait']) + ' min forecast queue' if p['wait'] else 'no queue forecast'}"
+    lines = "\n".join(f"{hm(p['at'])} {p['n']} ({str(p['wait']) + ' min forecast queue' if p['wait'] else 'no queue expected'}"
                       + (f", {p['avh']}% likely running" if p["avh"] is not None else "") + ")" for p in plan)
     credit = "; ".join(sorted({p["photo"][1] for p in plan if p["photo"]}))
     tags = ["ThemePark", "UKThemeParks", tag, "QueueTimes", "FamilyDayOut", "Shorts"]
