@@ -1014,6 +1014,7 @@ ATTRIBUTION = (
     '<ul class="srcs" aria-label="Our other sources">' + "".join(f"<li><b>{k}:</b> {v}</li>" for k, v in SOURCES) + '</ul>'
     '<p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts '
     'are guidance only. Always check official sources before you travel.</p>'
+    f'<p><a href="{BASE}privacy.html">Privacy</a></p>'
 )
 
 LEVELS = [(15, "quiet", "Quiet"), (25, "moderate", "Moderate"), (40, "busy", "Busy"), (10 ** 9, "vbusy", "Very busy")]
@@ -4690,6 +4691,37 @@ def ride_page(cfg):
     return page("Ride details", hero, body, cfg, script, body_class="wide rp")
 
 
+def privacy_page(cfg):
+    """docs/privacy.html: what the site stores and sends. Keep it true: update it when a page starts using something new.
+    Google also asks for this link before the YouTube uploader's sign-in can be switched on."""
+    hero = ('<h1>Privacy</h1>'
+            '<div class="pills"><a class="pill" href="index.html">← All attractions</a></div>')
+    body = f"""<section class="card"><h2>The short version</h2>
+<p>Theme Park Clock has no accounts, no adverts and no tracking or analytics. We don't collect your name, email address or
+location, and we don't sell or share personal data.</p>
+<h2>What stays on your device</h2>
+<p>Your browser remembers your choices, such as your country, favourite rides, the attraction you picked for the day and, if you
+allow it, your last location and drive times. It keeps these on your own device and we can't see them. Clearing this site's data in your
+browser removes them.</p>
+<h2>Your location</h2>
+<p>We only use your location if you allow it, to sort attractions by distance and estimate drive times. To work out a drive time,
+your browser sends your position to the free <a href="https://project-osrm.org/" rel="noopener">OSRM</a> route service. We don't receive or keep it.
+You can switch location off in your browser's settings at any time.</p>
+<h2>Services that deliver the site</h2>
+<p>The site is hosted by <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub</a>
+and delivered through <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare</a>. Fonts come from
+<a href="https://policies.google.com/privacy" rel="noopener">Google</a>, and some pages load their charts
+from the public library jsDelivr.
+Like any website, these services see your IP address when your browser asks them for a page or file. Links to other sites are covered by those sites' own policies.</p>
+<h2>YouTube</h2>
+<p>We use YouTube API Services for one thing: uploading our own videos to our own channel. That tool doesn't use, collect or store any
+information about visitors or viewers. YouTube's use of data is covered by the
+<a href="https://policies.google.com/privacy" rel="noopener">Google Privacy Policy</a>.</p>
+<h2>Questions</h2>
+<p>Leave a comment on our <a href="{YOUTUBE_URL}" rel="noopener">YouTube channel</a>. Last changed 22 December 2026.</p></section>"""
+    return page("Privacy · " + cfg.get("site_title", ""), hero, body, cfg)
+
+
 def main():
     cfg = load_config()
     PARK_TZ.update({p["slug"]: p.get("tz") for p in (cfg.get("parks") if isinstance(cfg.get("parks"), list) else [])})
@@ -4789,6 +4821,8 @@ def main():
     for slug in info:
         with open(os.path.join(OUT, "rides", f"{slug}.json"), "w", encoding="utf-8") as f:
             json.dump(ride_history(slug, days, all_metrics, cfg), f, separators=(",", ":"))
+    with open(os.path.join(OUT, "privacy.html"), "w", encoding="utf-8") as f:
+        f.write(privacy_page(cfg))
     with open(os.path.join(OUT, "ride.html"), "w", encoding="utf-8") as f:
         f.write(ride_page(cfg))
     os.makedirs(os.path.join(OUT, "day"), exist_ok=True)
