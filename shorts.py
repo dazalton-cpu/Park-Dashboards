@@ -1463,7 +1463,7 @@ def countdown_video(args):
         fig.patches.append(FancyBboxPatch((.06, top - rh * n - .07), .88, rh * n + .1,
                                           boxstyle="round,pad=0,rounding_size=.03", transform=fig.transFigure,
                                           color="white", alpha=.95 * a, zorder=3))
-        for x, txt, ha in ((.2, "ATTRACTION", "left"), (.68, "OPEN", "center"), (.86, "QUEUE*", "center")):
+        for x, txt, ha in ((.2, "ATTRACTION", "left"), (.68, "OPEN", "center"), (.93, "AVERAGE QUEUE*", "right")):
             fig.text(x, top - .005, txt, ha=ha, va="center", color="#5b6475", fontsize=20, fontweight="bold",
                      alpha=a, zorder=4)
         for r in range(n):
