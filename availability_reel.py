@@ -170,18 +170,22 @@ def positions():
             re.findall(r'data-slug="([^"]+)"[^>]*?data-lon="([-\d.]+)" data-lat="([-\d.]+)"', page)}
 
 
-def span(days):
+def span(days, year=False):
+    """The dates covered. With the year for YouTube titles and descriptions (Daz, 22 Dec), without it on screen."""
     a, b = date.fromisoformat(min(days)), date.fromisoformat(max(days))
+    if year:
+        return f"{a:%-d %B %Y}–{b:%-d %B %Y}" if a.year != b.year else f"{span(days)} {b.year}"
     if a == b:
         return f"{a:%-d %B}"
     return f"{a:%-d}–{b:%-d %B}" if a.month == b.month else f"{a:%-d %B}–{b:%-d %B}"
 
 
-def question(kind, items):
-    """The opening line and YouTube title, in Daz's words (22 Dec), one phrase per line."""
+def question(kind, items, year=False):
+    """The opening line and, with the year, the YouTube title, in Daz's words (22 Dec), one phrase per line."""
     days = [d for it in items for d in it["days"]]
     a, b = date.fromisoformat(min(days)), date.fromisoformat(max(days))
-    dates = f"between {a.day if a.month == b.month else f'{a:%-d %B}'} and {b:%-d %B}?"
+    first = f"{a:%-d %B %Y}" if year and a.year != b.year else f"{a.day}" if a.month == b.month else f"{a:%-d %B}"
+    dates = f"between {first} and {b:%-d %B}{f' {b.year}' if year else ''}?"
     if kind == "rides":
         return f"Which popular rides had\nthe best availability\n{dates}"
     return f"Which parks {AREA[kind]} had\nthe best ride availability\n{dates}"
@@ -405,7 +409,7 @@ def video(kind, day, out, stills=None, until=None):
     v.close()
     add_sound(silent, out, total, t_intro, starts, s_end, items[0])
     os.remove(silent)
-    write_caption(base, kind, items, day, period, full, where)
+    write_caption(base, kind, items, day, full, where)
     print(f"Wrote {out} ({total:.1f}s)")
 
 
@@ -426,9 +430,10 @@ def add_sound(silent, out, total, t_intro, starts, s_end, top):
                         "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
 
 
-def write_caption(base, kind, items, day, period, full, where):
+def write_caption(base, kind, items, day, full, where):
     # Daz: the description never gives away the results, so no names, places or figures, and nothing in ranking order
-    yt = question(kind, items).replace("\n", " ")
+    yt = question(kind, items, year=True).replace("\n", " ")
+    period = span([d for it in items for d in it["days"]], year=True)
     when = f"in the last week ({period})" if full else f"over {period}"
     if kind == "rides":
         ask = "Looking for a popular ride you can count on?"
