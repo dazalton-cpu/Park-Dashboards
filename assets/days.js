@@ -10,7 +10,7 @@
   const links=()=>document.querySelectorAll('.dnav').forEach(a=>{a.href=a.href.split('#')[0]+location.hash;});
   const q=(v,lv)=>`<span class="dq lv-${lv}">${v}<small>min</small></span>`;
   function card(p){const b=p.r[0];
-    return `<details class="card pc" id="p-${p.s}" data-s="${p.s}"><summary>${q(p.avg,p.lv)}<span class="pc-t"><b>${E(p.l)}</b><small>${p.lvn}${p.av==null?'':` · availability <b class="av tx-${p.avl}">${p.av}%</b>`}${p.live?' · open now':''}`+
+    return `<details class="card pc" id="p-${p.s}" data-s="${p.s}"><summary>${q(p.avg,p.lv)}<span class="pc-t"><b>${E(p.l)}</b><small>${p.lvn}${p.av==null?'':` · availability <b class="av tx-${p.avl}">${p.av}%</b>`}${p.live?' · open now':''}${p.y===1?' · yesterday':p.y?' · '+p.y+' there':''}`+
       `${b&&b[1]?`<br>Busiest: ${E(b[0])}, ${b[1]}&nbsp;min`:''}</small></span><span class="pc-a"></span></summary><div class="pc-b"></div></details>`;}
   /* one heat map: hours across, what happened in solid colour, our forecast in pale boxes underneath (as on the ride heat maps) */
   const AV=v=>v>=95?'quiet':v>=85?'moderate':v>=70?'busy':'vbusy'; /* same bands as avail_level in build.py */
@@ -26,7 +26,7 @@
       `<p class="sub">Averages across the attraction's rides, by hour. The day's total also counts rides that closed early.${gap?' A blank box means no readings, or not enough history for a forecast.':''}</p>`;}
   function fill(d,p){const el=d.querySelector('.pc-b'),row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;if(el.firstChild)return;
     el.innerHTML=maps(p)+'<dl class="pc-dl">'+
-      (p.av==null?'':row(LATEST?'Availability today':'Availability that day',`<span class="tx-${p.avl}">${p.av}%</span>${p.ht&&p.ht.f!=null?`, forecast ${p.ht.f}%`:''}`))+
+      (p.av==null?'':row(p.y===1?'Availability yesterday':LATEST?'Availability today':'Availability that day',`<span class="tx-${p.avl}">${p.av}%</span>${p.ht&&p.ht.f!=null?`, forecast ${p.ht.f}%`:''}`))+
       row('Peak average queue',`${p.peak[0]} min at ${p.peak[1]}`)+
       row('Temporary delays',p.down[0]?`${n(p.down[0],'ride')}, ${p.down[1]} min in total`:'None')+
       (p.wx?row('Weather',`${p.wx[0]===p.wx[1]?'':p.wx[0]+'° to '}${p.wx[1]}°C, ${p.wx[2]?p.wx[2]+' mm rain':'dry'}`):'')+'</dl>'+
@@ -38,7 +38,10 @@
     const ps=PARKS.filter(p=>p.c===country),L=$('dlist');
     if(ps.length){
       $('dname').textContent=nm(country);$('dlead').textContent=`${nm(country)}: ${n(ps.length,'attraction')} with queue times`;
-      L.innerHTML='<p class="dh">Average queue '+(LATEST?'so far today':'that day')+', busiest first. Tap one for its day.</p>'+ps.map(card).join('');
+      /* attractions still to open today come last, with yesterday's figures (Daz, 22 Dec) */
+      const on=ps.filter(p=>p.y!==1),yd=ps.filter(p=>p.y===1),tap=', busiest first. Tap one for its day.</p>';
+      L.innerHTML=(on.length?'<p class="dh">Average queue '+(LATEST?'so far today':'that day')+tap+on.map(card).join(''):'')+
+        (yd.length?'<p class="dh"><b>Not open yet today.</b> Yesterday\'s average queue'+tap+yd.map(card).join(''):'');
     }else{ /* nothing picked, or nothing recorded there that day: countries, not a wall of attractions */
       const by={};PARKS.forEach(p=>(by[p.c]=by[p.c]||[]).push(p));
       const cs=Object.keys(by).sort((a,b)=>FAR.includes(a)-FAR.includes(b)||by[b].length-by[a].length||a.localeCompare(b));

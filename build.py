@@ -2866,10 +2866,11 @@ def day_heat(slug, m, day, days, all_metrics):
     return {"h": out, "f": round(af["pct"]) if af["n"] else None}
 
 
-def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics):
+def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, own=None):
     """A day at a glance (Daz, 22 Dec): only the attractions in the country picked on the main page's map, one folded card each.
     #<country> or #<attraction> in the address says what to show; with neither, the last pick on this device, else a list of countries.
-    Live queues, best times and the ride heat maps are on the attraction pages, so they aren't repeated here."""
+    Live queues, best times and the ride heat maps are on the attraction pages, so they aren't repeated here.
+    own: for the "today" page (today_page), {park: its own local day}."""
     info = park_info()
     today = day >= datetime.now(ZoneInfo("Europe/London")).date().isoformat()  # the UK's today, even once Asia has started tomorrow
     parks = []
@@ -2882,7 +2883,9 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics):
             "down": [m["rides_with_downtime"], m["total_downtime_min"]],
             "wx": [round(m["temp_min"]), round(m["temp_max"]), round(m["rain_mm"] or 0, 1)] if m["temp_min"] is not None else None,
             "av": round(m["avail"]["pct"]) if m["avail"]["pct"] is not None else None, "avl": avail_level(m["avail"]["pct"]),
-            "ht": day_heat(slug, m, day, days, all_metrics),
+            "ht": day_heat(slug, m, own[slug] if own else day, days, all_metrics),
+            # on the today page: 1 = not open yet on its own local day, so these are yesterday's; a date = its day isn't the UK's
+            "y": 0 if not own else 1 if own[slug] < park_now(slug, PARK_TZ.get(slug)).date().isoformat() else 0 if own[slug] == day else nice_date(own[slug], False),
             "r": [[r["ride"], round(r["avg"]), r["max"], r["down_min"]] for r in rides]})
     nav = (f'<a class="pill dnav" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>' if prev_day else "") + \
           (f'<a class="pill dnav" href="{next_day}.html">{nice_date(next_day, False)} ›</a>' if next_day else "")
@@ -2893,12 +2896,27 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics):
             '<a class="card dsel" href="../index.html#mapcard"><span class="pc-i">🗺️</span><span class="pc-t"><b id="dname">All countries</b>'
             '<small>Change it on the map</small></span><span class="pc-a"></span></a>'
             '<div id="dlist"></div>'
-            f'<p class="dav"><a href="../availability/{day}.html">🛠️ Ride availability for this day →</a></p>') if parks else \
+            f'<p class="dav"><a href="../availability/{"index" if own else day}.html">🛠️ Ride availability for this day →</a></p>') if parks else \
         f'<style>{CARDS_CSS}{DPL_CSS}{DAYS_CSS}</style><div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>'
     data = json.dumps(parks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     script = (f'<script>const PARKS={data},LATEST={int(today)},'
               f'CNAME={json.dumps(CHIP_NAME)},FAR={json.dumps(sorted(FAR_COUNTRIES))};{DAYS_JS}</script>') if parks else ""
     return page(f"Queue times {day}", hero, body, cfg, script, "cards days")
+
+
+def today_page(days, all_metrics, labels, cfg):
+    """days/today.html, "Today in full": every attraction on its own local day (Daz, 22 Dec). Those that haven't opened yet
+    show yesterday's figures, listed last and marked as yesterday's; ones closed today are left out."""
+    on, waiting = local_days(days, all_metrics)
+    own = {}
+    for park in {p for d in days[-3:] for p in all_metrics[d]}:
+        now = park_now(park, PARK_TZ.get(park)).date().isoformat()
+        d = on.get(park) or waiting.get(park) or (now if park in all_metrics.get(now, {}) else None)
+        if d:
+            own[park] = d
+    uk = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+    return day_page(uk, {p: all_metrics[d][p] for p, d in own.items()}, labels, cfg,
+                    next((d for d in reversed(days) if d < uk), None), None, days, all_metrics, own)
 
 
 UK_NATIONS = {"England", "Scotland", "Wales", "Northern Ireland", "United Kingdom"}
@@ -3824,7 +3842,7 @@ def index_page(days, all_metrics, labels, cfg):
     options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink brand" aria-label="{esc(title)} home"><img src="favicon.svg" alt="" width="44" height="44"><span class="bname">{esc(title.rsplit(" ", 1)[0]) + " <b>" + esc(title.rsplit(" ", 1)[-1]) + "</b>" if " " in title else esc(title)}</span></a> <small>UK, Europe, N. America &amp; Asia</small></h1>
-<div class="pills navrow">{f'<a class="pill navb" data-day="days/{latest}.html" href="days/{latest}.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
+<div class="pills navrow">{f'<a class="pill navb" data-day="days/today.html" href="days/today.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
 <a class="pill navb" href="day.html"><span class="ni">🏠</span><span class="nl">Your day</span></a>
 <a class="pill navb" href="availability/index.html"><span class="ni">🛠️</span><span class="nl nlsm">Ride performance</span></a>
 <label class="pill navb navsel"><span class="ni">📅</span><span class="nl">Past days</span><select id="dayjump" aria-label="Open a past day"><option value="">Past days</option>{options}</select></label>
@@ -3834,7 +3852,7 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="cbar"><span class="cbar-l">🌍 Country</span><div class="chips onerow">{''.join(chips)}</div></div>
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
 <div class="panes">
-<section class="pane" id="mapcard"><div class="pane-head"><h2>🗺️ Map</h2>{f'<a id="mapday" data-day="days/{latest}.html" href="days/{latest}.html">📊 Today in full →</a>' if latest else ''}</div>
+<section class="pane" id="mapcard"><div class="pane-head"><h2>🗺️ Map</h2>{f'<a id="mapday" data-day="days/today.html" href="days/today.html">📊 Today in full →</a>' if latest else ''}</div>
 <div class="mapbox">{map_svg}<div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="all" aria-label="Show everywhere" style="font-size:15px">⤢</button></div><div class="maptip" id="maptip"></div><div class="maphint">Drag to spin · pinch or +/− to zoom · tap a dot</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
@@ -4921,6 +4939,9 @@ def main():
         next_day = days[i + 1] if i + 1 < len(days) else None
         with open(os.path.join(OUT, "days", f"{d}.html"), "w", encoding="utf-8") as f:
             f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day, days, all_metrics))
+    if days:
+        with open(os.path.join(OUT, "days", "today.html"), "w", encoding="utf-8") as f:
+            f.write(today_page(days, all_metrics, labels, cfg))
     os.makedirs(os.path.join(OUT, "availability"), exist_ok=True)
     for i, d in enumerate(days):
         prev_day = days[i - 1] if i > 0 else None
