@@ -680,9 +680,8 @@ def words(P, label, day):
     title = next((t for t in titles if len(t) <= 100), titles[-1])
     tags = ["ThemePark", "UKThemeParks", tag, "QueueTimes", "FamilyDayOut", "Shorts"]
     text_ = shorts.describe(
-        f"Going to {label} on {day:%A %-d %B %Y}? 🎢 Watch our forecast of which popular ride to head for first, and the best time "
-        "to join each queue.",
-        f"Like, share and follow {shorts.CHANNEL.title()} for tomorrow's best ride times.",
+        f"Going to {label} on {day:%A %-d %B %Y}?",
+        "forecast which ride to head to first, and the best time to join each queue.",
         [p["photo"][1] for p in plan if p["photo"]], " ".join("#" + x for x in tags))
     clean = lambda x: x.replace("<", "").replace(">", "")
     return {"title": clean(title)[:100], "description": text_, "tags": tags, "date": day.isoformat(),
