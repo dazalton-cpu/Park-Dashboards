@@ -199,7 +199,7 @@ def park_photos(slug, rides=(), k=3):
     except (OSError, ValueError):
         checked, files = {}, {}
     hand = [dict(files[v["img"]], names=[ride]) for ride, v in checked.items()
-            if v.get("ok") and v.get("img") in files and files[v["img"]].get("f") and files[v["img"]].get("lic")]
+            if v and v.get("ok") and v.get("img") in files and files[v["img"]].get("f") and files[v["img"]].get("lic")]
     seen = {e["f"] for e in hand}
     entries = hand + [e for e in meta.get("rides", []) if e.get("f") and e.get("lic") and e["f"] not in seen]
     entries.sort(key=lambda e: 0 if any(n.lower() in want or any(n.lower() in w or w in n.lower() for w in want)
