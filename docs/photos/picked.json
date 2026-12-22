@@ -60,12 +60,6 @@
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Gangsta_Granny_Ride_Facade_.png"
 },
-"Heave Ho (6647693).jpg": {
-"by": "U.S. Army USArmyEURAF by Sgt. John Todd",
-"f": "alton-towers/bf6445570a.jpg",
-"lic": "Public domain",
-"page": "https://commons.wikimedia.org/wiki/File:Heave_Ho_(6647693).jpg"
-},
 "Maurauders Mayhem @ Mutiny Bay.jpg": {
 "by": "Dave Smith",
 "f": "alton-towers/01b2baec38.jpg",
@@ -89,12 +83,6 @@
 "f": "alton-towers/0f9a688177.jpg",
 "lic": "CC0",
 "page": "https://commons.wikimedia.org/wiki/File:Skyride_Alton_Towers.JPG"
-},
-"Skyride at Alton Towers 2023-10-31.png": {
-"by": "Suntooooth",
-"f": "alton-towers/ece7eea814.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Skyride_at_Alton_Towers_2023-10-31.png"
 },
 "Spinball Whizzer (Alton Towers) 01.jpg": {
 "by": "Matt69er",
@@ -190,12 +178,6 @@
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Hiram_Maxim_Captive_Flying_Machines.jpg"
 },
-"Ice Blast Blackpool.jpg": {
-"by": "uriba",
-"f": "blackpool-pleasure-beach/121d075dc1.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Ice_Blast_Blackpool.jpg"
-},
 "NickelodeonStreak.jpg": {
 "by": "CoasterKaty",
 "f": "blackpool-pleasure-beach/db90a67433.jpg",
@@ -230,12 +212,6 @@
 }
 },
 "busch-gardens-williamsburg": {
-"Big Bad Wolf The Wolf's Revenge 1.jpg": {
-"by": "Martin Lewison",
-"f": "busch-gardens-williamsburg/9e4856eb1b.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Big_Bad_Wolf_The_Wolf%27s_Revenge_1.jpg"
-},
 "DarKoaster 1.jpg": {
 "by": "Jeremy Thompson",
 "f": "busch-gardens-williamsburg/1a6ec95686.jpg",
@@ -333,24 +309,92 @@
 "page": "https://commons.wikimedia.org/wiki/File:Turkish_Delight_(Busch_Gardens_Williamsburg).jpg"
 }
 },
+"californias-great-america": {
+"7379 Carousel Columbia (51060850501).jpg": {
+"by": "mliu92",
+"f": "californias-great-america/d28c429a08.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:7379_Carousel_Columbia_(51060850501).jpg"
+},
+"California's Great America - Drop Tower.jpg": {
+"by": "DestinationFearFan",
+"f": "californias-great-america/dbe9c3da9c.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:California%27s_Great_America_-_Drop_Tower.jpg"
+},
+"California's Great America Star Tower Summit Panorama 2015.jpg": {
+"by": "Leijurv",
+"f": "californias-great-america/194cd42776.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:California%27s_Great_America_Star_Tower_Summit_Panorama_2015.jpg"
+},
+"Centrifuge (California's Great America).jpg": {
+"by": "Jeremy Thompson",
+"f": "californias-great-america/cb13da4283.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Centrifuge_(California%27s_Great_America).jpg"
+},
+"Delirium (California's Great America) 1 2023-11-14.jpg": {
+"by": "FASTILY",
+"f": "californias-great-america/1f08b48d1c.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Delirium_(California%27s_Great_America)_1_2023-11-14.jpg"
+},
+"Liberty Twirler.jpg": {
+"by": "Wdanjou",
+"f": "californias-great-america/c4e98efdb8.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Liberty_Twirler.jpg"
+},
+"Mass Effect New Earth.jpg": {
+"by": "California's Great America",
+"f": "californias-great-america/870481c67e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mass_Effect_New_Earth.jpg"
+},
+"Orbit at California's Great America (cropped).jpg": {
+"by": "Jeremy Thompson from Los Angeles, California",
+"f": "californias-great-america/dbf398e9ed.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Orbit_at_California%27s_Great_America_(cropped).jpg"
+},
+"Psycho Mouse 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "californias-great-america/0bcc26b22d.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Psycho_Mouse_1.jpg"
+},
+"Thunder Raceway.jpg": {
+"by": "Mliu92",
+"f": "californias-great-america/db9de46ec4.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Thunder_Raceway.jpg"
+},
+"Tiki Twirl 01.jpg": {
+"by": "Jeremy Thompson",
+"f": "californias-great-america/4914950a9f.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tiki_Twirl_01.jpg"
+},
+"WoodstockExpressCaliforniasGreatAmerica.jpg": {
+"by": "Jeremy Thompson",
+"f": "californias-great-america/5f900584c1.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:WoodstockExpressCaliforniasGreatAmerica.jpg"
+},
+"Xtreme Skyflyer (California's Great America) 1 2023-11-14.jpg": {
+"by": "FASTILY",
+"f": "californias-great-america/fc3c200bf0.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Xtreme_Skyflyer_(California%27s_Great_America)_1_2023-11-14.jpg"
+}
+},
 "carowinds": {
 "A Thunder Striker train high on the lift hill, Carowinds, October 2024 - ThrillZing.jpg": {
 "by": "ThrillZing",
 "f": "carowinds/c5bfe2de0a.jpg",
 "lic": "CC BY 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:A_Thunder_Striker_train_high_on_the_lift_hill,_Carowinds,_October_2024_-_ThrillZing.jpg"
-},
-"A View of Kiddy Hawk from Carolina Skytower.jpg": {
-"by": "ZackyWacky",
-"f": "carowinds/d0114637da.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:A_View_of_Kiddy_Hawk_from_Carolina_Skytower.jpg"
-},
-"Afterburn (Carowinds) 01.JPG": {
-"by": "Coasterman1234 at English Wikipedia",
-"f": "carowinds/eb1948a2d3.jpg",
-"lic": "CC BY-SA 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Afterburn_(Carowinds)_01.JPG"
 },
 "Air Racers (Carowinds) 1.jpg": {
 "by": "Jeremy Thompson",
@@ -486,12 +530,6 @@
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Cedar_Point_Slingshot.JPG"
 },
-"Cedar Point Super Himalaya (4771).jpg": {
-"by": "Gregory Varnum",
-"f": "cedar-point/9f6547bc04.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Cedar_Point_Super_Himalaya_(4771).jpg"
-},
 "Cedar Point Troika in motion (1676).jpg": {
 "by": "Gregory Varnum",
 "f": "cedar-point/416179c31e.jpg",
@@ -510,23 +548,11 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Cedar_Point_maXair_(9547657323).jpg"
 },
-"Matterhorn PA130144.jpg": {
-"by": "Chris Light",
-"f": "cedar-point/223336608b.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Matterhorn_PA130144.jpg"
-},
 "Midway Carousel at Cedar Point.jpg": {
 "by": "https://www.flickr.com/photos/matt44053/",
 "f": "cedar-point/503451c86e.jpg",
 "lic": "CC BY-SA 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Midway_Carousel_at_Cedar_Point.jpg"
-},
-"Millennium Force's overbanked turn with the Red Baron sign in the foreground at Cedar Point, May 2002 - ThrillZing.jpg": {
-"by": "ThrillZing",
-"f": "cedar-point/1aadc4ae6a.jpg",
-"lic": "CC BY 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Millennium_Force%27s_overbanked_turn_with_the_Red_Baron_sign_in_the_foreground_at_Cedar_Point,_May_2002_-_ThrillZing.jpg"
 },
 "Peanuts 500 CP.jpg": {
 "by": "https://www.flickr.com/photos/elemenous/",
@@ -584,12 +610,6 @@
 "lic": "CC0",
 "page": "https://commons.wikimedia.org/wiki/File:Chase%27s_Mountain_Mission.jpg"
 },
-"Chessington Canopy Capers.jpg": {
-"by": "Photos_of_CWOAR",
-"f": "chessington/6c73cf94db.jpg",
-"lic": "CC BY-SA 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Chessington_Canopy_Capers.jpg"
-},
 "Chessington Flying Jumbos 1.jpg": {
 "by": "Photos_of_CWOAR",
 "f": "chessington/32efc1203f.jpg",
@@ -601,12 +621,6 @@
 "f": "chessington/298ee7c96f.jpg",
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Chessington_Griffin%27s_Galleon_1.jpg"
-},
-"Chessington Jungle Bus.jpg": {
-"by": "Photos_of_CWOAR",
-"f": "chessington/eee469694d.jpg",
-"lic": "CC BY-SA 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Chessington_Jungle_Bus.jpg"
 },
 "Chessington Mamba Strike 01.jpg": {
 "by": "Mynameduck361",
@@ -706,12 +720,6 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Inside_Out_Emotional_Whirlwind_1.jpg"
 },
-"Sorcerer's Workshop, Disney California Adventure (4797272103).jpg": {
-"by": "mliu92",
-"f": "disney-california-adventure/58289acbe4.jpg",
-"lic": "CC BY-SA 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Sorcerer%27s_Workshop,_Disney_California_Adventure_(4797272103).jpg"
-},
 "The Bakery Tour 1.jpg": {
 "by": "Jeremy Thompson",
 "f": "disney-california-adventure/42aeb41923.jpg",
@@ -750,18 +758,6 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Horse-Drawn_Streetcars_-_Disneyland_Park_-_3845639371.jpg"
 },
-"Indiana Jones Ride (5977403379).jpg": {
-"by": "Sean MacEntee from Monaghan, Ireland",
-"f": "disneyland-park-paris/db443ee65d.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Indiana_Jones_Ride_(5977403379).jpg"
-},
-"Indianajonesdecors.JPG": {
-"by": "Burail1",
-"f": "disneyland-park-paris/210814f597.jpg",
-"lic": "CC BY-SA 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Indianajonesdecors.JPG"
-},
 "It's a small world, Disneyland Paris (49715454757).jpg": {
 "by": "Regine G.",
 "f": "disneyland-park-paris/b8f94f6a5e.jpg",
@@ -780,12 +776,6 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Le_Carrousel_de_Lancelot.jpg"
 },
-"Le Pays des Contes de Fées (9743231698).jpg": {
-"by": "HumMelissa_Glee",
-"f": "disneyland-park-paris/da7c5014b3.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Le_Pays_des_Contes_de_F%C3%A9es_(9743231698).jpg"
-},
 "Les Mystères du Nautilus - Disneyland Paris - sign.jpg": {
 "by": "David Jafra",
 "f": "disneyland-park-paris/8d46bd05be.jpg",
@@ -803,18 +793,6 @@
 "f": "disneyland-park-paris/d6862aed9b.jpg",
 "lic": "CC0",
 "page": "https://commons.wikimedia.org/wiki/File:Main_Street_Vehicles_limousine,_Disneyland_Paris,_2026.jpg"
-},
-"Massifs végétaux Pays des Contes de Fées.jpg": {
-"by": "Eliedion",
-"f": "disneyland-park-paris/8328efe44f.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Massifs_v%C3%A9g%C3%A9taux_Pays_des_Contes_de_F%C3%A9es.jpg"
-},
-"Orbitron, Disneyland Paris (9163315260).jpg": {
-"by": "Victor R. Ruiz",
-"f": "disneyland-park-paris/8502c9a90c.jpg",
-"lic": "CC BY-SA 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Orbitron,_Disneyland_Paris_(9163315260).jpg"
 },
 "Thunder Mesa Riverboat Landing Disneyland Paris.jpg": {
 "by": "Gian94g",
@@ -867,12 +845,6 @@
 "f": "dollywood/b0dff82b5e.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:DollyPartonCoatOfManyColors.jpg"
-},
-"Dollywood Express 192 Wildwood Grove.jpg": {
-"by": "Trirrfan9101",
-"f": "dollywood/b8c58f493e.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Dollywood_Express_192_Wildwood_Grove.jpg"
 },
 "Dragonflier (Dollywood) 1.jpg": {
 "by": "Jeremy Thompson",
@@ -954,12 +926,6 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Efteling_Stoomtrein.jpg"
 },
-"EftelingHotelzonderVogelrok.jpg": {
-"by": "Eliedion",
-"f": "efteling/062140e521.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:EftelingHotelzonderVogelrok.jpg"
-},
 "Hooghmoed Efteling.jpg": {
 "by": "Mw007",
 "f": "efteling/4224cad07e.jpg",
@@ -972,12 +938,6 @@
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Joris_en_de_Draak_(Efteling).JPG"
 },
-"Kindervreugd vanaf monorail.jpg": {
-"by": "Eliedion",
-"f": "efteling/0e92762d4b.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Kindervreugd_vanaf_monorail.jpg"
-},
 "Kindervreugd.jpg": {
 "by": "Nickge4",
 "f": "efteling/3f645497bb.jpg",
@@ -989,24 +949,6 @@
 "f": "efteling/dbf9a932c4.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Max_%26_Moritz_(1)_01.jpg"
-},
-"Monorail efteling.jpg": {
-"by": "Nickge4",
-"f": "efteling/e02a5e8868.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Monorail_efteling.jpg"
-},
-"Ravenring Efteling.jpg": {
-"by": "Mw007",
-"f": "efteling/7bbf13069d.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Ravenring_Efteling.jpg"
-},
-"Ravenring bouwwerkzaamheden (2026) (1).jpg": {
-"by": "Sander Perquin",
-"f": "efteling/dd6ab92204.jpg",
-"lic": "CC BY 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Ravenring_bouwwerkzaamheden_(2026)_(1).jpg"
 },
 "Stoomcarrousel in Efteling.jpg": {
 "by": "Klankbeeld",
@@ -1058,12 +1000,6 @@
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Energylandia_-_Abyssus_-_26-06-2021.jpg"
 },
-"Energylandia - Formuła, Dragon 2018.jpg": {
-"by": "Tomasz Adam",
-"f": "energylandia/c0c8174941.jpg",
-"lic": "CC BY-SA 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Energylandia_-_Formu%C5%82a,_Dragon_2018.jpg"
-},
 "Energylandia - Hyperion - 2018-04-02.jpg": {
 "by": "Tomasz Adam",
 "f": "energylandia/a3a33962c1.jpg",
@@ -1108,12 +1044,6 @@
 }
 },
 "europa-park": {
-"1 Voletarium en oct 2026 (2).jpg": {
-"by": "GinoOnassis",
-"f": "europa-park/d82479364e.jpg",
-"lic": "CC0",
-"page": "https://commons.wikimedia.org/wiki/File:1_Voletarium_en_oct_2026_(2).jpg"
-},
 "1 kolumbusjolle oct 2026.jpg": {
 "by": "GinoOnassis",
 "f": "europa-park/5737d64210.jpg",
@@ -1230,47 +1160,17 @@
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Jumanji_The_Adventure.jpg"
 },
-"Otrobruco Tour e Super Baby Gardaland.JPG": {
-"by": "Basilico",
-"f": "gardaland/b2738451c9.jpg",
-"lic": "CC BY-SA 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Otrobruco_Tour_e_Super_Baby_Gardaland.JPG"
-},
-"Peppa pig land Gardaland.png": {
-"by": "Ktomik1",
-"f": "gardaland/04541d3de0.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Peppa_pig_land_Gardaland.png"
-},
 "Peter Pan Gardaland.JPG": {
 "by": "Basilico",
 "f": "gardaland/732094e34a.jpg",
 "lic": "CC BY-SA 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Peter_Pan_Gardaland.JPG"
 },
-"Rocket Factory Gardaland.png": {
-"by": "Fresegna",
-"f": "gardaland/5a77547fd8.jpg",
-"lic": "CC0",
-"page": "https://commons.wikimedia.org/wiki/File:Rocket_Factory_Gardaland.png"
-},
-"Stazioine del TransGardaland Express Gardaland.JPG": {
-"by": "Basilico",
-"f": "gardaland/4cf196cd75.jpg",
-"lic": "CC BY-SA 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Stazioine_del_TransGardaland_Express_Gardaland.JPG"
-},
 "Wolf Legend il tardo pomeriggio.jpg": {
 "by": "Cristian.capuzzo",
 "f": "gardaland/98d3998599.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Wolf_Legend_il_tardo_pomeriggio.jpg"
-},
-"Wolf legend di sera.jpg": {
-"by": "Cristian.capuzzo",
-"f": "gardaland/727aa2dbec.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Wolf_legend_di_sera.jpg"
 }
 },
 "hansa-park": {
@@ -1337,18 +1237,524 @@
 "page": "https://commons.wikimedia.org/wiki/File:Mountain_Rafting_Heide-Park.jpg"
 }
 },
+"hersheypark": {
+"Candymonium 1.jpg": {
+"by": "crudmucosa",
+"f": "hersheypark/6c09817c54.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Candymonium_1.jpg"
+},
+"Claw (Hersheypark) 1.jpg": {
+"by": "Martin Lewison",
+"f": "hersheypark/1af309f873.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Claw_(Hersheypark)_1.jpg"
+},
+"Coal Cracker 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "hersheypark/2693d19970.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Coal_Cracker_1.jpg"
+},
+"Cocoa Cruiser 001.jpg": {
+"by": "Hmich176",
+"f": "hersheypark/8287f07be7.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cocoa_Cruiser_001.jpg"
+},
+"Fahrenheit 001.jpg": {
+"by": "Son",
+"f": "hersheypark/fd4c6f9897.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Fahrenheit_001.jpg"
+},
+"Hershey Triple Tower 1.jpg": {
+"by": "Forsaken Fotos",
+"f": "hersheypark/43d8c464d2.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hershey_Triple_Tower_1.jpg"
+},
+"Hersheypark Ferris Wheel 1, 2013-08-10.jpg": {
+"by": "Paulo Ordoveza from Washington, DC",
+"f": "hersheypark/a6fb80354e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hersheypark_Ferris_Wheel_1,_2013-08-10.jpg"
+},
+"Hersheypark Monorail, 2013-08-10.jpg": {
+"by": "Paulo Ordoveza from Washington, DC",
+"f": "hersheypark/a210c7f01e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hersheypark_Monorail,_2013-08-10.jpg"
+},
+"Hersheypark Twin Turnpike Sports Height Board.jpg": {
+"by": "Hmich176",
+"f": "hersheypark/8abbfaef62.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hersheypark_Twin_Turnpike_Sports_Height_Board.jpg"
+},
+"Jolly Rancher Remix on its first lift hill.jpg": {
+"by": "Henryemix",
+"f": "hersheypark/eb51e06a01.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Jolly_Rancher_Remix_on_its_first_lift_hill.jpg"
+},
+"Twizzlers Twisted Gravity 2025.png": {
+"by": "45BearsFan",
+"f": "hersheypark/d0df3e2fb0.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Twizzlers_Twisted_Gravity_2025.png"
+}
+},
+"kennywood": {
+"Aero 360 (Kennywood) 1.jpg": {
+"by": "Gerrit Quast",
+"f": "kennywood/b02be969b6.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Aero_360_(Kennywood)_1.jpg"
+},
+"Black Widow at Kennywood 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kennywood/e59e16ef06.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Black_Widow_at_Kennywood_1.jpg"
+},
+"Cosmic Chaos (Kennywood) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kennywood/90d1736055.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cosmic_Chaos_(Kennywood)_1.jpg"
+},
+"Ghostwood Estate.jpg": {
+"by": "Breemik08",
+"f": "kennywood/855a01ce4f.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Ghostwood_Estate.jpg"
+},
+"Kennywood Auto Race DSCN2813.JPG": {
+"by": "Larry Pieniazek, User:Lar, (primary)",
+"f": "kennywood/05ce26f70d.jpg",
+"lic": "CC BY 2.5",
+"page": "https://commons.wikimedia.org/wiki/File:Kennywood_Auto_Race_DSCN2813.JPG"
+},
+"Kennywood Kangaroo DSCN2833.JPG": {
+"by": "Larry Pieniazek, User:Lar, (primary)",
+"f": "kennywood/39dfe71f08.jpg",
+"lic": "CC BY 2.5",
+"page": "https://commons.wikimedia.org/wiki/File:Kennywood_Kangaroo_DSCN2833.JPG"
+},
+"Kennywood Noah's Ark.JPG": {
+"by": "Breemik08",
+"f": "kennywood/19e583d911.jpg",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kennywood_Noah%27s_Ark.JPG"
+},
+"Kennywood's merry go round (28119103).jpg": {
+"by": "Benjamin Hollis from Seattle, WA, USA",
+"f": "kennywood/527ff3a033.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kennywood%27s_merry_go_round_(28119103).jpg"
+},
+"Musik Express.JPG": {
+"by": "Breemik08",
+"f": "kennywood/a0b8b9e4c6.jpg",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Musik_Express.JPG"
+},
+"Olde Kennywood Railroad.jpg": {
+"by": "Breemik08",
+"f": "kennywood/8df5a616fa.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Olde_Kennywood_Railroad.jpg"
+},
+"Pirate Kennywood.JPG": {
+"by": "Breemik08",
+"f": "kennywood/899f6fea73.jpg",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pirate_Kennywood.JPG"
+},
+"Raging Rapids.jpg": {
+"by": "Breemik08",
+"f": "kennywood/7f30aebf0d.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Raging_Rapids.jpg"
+},
+"Swing Shot.JPG": {
+"by": "Breemik08",
+"f": "kennywood/5cfd7e19c6.jpg",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Swing_Shot.JPG"
+},
+"The Whip.jpg": {
+"by": "Breemik08",
+"f": "kennywood/e4b0b237fb.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Whip.jpg"
+},
+"Turtle (Kennywood) 1.jpg": {
+"by": "zenm",
+"f": "kennywood/856a2aa970.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Turtle_(Kennywood)_1.jpg"
+},
+"Wave Swinger Kennywood.JPG": {
+"by": "Breemik08",
+"f": "kennywood/7f68d71874.jpg",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Wave_Swinger_Kennywood.JPG"
+}
+},
+"kentucky-kingdom": {
+"Hollyhock and Roll 2.jpg": {
+"by": "BlueShirtz",
+"f": "kentucky-kingdom/c1dedd6aa8.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hollyhock_and_Roll_2.jpg"
+},
+"Kentucky Kingdom - The Giant Wheel.png": {
+"by": "BlueShirtz",
+"f": "kentucky-kingdom/d8832332de.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kentucky_Kingdom_-_The_Giant_Wheel.png"
+},
+"Lightning Run 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kentucky-kingdom/979f90cb59.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lightning_Run_1.jpg"
+},
+"Mile High Falls 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kentucky-kingdom/e634614e01.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mile_High_Falls_1.jpg"
+},
+"Skycatcher at Kentucky Kingdom.jpg": {
+"by": "BlueShirtz",
+"f": "kentucky-kingdom/7ea701db0e.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Skycatcher_at_Kentucky_Kingdom.jpg"
+}
+},
+"kings-dominion": {
+"Americana (Kings Dominion) 1.jpg": {
+"by": "Larry Syverson",
+"f": "kings-dominion/6906e2b7b2.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Americana_(Kings_Dominion)_1.jpg"
+},
+"Apple Zapple 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-dominion/b58db60cc0.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Apple_Zapple_1.jpg"
+},
+"Flying Eagles.jpg": {
+"by": "Denniskim86",
+"f": "kings-dominion/83c98c4d02.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Flying_Eagles.jpg"
+},
+"Inside Boo Blasters on Boo Hill at Kings Dominion.jpg": {
+"by": "daveynin from United States",
+"f": "kings-dominion/5a159ad143.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Inside_Boo_Blasters_on_Boo_Hill_at_Kings_Dominion.jpg"
+},
+"Kings Dominion Drop Tower ascent.jpg": {
+"by": "Ben Schumin",
+"f": "kings-dominion/7c360ff16b.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kings_Dominion_Drop_Tower_ascent.jpg"
+},
+"Racer 75 (Kings Dominion) 1.jpg": {
+"by": "Martin Lewison",
+"f": "kings-dominion/b76068b5f0.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Racer_75_(Kings_Dominion)_1.jpg"
+},
+"Rapterra 1.jpg": {
+"by": "Martin Lewison",
+"f": "kings-dominion/db7e258bb5.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Rapterra_1.jpg"
+},
+"Reptilian (Kings Dominion) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-dominion/82e31b14da.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Reptilian_(Kings_Dominion)_1.jpg"
+},
+"Shenandoah Lumber Company 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-dominion/829e5a1647.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Shenandoah_Lumber_Company_1.jpg"
+}
+},
+"kings-island": {
+"Banshee (roller coaster).jpg": {
+"by": "Oldiesmann",
+"f": "kings-island/e4917161d5.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Banshee_(roller_coaster).jpg"
+},
+"Congo Falls 1.jpg": {
+"by": "Jonathan Goble",
+"f": "kings-island/ad17faacf3.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Congo_Falls_1.jpg"
+},
+"Delirium KI.jpg": {
+"by": "https://www.flickr.com/photos/davidfmorton/with/257131989/",
+"f": "kings-island/7b80b931ef.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Delirium_KI.jpg"
+},
+"Diamondback (Kings Island) 1.jpg": {
+"by": "DD Lover",
+"f": "kings-island/ed0c2c36ef.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Diamondback_(Kings_Island)_1.jpg"
+},
+"Drop Tower Scream Zone (Kings Island) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-island/9bd3d79a91.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Drop_Tower_Scream_Zone_(Kings_Island)_1.jpg"
+},
+"Kings Island - Zephyr - Flickr - Stabbur's Master.jpg": {
+"by": "Larry Syverson from Richmond, VA, USA",
+"f": "kings-island/42294ad8ba.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kings_Island_-_Zephyr_-_Flickr_-_Stabbur%27s_Master.jpg"
+},
+"Kings Island Grand Carousel at night 2023.jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-island/1cc027509c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kings_Island_Grand_Carousel_at_night_2023.jpg"
+},
+"Kings Island WindSeeker at Night 2.jpg": {
+"by": "Jonathan Goble",
+"f": "kings-island/fcf8425f18.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kings_Island_WindSeeker_at_Night_2.jpg"
+},
+"Paramount's Kings Island 1996 Monster.jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-island/d46b15d256.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Paramount%27s_Kings_Island_1996_Monster.jpg"
+},
+"Racer (Kings Island) 01.jpg": {
+"by": "WillMcC",
+"f": "kings-island/0f68e0cfb6.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Racer_(Kings_Island)_01.jpg"
+},
+"Rendezvous Run.jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-island/7c482d709f.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Rendezvous_Run.jpg"
+},
+"Shake, Rattle and Roll in motion (Kings Island).jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-island/5d8287a39a.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Shake,_Rattle_and_Roll_in_motion_(Kings_Island).jpg"
+},
+"Sol Spin (Kings Island) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-island/3d3c80db4e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sol_Spin_(Kings_Island)_1.jpg"
+},
+"Viking Fury and fountain (Kings Island).jpg": {
+"by": "Jeremy Thompson",
+"f": "kings-island/ba68ab83eb.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Viking_Fury_and_fountain_(Kings_Island).jpg"
+}
+},
+"knoebels": {
+"Black Diamond exterior at Knoebels.jpg": {
+"by": "Jeremy Thompson",
+"f": "knoebels/ea01bd3a0a.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Black_Diamond_exterior_at_Knoebels.jpg"
+},
+"Fascination Machine Knoebels.jpg": {
+"by": "Chsdrummajor07",
+"f": "knoebels/91ab713233.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Fascination_Machine_Knoebels.jpg"
+},
+"Flying Turns.JPG": {
+"by": "Joshua Wilmot",
+"f": "knoebels/33219dbfcd.jpg",
+"lic": "Public domain",
+"page": "https://commons.wikimedia.org/wiki/File:Flying_Turns.JPG"
+},
+"Impulse (Knoebels).jpg": {
+"by": "Marshal6000",
+"f": "knoebels/e2d41a6d17.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Impulse_(Knoebels).jpg"
+},
+"Knoebels Grand Carousel.jpg": {
+"by": "Martin Lewison",
+"f": "knoebels/3accd956b7.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Knoebels_Grand_Carousel.jpg"
+},
+"Knoebels Phoenix.JPG": {
+"by": "Joshua Wilmot",
+"f": "knoebels/31295f74ee.jpg",
+"lic": "Public domain",
+"page": "https://commons.wikimedia.org/wiki/File:Knoebels_Phoenix.JPG"
+},
+"StratosFear Knoebels cropped screenshot.png": {
+"by": "Canobie Coaster",
+"f": "knoebels/655af21d2b.jpg",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:StratosFear_Knoebels_cropped_screenshot.png"
+}
+},
+"knotts-berry-farm": {
+"Balloon Race.JPG": {
+"by": "METRO96",
+"f": "knotts-berry-farm/c369b84cab.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Balloon_Race.JPG"
+},
+"Butterfield Stagecoach 1.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/6f8cd4806b.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Butterfield_Stagecoach_1.jpg"
+},
+"Calico Mine Ride 1.JPG": {
+"by": "METRO96",
+"f": "knotts-berry-farm/b888c334f9.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Calico_Mine_Ride_1.JPG"
+},
+"Calico Railroad 2.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/fdee7c9f46.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Calico_Railroad_2.jpg"
+},
+"Dragon Swing.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/fda19c8008.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dragon_Swing.jpg"
+},
+"Hat Dance 2.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/76998cc3eb.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Hat_Dance_2.jpg"
+},
+"Jaguar Coaster.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/7e87d6f23d.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Jaguar_Coaster.jpg"
+},
+"Knott's Bear-y Tales Return to the Fair 10.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/d415648fed.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Knott%27s_Bear-y_Tales_Return_to_the_Fair_10.jpg"
+},
+"La Revolucion 1.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/29df336b54.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:La_Revolucion_1.jpg"
+},
+"Linus Launcher.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/a0314a49d2.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Linus_Launcher.jpg"
+},
+"Pacific Scrambler 2.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/ef2e909799.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pacific_Scrambler_2.jpg"
+},
+"Pony Express (Knott's Berry Farm) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "knotts-berry-farm/e40d9ae6c9.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pony_Express_(Knott%27s_Berry_Farm)_1.jpg"
+},
+"Sierra Sidewinder (Knott's Berry Farm) 1.jpg": {
+"by": "ParkThoughts",
+"f": "knotts-berry-farm/9ff321803c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sierra_Sidewinder_(Knott%27s_Berry_Farm)_1.jpg"
+},
+"Snoopy's Tenderpaw Twister Coaster 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "knotts-berry-farm/9ed90926f7.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Snoopy%27s_Tenderpaw_Twister_Coaster_1.jpg"
+},
+"Sol Spin 2.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/0a77161387.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Sol_Spin_2.jpg"
+},
+"Supreme Scream 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "knotts-berry-farm/57c851550b.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Supreme_Scream_1.jpg"
+},
+"Surfside Gliders.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/1ffb662225.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Surfside_Gliders.jpg"
+},
+"Timber Mountain Log Ride 1.JPG": {
+"by": "METRO96",
+"f": "knotts-berry-farm/cd91b112cd.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Timber_Mountain_Log_Ride_1.JPG"
+},
+"Wheeler Dealer Bumper Cars 2.jpg": {
+"by": "METRO96",
+"f": "knotts-berry-farm/69bc86a9b6.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Wheeler_Dealer_Bumper_Cars_2.jpg"
+},
+"Wipeout (Knott's Berry Farm) 2025 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "knotts-berry-farm/3b41faa95a.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Wipeout_(Knott%27s_Berry_Farm)_2025_1.jpg"
+},
+"Xcelerator (Knott's Berry Farm) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "knotts-berry-farm/b2df331dad.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Xcelerator_(Knott%27s_Berry_Farm)_1.jpg"
+}
+},
 "legoland-billund": {
 "Duplo Legeplads.jpg": {
 "by": "Legoland Billund Resort",
 "f": "legoland-billund/3abe3e7be0.jpg",
 "lic": "CC BY 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Duplo_Legeplads.jpg"
-},
-"Duplo Planes (Legoland Billund Resort).jpg": {
-"by": "Legoland Billund Resort",
-"f": "legoland-billund/a12a86ddc2.jpg",
-"lic": "CC BY 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Duplo_Planes_(Legoland_Billund_Resort).jpg"
 },
 "Fire Brigade (2203545826).jpg": {
 "by": "Marcin Wichary from San Francisco, Calif.",
@@ -1404,12 +1810,6 @@
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Legoland_Billund_-_The_Temple_(Adventure_Land).jpg"
 },
-"Legoland Legoredo 1978.jpg": {
-"by": "Legoland Billund Resort",
-"f": "legoland-billund/be986eb718.jpg",
-"lic": "CC BY 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Legoland_Legoredo_1978.jpg"
-},
 "Legondol.jpg": {
 "by": "Legoland Billund Resort",
 "f": "legoland-billund/5cd83f9666.jpg",
@@ -1422,17 +1822,91 @@
 "lic": "CC BY 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:Ninjago_The_Ride_01.jpg"
 },
-"Western Aften.jpg": {
-"by": "Legoland Billund Resort",
-"f": "legoland-billund/694ac53cdd.jpg",
-"lic": "CC BY 3.0",
-"page": "https://commons.wikimedia.org/wiki/File:Western_Aften.jpg"
-},
 "X-treme Racers.jpg": {
 "by": "Legoland Billund Resort",
 "f": "legoland-billund/0462f91e7d.jpg",
 "lic": "CC BY 3.0",
 "page": "https://commons.wikimedia.org/wiki/File:X-treme_Racers.jpg"
+}
+},
+"legoland-california": {
+"Beetle Bounce. (4771424449).jpg": {
+"by": "lori05871 from Rural Vermont, USA",
+"f": "legoland-california/df383ca5a4.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Beetle_Bounce._(4771424449).jpg"
+},
+"Coast Cruise (769721613).jpg": {
+"by": "Jim Moore",
+"f": "legoland-california/890cc58cc8.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Coast_Cruise_(769721613).jpg"
+},
+"Coastersaurus (Legoland California) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-california/c6ecd16e56.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Coastersaurus_(Legoland_California)_1.jpg"
+},
+"DC in Lego (8291266565).jpg": {
+"by": "Theresa O'Connor from San Francisco, USA",
+"f": "legoland-california/075dcc206b.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:DC_in_Lego_(8291266565).jpg"
+},
+"Dragon (Legoland California) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-california/79b8c6653e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dragon_(Legoland_California)_1.jpg"
+},
+"Driving School (769689289).jpg": {
+"by": "Jim Moore",
+"f": "legoland-california/6aac6dd808.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Driving_School_(769689289).jpg"
+},
+"Dune Raiders 11282010850 (5270177712).jpg": {
+"by": "Näystin from Sunnyvale, USA",
+"f": "legoland-california/05ce93ea78.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dune_Raiders_11282010850_(5270177712).jpg"
+},
+"Emmet’s Flying Adventure - Masters of Flight 01.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-california/044f30c270.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Emmet%E2%80%99s_Flying_Adventure_-_Masters_of_Flight_01.jpg"
+},
+"Galacticoaster (Legoland California) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-california/426caf1ea5.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Galacticoaster_(Legoland_California)_1.jpg"
+},
+"Kid Power Towers (1) (3838919370).jpg": {
+"by": "Brenda",
+"f": "legoland-california/36b6ad6ba4.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Kid_Power_Towers_(1)_(3838919370).jpg"
+},
+"Lost Kingdom Adventure 11282010849 (5269569407).jpg": {
+"by": "Näystin from Sunnyvale, USA",
+"f": "legoland-california/ffe26c9acf.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lost_Kingdom_Adventure_11282010849_(5269569407).jpg"
+},
+"Old-fashioned roses line the walkways by a Lego toddler play area called Duplo Playtown.jpg": {
+"by": "lori05871",
+"f": "legoland-california/63d9a9eeba.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Old-fashioned_roses_line_the_walkways_by_a_Lego_toddler_play_area_called_Duplo_Playtown.jpg"
+},
+"Scott, Aidan and Christian in their Bionicle Blaster.jpg": {
+"by": "lori05871",
+"f": "legoland-california/0fe9667a33.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Scott,_Aidan_and_Christian_in_their_Bionicle_Blaster.jpg"
 }
 },
 "legoland-deutschland": {
@@ -1460,12 +1934,6 @@
 "lic": "CC BY 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Harbour_Cruise_attraction_at_Legoland_Deutschland_Guenzburg.jpg"
 },
-"LEGO Ninjago World pavilion in Legoland Deutschland Guenzburg.jpg": {
-"by": "Cro-Cop",
-"f": "legoland-deutschland/794086873b.jpg",
-"lic": "CC BY 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:LEGO_Ninjago_World_pavilion_in_Legoland_Deutschland_Guenzburg.jpg"
-},
 "Legoland Express train ride at Legoland Deutschland Guenzburg.jpg": {
 "by": "Cro-Cop",
 "f": "legoland-deutschland/a52a3c9d4d.jpg",
@@ -1489,6 +1957,112 @@
 "f": "legoland-deutschland/f420b4e659.jpg",
 "lic": "CC BY 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Miniland_Netherlands_and_Amsterdam_canal_houses_model_at_Legoland_Deutschland.jpg"
+}
+},
+"legoland-florida": {
+"Aquazone Wave Racers Legoland Florida.jpg": {
+"by": "hyku",
+"f": "legoland-florida/55af20e550.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Aquazone_Wave_Racers_Legoland_Florida.jpg"
+},
+"Coastersaurus (Legoland Florida) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-florida/8387e9b2d0.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Coastersaurus_(Legoland_Florida)_1.jpg"
+},
+"Cypress Gardens (40063572660).jpg": {
+"by": "Mike McBey",
+"f": "legoland-florida/ed69c3a653.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Cypress_Gardens_(40063572660).jpg"
+},
+"Driving School Legoland Florida.jpg": {
+"by": "RangerRick",
+"f": "legoland-florida/e5e94c4db5.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Driving_School_Legoland_Florida.jpg"
+},
+"Galacticoaster (Legoland Florida) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-florida/2a29b5668c.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Galacticoaster_(Legoland_Florida)_1.jpg"
+},
+"Lego F1 (6921518609).jpg": {
+"by": "Sheila Thomson from London, England",
+"f": "legoland-florida/9635455434.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lego_F1_(6921518609).jpg"
+},
+"Lost Kingdom Adventure Legoland Florida.jpg": {
+"by": "hyku",
+"f": "legoland-florida/bd705c5ea2.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lost_Kingdom_Adventure_Legoland_Florida.jpg"
+},
+"The Royal Joust Legoland Florida.jpg": {
+"by": "RangerRick",
+"f": "legoland-florida/4cbec59e3d.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:The_Royal_Joust_Legoland_Florida.jpg"
+},
+"Winter Haven - Legoland Florida - Lego City - Rescue Academy (9421450915).jpg": {
+"by": "Jared from Clermont",
+"f": "legoland-florida/85e326bb60.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Winter_Haven_-_Legoland_Florida_-_Lego_City_-_Rescue_Academy_(9421450915).jpg"
+},
+"Winter Haven - Legoland Florida - Miniland USA - Las Vegas (9424179072).jpg": {
+"by": "Jared from Clermont",
+"f": "legoland-florida/0e597bbd7e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Winter_Haven_-_Legoland_Florida_-_Miniland_USA_-_Las_Vegas_(9424179072).jpg"
+},
+"Winter Haven - Legoland Florida - Safari Trek - Mom & Pops (9421366627).jpg": {
+"by": "Jared from Clermont",
+"f": "legoland-florida/321a1ecf4e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Winter_Haven_-_Legoland_Florida_-_Safari_Trek_-_Mom_%26_Pops_(9421366627).jpg"
+}
+},
+"legoland-new-york": {
+"Brick Party Carousel, Legoland New York.jpg": {
+"by": "Martin Lewison",
+"f": "legoland-new-york/9fc9f49aef.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Brick_Party_Carousel,_Legoland_New_York.jpg"
+},
+"Dragon (Legoland New York) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-new-york/dae4fbee4c.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dragon_(Legoland_New_York)_1.jpg"
+},
+"Dragon's Apprentice (Legoland New York) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-new-york/35323039a2.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dragon%27s_Apprentice_(Legoland_New_York)_1.jpg"
+},
+"Lego Factory Adventure Ride Vehicles.jpg": {
+"by": "Theme Parks and Entertainment",
+"f": "legoland-new-york/a43905092e.jpg",
+"lic": "Public domain",
+"page": "https://commons.wikimedia.org/wiki/File:Lego_Factory_Adventure_Ride_Vehicles.jpg"
+},
+"Legoland New York Jay’s Gravity Force Trainer.jpg": {
+"by": "Jeremy Thompson",
+"f": "legoland-new-york/14c9986289.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Legoland_New_York_Jay%E2%80%99s_Gravity_Force_Trainer.jpg"
+},
+"Legoland New York Miniland New York City.jpg": {
+"by": "Treeditor",
+"f": "legoland-new-york/a56742516d.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Legoland_New_York_Miniland_New_York_City.jpg"
 }
 },
 "legoland-windsor": {
@@ -1581,12 +2155,6 @@
 "f": "legoland-windsor/80b365535b.jpg",
 "lic": "CC BY-SA 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Spinning_Spider_-_at_rest_-_geograph.org.uk_-_3682848.jpg"
-},
-"Windsor , Legoland Driving School - geograph.org.uk - 1250166.jpg": {
-"by": "Lewis Clarke",
-"f": "legoland-windsor/547f812416.jpg",
-"lic": "CC BY-SA 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Windsor_,_Legoland_Driving_School_-_geograph.org.uk_-_1250166.jpg"
 }
 },
 "liseberg": {
@@ -1639,6 +2207,98 @@
 "page": "https://commons.wikimedia.org/wiki/File:Underlandet,_Liseberg_(1).jpg"
 }
 },
+"michigans-adventure": {
+"Lakeside Gliders 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "michigans-adventure/9c8699a133.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Lakeside_Gliders_1.jpg"
+},
+"Loop close-up with the carousel behind, Corkscrew, June 2002 - ThrillZing.jpg": {
+"by": "ThrillZing",
+"f": "michigans-adventure/7acc74bb45.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Loop_close-up_with_the_carousel_behind,_Corkscrew,_June_2002_-_ThrillZing.jpg"
+},
+"Mad Mouse (Michigan's Adventure) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "michigans-adventure/ba6120eb8f.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Mad_Mouse_(Michigan%27s_Adventure)_1.jpg"
+},
+"Michigan's Adventure - Funland Farm sign - June 2017 (2374).jpg": {
+"by": "Gregory Varnum",
+"f": "michigans-adventure/7fdb2acdc5.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Michigan%27s_Adventure_-_Funland_Farm_sign_-_June_2017_(2374).jpg"
+},
+"Michigan's Adventure - Timbertown Railway locomotive - June 2017 (2355).jpg": {
+"by": "Gregory Varnum",
+"f": "michigans-adventure/5763514a4b.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Michigan%27s_Adventure_-_Timbertown_Railway_locomotive_-_June_2017_(2355).jpg"
+},
+"Michigan's Adventure - Wolverine Wildcat - June 2017 (2288).jpg": {
+"by": "Gregory Varnum",
+"f": "michigans-adventure/d3711a983e.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Michigan%27s_Adventure_-_Wolverine_Wildcat_-_June_2017_(2288).jpg"
+},
+"Michigan's Adventure Giant Gondola Wheel at night (7769035020).jpg": {
+"by": "Jeremy Thompson from United States of America",
+"f": "michigans-adventure/c55d6a3c76.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Michigan%27s_Adventure_Giant_Gondola_Wheel_at_night_(7769035020).jpg"
+},
+"Michigan's Adventure Grand Rapids (3651573936).jpg": {
+"by": "Jeremy Thompson from United States of America",
+"f": "michigans-adventure/0c6f7b0ca4.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Michigan%27s_Adventure_Grand_Rapids_(3651573936).jpg"
+},
+"Michigan's Adventure Logger's Run entrance sign (4985286548).jpg": {
+"by": "Jeremy Thompson from United States of America",
+"f": "michigans-adventure/32b18d1383.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Michigan%27s_Adventure_Logger%27s_Run_entrance_sign_(4985286548).jpg"
+},
+"Michigan's Adventure RipCord (3930431720).jpg": {
+"by": "wsilver",
+"f": "michigans-adventure/ef5b1a58e6.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Michigan%27s_Adventure_RipCord_(3930431720).jpg"
+},
+"Michigans Adventure - Scrambler.jpg": {
+"by": "Jeremy Thompson",
+"f": "michigans-adventure/0cd16d4c99.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Michigans_Adventure_-_Scrambler.jpg"
+},
+"Shivering Timbers (Michigan's Adventure) 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "michigans-adventure/b9a0839e20.jpg",
+"lic": "CC BY 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Shivering_Timbers_(Michigan%27s_Adventure)_1.jpg"
+},
+"Thunderhawk (Michigan's Adventure) 2021 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "michigans-adventure/fc41a3962f.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Thunderhawk_(Michigan%27s_Adventure)_2021_1.jpg"
+},
+"Woodstock Express (Michigan's Adventure) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "michigans-adventure/b7eecb294e.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Woodstock_Express_(Michigan%27s_Adventure)_1.jpg"
+},
+"Zach's Zoomer 1.jpg": {
+"by": "Jeremy Thompson",
+"f": "michigans-adventure/ae685af6ce.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Zach%27s_Zoomer_1.jpg"
+}
+},
 "mirabilandia": {
 "Autosplash.jpg": {
 "by": "Markko27",
@@ -1683,12 +2343,6 @@
 "f": "movie-park-germany/923c0416cc.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:GhostChasers.JPG"
-},
-"Movie-Park-Studio-Tour-New-York-Szene.jpg": {
-"by": "Movie Park Germany GmbH",
-"f": "movie-park-germany/132b5694a6.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Movie-Park-Studio-Tour-New-York-Szene.jpg"
 },
 "Pier Side Carousel1.JPG": {
 "by": "Druyts.t",
@@ -1906,12 +2560,6 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Magma_Drop_Tower_Ride_at_Paultons_Park.jpg"
 },
-"Peppa Pig World Level Crossing (1).jpg": {
-"by": "Three76Five43Nine72",
-"f": "paultons-park/0ed297a1c0.jpg",
-"lic": "CC BY 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Peppa_Pig_World_Level_Crossing_(1).jpg"
-},
 "Raven train - Paultons Park.jpg": {
 "by": "CoasterBloom",
 "f": "paultons-park/6a83a2dfbb.jpg",
@@ -2084,12 +2732,6 @@
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Crazy_barrels_-_PortAventura.jpg"
 },
-"DragonKhan.jpg": {
-"by": "Michael Hill",
-"f": "portaventura-park/1070c774df.jpg",
-"lic": "CC BY-SA 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:DragonKhan.jpg"
-},
 "Dragonkhanloop.jpg": {
 "by": "Tim Collins from Eastleigh, United Kingdom",
 "f": "portaventura-park/c587ba25c9.jpg",
@@ -2204,12 +2846,6 @@
 "lic": "CC BY-SA 2.5",
 "page": "https://commons.wikimedia.org/wiki/File:SilverRiverFlume.jpg"
 },
-"Stampida On Ride.jpg": {
-"by": "Sotti",
-"f": "portaventura-park/c538f3d73f.jpg",
-"lic": "CC0",
-"page": "https://commons.wikimedia.org/wiki/File:Stampida_On_Ride.jpg"
-},
 "Stampida PortAventura.JPG": {
 "by": "Wikisid",
 "f": "portaventura-park/06c072a19e.jpg",
@@ -2263,6 +2899,50 @@
 "f": "portaventura-park/e6c432e1ea.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Yucatan_-_PortAventura.jpg"
+}
+},
+"seaworld-san-antonio": {
+"Barracuda Strike 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "seaworld-san-antonio/6a0fa3ad37.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Barracuda_Strike_1.jpg"
+},
+"Beach Rescue Racer 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "seaworld-san-antonio/e63841c125.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Beach_Rescue_Racer_1.jpg"
+},
+"Catapult Falls 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "seaworld-san-antonio/89e519e0a9.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Catapult_Falls_1.jpg"
+},
+"Rio Loco (SeaWorld San Antonio) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "seaworld-san-antonio/3ae2e1b7ff.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Rio_Loco_(SeaWorld_San_Antonio)_1.jpg"
+},
+"Texas Stingray 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "seaworld-san-antonio/1e4bdad7c5.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Texas_Stingray_1.jpg"
+},
+"Tidal Surge (SeaWorld San Antonio) 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "seaworld-san-antonio/5cacc4ed31.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tidal_Surge_(SeaWorld_San_Antonio)_1.jpg"
+},
+"Wave Breaker The Rescue Coaster 1.jpg": {
+"by": "Wacky Windjammer",
+"f": "seaworld-san-antonio/05358c6d85.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Wave_Breaker_The_Rescue_Coaster_1.jpg"
 }
 },
 "thorpe-park": {
@@ -2332,8 +3012,18 @@
 "lic": "CC0",
 "page": "https://commons.wikimedia.org/wiki/File:Thorpe_Park_Walking_Dead_2024-03-25.jpg"
 },
-"Tidal Wave (Thorpe Park) 1.jpg": null,
-"Zodiac thorpe park.jpg": null
+"Tidal Wave (Thorpe Park).jpg": {
+"by": "Foilman",
+"f": "thorpe-park/64c072415a.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tidal_Wave_(Thorpe_Park).jpg"
+},
+"Zodiac in full spin - geograph.org.uk - 1293263.jpg": {
+"by": "Sebastian Ballard",
+"f": "thorpe-park/54adafe49b.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Zodiac_in_full_spin_-_geograph.org.uk_-_1293263.jpg"
+}
 },
 "toverland": {
 "Magiezijn Toverland (2024).jpg": {
@@ -2347,12 +3037,6 @@
 "f": "toverland/901f06e4d4.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Speelkasteel_Toverland_(2024).jpg"
-},
-"Toverland Morrels Truckjes.jpg": {
-"by": "Mw007",
-"f": "toverland/f2682c2e8d.jpg",
-"lic": "CC BY-SA 4.0",
-"page": "https://commons.wikimedia.org/wiki/File:Toverland_Morrels_Truckjes.jpg"
 }
 },
 "walibi-belgium": {
@@ -2477,12 +3161,6 @@
 }
 },
 "walt-disney-studios-paris": {
-"Cars Quatre Roues Rallye, Disney Adventure World (4480797857).jpg": {
-"by": "Jeremy Thompson",
-"f": "walt-disney-studios-paris/101d64b5da.jpg",
-"lic": "CC BY 2.0",
-"page": "https://commons.wikimedia.org/wiki/File:Cars_Quatre_Roues_Rallye,_Disney_Adventure_World_(4480797857).jpg"
-},
 "Crush’s Coaster, Worlds of Pixar, Disney Adventure World, Disneyland Paris.jpg": {
 "by": "Florent Pécassou",
 "f": "walt-disney-studios-paris/a0fff628c6.jpg",
