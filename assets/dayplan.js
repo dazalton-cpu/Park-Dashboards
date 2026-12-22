@@ -3,8 +3,12 @@
    Used by the park pages and "Your day"; the data comes from day_plan() in build.py. Times are minutes from midnight. */
 (function(root){
 'use strict';
-const STEP=5,ONOFF=5,TOP=5,MAX=7,LASTJOIN=30,up5=x=>Math.ceil(x/STEP-1e-9)*STEP,
+const STEP=5,ONOFF=5,TOP=5,MAX=7,lastJoin=(c,now)=>now==null?c-30:c,up5=x=>Math.ceil(x/STEP-1e-9)*STEP,
   r5=x=>Math.round(x/5+1e-7)*5; // queues as visitors see them, in 5-minute steps like posted queues; same rounding as r5 in build.py
+/* lastJoin: a plan for the whole day stops joining queues 30 min before closing, as some shut early. On the day itself any ride counts
+   that they'd be off before the attraction closes (Daz, 22 Dec). stepFor: in the last 2 hours the plan works to the minute, since
+   rounding every walk up to 5 minutes was enough to lose a ride. */
+const stepFor=(c,now)=>now!=null&&c-now<=120?1:STEP;
 const metres=(a,b)=>{if(!a||!b||a[0]==null||b[0]==null)return null;const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
   const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))*1.3;}; // paths aren't straight
 const walkMin=(a,b)=>{const m=metres(a,b);return m==null?6:Math.max(1,Math.round(m/70));};
@@ -22,16 +26,16 @@ function queueAt(r,t,now){
 /* Every order of the rides and every 5-minute start time is considered: most starred rides first, then most rides, then least time queuing. */
 function solve(rides,o,c,start,now,from){ // from: not free before this minute (heading for another ride first)
   const N=rides.length;if(!N||c<=o)return [];
-  const t0=up5(Math.max(o,now==null?o:now,from||0)),T=Math.floor((c-t0)/STEP)+1;if(T<2)return [];
-  const slot=rides.map(r=>Array.from({length:T},(_,i)=>{const t=t0+i*STEP;if(t>c-LASTJOIN||now!=null&&r.s==='down'&&t<now+60)return null; // queues often shut before the gates do
+  const S=stepFor(c,now),up=x=>Math.ceil(x/S-1e-9)*S,t0=up(Math.max(o,now==null?o:now,from||0)),T=Math.floor((c-t0)/S)+1;if(T<2)return [];
+  const slot=rides.map(r=>Array.from({length:T},(_,i)=>{const t=t0+i*S;if(t>lastJoin(c,now)||now!=null&&r.s==='down'&&t<now+60)return null; // queues often shut before the gates do
     const q=queueAt(r,t,now);if(q==null)return null;const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));
-    return ready>c?null:{q,wait,end,ready};}));
+    return end>c?null:{q,wait,end,ready};}));
   const walk=(i,j)=>walkMin(i<0?start:rides[i].pos,rides[j].pos);
   const best=new Map();/* "mask,last" -> cheapest way to have finished by each time */
-  const go=(mask,last,j,F)=>{const k=(mask|1<<j)+','+j;let G=best.get(k);if(!G)best.set(k,G=Array(T).fill(null));const wk=walk(last,j),ws=up5(wk)/STEP;
+  const go=(mask,last,j,F)=>{const k=(mask|1<<j)+','+j;let G=best.get(k);if(!G)best.set(k,G=Array(T).fill(null));const wk=walk(last,j),ws=up(wk)/S;
     for(let i=ws;i<T;i++){const s=slot[j][i];if(!s)continue;const p=F?F[i-ws]:{cost:0};if(!p)continue;
-      const cost=p.cost+s.q+0.3*wk+0.005*i*STEP;const e=Math.ceil((s.ready-t0)/STEP);if(e>=T)continue;
-      if(!G[e]||cost<G[e].cost)G[e]={cost,j,at:t0+i*STEP,walk:wk,from:last,prev:F?p:null,...{wait:s.wait,end:s.end,ready:s.ready}};}};
+      const cost=p.cost+s.q+0.3*wk+0.005*i*S;const e=Math.min(T-1,Math.ceil((s.ready-t0)/S)); // the last ride needs no spare time after it
+      if(!G[e]||cost<G[e].cost)G[e]={cost,j,at:t0+i*S,walk:wk,from:last,prev:F?p:null,...{wait:s.wait,end:s.end,ready:s.ready}};}};
   for(let j=0;j<N;j++)go(0,-1,j,null);
   let win=null;
   for(let mask=1;mask<1<<N;mask++)for(let l=0;l<N;l++){const G=best.get(mask+','+l);if(!G)continue;
@@ -48,13 +52,13 @@ function pick(D,now,skip,fav){const ok=D.rides.filter(r=>!(skip&&skip(r.n))&&!(n
    rides keep their slots; the others are added most popular first, each at the shortest queue that still leaves room for the walk,
    queue, ride and spare time on both sides. Rides that don't fit are left out. */
 function fill(slots,rides,o,c,start,now){
-  const out=slots.slice(),t0=up5(Math.max(o,now==null?o:now));
+  const out=slots.slice(),S=stepFor(c,now),t0=Math.ceil(Math.max(o,now==null?o:now)/S-1e-9)*S;
   for(const r of rides){let best=null;
-    const T=[];for(let t=t0;t<=c-LASTJOIN;t+=STEP){if(now!=null&&r.s==='down'&&t<now+60)continue;const q=queueAt(r,t,now);if(q==null)continue;
-      const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if(ready<=c)T.push({t,q,wait,end,ready});}
+    const T=[];for(let t=t0;t<=lastJoin(c,now);t+=S){if(now!=null&&r.s==='down'&&t<now+60)continue;const q=queueAt(r,t,now);if(q==null)continue;
+      const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if(end<=c)T.push({t,q,wait,end,ready});}
     for(let i=0;i<=out.length;i++){const a=out[i-1],b=out[i],w1=walkMin(a?a.r.pos:start,r.pos),w2=b?walkMin(r.pos,b.r.pos):0,lo=(a?a.ready:t0)+w1,hi=b?b.at-w2:c;
-      if(hi-lo<r.m+ONOFF+5)continue;
-      for(const x of T){if(x.t<lo||x.ready>hi)continue;
+      if(hi-lo<r.m+ONOFF+(b?5:0))continue;
+      for(const x of T){if(x.t<lo||(b?x.ready:x.end)>hi)continue;
         const cost=x.q+0.3*(w1+w2)+0.1*(Math.min(30,x.t-lo)+Math.min(30,hi-x.ready))+0.005*(x.t-t0); // the 0.1 part avoids leaving gaps too short to use
         if(!best||cost<best.cost)best={cost,i,x};}}
     if(best)out.splice(best.i,0,{r,at:best.x.t,wait:best.x.wait,rideEnd:best.x.end,ready:best.x.ready});}
@@ -68,7 +72,7 @@ function nextUp(X,D){
   const a=X.out[0],hi=a?a.at:D.c,t0=up5(X.t);let best=null;
   X.rides.forEach((r,i)=>{if(r.s!=='open'||X.skip(r.n)||X.pin&&X.pin.r===r||X.out.some(x=>x.r===r))return;
     const wk=walkMin(X.start,r.pos),at=X.t+wk,q=queueAt(r,at,X.t);if(q==null)return;const wait=r5(q),end=at+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));
-    if(ready+(a?walkMin(r.pos,a.r.pos):0)>hi||at>D.c-LASTJOIN)return;
+    if((a?ready+walkMin(r.pos,a.r.pos):end)>hi||at>lastJoin(D.c,X.now))return;
     const later=queueAt(r,Math.min(at+60,D.c-1),X.t),cost=wk+q-0.25*Math.max(0,(later==null?q:later)-q)-(r.u?0:20*(1-i/X.rides.length));
     if(!best||cost<best.cost)best={cost,r,at,wait,rideEnd:end,ready,walk:wk,from:null,next:1};});
   return best;}
@@ -158,18 +162,18 @@ function render(el,D,opt){
   if(main.length)rows+=gapRow(prev,D.c,X.all.slice(i),1);
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length,nf=out.filter(x=>x.r.fav).length,np=n-nf,undo=M?M.undo(D.slug):'',kd=opt.kind?opt.kind+' ':'';
   const pop=pin&&!pin.bad?`the next ${np===1?'popular ride':np+' popular rides'}`:np===1?`the most popular ${kd}ride`:`the ${np} most popular ${kd}rides`,who=!nf?pop:`${nf===1?'your starred ride':`your ${nf} starred rides`}${np?` and ${np===1?'1 popular ride':`${np} popular rides`}`:''}`;
-  const head=n?`About <b>${total?dur(total):'no time'}</b> queuing for ${who}${undo&&np?' still on your list':''}.`:
+  const head=n?`${total?`About <b>${dur(total)}</b>`:'Little or no'} queuing for ${who}${undo&&np?' still on your list':''}.`:
     !chosen.length&&undo?'You\'ve ticked off or excluded every ride we can plan.':!chosen.length&&kd?`No ${kd}rides to plan here.`:now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
   const open=el.querySelector('.dpl-how[open]'),sel=(k,l,o,v)=>`<select data-s="${k}" aria-label="${l}">${o.map(z=>`<option value="${E(z[0])}"${z[0]===v?' selected':''}>${E(z[1])}</option>`).join('')}</select>`;
   const from=at?at.n:me?'me':'entrance',names=D.rides.filter(r=>r.pos[0]!=null).map(r=>r.n).sort((a,b)=>a.localeCompare(b));
   el.innerHTML=`<h2>🗓️ Best time to ride</h2>
-<div class="sub"><b>${L.day===D.day?'Today':E(D.L)}</b>${opt.nohours?'':`, ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b>`}${opt.nohours&&/^About/.test(head)?': a'+head.slice(1):'. '+head}${now!=null&&!fresh?' No live queues right now, so these times come from the forecast.':''}</div>
+<div class="sub"><b>${L.day===D.day?'Today':E(D.L)}</b>${opt.nohours?'':`, ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b>`}${opt.nohours&&/^(About|Little)/.test(head)?': '+head[0].toLowerCase()+head.slice(1):'. '+head}${now!=null&&!fresh?' No live queues right now, so these times come from the forecast.':''}</div>
 <div class="sub dpl-up">🔄 Updated <b>${hm(L.t)}</b>${fresh?`, using live queues from ${hm(D.live)}`:''}. Updates by itself while this page is open.</div>
 <div class="dpl-c">${now!=null?sel('from','Start from',(near?[['me','📍 Where you are']]:[]).concat([['entrance','📍 Entrance']],names.map(z=>[z,'📍 '+z])),from):''}${D.rides.some(r=>r.k==='thrill')&&D.rides.some(r=>r.k==='family')?sel('kind','Kind of ride',[['','All rides'],['family','👨‍👩‍👧 Family rides'],['thrill','⚡ Thrill rides']],opt.kind||''):''}</div>
 ${stopped}${rows?`<div class="dpl-k"><span>⏳ queue, minutes</span><span>🛠️ running, % of the hour</span></div><div class="dpl"><ol>${rows}</ol></div>`:''}
 ${undo}${M&&n?'<p class="sub mk-t"><b>★</b> give it priority · <b>✓</b> ridden · '+(now!=null?'<b>🔓</b> lock it in as your next ride, tap again to undo · ':'')+'<b>✕</b> exclude it. Everything resets when the attraction closes.</p>':''}
 ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
-<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the running score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Check height limits and opening times with the attraction.</p></details>`;
+<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the running score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Some rides close their queue a little before the attraction does, so check with the staff late in the day. Check height limits and opening times with the attraction.</p></details>`;
   el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
 }
 root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,score,scores,rideStrips,render};
