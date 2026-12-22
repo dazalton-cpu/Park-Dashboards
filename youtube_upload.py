@@ -3,6 +3,7 @@
   python youtube_upload.py           upload the waiting reels
   python youtube_upload.py --again ID   upload a reel that was remade after it had already gone up
   python youtube_upload.py --again ID --deleted VIDEO   upload it again because Daz deleted that YouTube video
+  python youtube_upload.py --waiting print how many reels could go up right now (the collector asks this); uploads nothing
   python youtube_upload.py --check   only test that the Google sign-in works; uploads nothing
 
 The nightly reel job leaves each reel on this repository's "reels" release as two files:
@@ -10,8 +11,15 @@ The nightly reel job leaves each reel on this repository's "reels" release as tw
   <id>.json   {"title": ..., "description": ..., "tags": [...], "date": "YYYY-MM-DD"}
 The date is the day the reel is about. Reels whose date has passed are never uploaded.
 On 25 and 26 December only the reels that fill the gap are uploaded: "availability-..." (Daz, 22 Dec).
-At most MAX_A_DAY reels go up on one day, UK time (Daz, 22 Dec). Any more wait for the next run. A remade reel
-sent with --again replaces an earlier one, so it doesn't count.
+At most MAX_A_DAY new reels go up on one day, UK time (Daz, 22 Dec). A reel sent again with --again replaces an earlier
+one, so it doesn't count towards that.
+YouTube itself takes only so many uploads per channel in any 24 hours, replacements included: about 6 to 8 by Daz's
+reckoning, and on 22 Dec it refused the 11th. So every upload counts towards MAX_IN_24H, and the rest wait.
+Order: tomorrow's top parks, then the ride timeline, then the others, which leave room for those two.
+A reel that has to wait, or that YouTube refuses because of its limit, is tried again by itself: the collector
+(collect.yml) starts youtube.yml again when there's room. For --again that is remembered in <id>.again.json on the release.
+Videos Daz uploads by hand use up YouTube's limit too, but can't be counted here.
+--now ignores MAX_IN_24H and doesn't try again later. A reel whose .json says "hold": true only goes up with --again.
 
 Before a reel is sent, <id>.youtube.json is added to the release. GitHub refuses a second file with
 the same name, so a reel can't go up twice, even if two runs overlap. If an upload breaks off in a
@@ -38,7 +46,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 GITHUB_API = "https://api.github.com"
@@ -51,6 +59,9 @@ CATEGORY = "19"  # Travel & Events
 NO_UPLOAD_DAYS = {(12, 25), (12, 26)}  # (month, day); the same as NO_VIDEO_EVENINGS in reels.py
 GAP_REELS = "availability-"  # these may go up on those days; see availability_reel.py
 MAX_A_DAY = 3
+MAX_IN_24H = 6
+AGAIN = ".again.json"  # a request to send a reel again that is still waiting
+EVENING_REELS = ("-top5-", "-timeline-")  # made in the evening about the next day; first in the queue, in this order
 KEYS = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
 
 
@@ -60,6 +71,10 @@ class UploadError(Exception):
     def __init__(self, message, unsure=False):
         super().__init__(message)
         self.unsure = unsure
+
+
+class LimitReached(UploadError):
+    """YouTube takes no more uploads from the channel for now. Nothing was uploaded."""
 
 
 def fetch(method, url, headers=None, data=None, timeout=60):
@@ -163,7 +178,10 @@ def upload(token, details, video):
                           json.dumps(details).encode())
         session = headers["Location"]
     except urllib.error.HTTPError as e:
-        raise UploadError(f"YouTube refused the upload: {reason(e)}")
+        why = reason(e)
+        if "exceeded the number of videos" in why:
+            raise LimitReached("YouTube's own upload limit is reached")
+        raise UploadError(f"YouTube refused the upload: {why}")
     except OSError as e:
         raise UploadError(f"couldn't reach YouTube: {e}")
     if not session:
@@ -185,12 +203,13 @@ def upload(token, details, video):
 
 # --------------------------------------------------------------------------------------------------
 
+def read_json(assets, name):
+    return json.loads(gh("GET", assets[name]["url"], accept="application/octet-stream"))
+
+
 def send_reel(token, release, assets, reel_id, marker_name):
     """Upload one reel. Returns True if it was sent."""
-    meta = json.loads(gh("GET", assets[reel_id + ".json"]["url"], accept="application/octet-stream"))
-    if date.fromisoformat(meta["date"]) < datetime.now(ZoneInfo("Europe/London")).date():
-        print(f"{reel_id}: its date has passed, skipped.")
-        return False
+    meta = read_json(assets, reel_id + ".json")
     details = video_details(meta)
     video = gh("GET", assets[reel_id + ".mp4"]["url"], accept="application/octet-stream")
     started = datetime.now(ZoneInfo("UTC")).isoformat(timespec="seconds")
@@ -214,12 +233,95 @@ def sent_on(assets, day):
                and datetime.fromisoformat(a["created_at"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/London")).date() == day)
 
 
+def sent_since(assets, when):
+    """How many uploads of any kind, replacements included, were made after `when`."""
+    return sum(1 for n, a in assets.items() if n.endswith(MARKER)
+               and datetime.fromisoformat(a["created_at"].replace("Z", "+00:00")) > when)
+
+
+def rank(reel_id):
+    return next((i for i, kind in enumerate(EVENING_REELS) if kind in reel_id), len(EVENING_REELS))
+
+
+def again_marker(assets, reel_id, deleted):
+    """(marker name, None) for sending this reel again, or (None, why not)."""
+    video, sent = assets.get(reel_id + ".mp4"), assets.get(reel_id + MARKER)
+    if not video or reel_id + ".json" not in assets:
+        return None, "isn't a finished reel"
+    if not sent:
+        return reel_id + MARKER, None  # held back until now
+    if not deleted and video["updated_at"] <= sent["updated_at"]:
+        return None, "hasn't been remade since it was sent"
+    name = f"{reel_id}.{f'deleted-{deleted}' if deleted else video['id']}{MARKER}"
+    return (None, "has already been sent again") if name in assets else (name, None)
+
+
+def find_waiting(assets, today):
+    """[(reel id, marker name, sent again?)] of every reel that should go up, most urgent first."""
+    out = {}
+    for n in assets:
+        if n.endswith(AGAIN):
+            reel_id = n[:-len(AGAIN)]
+            marker, _ = again_marker(assets, reel_id, read_json(assets, n).get("deleted"))
+            if marker:
+                out[reel_id] = (reel_id, marker, True)
+    for n in assets:
+        reel_id = n[:-5]
+        if (n.endswith(".json") and not n.endswith((MARKER, AGAIN)) and reel_id not in out
+                and reel_id + ".mp4" in assets and reel_id + MARKER not in assets):
+            out[reel_id] = (reel_id, reel_id + MARKER, False)
+    quiet = (today.month, today.day) in NO_UPLOAD_DAYS
+    ready = []
+    for w in out.values():
+        try:
+            meta = read_json(assets, w[0] + ".json")
+            if (date.fromisoformat(meta["date"]) >= today and (w[2] or not meta.get("hold"))
+                    and (not quiet or w[0].startswith(GAP_REELS))):
+                ready.append(w)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            print(f"::warning::{w[0]}: can't read its details, skipped: {e!r}", file=sys.stderr)
+    return sorted(ready, key=lambda w: (rank(w[0]), w[0]))
+
+
+def reserved(assets, today):
+    """Places other reels must leave free: one for each of tomorrow's evening reels that hasn't gone up yet."""
+    tomorrow = today + timedelta(days=1)
+    if (today.month, today.day) in NO_UPLOAD_DAYS:
+        return 0
+    return sum(1 for kind in EVENING_REELS
+               if not any(n.endswith(tomorrow.isoformat() + MARKER) and kind in n for n in assets))
+
+
+def choose(assets, today, now):
+    """(reels to send now, reels that wait), within both limits."""
+    room = MAX_IN_24H - sent_since(assets, now - timedelta(hours=24))
+    new, keep = MAX_A_DAY - sent_on(assets, today), reserved(assets, today)
+    send, wait = [], []
+    for w in find_waiting(assets, today):
+        evening = rank(w[0]) < len(EVENING_REELS)
+        if (w[2] or new > 0) and room > (0 if evening else keep):
+            send.append(w)
+            room -= 1
+            new -= not w[2]
+            keep -= evening and keep > 0 and (today + timedelta(days=1)).isoformat() in w[0]
+        else:
+            wait.append(w)
+    return send, wait
+
+
 def main():
     ap = argparse.ArgumentParser(description="Upload finished reels to YouTube as private videos.")
     ap.add_argument("--check", action="store_true", help="only test the Google sign-in")
     ap.add_argument("--again", metavar="ID", help="upload this remade reel, although an earlier version went up")
     ap.add_argument("--deleted", metavar="VIDEO", help="with --again: YouTube id of the earlier upload Daz has deleted")
+    ap.add_argument("--now", action="store_true", help="with --again: try even if MAX_IN_24H is reached, and don't try again later")
+    ap.add_argument("--waiting", action="store_true", help="print how many reels could go up right now")
     args = ap.parse_args()
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(ZoneInfo("Europe/London")).date()
+    if args.waiting:
+        print(len(choose(get_release(os.environ["GITHUB_REPOSITORY"])[1], today, now)[0]))
+        return 0
     if args.deleted and not (args.again and re.fullmatch(r"[\w-]{11}", args.deleted)):
         print("::error::--deleted needs --again and an 11-character YouTube video id.")
         return 1
@@ -237,39 +339,37 @@ def main():
         print("The Google sign-in works and allows uploads. Nothing uploaded.")
         return 0
 
-    today = datetime.now(ZoneInfo("Europe/London")).date()
-    quiet = (today.month, today.day) in NO_UPLOAD_DAYS
-    if quiet and args.again and not args.again.startswith(GAP_REELS):
-        print("Only availability reels on 25 and 26 December. Nothing uploaded.")
-        return 0
-
     release, assets = get_release(os.environ["GITHUB_REPOSITORY"])
     if args.again:
-        video, sent = assets.get(args.again + ".mp4"), assets.get(args.again + MARKER)
-        if not video or args.again + ".json" not in assets or not sent:
-            print(f"::error::{args.again} isn't a finished reel that has been sent before.")
+        marker, problem = again_marker(assets, args.again, args.deleted)
+        if problem:
+            print(f"::error::{args.again} {problem}.")
             return 1
-        if not args.deleted and video["updated_at"] <= sent["updated_at"]:
-            print(f"::error::{args.again} hasn't been remade since it was sent.")
-            return 1
-        version = f"deleted-{args.deleted}" if args.deleted else video["id"]
-        waiting = {args.again: f"{args.again}.{version}{MARKER}"}
-    else:
-        waiting = {n[:-5]: n[:-5] + MARKER for n in sorted(assets)
-                   if n.endswith(".json") and not n.endswith(MARKER)
-                   and n[:-5] + ".mp4" in assets and n[:-5] + MARKER not in assets
-                   and (not quiet or n.startswith(GAP_REELS))}
-    if not waiting:
-        print("No new reels to upload.")
+        if args.now:
+            if date.fromisoformat(read_json(assets, args.again + ".json")["date"]) < today:
+                print(f"{args.again}: its date has passed, skipped.")
+                return 0
+            send, wait = [(args.again, marker, True)], []
+        else:  # remember the request first, so that it's kept if there's no room
+            if args.again + AGAIN in assets:
+                gh("DELETE", assets[args.again + AGAIN]["url"])
+            assets[args.again + AGAIN] = add_marker(release, args.again + AGAIN, {"reel": args.again, "deleted": args.deleted or None})
+    if not args.now:
+        send, wait = choose(assets, today, now)
+    for reel_id, _, _ in wait:
+        print(f"{reel_id}: waits, because the upload limits leave no room for it yet.")
+    if not send:
+        print("No reels to upload now.")
         return 0
     failed = False
-    left = MAX_A_DAY - sent_on(assets, today)
-    for reel_id, marker_name in waiting.items():
-        if not args.again and left <= 0:
-            print(f"{reel_id}: {MAX_A_DAY} reels have gone up today, so it waits.")
-            continue
+    for reel_id, marker_name, _ in send:
         try:
-            left -= send_reel(token, release, assets, reel_id, marker_name)
+            send_reel(token, release, assets, reel_id, marker_name)
+            if reel_id + AGAIN in assets:
+                gh("DELETE", assets[reel_id + AGAIN]["url"])
+        except LimitReached as e:
+            print(f"::warning::{reel_id}: {e}." + ("" if args.now else " It will be tried again later."))
+            break  # the others would be refused too
         except UploadError as e:
             failed = True
             note = " It won't be retried: check YouTube Studio for it first." if e.unsure else ""

@@ -1,6 +1,7 @@
 name: Upload reels to YouTube (private)
 
-# Started by the nightly reel job once its videos are on the "reels" release, or by hand.
+# Started by the nightly reel job once its videos are on the "reels" release, by the collector when a
+# reel had to wait for room, or by hand.
 # Videos always go up as private; see youtube_upload.py.
 on:
   workflow_dispatch:
@@ -17,6 +18,10 @@ on:
         description: "With again: YouTube id of the earlier upload that Daz has deleted"
         type: string
         default: ""
+      now:
+        description: "With again: try even if our own 24-hour limit is reached, and don't try again later"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -45,7 +50,8 @@ jobs:
           CHECK: ${{ inputs.check }}
           AGAIN: ${{ inputs.again }}
           DELETED: ${{ inputs.deleted }}
+          NOW: ${{ inputs.now }}
         run: |
           if [ "$CHECK" = "true" ]; then python youtube_upload.py --check
-          elif [ -n "$AGAIN" ]; then python youtube_upload.py "--again=$AGAIN" "--deleted=$DELETED"
+          elif [ -n "$AGAIN" ]; then python youtube_upload.py "--again=$AGAIN" "--deleted=$DELETED" $([ "$NOW" = "true" ] && echo --now)
           else python youtube_upload.py; fi
