@@ -4371,7 +4371,8 @@ DPL_JS = _asset("dayplan.js") + """
 window.dpSkip=(p,n)=>Prof.has(p,'ridden',n)||Prof.has(p,'no',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpMarks=Marks;window.dpHead=p=>Prof.one(p,'go');window.dpAt=p=>(Prof.one(p,'at')||{}).n;
 /* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
    readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
-function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};try{o.kind=localStorage.getItem('qt_dpk')||'';}catch(e){}
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base,nohours:base==='../'}; /* attraction pages have the hours on the Park information card (Daz, 22 Dec) */
+  try{o.kind=localStorage.getItem('qt_dpk')||'';}catch(e){}
   o.onset=(k,v)=>{if(k==='kind')try{localStorage.setItem('qt_dpk',v);}catch(e){}};const go=()=>DayPlan.render(el,D,o);
   let sf=0;el.addEventListener('focusin',e=>{if(e.target.matches('select'))sf=Date.now();});
   const auto=()=>{const a=document.activeElement;if(a&&a.matches('select')&&el.contains(a)&&Date.now()-sf<60000)return;go();}; /* never close a menu the visitor has open */
