@@ -1904,6 +1904,18 @@ def crowd_extras(slug, days, all_metrics, info, fc):
             x["av"] = round(avail[x["d"]])
 
 
+def now_badge(slug, m):
+    """The attraction's status right now: (badge class, words, whether it turns to "Open now" at the advertised opening).
+    m = its latest recorded day, or None. Shared by the attraction pages and "Today in full", so they always agree."""
+    gap = first_report_gap(slug, m)
+    if m and m.get("open_now") or gap == "waiting":
+        return "lv-quiet", "Open now", False
+    if gap == "silent" or m and m.get("frozen"):
+        return "lv-none", "No live data", False
+    nd = new_day_status(slug, m) if m else None
+    return "lv-none", "Not yet open today" if nd and nd["state"] == "before" else "Closed today" if nd else "Park closed", True
+
+
 def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
@@ -1959,12 +1971,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                  'document.querySelectorAll("[data-wo]").forEach(e=>{e.textContent=e.dataset.wo;if(e.dataset.wc)e.className=e.dataset.wc;});}'
                  'const w=o-Date.now();if(w>0&&w<864e5)setTimeout(go,w+500);'
                  'document.addEventListener("DOMContentLoaded",go);})();</script>')
-    status = ('<span class="badge lv-quiet" style="font-size:11px">Open now</span>' if have
-              and all_metrics[have[-1]][slug].get("open_now") or gap == "waiting" else
-              '<span class="badge lv-none" style="font-size:11px">No live data</span>' if nolive or (have and all_metrics[have[-1]][slug].get("frozen")) else
-              ('<span class="badge lv-none" style="font-size:11px" id="pstat">Not yet open today</span>' if have and (new_day_status(slug, all_metrics[have[-1]][slug]) or {}).get("state") == "before" else
-               '<span class="badge lv-none" style="font-size:11px" id="pstat">Closed today</span>' if have and new_day_status(slug, all_metrics[have[-1]][slug]) else
-               '<span class="badge lv-none" style="font-size:11px" id="pstat">Park closed</span>'))
+    _cls, _txt, _flips = now_badge(slug, all_metrics[have[-1]][slug] if have else None)
+    _id = ' id="pstat"' if _flips else ""
+    status = f'<span class="badge {_cls}" style="font-size:11px"{_id}>{_txt}</span>'
     facts = [("Country", esc(country_of(p)) if p else "–"),
              ("Days recorded", str(len(have))), ]
     if have:
@@ -2909,6 +2918,26 @@ def write_ride_heat(day, metrics, days, all_metrics):
             json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
 
 
+def card_now(slug, days, all_metrics):
+    """now_badge for a card on "Today in full": [class, words] and, if it is still to open, today's opening and closing times (ms)."""
+    last = next((all_metrics[d][slug] for d in reversed(days) if slug in all_metrics[d]), None)
+    cls, txt, flips = now_badge(slug, last)
+    adv = advertised_hours().get((slug, park_now(slug, PARK_TZ.get(slug)).date().isoformat()))
+    return [cls, txt] + ([int(adv[3].timestamp() * 1000), int(adv[4].timestamp() * 1000)] if flips and adv and adv[3].tzinfo else [])
+
+
+def card_hours(slug, day, live):
+    """That day's opening hours, in the attraction's local time. If it hasn't opened yet today, today's hours, next to its status."""
+    if live:
+        day = max(day, park_now(slug, PARK_TZ.get(slug)).date().isoformat())
+    adv = advertised_hours().get((slug, day))
+    if adv:
+        return f"{adv[0]} to {adv[1]}"
+    if any(p == slug for p, _ in advertised_hours()):  # it publishes hours, but none for this day
+        return "No hours published today" if live else "Hours not recorded"
+    return "Hours not published"
+
+
 def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, own=None):
     """A day at a glance (Daz, 22 Dec): only the attractions in the country picked on the main page's map, one folded card each.
     #<country> or #<attraction> in the address says what to show; with neither, the last pick on this device, else a list of countries.
@@ -2921,8 +2950,9 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, o
         rides = sorted(m["rides"], key=lambda r: (-r["avg"], r["ride"]))  # every ride that opened, as counted by the availability figure
         parks.append({
             "s": slug, "l": labels.get(slug, slug), "c": country_of(info.get(slug, {})) or "Other",
-            "avg": round(m["avg_wait"]), "lv": level(m["avg_wait"])[0],
-            "live": int(bool(m.get("open_now"))), "peak": [round(m["peak_wait"]), m["peak_time"]],
+            "avg": round(m["avg_wait"]), "lv": level(m["avg_wait"])[0], "lvn": level(m["avg_wait"])[1],
+            "o": card_hours(slug, own[slug] if own else day, bool(own)), "now": card_now(slug, days, all_metrics) if own else None,
+            "peak": [round(m["peak_wait"]), m["peak_time"]],
             "down": [m["rides_with_downtime"], m["total_downtime_min"]],
             "wx": [round(m["temp_min"]), round(m["temp_max"]), round(m["rain_mm"] or 0, 1)] if m["temp_min"] is not None else None,
             "av": round(m["avail"]["pct"]) if m["avail"]["pct"] is not None else None, "avl": avail_level(m["avail"]["pct"]),

@@ -21,4 +21,5 @@
 .dopen{display:block;text-align:center;font-weight:700;font-size:14.5px;padding:11px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .dav{text-align:center;font-size:14px;font-weight:600;margin:18px 0 0}
 .dhw{overflow-x:auto;padding-bottom:2px}.dht .dpl-g{grid-template-columns:var(--l) repeat(var(--n),minmax(19px,1fr))}
+.pc-t small .badge{font-size:11px;margin:2px 4px 2px 0}.nw{white-space:nowrap}
 @media(max-width:360px){.fgs{gap:6px}.fg small{font-size:11.5px}.fg b{font-size:17px;padding:8px 2px}}
