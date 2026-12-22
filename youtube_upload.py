@@ -1,4 +1,4 @@
-"""Upload finished reels to the YouTube channel, always as PRIVATE.
+"""Upload finished reels to the YouTube channel, always as PRIVATE. Three kinds then turn public by themselves at a set time.
 
   python youtube_upload.py           upload the waiting reels
   python youtube_upload.py --again ID   upload a reel that was remade after it had already gone up
@@ -32,8 +32,12 @@ video file. It can't remove the old video from YouTube: delete that in YouTube S
 With --deleted the video needn't be newer. It works once for each deleted YouTube video. Our sign-in can't look at the
 channel, so only use it when Daz has said that video is gone.
 
-There is deliberately no option to publish: Daz watches each reel in YouTube Studio and makes it
-public there.
+Only the kinds of reel in PUBLISH, Daz's timetable (22 Dec), go up by themselves. Any other reel needs --again.
+Going public (Daz, 22 Dec): the reels in PUBLISH are uploaded as private with YouTube's own scheduled publish time, UK clock
+time. Daz can watch them first and stop them in YouTube Studio. A reel that arrives late goes public NOTICE after its
+upload, so there's still time to stop it, but never once the day it's about has passed. Every other reel stays private
+with no publish time, until Daz makes it public. So does a remade reel sent with --again without --deleted, because the
+earlier version may still be on the channel.
 
 Needs GH_TOKEN and GITHUB_REPOSITORY, plus the repository secrets YOUTUBE_CLIENT_ID,
 YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN. Without those three it does nothing.
@@ -47,7 +51,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 GITHUB_API = "https://api.github.com"
@@ -63,6 +67,10 @@ MAX_A_DAY = 3
 MAX_IN_24H = 6
 AGAIN = ".again.json"  # a request to send a reel again that is still waiting
 EVENING_REELS = ("-top5-", "-timeline-")  # made in the evening about the next day; first in the queue, in this order
+UK = ZoneInfo("Europe/London")
+# start of the reel's id: (days after the date it's about, UK time, only on this weekday)
+PUBLISH = {"uk-top5-": (-1, time(17, 30), None), "uk-timeline-": (0, time(7), None), "availability-uk-": (0, time(9), 5)}
+NOTICE = timedelta(minutes=30)  # least time between the upload and going public
 KEYS = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
 
 
@@ -156,7 +164,20 @@ def access_token():
     return reply["access_token"]
 
 
-def video_details(meta):
+def publish_time(reel_id, day, now):
+    """When this reel should turn public by itself, or None if it stays private. `day` is the date it's about."""
+    plan = next((p for start, p in PUBLISH.items() if reel_id.startswith(start)), None)
+    if not plan or plan[2] not in (None, day.weekday()):
+        return None
+    when = max(datetime.combine(day + timedelta(days=plan[0]), plan[1], UK).astimezone(timezone.utc),
+               (now + NOTICE + timedelta(seconds=59)).replace(second=0, microsecond=0))
+    local = when.astimezone(UK).date()
+    if local > day or ((local.month, local.day) in NO_UPLOAD_DAYS and not reel_id.startswith(GAP_REELS)):
+        return None
+    return when
+
+
+def video_details(meta, publish=None):
     title, description = meta["title"].strip(), meta.get("description", "").strip()
     if not title or len(title) > 100:
         raise UploadError(f"the title must be 1 to 100 characters, not {len(title)}")
@@ -164,9 +185,12 @@ def video_details(meta):
         raise UploadError("the description is longer than 5,000 bytes")
     if re.search("[<>]", title + description):
         raise UploadError("YouTube doesn't allow < or > in the title or description")
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
+    if publish:
+        status["publishAt"] = publish.strftime("%Y-%m-%dT%H:%M:%SZ")
     return {"snippet": {"title": title, "description": description, "tags": meta.get("tags", []),
                         "categoryId": CATEGORY, "defaultLanguage": "en-GB"},
-            "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
+            "status": status}
 
 
 def upload(token, details, video):
@@ -199,6 +223,8 @@ def upload(token, details, video):
     privacy = reply.get("status", {}).get("privacyStatus")
     if privacy != "private":
         print(f"::error::{video_id} came back as {privacy!r}, not private. Check it in YouTube Studio.")
+    if "publishAt" in details["status"] and not reply.get("status", {}).get("publishAt"):
+        print(f"::warning::YouTube didn't confirm the publish time of {video_id}. Check it in YouTube Studio.")
     return video_id
 
 
@@ -211,7 +237,9 @@ def read_json(assets, name):
 def send_reel(token, release, assets, reel_id, marker_name):
     """Upload one reel. Returns True if it was sent."""
     meta = read_json(assets, reel_id + ".json")
-    details = video_details(meta)
+    replaces = marker_name != reel_id + MARKER and ".deleted-" not in marker_name  # an earlier version may still be up
+    publish = None if replaces else publish_time(reel_id, date.fromisoformat(meta["date"]), datetime.now(timezone.utc))
+    details = video_details(meta, publish)
     video = gh("GET", assets[reel_id + ".mp4"]["url"], accept="application/octet-stream")
     started = datetime.now(ZoneInfo("UTC")).isoformat(timespec="seconds")
     marker = add_marker(release, marker_name, {"reel": reel_id, "started": started})
@@ -224,14 +252,15 @@ def send_reel(token, release, assets, reel_id, marker_name):
         if not e.unsure:
             gh("DELETE", marker["url"])  # YouTube has nothing, so the next run may try again
         raise
-    print(f"{reel_id}: uploaded as private. https://studio.youtube.com/video/{video_id}/edit")
+    goes = f"goes public {publish.astimezone(UK):%A %-d %B at %H:%M} UK time" if publish else "stays private"
+    print(f"{reel_id}: uploaded as private, {goes}. \"{details['snippet']['title']}\" https://studio.youtube.com/video/{video_id}/edit")
     return True
 
 
 def sent_on(assets, day):
     """How many different reels were sent for the first time on `day` (UK). Markers of reels sent again (<id>.<something>...) don't count."""
     return sum(1 for n, a in assets.items() if n.endswith(MARKER) and "." not in n[:-len(MARKER)]
-               and datetime.fromisoformat(a["created_at"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/London")).date() == day)
+               and datetime.fromisoformat(a["created_at"].replace("Z", "+00:00")).astimezone(UK).date() == day)
 
 
 def sent_since(assets, when):
@@ -268,7 +297,7 @@ def find_waiting(assets, today):
                 out[reel_id] = (reel_id, marker, True)
     for n in assets:
         reel_id = n[:-5]
-        if (n.endswith(".json") and not n.endswith((MARKER, AGAIN)) and reel_id not in out
+        if (n.endswith(".json") and n.startswith(tuple(PUBLISH)) and not n.endswith((MARKER, AGAIN)) and reel_id not in out
                 and reel_id + ".mp4" in assets and reel_id + MARKER not in assets):
             out[reel_id] = (reel_id, reel_id + MARKER, False)
     quiet = (today.month, today.day) in NO_UPLOAD_DAYS
@@ -320,7 +349,7 @@ def main():
     ap.add_argument("--waiting", action="store_true", help="print how many reels could go up right now")
     args = ap.parse_args()
     now = datetime.now(timezone.utc)
-    today = now.astimezone(ZoneInfo("Europe/London")).date()
+    today = now.astimezone(UK).date()
     if args.waiting:
         print(len(choose(get_release(os.environ["GITHUB_REPOSITORY"])[1], today, now)[0]))
         return 0
