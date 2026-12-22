@@ -671,8 +671,8 @@ def park_sfx_stereo(total, lift_from, drop_at, passes, final_roar=None):
             x = np.zeros(len(x)); x[:len(r)] = r
         if i % 2:
             pan = -pan  # alternate direction
-        _add(L, at - .55, x * np.sqrt((1 - pan) / 2), 1.0)
-        _add(R, at - .55, x * np.sqrt((1 + pan) / 2), 1.0)
+        _add(L, at - .55, x * np.sqrt((1 - pan) / 2), .75)
+        _add(R, at - .55, x * np.sqrt((1 + pan) / 2), .75)
         if not SYNTH_SCREAMS:
             continue
         sc = _scream()
@@ -731,10 +731,11 @@ def recordings(total, drop_at, passes):
     for i, at in enumerate(times):
         if clips.get("scream"):
             c = clips["scream"][i % len(clips["scream"])][:int(3.5 * SR)]
-            out.append((at - .4, fade(c) * .7))
+            c = c + 2.0 * _band(c, 900, 4000)  # lift the voices out of the ride noise so they carry on phones
+            out.append((at - .4, fade(c / (np.abs(c).max() + 1e-9)) * 1.5))
         if clips.get("laugh") and i % 2 == 1:
             c = clips["laugh"][i // 2 % len(clips["laugh"])][:int(1.8 * SR)]
-            out.append((at + 1.8, fade(c) * .35))
+            out.append((at + 1.8, fade(c) * .6))
     return out
 
 
