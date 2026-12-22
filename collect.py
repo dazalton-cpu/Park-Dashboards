@@ -506,7 +506,7 @@ def main():
     except Exception as e:
         print(f"photos: skipped: {e}", file=sys.stderr)
     try:  # the hand-picked ones in ride_photos.json
-        photos.fetch_picked(budget_s=60)
+        photos.fetch_picked(budget_s=150)
     except Exception as e:
         print(f"photos: hand-picked: {e}", file=sys.stderr)
 
