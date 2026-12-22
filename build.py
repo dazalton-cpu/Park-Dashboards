@@ -1050,7 +1050,7 @@ def page(title, hero, body, cfg, script="", body_class=""):
 <body class="{body_class}"><header class="hero"><div class="hero-art" aria-hidden="true">{HERO_ART}</div><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
-{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}</body></html>"""
+{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}</body></html>"""
 
 
 # Shared chart helpers (plain JS, no Python formatting)
@@ -1780,6 +1780,7 @@ def _asset(name):
 
 CARDS_CSS = _asset("cards.css")
 CARDS_JS = _asset("cards.js")
+PULL_JS = "<script>" + _asset("pull.js") + "</script>"  # pull down to refresh, on every page
 
 
 def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
@@ -3595,7 +3596,7 @@ def index_page(days, all_metrics, labels, cfg):
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">{DAY_REDIRECT_JS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
-<style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}</body></html>"""
+<style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}</body></html>"""
 
 
 # ---------- ride drill-down ----------
