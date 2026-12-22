@@ -4566,7 +4566,7 @@ HOME_CSS = (".homechip{display:inline-flex;align-items:center;gap:4px;padding:6p
 
 DAYP_CSS = """
 .dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-cur{font-size:16px;margin-right:4px}
-#dp-list{margin-top:10px}#dp-q{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.dp-sh .dp-opts{max-height:40vh}#dp-list{margin-top:10px}#dp-q{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .dp-opts{margin-top:8px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
 .dp-o{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .dp-o span{color:var(--mute);font-size:13px;flex:none}.dp-o.on{background:color-mix(in srgb,var(--accent) 12%,var(--card))}.dp-o:last-child{border-bottom:0}.dp-opts:not(.q) .dp-o.dp-far{display:none!important}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
@@ -4585,19 +4585,20 @@ const $=id=>document.getElementById(id),E=s=>String(s==null?'':s).replace(/[&<>"
 const AVC=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy';
 const QLV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
 function metres(a,b){const R0=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h));}
-function picker(cur){const p=PARKS.find(x=>x.s===cur);
-  return `<div class="dp-pick">${p?`<div class="dp-cur">🏠 <b>${E(p.l)}</b> <span class="sub">(${E(p.c)})</span></div><button type="button" class="chipbtn" id="dp-chg">Change</button>`:''}`+
-  `<button type="button" class="chipbtn" id="dp-loc">📍 Use my location</button>${cur?'<button type="button" class="chipbtn" id="dp-clr">Clear</button>':''}</div>`+
-  `<div id="dp-list"${p?' hidden':''}><input id="dp-q" type="search" placeholder="Search attractions…" autocomplete="off" aria-label="Search attractions">`+
-  `<div class="dp-opts">${PARKS.map(x=>`<button type="button" class="dp-o${x.s===cur?' on':''}" data-s="${E(x.s)}"><b>${E(x.l)}</b><span>${E(x.c)}</span></button>`).join('')}</div></div>`+
-  `<div class="sub" id="dp-locmsg" style="margin-top:6px"></div>`;}
+/* the list of attractions, in a card that Change in the header opens (Daz, 22 Dec), or on the page while none is picked */
+function picker(cur){
+  return `<div class="dp-pick"><button type="button" class="chipbtn" id="dp-loc">📍 Use my location</button><span class="sub" id="dp-locmsg">Puts the nearest first</span></div>`+
+  `<div id="dp-list"><input id="dp-q" type="search" placeholder="Search attractions…" autocomplete="off" aria-label="Search attractions">`+
+  `<div class="dp-opts">${PARKS.map(x=>`<button type="button" class="dp-o${x.s===cur?' on':''}" data-s="${E(x.s)}"><b>${E(x.l)}</b><span>${E(x.c)}</span></button>`).join('')}</div></div>`;}
+function pickSheet(){const h=QTHome.get();openSheet(`<h4>🏠 Choose your attraction</h4>${picker(h&&h.slug)}`,'wide dp-sh');wirePicker();}
+function pills(on){const w=$('dp-pills');w.querySelectorAll('button').forEach(b=>b.remove());if(!on)return;
+  [['Clear',()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);}],['📍 Use my location',()=>{pickSheet();$('dp-loc').click();}],['Change',pickSheet]].forEach(([t,f])=>{
+    const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=t;b.onclick=e=>{e.stopPropagation();f();};w.prepend(b);});}
 function wirePicker(){const L=$('dp-list');
   L.addEventListener('click',ev=>{const b=ev.target.closest('.dp-o');if(b){ev.preventDefault();choose(b.dataset.s,false);}});
   $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelector('.dp-opts').classList.toggle('q',!!q);L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
-  const g=$('dp-chg');if(g)g.onclick=()=>{L.hidden=!L.hidden;if(!L.hidden)$('dp-q').focus();};
-  const c=$('dp-clr');if(c)c.onclick=()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);};
   $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};
-  const here=QTGeo.cached&&QTGeo.cached(3*3600000);if(here)sortNear(here);}
+  const here=QTGeo.cached&&QTGeo.cached(3*3600000);if(here){sortNear(here);$('dp-locmsg').textContent='Nearest first';}}
 function nearest(p){let best=null;for(const q of PARKS){if(q.lat==null)continue;const d=metres(p,[q.lat,q.lon]);if(!best||d<best[0])best=[d,q];}return best;}
 function sortNear(p){const L=document.querySelector('.dp-opts');if(!L)return;
   const km=x=>x.lat==null?1e9:metres(p,[x.lat,x.lon])/1000,by={};PARKS.forEach(x=>by[x.s]=x);
@@ -4611,13 +4612,13 @@ function sortNear(p){const L=document.querySelector('.dp-opts');if(!L)return;
   L.scrollTop=0;}
 function locate(manual){QTGeo.get(p=>{
     sortNear(p);
-    const n=nearest(p);if(n&&n[0]<NEAR_M){choose(n[1].s,true);}else if(manual){const Lst=$('dp-list');if(Lst)Lst.hidden=false;}if(!(n&&n[0]<NEAR_M)&&manual)$('dp-locmsg').textContent=n?`You're not at an attraction right now (nearest: ${n[1].l}, ${n[0]<10000?(n[0]/1000).toFixed(1):Math.round(n[0]/1000)} km). The list below is now sorted nearest first.`:'';},
-    {ask:!!manual},()=>{if(manual)$('dp-locmsg').textContent='Location was not allowed. Pick your attraction from the list.';});}
-function choose(slug,auto){const p=PARKS.find(x=>x.s===slug);if(!p)return;QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug));render(slug);}
+    const n=nearest(p),m=$('dp-locmsg');if(n&&n[0]<NEAR_M)choose(n[1].s,true);else if(manual&&m)m.textContent='Nearest first';},
+    {ask:!!manual},()=>{const m=$('dp-locmsg');if(manual&&m)m.textContent='Location was not allowed. Pick your attraction from the list.';});}
+function choose(slug,auto){const p=PARKS.find(x=>x.s===slug);if(!p)return;if(window.closeSheet)closeSheet();QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug));render(slug);}
 function heat(hours,rows,cell,nowH){const head='<div></div>'+hours.map(h=>`<div class="hm-t${h===nowH?' now':''}">${h}:00</div>`).join('');
   return `<div class="hm-wrap"><div class="fcw dph" style="--nh:${hours.length}">${head}${rows.map(r=>r.name+hours.map(h=>cell(r,h)).join('')).join('')}</div></div>`;}
 function render(slug){
-  const top=$('dp-top');
+  const top=$('dp-top');pills(!!slug);
   if(!slug){$('dp-title').textContent='Your day';$('dp-sub').textContent='Pick the attraction you are visiting today. We remember it on this device until midnight.';
     top.innerHTML=`<section class="card"><h2>🏠 Where are you today?</h2>${picker('')}<p class="sub" style="margin-top:8px">If you're at an attraction, we set it for you automatically.</p></section>`;$('dp-body').innerHTML='';wirePicker();return;}
   $('dp-body').innerHTML='<div class="card"><p class="sub">Loading…</p></div>';
@@ -4635,7 +4636,7 @@ function show(D){
     const over=D.plan.oh&&/^Open now/.test(D.status)&&Date.now()>=D.plan.oh[1],st=over?'Closed for the day':dp&&dp.L?D.status.split(' · ')[0]:D.status;
     $('dp-sub').innerHTML=(dp&&dp.L?`<b>${dp.day===day?'Today, ':''}${E(dp.L.replace(/ \d{4}$/,''))} · ${dp.est?'about ':''}${HM(dp.o)}–${HM(dp.c)}</b><br>`:'')+`${E(st)} · local time <b>${f({o:{hour:'2-digit',minute:'2-digit'}})}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;};
   hd(D.dp);
-  $('dp-top').innerHTML=`<section class="card"><h2>🏠 Your attraction today</h2>${picker(D.slug)}</section>`;wirePicker();
+  $('dp-top').innerHTML='';
   const learn=D.learn<3?' Still learning: only a few days recorded so far.':'';
   let html=`<section class="card" id="dayplan"></section>`;
   /* queue forecast, hour by hour */
@@ -4663,7 +4664,7 @@ def day_planner_page(cfg):
     parks = [{"s": s, "l": p["label"], "c": CHIP_NAME.get(country_of(p), country_of(p)), "lat": p.get("lat"), "lon": p.get("lon")}
              for s, p in sorted(park_info().items(), key=lambda kv: kv[1]["label"].lower())]
     hero = ('<span class="eyebrow">🏠 Your day</span><h1 id="dp-title">Your day</h1><p class="lead" id="dp-sub"></p>'
-            '<div class="pills"><a class="pill" href="index.html">← All attractions</a></div>')
+            '<div class="pills" id="dp-pills"><a class="pill" href="index.html">← All attractions</a></div>')
     body = f'<style>{MINI_CSS}{DAYP_CSS}{DPL_CSS}</style><div id="dp-top"></div><div id="dp-body"></div>'
     script = ('<script>const PARKS=' + json.dumps(parks, ensure_ascii=False) + ';const NEAR_M=2000;'
               + PROFILE_JS + AFC_JS + DPL_JS + DAYP_JS + '</script>')
