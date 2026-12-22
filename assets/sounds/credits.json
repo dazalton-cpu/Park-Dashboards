@@ -1,9 +1,50 @@
 {
- "scream1.wav": {"from": "Oblivion video.ogv", "by": "Christophe Badoux", "lic": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Oblivion_video.ogv"},
- "scream2.wav": {"from": "Abyssus Energylandia Vekoma Launch Coaster POVs.webm", "by": "Canobie Coaster", "lic": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Abyssus_Energylandia_Vekoma_Launch_Coaster_POVs.webm"},
- "scream3.wav": {"from": "Reptilian Bobsled Kings Dominion POV.webm", "by": "The Coaster Scoop", "lic": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Reptilian_Bobsled_Kings_Dominion_POV.webm"},
- "ride1.wav": {"from": "Huracan Belantis Gerstlauer Euro-Fighter POV.webm", "by": "Canobie Coaster", "lic": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Huracan_Belantis_Gerstlauer_Euro-Fighter_POV.webm"},
- "ride2.wav": {"from": "InvadR Busch Gardens Williamsburg GCI Wood Coaster POVs.webm", "by": "Canobie Coaster", "lic": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:InvadR_Busch_Gardens_Williamsburg_GCI_Wood_Coaster_POVs.webm"},
- "ride3.wav": {"from": "Doo Wopper Moreys Piers Zamperla Wild Mouse POV.webm", "by": "Canobie Coaster", "lic": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Doo_Wopper_Moreys_Piers_Zamperla_Wild_Mouse_POV.webm"},
- "laugh1.wav": {"from": "72844 lonemonk approx-800-laughter-and-clapter-1.wav", "by": "lonemonk", "lic": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:72844_lonemonk_approx-800-laughter-and-clapter-1.wav"}
+ "scream1.wav": {
+  "from": "Oblivion video.ogv",
+  "by": "Christophe Badoux",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Oblivion_video.ogv"
+ },
+ "scream2.wav": {
+  "from": "Abyssus Energylandia Vekoma Launch Coaster POVs.webm",
+  "by": "Canobie Coaster",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Abyssus_Energylandia_Vekoma_Launch_Coaster_POVs.webm"
+ },
+ "scream3.wav": {
+  "from": "Reptilian Bobsled Kings Dominion POV.webm",
+  "by": "The Coaster Scoop",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Reptilian_Bobsled_Kings_Dominion_POV.webm"
+ },
+ "ride1.wav": {
+  "from": "Huracan Belantis Gerstlauer Euro-Fighter POV.webm",
+  "by": "Canobie Coaster",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Huracan_Belantis_Gerstlauer_Euro-Fighter_POV.webm"
+ },
+ "ride2.wav": {
+  "from": "InvadR Busch Gardens Williamsburg GCI Wood Coaster POVs.webm",
+  "by": "Canobie Coaster",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:InvadR_Busch_Gardens_Williamsburg_GCI_Wood_Coaster_POVs.webm"
+ },
+ "ride3.wav": {
+  "from": "Doo Wopper Moreys Piers Zamperla Wild Mouse POV.webm",
+  "by": "Canobie Coaster",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Doo_Wopper_Moreys_Piers_Zamperla_Wild_Mouse_POV.webm"
+ },
+ "laugh1.wav": {
+  "from": "72844 lonemonk approx-800-laughter-and-clapter-1.wav",
+  "by": "lonemonk",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:72844_lonemonk_approx-800-laughter-and-clapter-1.wav"
+ },
+ "roar1.wav": {
+  "from": "Abyssus Energylandia Vekoma Launch Coaster POVs.webm",
+  "by": "Canobie Coaster",
+  "lic": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Abyssus_Energylandia_Vekoma_Launch_Coaster_POVs.webm"
+ }
 }
