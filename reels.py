@@ -131,6 +131,9 @@ def make_timeline(out):
     top = best_parks(names, day)
     best = [s for s in ready if cfg[s]["label"] in top]
     slug = pick_park(best, ready, names, day, still_open(ready))
+    if not slug:
+        print(f"::notice::No timeline reel about {day}: the only park with a plan had the last one")
+        return
     print(f"Timeline: {slug} (from {', '.join(best) or 'all open parks: ' + ', '.join(ready)})")
     base = os.path.join(out, f"uk-timeline-{slug}-{day.isoformat()}")
     subprocess.run([sys.executable, os.path.join(ROOT, "timeline_reel.py"), "--park", slug, "--day", day.isoformat(),
@@ -140,12 +143,21 @@ def make_timeline(out):
 def pick_park(best, ready, names, day, busy=()):
     """best = parks in that evening's best parks reel with a plan for the day; ready = every park with one, used if that reel
     is missing; names = files on the release; busy = parks still open now, passed over when another has closed. A rerun for
-    the same day keeps its park, and picks the same one again if nothing was saved."""
+    the same day keeps its park, and picks the same one again if nothing was saved. Never the park of the last timeline reel
+    (Daz, 22 Dec: not the same park twice in a row), so None if there's no other."""
     again = [s for s in ready if f"uk-timeline-{s}-{day.isoformat()}.json" in names]
     if again:
         return again[0]
-    pool = best or ready
-    return random.Random(day.isoformat()).choice(sorted([s for s in pool if s not in busy] or pool))
+    last = last_timeline(names, day)
+    pool = [s for s in best if s != last] or [s for s in ready if s != last]
+    pool = sorted([s for s in pool if s not in busy] or pool)
+    return random.Random(day.isoformat()).choice(pool) if pool else None
+
+
+def last_timeline(names, day=date.max):
+    """The park of the last timeline reel about a day before `day`, going by the files on the release."""
+    made = [(m.group(2), m.group(1)) for m in (re.fullmatch(r"uk-timeline-(.+)-(\d{4}-\d\d-\d\d)\.json", n) for n in names) if m]
+    return max((x for x in made if x[0] < day.isoformat()), default=(None, None))[1]
 
 
 def best_parks(names, day):
@@ -208,9 +220,11 @@ def publish(out):
     # tidy up: videos a week after their date, upload markers once their date has passed
     names = json.loads(gh("release", "view", TAG, "-R", repo, "--json", "assets").stdout)["assets"]
     today = uk_today()
+    timelines = [a["name"] for a in names if re.fullmatch(r"uk-timeline-.+-\d{4}-\d\d-\d\d\.json", a["name"])]
+    keep = max(timelines, key=lambda n: n[-15:], default=None)  # so the next one can be a different park, however long the gap
     for a in names:
         m = re.search(r"(\d{4}-\d\d-\d\d)", a["name"])
-        if not m:
+        if not m or a["name"] == keep:
             continue
         age = (today - date.fromisoformat(m.group(1))).days
         if age > KEEP_DAYS:  # also covers the "<id>.youtube.json" markers, which are only kept until then
