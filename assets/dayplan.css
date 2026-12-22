@@ -18,3 +18,4 @@
 @media(max-width:640px){.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}.dpl-h{column-gap:9px}.dpl-t{font-size:17px}.dpl-h small{font-size:12.5px}}
 .dpl-box{margin:16px 0}.dpl-box h2{margin-top:0}.dpl-d{margin-top:14px}.dpl-d>.dpl-box{margin-top:8px}
 .dpl-m .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.dpl-m .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dpl-box+.planner{margin-bottom:16px}
