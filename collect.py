@@ -15,13 +15,15 @@ import time
 import urllib.parse
 import urllib.request
 import urllib.error
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(ROOT, "data")
 CACHE_FILE = os.path.join(DATA, "cache", "met_cache.json")
+CLOSED_WEATHER_HOURS = 6  # how often the week's weather is refreshed for a park that is shut
+CLOSED_WEATHER_PER_RUN = 15
 PARKS_CACHE = os.path.join(DATA, "cache", "parks_resolved.json")
 POLL_STATE = os.path.join(DATA, "cache", "poll_state.json")
 OPEN_MARGIN_MIN = 60    # start checking a park this long before its advertised opening...
@@ -283,6 +285,49 @@ def save_cache(cache):
         json.dump(cache, f)
 
 
+# MET Norway symbol names, grouped into the few kinds of weather shown on the crowd forecast
+SKY = [("thunder", "storm"), ("sleet", "sleet"), ("snow", "snow"), ("rain", "rain"), ("fog", "fog"),
+       ("partlycloudy", "partly"), ("cloudy", "cloudy"), ("fair", "fair"), ("clearsky", "sun")]
+WET = ("storm", "sleet", "snow", "rain")
+
+
+def daily_weather(ts, tz):
+    """{date: [kind of weather, highest temperature]} for each day of a MET Norway forecast, between 09:00 and
+    18:00 park time. A day counts as wet when at least a quarter of those hours are."""
+    zone, hours, temps = ZoneInfo(tz), {}, {}
+    for t in ts:
+        start, data = datetime.fromisoformat(t["time"].replace("Z", "+00:00")), t["data"]
+        n = 1 if "next_1_hours" in data else 6 if "next_6_hours" in data else 0
+        code = data.get(f"next_{n}_hours", {}).get("summary", {}).get("symbol_code", "")
+        kind = next((k for name, k in SKY if name in code), None)
+        for i in range(n):  # the forecast is hourly for the first days, then six hours at a time
+            loc = (start + timedelta(hours=i)).astimezone(zone)
+            if kind and 9 <= loc.hour < 18:
+                hours.setdefault(loc.date().isoformat(), {})[loc.hour] = kind
+        loc, temp = start.astimezone(zone), data.get("instant", {}).get("details", {}).get("air_temperature")
+        if temp is not None and 9 <= loc.hour <= 18:
+            temps.setdefault(loc.date().isoformat(), []).append(temp)
+    out = {}
+    for d, by in hours.items():
+        kinds = list(by.values())
+        wet = [k for k in kinds if k in WET]
+        pick = wet if len(wet) * 4 >= len(kinds) else [k for k in kinds if k not in WET]
+        out[d] = [max(sorted(set(pick)), key=pick.count), round(max(temps[d])) if d in temps else None]
+    return out
+
+
+def refresh_closed_weather(parks, cfg, cache, now, done):
+    """Keep the week's weather for parks that weren't checked this run, a few at a time and every 6 hours each."""
+    old = lambda p: cache.get(f"{p['lat']:.4f},{p['lon']:.4f}", {})
+    age = lambda p: now.timestamp() - old(p).get("fetched", 0) if "days" in old(p) else float("inf")
+    todo = sorted((p for p in parks if p["slug"] not in done and age(p) >= CLOSED_WEATHER_HOURS * 3600), key=age, reverse=True)
+    for park in todo[:CLOSED_WEATHER_PER_RUN]:
+        try:
+            fetch_weather(park, cfg, cache, now)
+        except Exception as e:
+            print(f"{park['label']}: weather forecast failed: {e}", file=sys.stderr)
+
+
 def fetch_weather(park, cfg, cache, now):
     """MET Norway locationforecast, honouring Expires / If-Modified-Since as their terms require."""
     key = f"{park['lat']:.4f},{park['lon']:.4f}"
@@ -295,7 +340,7 @@ def fetch_weather(park, cfg, cache, now):
 
     ua = f"{cfg.get('user_agent_app', 'park-dashboards/1.0')} {cfg.get('contact_for_met_norway', '')}".strip()
     headers = {"User-Agent": ua}
-    if entry and entry.get("last_modified"):
+    if entry and entry.get("last_modified") and "days" in entry:
         headers["If-Modified-Since"] = entry["last_modified"]
     req = urllib.request.Request(MET_URL.format(lat=park["lat"], lon=park["lon"]), headers=headers)
     polite_pause(req.full_url)
@@ -325,9 +370,17 @@ def fetch_weather(park, cfg, cache, now):
         "precip_mm_next_1h": n1.get("details", {}).get("precipitation_amount"),
         "symbol": n1.get("summary", {}).get("symbol_code", ""),
     }
+    try:
+        week = daily_weather(ts, park["tz"])
+    except Exception as e:  # the current weather still counts if the days ahead can't be read
+        print(f"{park['label']}: weather for the week failed: {e}", file=sys.stderr)
+        week = {}
+    today = now.astimezone(ZoneInfo(park["tz"])).date().isoformat()
+    kept = {d: w for d, w in ((entry or {}).get("days") or {}).items() if d == today}  # after 18:00 today has left the forecast
     exp = hdrs.get("Expires")
     cache[key] = {
         "data": summary,
+        "days": {**kept, **week},
         "fetched": now.timestamp(),
         "expires": parsedate_to_datetime(exp).timestamp() if exp else 0,
         "last_modified": hdrs.get("Last-Modified", ""),
@@ -458,7 +511,7 @@ def main():
     now = datetime.now(timezone.utc).replace(microsecond=0)
     parks = get_parks(cfg)
     cache = load_cache()
-    recorded = 0
+    recorded, weathered = 0, set()
     due, state = due_parks(parks, now)
     HOSTS.update(state.get("_hosts", {}))
     load_resorts(state, [e["tpw_id"] for e in cfg.get("parks", []) if e.get("tpw_id")])
@@ -489,8 +542,10 @@ def main():
             db.add_weather(day, [{"ts_utc": now.isoformat(), "local_time": hhmm, "park": park["slug"], **w}])
         except Exception as e:
             print(f"{park['label']}: weather fetch failed: {e}", file=sys.stderr)
+        weathered.add(park["slug"])
         recorded += 1
 
+    refresh_closed_weather(parks, cfg, cache, now, weathered)
     save_cache(cache)
     refresh_themeparks_wiki(cfg, parks, now, {p["slug"] for p in due})
     for h in HOSTS.values():  # a clean run clears earlier strikes
