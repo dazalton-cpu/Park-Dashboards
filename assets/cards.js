@@ -13,6 +13,12 @@
   const nm=a=>a?a.textContent.replace(/\s*›\s*$/,'').trim():'';
   line('plan',b=>{const l=[...b.querySelectorAll('.dpl-r')].slice(0,2).map(e=>[e.querySelector('.dpl-nx')&&(e.querySelector('.dpl-go.on')?'🔒 Locked in':'Next'),nm(e.querySelector('.dpl-n a')),e.querySelector('.dpl-t').textContent]);
     return l.map(([nx,n,t],i)=>nx?`${nx}: ${n}`:`${i?'Then':'First'}: ${n} at ${t}`).join('\n');});
+  /* the Queue times card names the ride at the top of "Best time to ride", folded or open, while the attraction is open today (Daz, 22 Dec) */
+  const qt=$('#queues summary .pc-t'),pb=$('#plan .pc-b');
+  if(qt&&pb){const el=document.createElement('small');el.className='pc-nx';el.hidden=true;qt.appendChild(el);
+    const go=()=>{const r=pb.querySelector('.dpl-r'),n=r&&pb.querySelector('[data-s=from]')?nm(r.querySelector('.dpl-n a')):'';el.hidden=!n;if(!n)return;
+      const v=r.querySelector('.dpl-go.on')?`🔒 Next ride, locked in: <b>${E(n)}</b>`:`Next recommended ride: <b>${E(n)}</b>${r.querySelector('.dpl-nx')?'':' at '+E(r.querySelector('.dpl-t').textContent)}`;
+      if(el.innerHTML!==v)el.innerHTML=v;};go();new MutationObserver(go).observe(pb,{childList:true,subtree:true});}
   /* queue times: the 8 most popular, the shortest queues, or by area */
   const rides=$('#queues .rides'),bar=$('.nowsort'),btn=$('#queues .now .showall'),N=8;
   if(rides&&bar&&btn){const orig=[...rides.children],cells=orig.filter(e=>e.classList.contains('ride'));let mode='pop',full=false;
