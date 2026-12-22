@@ -806,6 +806,23 @@ DISCLAIMER = ("ℹ️ Independent and not affiliated with any park. Data is coll
               "to keep every ride running, and rides pause for reasons like weather or safety checks. Ride "
               "availability isn't a criticism: it's here to help you get the most from your day.")
 CREDITS = "Data: Queue-Times.com and ThemeParks.wiki"
+
+
+def describe(teaser, follow, photo_credits, hashtags, sounds=True):
+    """The YouTube description for every kind of reel. It mustn't give away what's in the video (Daz, 22 Dec): no rankings,
+    winners, rides, queues, times or percentages. So photo credits are one A to Z list with no park names, because a list
+    by park would show the ranking, and park hashtags are only for reels that name the park in the title.
+    photo_credits = "photographer, licence" strings; several can be joined with "; "."""
+    people = sorted({c.strip() for x in photo_credits if x for c in x.split(";") if c.strip()}, key=str.casefold)
+    heard = sound_credits() if sounds else ""
+    text = (f"{teaser}\n\n🔔 {follow}\n\n{DISCLAIMER}\n\n{CREDITS}\n"
+            + (f"Photos: {'; '.join(people)} (Wikimedia Commons)\n" if people else "")
+            + (heard + "\n" if heard else "") + f"\n{hashtags}")
+    text = re.sub("[<>]", "", text)
+    if len(text.encode()) > 5000:
+        sys.exit("The description is too long for YouTube")  # never drop photo credits quietly
+    return text
+
 TAGLINE = "Ride performance and forecasting for theme parks\nacross UK, Europe and North America"
 
 
@@ -1720,23 +1737,17 @@ def countdown_video(args):
         + ("" if not it.get("top_rides") else " – average queues: "
            + ", ".join(f"{r} {a} min" for r, a in it["top_rides"]))
         for i, it in ((i, items[n - 1 - i]) for i in range(n)))
-    park_tags = " ".join("#" + re.sub(r"[^A-Za-z0-9]", "", it["label"].replace("World of Adventures", "")
-                                         .replace("LEGOLAND", "Legoland").title().replace(" ", ""))
-                         for it in items[:4])
-    # Daz's posted description is the template
+    park_tags = sorted(re.sub(r"[^A-Za-z0-9]", "", it["label"].replace("World of Adventures", "")
+                              .replace("LEGOLAND", "Legoland").title()) for it in items[:4])  # A to Z: not the ranking
     yt_title = f"Top {n} {country_short} theme parks to visit on {day.strftime('%A %-d %B')}"
-    hashtags = f"{args.tags or f'#ThemePark #{country_short}ThemeParks #FamilyDayOut'} {park_tags} #Shorts"
-    description = (
-        f"Beat the queues tomorrow 🎢 Here's the rundown of the top {n} {country_short} theme parks to visit "
-        f"on {date_txt}, ranked by forecast queues, opening hours and forecast ride availability.\n\n"
-        + (f"📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: "
-           f"{SITE}\n\n" if SITE else "")
-        + f"🔔 Like, share and follow {CHANNEL.title()}, and check back on {(nxt - timedelta(days=1)).strftime('%A %-d %B')} "
-          f"for the top {n} for {nxt.strftime('%A %-d %B')}.\n\n"
-        f"{DISCLAIMER}\n\n{CREDITS}\n"
-        + "".join(f"{it['label']} photos: {it['credit']} (Wikimedia Commons)\n" for it in items if it.get("credit"))
-        + (sound_credits() + "\n" if sound_credits() and not args.no_music else "")
-        + f"\n{hashtags}")
+    hashtags = f"{args.tags or f'#ThemePark #{country_short}ThemeParks #FamilyDayOut'} #Shorts"
+    description = describe(
+        f"Beat the queues tomorrow 🎢 Which {country_short} theme park should you visit on {date_txt}? "
+        "Watch the countdown to find out."
+        + (f"\n\n📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: {SITE}" if SITE else ""),
+        f"Like, share and follow {CHANNEL.title()}, and check back on {(nxt - timedelta(days=1)).strftime('%A %-d %B')} "
+        f"for the top {n} for {nxt.strftime('%A %-d %B')}.",
+        [it.get("credit") for it in items], hashtags, sounds=not args.no_music)
     base = os.path.splitext(args.out)[0]
     with open(base + ".txt", "w") as f:
         f.write(f"TITLE\n{yt_title}\n\nDESCRIPTION\n{description}\n\n"
@@ -1744,11 +1755,9 @@ def countdown_video(args):
                 f"popular rides:\n{lines}\n")
     # for the YouTube upload job: title <= 100 chars, description <= 5000 bytes, no angle brackets
     clean = lambda x: x.replace("<", "").replace(">", "")
-    while len(clean(description).encode()) > 5000:
-        description = description.rsplit("\n", 1)[0]
     with open(base + ".json", "w") as f:
-        json.dump({"title": clean(yt_title)[:100], "description": clean(description),
-                   "tags": [h.lstrip("#") for h in hashtags.split() if h.startswith("#")],
+        json.dump({"title": clean(yt_title)[:100], "description": description,
+                   "tags": [h.lstrip("#") for h in hashtags.split() if h.startswith("#")] + park_tags,
                    "date": day.isoformat(), "country": args.country,
                    "parks": [it["label"] for it in items]}, f, ensure_ascii=False, indent=1)
     print(f"Wrote {args.out} ({total:.1f}s): " + ", ".join(f"#{i + 1} {it['label']}" for i, it in enumerate(items)))
