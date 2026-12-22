@@ -1907,7 +1907,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
               f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
               + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + DRIVE_JS + PROFILE_JS + PLAN_JS + MYRIDES_JS + FORECAST_JS +
-              DPL_JS + "dayPlan(" + json.dumps(day_plan(slug, p, days, all_metrics, cfg), ensure_ascii=False).replace("</", "<\\/") + ",'../');" +
+              DPL_JS + "dayPlan(" + json.dumps(day_plan(slug, p, days, all_metrics, cfg), ensure_ascii=False).replace("</", "<\\/") + ",'../',SLUG);" +
               "if(FC1&&document.getElementById('fccal')){document.getElementById('fccal').innerHTML=cal(FC1);"
               "document.getElementById('fcbest').innerHTML=bestList(FC1,5);}" + '</script>')
     return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}{DPL_CSS}</style>" + "".join(body), cfg, script, body_class="wide")
@@ -4097,10 +4097,15 @@ def _asset(name):
 DPL_CSS = _asset("dayplan.css")
 DPL_JS = _asset("dayplan.js") + """
 window.dpRidden=(p,n)=>Prof.has(p,'ridden',n);
-/* draws the plan, again when a ride is ticked as ridden or the visitor's position is known, and every 5 minutes */
-function dayPlan(D,base){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};const go=()=>DayPlan.render(el,D,o);
-  clearInterval(window._dpt);window._dpt=setInterval(go,300000);window.dayPlanAgain=go;go();
+/* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
+   readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};const go=()=>DayPlan.render(el,D,o);
+  const fresh=()=>fetch(base+'day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
+    .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=j.dp;go();}).catch(()=>{if(el.isConnected)go();});
+  clearInterval(window._dpt);window._dpt=setInterval(fresh,300000);window.dayPlanAgain=go;window._dpf=fresh;go();fresh();
   if(window.QTGeo&&D.start)QTGeo.get(p=>{o.here=p;go();});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._dpf)window._dpf();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf();});
 """
 
 
@@ -4323,7 +4328,7 @@ function show(D){
   html+=D.afc&&D.afc[0]?D.afc[0]:'';
   $('dp-body').innerHTML=html;
   if(D.afc&&D.afc[1])initAfc($('avail-fc'),D.afc[1]);
-  window.PLAN=D.plan;runPlan();dayPlan(D.dp,'');
+  window.PLAN=D.plan;runPlan();dayPlan(D.dp,'',D.slug);
 }
 const want=new URLSearchParams(location.search).get('p'),home=QTHome.get();
 if(want&&PARKS.find(x=>x.s===want)){const p=PARKS.find(x=>x.s===want);if(!home||home.slug!==want)QTHome.set(want,p.l,false);render(want);}
