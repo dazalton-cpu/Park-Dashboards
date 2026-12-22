@@ -3132,6 +3132,7 @@
 "Congo Queen": "2026-12-22",
 "Elmer’s Weather Balloon Service": "2026-12-22",
 "Foghorn’s Seaport Railway": "2026-12-22",
+"Merlin’s Seaside Tours": "2026-12-22",
 "Monkey Business": "2026-12-22",
 "Nairobi’s Look Out Balloons": "2026-12-22",
 "Pepe Le Pew’s Rafts of Romance": "2026-12-22",
@@ -3140,6 +3141,7 @@
 "Seaport Carousel": "2026-12-22",
 "Sylvester's Pounce & Bounce": "2026-12-22",
 "Taz’s Typhoon": "2026-12-22",
+"Thrilla Gorilla": "2026-12-22",
 "Wave Swinger": "2026-12-22",
 "Yosemite Sam's Flight School": "2026-12-22",
 "Zoe's Tree House": "2026-12-22"
@@ -3164,9 +3166,15 @@
 "Pirates of the Deep Sea": "2026-12-22",
 "SHAZAM™: Tower of Eternity": "2026-12-22",
 "SUPERGIRL™ Sky Flight": "2026-12-22",
+"Spinsanity": "2026-12-22",
 "THE PENGUIN™: Gotham City Getaway": "2026-12-22",
 "Taz's Tornado": "2026-12-22",
+"Wave Runner": "2026-12-22",
 "Yosemite Sam Wacky Wagons": "2026-12-22"
+},
+"six-flags-great-adventure": {
+"Air Jumbo": "2026-12-22",
+"Barnstormer": "2026-12-22"
 },
 "six-flags-magic-mountain": {
 "Buccaneer": "2026-12-22",
