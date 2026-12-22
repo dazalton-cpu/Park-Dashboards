@@ -941,6 +941,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('.instb');i
 
 ATTRIBUTION = (
     '<p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> '
+    '· <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> '
     '· Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">'
     'data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p>'
     '<p>Wait times are the posted times reported by each park, sampled every few minutes. '
