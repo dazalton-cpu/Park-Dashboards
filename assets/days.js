@@ -54,14 +54,19 @@
             `<div class="ra"><span>⏳ Average queue<br><b class="chip lv-${QL(x[7])(r[1])}">${r[1]} min</b>${f(x[4],' min')}</span>`+
             (x[5]==null?'':`<span>🛠️ Average availability<br><b class="chip lv-${RA(x[5])}">${x[5]}%</b>${f(x[6],'%')}</span>`)+`</div>${x[0].length?rideMap(D.h,x,r[0]):''}</div>`;}).join('');})
       .catch(()=>{delete files[p.d];el.innerHTML='<p class="sub">The rides could not be loaded. Close this list and open it again to retry.</p>';});}
+  /* best first: each attraction's place for availability plus its place for average queue, counted equally; ties go to the shorter
+     queue. With only one ride open there is too little to rank, so those go after the rest, then those with no availability figure (Daz, 22 Dec) */
+  function best(ps){const g=p=>p.av==null?2:p.r.length<2?1:0,
+      place=(p,f)=>ps.filter(x=>g(x)===g(p)&&f(x)<f(p)).length,sum=p=>place(p,x=>-x.av)+place(p,x=>x.avg);
+    return ps.map(p=>[g(p),sum(p),p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2].avg-b[2].avg||a[2].l.localeCompare(b[2].l)).map(x=>x[2]);}
   function show(slug){
     const ps=PARKS.filter(p=>p.c===country),L=$('dlist');
     if(ps.length){
       $('dname').textContent=nm(country);$('dlead').textContent=`${nm(country)}: ${n(ps.length,'attraction')} with queue times`;
       /* attractions still to open today come last, with yesterday's figures (Daz, 22 Dec) */
-      const on=ps.filter(p=>p.y!==1),yd=ps.filter(p=>p.y===1),tap=', busiest first. Tap one for its day.</p>';
-      L.innerHTML=(on.length?'<p class="dh">Average queue '+(LATEST?'so far today':'that day')+tap+on.map(card).join(''):'')+
-        (yd.length?'<p class="dh"><b>Not open yet today.</b> Yesterday\'s average queue'+tap+yd.map(card).join(''):'');
+      const on=best(ps.filter(p=>p.y!==1)),yd=best(ps.filter(p=>p.y===1)),how='Best mix of high availability and short queues first';
+      L.innerHTML=(on.length?`<p class="dh">${how}. Tap one for its day.</p>`+on.map(card).join(''):'')+
+        (yd.length?`<p class="dh"><b>Not open yet today.</b> Yesterday's figures. ${how}.</p>`+yd.map(card).join(''):'');
     }else{ /* nothing picked, or nothing recorded there that day: countries, not a wall of attractions */
       const by={};PARKS.forEach(p=>(by[p.c]=by[p.c]||[]).push(p));
       const cs=Object.keys(by).sort((a,b)=>FAR.includes(a)-FAR.includes(b)||by[b].length-by[a].length||a.localeCompare(b));
