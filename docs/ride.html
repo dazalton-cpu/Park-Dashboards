@@ -290,6 +290,8 @@ button.pill{font-family:inherit;cursor:pointer}
 @media(max-width:640px){.rd-tbl th:nth-child(n+5),.rd-tbl td:nth-child(n+5){display:none}.rd-tbl td,.rd-tbl th{padding-left:6px;padding-right:6px}}
 .rd-tbl tr.on td{background:var(--soft);font-weight:700}
 .rd-tbl tr{cursor:pointer}
+.rb-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 4px}.rb-v b{font-size:28px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}.rb-v span{font-size:15px;font-weight:600}
+#rd-best .dpl-q .rb-past{opacity:.35}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 
 .dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-cur{font-size:16px;margin-right:4px}
@@ -304,8 +306,29 @@ button.pill{font-family:inherit;cursor:pointer}
 .fcw.dph .hm-t.now{color:var(--accent,#1166b3)}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
 @media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
+.dpl{margin-top:12px}.dpl ol{list-style:none;margin:0;padding:0}.dpl-m{margin:10px 0 0;display:flex;gap:6px}
+.dpl li{padding:10px 0;border-top:1px solid var(--line)}
+.dpl li.dpl-gap{padding:6px 0;color:var(--mute);font-size:13px}
+.dpl-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;margin-bottom:8px}
+.dpl-t{font-size:19px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--accent)}
+.dpl-n a{font-weight:700;color:var(--ink);text-decoration:none}.dpl-n a:hover{text-decoration:underline}
+.dpl-h small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.5}.dpl-h small span:not(:first-child){white-space:nowrap}
+.dpl-p{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap;padding-top:3px}
+.dpl-ax,.dpl-q,.dpl-l{position:relative}.dpl-ax{height:18px}.dpl-q{height:20px}.dpl-l{height:12px;margin-top:3px;background:var(--soft);border-radius:4px}
+.dpl-ax span,.dpl-q span{position:absolute;top:0;box-sizing:border-box}
+.dpl-ax span{font-size:11px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.dpl-q span{height:20px;line-height:20px;text-align:center;font-size:11px;font-weight:700;color:#0f1e33;border-right:2px solid var(--card);border-radius:4px;overflow:hidden}
+.dpl-q .bg-none{background:var(--soft)}
+.dpl-l i{position:absolute;top:0;height:12px;min-width:2px}
+.dpl .wk,.dpl-k .wk{background:var(--mute)}.dpl .qu,.dpl-k .qu{background:var(--accent2)}.dpl .ri,.dpl-k .ri{background:var(--accent)}
+.dpl-l .dpl-now{width:2px;background:var(--ink);top:-3px;height:18px}
+.dpl-k{margin:6px 0 0}.dpl-k i{border-radius:3px}.dpl-f{font-size:12px;margin:8px 0 0}
+@media(max-width:640px){.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}.dpl-h{column-gap:9px}.dpl-t{font-size:17px}.dpl-h small{font-size:12.5px}}
+.dpl-box{margin:16px 0}.dpl-box h2{margin-top:0}.dpl-d{margin-top:14px}.dpl-d>.dpl-box{margin-top:8px}
+.dpl-m .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.dpl-m .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dpl-box+.planner{margin-bottom:16px}
 </style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p><p>Theme Park Clock · updated 22 Dec 2026, 09:16 UTC</p></footer></main>
+<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p><p>Theme Park Clock · updated 22 Dec 2026, 09:29 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -346,11 +369,145 @@ function fade(ctx,area,col){const g=ctx.createLinearGradient(0,area.top,0,area.b
   g.addColorStop(0,col+'66');g.addColorStop(1,col+'00');return g;}
 function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice(1)].map(x=>x+x).join(''):col;return '#6d3cf5';}
 
+const Prof={load(){try{return JSON.parse(localStorage.getItem('qt_profile')||'{}')}catch(e){return {}}},
+  save(o){try{localStorage.setItem('qt_profile',JSON.stringify(o));}catch(e){}},
+  list(p,k){const o=this.load();return (o[p]&&o[p][k])||[];},has(p,k,n){return this.list(p,k).includes(n);},
+  toggle(p,k,n){const o=this.load();o[p]=o[p]||{};const l=o[p][k]||[];const i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);o[p][k]=l;this.save(o);},
+  clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);}};
+const FAV_BONUS=10; /* a favourite is worth about 10 minutes of queue */
+/* Day plan (Daz, 22 Dec): the best time to ride each of an attraction's 5 most popular rides between opening and closing.
+   Every slot covers the walk, the forecast queue, the ride itself and some spare time, so slots can never overlap.
+   Used by the park pages and "Your day"; the data comes from day_plan() in build.py. Times are minutes from midnight. */
+(function(root){
+'use strict';
+const STEP=5,ONOFF=5,TOP=5,LASTJOIN=30,up5=x=>Math.ceil(x/STEP-1e-9)*STEP;
+const metres=(a,b)=>{if(!a||!b||a[0]==null||b[0]==null)return null;const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*6371000*Math.asin(Math.sqrt(h))*1.3;}; // paths aren't straight
+const walkMin=(a,b)=>{const m=metres(a,b);return m==null?6:Math.max(1,Math.round(m/70));};
+/* forecast queue on joining at minute t: hourly averages sit at half past and are joined by straight lines; null = not expected to be running */
+function queueAt(r,t,now){
+  const H=r._h||(r._h=Object.keys(r.h).map(Number).sort((a,b)=>a-b)),h=Math.floor(t/60);
+  if(!H.length||h<H[0]||h>H[H.length-1]||r.x.includes(h))return null;
+  let v,i=H.findIndex(k=>k*60+30>=t);
+  if(i===0)v=r.h[H[0]];else if(i<0)v=r.h[H[H.length-1]];
+  else{const a=H[i-1],b=H[i],f=(t-a*60-30)/((b-a)*60);v=r.h[a]+(r.h[b]-r.h[a])*f;}
+  if(now!=null&&r.w!=null&&r.s==='open'&&t>=now){ // today's live queue counts fully now and fades out over two hours
+    if(r._d==null){const f=queueAt({h:r.h,x:[]},now);r._d=f==null?0:r.w-f;}
+    v+=r._d*Math.max(0,1-(t-now)/120);}
+  return Math.max(0,v);}
+/* Every order of the rides and every 5-minute start time is considered: most rides first, then least time queuing. */
+function solve(rides,o,c,start,now){
+  const N=rides.length;if(!N||c<=o)return [];
+  const t0=up5(Math.max(o,now==null?o:now)),T=Math.floor((c-t0)/STEP)+1;if(T<2)return [];
+  const slot=rides.map(r=>Array.from({length:T},(_,i)=>{const t=t0+i*STEP;if(t>c-LASTJOIN||now!=null&&r.s==='down'&&t<now+60)return null; // queues often shut before the gates do
+    const q=queueAt(r,t,now);if(q==null)return null;const wait=up5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));
+    return ready>c?null:{q,wait,end,ready};}));
+  const walk=(i,j)=>walkMin(i<0?start:rides[i].pos,rides[j].pos);
+  const best=new Map();/* "mask,last" -> cheapest way to have finished by each time */
+  const go=(mask,last,j,F)=>{const k=(mask|1<<j)+','+j;let G=best.get(k);if(!G)best.set(k,G=Array(T).fill(null));const wk=walk(last,j),ws=up5(wk)/STEP;
+    for(let i=ws;i<T;i++){const s=slot[j][i];if(!s)continue;const p=F?F[i-ws]:{cost:0};if(!p)continue;
+      const cost=p.cost+s.q+0.3*wk+0.005*i*STEP;const e=Math.ceil((s.ready-t0)/STEP);if(e>=T)continue;
+      if(!G[e]||cost<G[e].cost)G[e]={cost,j,at:t0+i*STEP,walk:wk,from:last,prev:F?p:null,...{wait:s.wait,end:s.end,ready:s.ready}};}};
+  for(let j=0;j<N;j++)go(0,-1,j,null);
+  let win=null;
+  for(let mask=1;mask<1<<N;mask++)for(let l=0;l<N;l++){const G=best.get(mask+','+l);if(!G)continue;
+    for(let i=1;i<T;i++)if(G[i-1]&&(!G[i]||G[i-1].cost<=G[i].cost))G[i]=G[i-1];
+    const f=G[T-1];if(f){const n=mask.toString(2).replace(/0/g,'').length;if(!win||n>win.n||n===win.n&&f.cost<win.f.cost)win={n,f};}
+    for(let j=0;j<N;j++)if(!(mask&1<<j))go(mask,l,j,G);}
+  const out=[];for(let x=win&&win.f;x;x=x.prev)out.unshift({r:rides[x.j],at:x.at,walk:x.walk,from:x.from<0?null:rides[x.from].n,wait:x.wait,rideEnd:x.end,ready:x.ready});
+  return out;}
+function pick(D,now,skip){return D.rides.filter(r=>!r.u&&!(skip&&skip(r.n))&&!(now!=null&&['allday','scheduled','done'].includes(r.s))).slice(0,TOP);}
+
+/* One route for the whole attraction (Daz, 22 Dec: no two rides share a time, with time to move between them). The day plan's
+   rides keep their slots; the others are added most popular first, each at the shortest queue that still leaves room for the walk,
+   queue, ride and spare time on both sides. Rides that don't fit are left out. */
+function fill(slots,rides,o,c,start,now){
+  const out=slots.slice(),t0=up5(Math.max(o,now==null?o:now));
+  for(const r of rides){let best=null;
+    const T=[];for(let t=t0;t<=c-LASTJOIN;t+=STEP){if(now!=null&&r.s==='down'&&t<now+60)continue;const q=queueAt(r,t,now);if(q==null)continue;
+      const wait=up5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if(ready<=c)T.push({t,q,wait,end,ready});}
+    for(let i=0;i<=out.length;i++){const a=out[i-1],b=out[i],w1=walkMin(a?a.r.pos:start,r.pos),w2=b?walkMin(r.pos,b.r.pos):0,lo=(a?a.ready:t0)+w1,hi=b?b.at-w2:c;
+      if(hi-lo<r.m+ONOFF+5)continue;
+      for(const x of T){if(x.t<lo||x.ready>hi)continue;
+        const cost=x.q+0.3*(w1+w2)+0.1*(Math.min(30,x.t-lo)+Math.min(30,hi-x.ready))+0.005*(x.t-t0); // the 0.1 part avoids leaving gaps too short to use
+        if(!best||cost<best.cost)best={cost,i,x};}}
+    if(best)out.splice(best.i,0,{r,at:best.x.t,wait:best.x.wait,rideEnd:best.x.end,ready:best.x.ready});}
+  out.forEach((x,i)=>{const p=out[i-1];x.walk=walkMin(p?p.r.pos:start,x.r.pos);x.from=p?p.r.n:null;});
+  return out;}
+/* the day, the time and the rides as they stand now; mode 'now' plans the rest of today, 'day' the whole day */
+function context(D,opt,mode){
+  const L=localNow(D.tz);let t=L.t;
+  if(L.day!==D.day)t=(new Date(L.day)-new Date(D.day))/6e4+L.t; // minutes since the plan day's midnight, also after midnight or before the day
+  const live=t>=D.o&&t<D.c;if(!live)mode='day';else if(!mode)mode='now';
+  const now=mode==='now'?t:null,skip=n=>!!(root.dpRidden&&root.dpRidden(D.slug,n));
+  const rides=D.rides.map(r=>D.live!=null&&t-D.live>45?{...r,w:null,s:''}:{...r}); // an old reading says nothing about now
+  let start=D.start,me=false;if(now!=null&&opt.here){const m=metres(opt.here,D.start);if(m!=null&&m<1500){start=opt.here;me=true;}}
+  const chosen=pick({rides},now,skip);
+  return {L,t,live,mode,now,skip,rides,start,me,chosen,out:solve(chosen,D.o,D.c,start,now)};}
+function route(D,opt,mode){const X=context(D,opt||{},mode),shut=r=>X.now!=null&&['allday','scheduled','done'].includes(r.s);
+  X.top=X.out;X.all=fill(X.out.map(x=>({...x})),X.rides.filter(r=>!X.out.some(x=>x.r===r)&&!X.skip(r.n)&&!shut(r)),D.o,D.c,X.start,X.now);return X;}
+
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(Math.round(t%60)).padStart(2,'0')}`;
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?` ${r} min`:''}`:`${r} min`;};
+const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
+function localNow(tz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz||undefined,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+  return {day:`${p.year}-${p.month}-${p.day}`,t:+p.hour*60+ +p.minute};}
+function render(el,D,opt){
+  if(!el||!D)return;opt=opt||{};
+  if(D.msg){el.innerHTML=`<h2>🗓️ Day plan</h2><p class="sub">${E(D.msg)}</p>`;return;}
+  const {L,t,live,mode,now,me,chosen,out}=context(D,opt,el.dataset.mode),left=chosen.filter(r=>!out.some(x=>x.r.n===r.n));
+  const span=D.c-D.o,pc=x=>(100*(x-D.o)/span).toFixed(2)+'%',hrs=[];
+  for(let h=Math.floor(D.o/60);h*60<D.c;h++)hrs.push(h);
+  const cw=h=>{const a=Math.max(D.o,h*60),b=Math.min(D.c,h*60+60);return `left:${pc(a)};width:${(100*(b-a)/span).toFixed(2)}%`;};
+  const axis='<div class="dpl-ax" aria-hidden="true">'+hrs.map(h=>`<span style="${cw(h)}">${Math.min(D.c,h*60+60)-Math.max(D.o,h*60)<45?'':String(h%24).padStart(2,'0')}</span>`).join('')+'</div>';
+  const nowl=live?`<i class="dpl-now" style="left:${pc(t)}"></i>`:'';
+  const strip=x=>{const r=x.r;return '<div class="dpl-tr"><div class="dpl-q">'+hrs.map(h=>{const v=r.x.includes(h)?null:r.h[h];
+      return `<span class="${v==null?'bg-none':'bg-'+LV(v,r.ra)}" style="${cw(h)}" title="${E(r.n)} · ${hm(h*60)} · ${v==null?'not expected to be running':'about '+Math.round(v)+' min'}">${v==null?'':Math.round(v)}</span>`;}).join('')+'</div>'+
+    `<div class="dpl-l" title="${E(`${r.n}: join ${hm(x.at)}, off by ${hm(x.rideEnd)}`)}"><i class="wk" style="left:${pc(x.at-x.walk)};width:${(100*x.walk/span).toFixed(2)}%"></i>`+
+    `<i class="qu" style="left:${pc(x.at)};width:${(100*x.wait/span).toFixed(2)}%"></i><i class="ri" style="left:${pc(x.at+x.wait)};width:${(100*(x.rideEnd-x.at-x.wait)/span).toFixed(2)}%"></i>${nowl}</div></div>`;};
+  const peak=r=>{let b=null;for(const h of hrs){const v=r.x.includes(h)?null:r.h[h];if(v!=null&&(!b||v>b[1]))b=[h,v];}return b;};
+  let rows='',prev=now==null?D.o:Math.max(D.o,t);
+  out.forEach((x,i)=>{const gap=x.at-x.walk-prev,p=peak(x.r);
+    if(gap>=30)rows+=`<li class="dpl-gap">☕ ${dur(Math.floor(gap/STEP)*STEP)} free for other rides, food and shows</li>`;
+    rows+=`<li><div class="dpl-h"><span class="dpl-t">${hm(x.at)}</span><div class="dpl-n"><a href="${opt.base||''}ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(x.r.n)}">${E(x.r.n)} ›</a></div>`+
+      `<span class="dpl-p" title="Popularity rank here, from how long its queues usually are">👥 ${x.r.rk}</span>`+
+      `<small>${[`🚶 ${x.walk} min from ${x.from?E(x.from):me?'where you are':'the entrance'}`,x.wait?`⏳ queue ~${x.wait} min`:'⏳ walk on',`🎢 ride ~${x.r.m} min`,`off by <b>${hm(x.rideEnd)}</b>`,
+        p&&p[1]>=x.wait+10?`busiest around ${hm(p[0]*60)} (~${Math.round(p[1])} min)`:'',x.r.s==='down'&&now!=null?'temporary delay right now':''].filter(Boolean).map(z=>`<span>${z}</span>`).join(' · ')}</small></div>${strip(x)}</li>`;prev=x.ready;});
+  if(out.length&&D.c-prev>=30)rows+=`<li class="dpl-gap">☕ ${dur(Math.floor((D.c-prev)/STEP)*STEP)} left until closing at ${hm(D.c)}</li>`;
+  const total=out.reduce((a,x)=>a+x.wait,0),n=out.length;
+  const head=n?`${n===1?'The most popular ride':`The ${n} most popular rides`}${n<TOP&&now==null&&!left.length?' with recorded queues':''}, about <b>${total?dur(total):'no time'}</b> queuing in total.`:
+    now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
+  el.innerHTML=`<h2>🗓️ Day plan: best times for the top ${n>1?n:''} rides</h2>
+<div class="sub"><b>${E(D.L)}</b> · ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b> (${dur(span)}). ${head}</div>
+${live?`<div class="chips dpl-m"><button type="button" class="chipbtn${mode==='now'?' on':''}" data-m="now">⏱️ Rest of today</button><button type="button" class="chipbtn${mode==='day'?' on':''}" data-m="day">🗓️ Whole day</button></div>`:''}
+${n?`<div class="dpl">${axis}<ol>${rows}</ol></div>
+<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span><span>Numbers: forecast queue (min) in each hour</span></div>`:''}
+${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
+<p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${mode==="now"&&D.live!=null&&t-D.live<=45?`the live queues at ${hm(D.live)} and `:''}the queue forecast. Each slot allows for the walk, the forecast queue, the ride and at least 5 minutes spare, so rides don't overlap. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Check height limits and opening times with the attraction.</p>`;
+  el.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{el.dataset.mode=b.dataset.m;render(el,D,opt);}));
+}
+root.DayPlan={solve,fill,pick,route,queueAt,walkMin,render};
+if(typeof module!=='undefined')module.exports=root.DayPlan;
+})(typeof window!=='undefined'?window:globalThis);
+
+window.dpRidden=(p,n)=>Prof.has(p,'ridden',n);
+/* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
+   readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};const go=()=>DayPlan.render(el,D,o);
+  const fresh=()=>fetch(base+'day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
+    .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=j.dp;go();}).catch(()=>{if(el.isConnected)go();});
+  clearInterval(window._dpt);window._dpt=setInterval(fresh,300000);window.dayPlanAgain=go;window._dpf=fresh;go();fresh();
+  if(window.QTGeo&&D.start)QTGeo.get(p=>{o.here=p;go();});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._dpf)window._dpf();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf();});
+
 (function(){
   const q=new URLSearchParams(location.search),slug=q.get('p'),name=q.get('r');
   const $=id=>document.getElementById(id);
   if(!slug||!name){$('rd').innerHTML='<p class="sub">Pick a ride from an attraction page.</p>';return;}
-  fetch('rides/'+encodeURIComponent(slug)+'.json',{cache:'no-cache'}).then(r=>r.json()).then(D=>{
+  Promise.all([fetch('rides/'+encodeURIComponent(slug)+'.json',{cache:'no-cache'}).then(r=>r.json()),
+    fetch('day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>j.dp).catch(()=>null)]).then(([D,DP])=>{
     const R=D.rides[name];
     document.title=name+' · '+D.label;
     $('rd-title').textContent=name;
@@ -400,27 +557,59 @@ function hex(col){if(col.startsWith('#'))return col.length===4?'#'+[...col.slice
       const sum=tot?` Over the ${openDays} open day${openDays>1?'s':''} with published hours that's about <b>${Math.round(run)} of ${Math.round(tot)} hours</b>.`:'';
       return `<section class="card"><h2>Availability forecast, next 30 days</h2><div class="sub">We expect ${name} to be running <b>${p}%</b> of the attraction's opening hours, from how it has behaved recently (recent days count most, planned closures excluded).${sum}${recent} Days the attraction is closed, or hasn't announced hours yet, are greyed out.</div>`+
         `<div class="mfcw">${cells}</div><div class="sub mfc-tip">Pick a day to see it hour by hour.</div><div id="mfc-day"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>`;};
-    /* Best time to ride today: the hour still to come (in the attraction's opening hours) with the shortest forecast queue,
-       leaving out hours it's unlikely to be running. Uses today's forecast, made only from earlier days. */
-    const best=(()=>{const td=new Date().toLocaleDateString('en-CA',{timeZone:D.tz||undefined});
-      const w=(D.week||[]).find(x=>x.d===td);if(!w||w.s!=='open')return null;
-      const o=[R.s0,R.s1].find(x=>x&&x.day===td);let F=o&&o.fc?o.fc:null;
-      if(!F&&R.qfh){F={};for(const h in R.qfh)F[h]=R.qfh[h]*(w.f||1);}if(!F)return null;
-      const [nH,nM]=new Date().toLocaleTimeString('en-GB',{timeZone:D.tz||undefined,hour:'2-digit',minute:'2-digit',hour12:false}).split(':').map(Number);
-      const nowH=nM>=30?nH+1:nH;  /* past half past, the current hour is mostly gone */
-      let h0=0,h1=24;if(w.oc&&w.oc[0]){h0=+w.oc[0].slice(0,2);h1=+w.oc[1].slice(0,2)+(+w.oc[1].slice(3)>0?1:0);if(h1<=h0)h1+=24;}
-      const AF=R.afh||{};let hs=Object.keys(F).map(Number).filter(h=>h>=h0&&h<h1&&(AF[String(h).padStart(2,'0')]==null||AF[String(h).padStart(2,'0')]>=80));
-      const later=hs.filter(h=>h>=nowH);if(!later.length)return {done:true};hs=later;
-      const v=h=>F[String(h).padStart(2,'0')];hs.sort((a,b)=>v(a)-v(b)||a-b);const b=hs[0];
-      const peak=Math.max(...later.map(v));return {h:String(b).padStart(2,'0')+':00',w:Math.round(v(b)),peak:Math.round(peak)};})();
+    /* Best time to ride: this ride's slot in one route round the whole attraction (assets/dayplan.js, route()), so no two rides
+       share a time and there's time to walk between them. The 5 most popular have their day plan times. A ride that isn't in the
+       route shows its usual quietest hour instead, and says so. */
+    const p2=n=>String(n).padStart(2,'0'),hm=t=>p2(Math.floor(t/60)%24)+':'+p2(Math.round(t%60)),mins=x=>+x.slice(0,2)*60+ +x.slice(3,5);
+    const [nH,nM]=new Date().toLocaleTimeString('en-GB',{timeZone:D.tz||undefined,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).split(':').map(Number);
+    const over=DP&&DP.rides&&(DP.day<PT||DP.day===PT&&nH*60+nM>=DP.c); // closed since the data was made
+    const PR=DP&&DP.rides&&!over?DayPlan.route(DP,{here:window.QTGeo&&QTGeo.cached?QTGeo.cached(3*3600000):null}):null;
+    const slotI=PR?PR.all.findIndex(x=>x.r.n===name):-1,slot=slotI<0?null:PR.all[slotI],DR=PR&&PR.rides.find(r=>r.n===name);
+    /* the forecast hour by hour for one day, and its quietest hour still to come */
+    const hoursFor=w=>{let F=null,a,z,shut=h=>(R.afh||{})[p2(h%24)]<80;const td=w.d===PT;
+      if(DR&&w.d===DP.day){F=h=>DR.h[h];a=DP.o;z=DP.c;shut=h=>DR.x.includes(h);}
+      else if(R.qfh&&R.afc!=null){const ks=Object.keys(R.qfh).map(Number).sort((x,y)=>x-y);if(!ks.length)return null;
+        F=h=>{const v=R.qfh[p2(h%24)];return v==null?null:v*(w.f||1);};a=ks[0]*60;z=ks[ks.length-1]*60+60;if(w.oc&&w.oc[0]){a=mins(w.oc[0]);z=mins(w.oc[1]);if(z<=a)z+=1440;}}
+      else return null;
+      const H=[];for(let h=Math.floor(a/60);h*60<z;h++){const v=F(h),s=Math.max(a,h*60),past=td&&(h<nH||h===nH&&nM>=30);
+        H.push({h,s,e:Math.min(z,h*60+60),v:v==null?null:v,past,ok:v!=null&&!past&&s<z-30&&!shut(h)});}
+      const L=H.filter(x=>x.ok).sort((x,y)=>Math.round(x.v)-Math.round(y.v)||x.h-y.h),K=H.filter(x=>x.v!=null&&!x.past);
+      return {w,td,a,z,H,quiet:L[0]||null,peak:K.length?K.reduce((m,x)=>x.v>m.v?x:m):null};};
+    const BD=(()=>{for(const w of D.week||[]){if(w.d<PT||w.s!=='open'||slot&&w.d!==DP.day)continue;const r=hoursFor(w);if(r&&(slot||r.quiet))return r;}
+      return slot?hoursFor({d:DP.day}):null;})();
+    const tToday=slot?DP.day===PT:BD&&BD.td;
+    const best=!BD?null:!tToday?{later:slot?hm(slot.at):null,d:BD.w.d}:slot?{h:hm(slot.at),w:slot.wait}:{h:hm(BD.quiet.s),w:Math.round(BD.quiet.v),q:1};
+    const wd=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    const bestCard=()=>{const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      if(!BD)return `<section class="card" id="rd-best"><h2>🕒 Best time to ride</h2><p class="sub">${R.afc==null?`${E(name)} hasn't run on the attraction's recent open days, so there's no best time until it reopens.`:'There isn\'t enough queue history, or no opening day has been announced yet, so we can\'t pick a best time.'}</p></section>`;
+      const r=BD,Q=r.quiet,qv=v=>Math.round(v)?`about ${Math.round(v)} min`:'little or no queue',pc=t=>(100*(t-r.a)/(r.z-r.a)).toFixed(2)+'%',wid=m=>(100*m/(r.z-r.a)).toFixed(2)+'%';
+      const plan=`<a href="parks/${slug}.html#dayplan">day plan</a>`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
+      let head,body;
+      if(slot){const p=PR.all[slotI-1],n=PR.all[slotI+1],isTop=PR.top.some(x=>x.r.n===name);
+        head=`<b>${hm(slot.at)}</b><span>${slot.wait?`expect to queue about ${slot.wait} min`:'expect to walk on'}, and be off by ${hm(slot.rideEnd)}</span>`;
+        body=`🚶 ${slot.walk} min from ${p?`${E(p.r.n)} (off by ${hm(p.rideEnd)})`:PR.me?'where you are':'the entrance'}${n?`. Next: ${E(n.r.n)} at <b>${hm(n.at)}</b>, ${n.walk} min away`:''}.`+
+          (Q&&Q.v<=slot.wait-6?` Its shortest queue on its own is around ${hm(Q.s)} (${qv(Q.v)}), but this time fits a route with every ride at a different time.`:'')+
+          (r.peak&&r.peak.v>=slot.wait+5?` Busiest around ${hm(r.peak.s)} (about ${Math.round(r.peak.v)} min).`:'');
+        body+=isTop?` This is also its time in the ${plan}.`:'';}
+      else{const why=!PR?'':PR.skip(name)?'You\'ve ticked it as ridden, so it has no time in today\'s route. ':!DR?'It isn\'t part of the timed route round the rides. ':PR.now!=null?'It isn\'t in the timed route, because there isn\'t room for every ride in the time left today and the most popular go first. ':
+          'It isn\'t in the timed route, because there isn\'t room for every ride in one day and the most popular go first. ';
+        head=r.peak&&r.peak.v<5?'<b>Any time</b><span>little or no queue is expected</span>':`<b>${hm(Q.s)}–${hm(Math.min(Q.e,r.z-30))}</b><span>${r.td&&r.H.some(x=>x.past)?'the quietest time left today':'usually its quietest time'}, ${qv(Q.v)}</span>`;
+        body=why+(r.peak&&r.peak.v>=Q.v+5?`Busiest around ${hm(r.peak.s)} (about ${Math.round(r.peak.v)} min).`:'');}
+      return `<section class="card" id="rd-best" data-route="${slot?1:0}"><h2>🕒 ${slot?'Best time to ride':'Quietest time to ride'} ${r.td?'today':'on '+wd(r.w.d)}</h2><div class="sub">${r.td?wd(r.w.d)+' · ':''}${DP&&DP.est||!(r.w.oc&&r.w.oc[0])?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`+
+        `<div class="rb-v">${head}</div><p class="sub">${late}${body}</p>`+
+        `<div class="dpl"><div class="dpl-ax" aria-hidden="true">${r.H.map(x=>`<span style="left:${pc(x.s)};width:${wid(x.e-x.s)}">${x.e-x.s<45?'':p2(x.h%24)}</span>`).join('')}</div>`+
+        `<div class="dpl-q">${r.H.map(x=>`<span class="${x.v==null?'bg-none':'bg-'+LV(Math.round(x.v))}${x.past?' rb-past':''}" style="left:${pc(x.s)};width:${wid(x.e-x.s)}" title="${hm(x.s)} · ${x.v==null?'no forecast':'about '+Math.round(x.v)+' min'}">${x.v==null?'':Math.round(x.v)}</span>`).join('')}</div>`+
+        (slot?`<div class="dpl-l"><i class="wk" style="left:${pc(slot.at-slot.walk)};width:${wid(slot.walk)}"></i><i class="qu" style="left:${pc(slot.at)};width:${wid(slot.wait)}"></i><i class="ri" style="left:${pc(slot.at+slot.wait)};width:${wid(slot.rideEnd-slot.at-slot.wait)}"></i></div></div>`+
+          `<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span></div>`:'</div>')+
+        `<p class="rd-note">Numbers are the forecast queue in minutes for each hour${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}</p></section>`;};
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,(stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'&&!stale?'tx-'+LV(now.wait):'','rd-nowtile')}
-      ${tile('🕒','Best time to ride today',best&&best.h?best.h:best&&best.done?'Tomorrow':'–',best&&best.h?`forecast queue about <b>${best.w} min</b>${best.peak>best.w+4?`, against ${best.peak} min at its busiest`:''}`:best&&best.done?'its hours are over for today':'needs a few days of history, or it isn\'t open today',best&&best.h?'tx-quiet':'')}
+      ${tile('🕒',best&&best.q?'Quietest time left today':'Best time to ride today',best?best.h||'Not today':'–',!best?'needs a few days of history, or no open day is announced':best.h?(best.q?'usual':'expected')+` queue about <b>${best.w} min</b>`:`next: ${new Date(best.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}${best.later?' at <b>'+best.later+'</b>':''}`,best&&best.h?'tx-quiet':'')}
       ${tile('📊','Average wait',t0.avg?Math.round(t0.avg)+' min':'–',shown[0][1].toLowerCase()+' while running'+'<span class="acc2">🔥 Peak wait <b>'+(t0.peak?t0.peak+' min':'–')+'</b></span>')}
       ${tile('✅','Availability',t0.av==null?'–':Math.round(t0.av)+'%',(t0.plan&&!t0.ran&&!t0.shut?'planned closure':'of the time it should have run')+'<span class="acc2">🎯 Forecast accuracy '+(R.aacc?`<b class="tx-${R.aacc[0]>=90?'quiet':R.aacc[0]>=80?'moderate':R.aacc[0]>=70?'busy':'vbusy'}">${R.aacc[0]}%</b> over ${R.aacc[1]} day${R.aacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',t0.av==null?'':'tx-'+AV(t0.av),'rd-avtile')}
       ${tile('🔧','Temporary delay',t0.down+' min',shown[0][1].toLowerCase(),'','rd-dltile')}
       ${R.pop?tile('👥','Popularity','#'+R.pop[1]+' <span style="font-size:14px;font-weight:600;color:var(--mute)">of '+R.pop[2]+'</span>','score '+R.pop[0]+'/100 over '+R.pop[3]+' day'+(R.pop[3]>1?'s':''),'','rd-poptile'):''}
-    </div></section>
+    </div></section>${bestCard()}
     <section class="card"><h2>Queues and availability through the day</h2><div class="sub" id="rd-daysub"></div>
       <div class="chips rd-periods" id="rd-daychips"></div><div class="chart" style="height:260px"><canvas id="rd-day"></canvas></div><div class="lleg" id="rd-leg"></div><p class="an-short">💜 Here to help you plan, not to criticise. Parks want every ride running, and most pauses come down to weather or safety checks.</p></section>${fcCard()}
     <section class="card"><h2>By period</h2><div class="sub">Availability is the share of opening hours the ride was actually running. Planned closures excluded. Click a period to see it day by day.</div>
@@ -654,4 +843,4 @@ function steps(){
 document.addEventListener('click',function(e){var b=e.target.closest('.instb');if(!b)return;e.preventDefault();
  if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;});return;}
  if(window.openSheet)openSheet(steps());});
-})();</script><script>(function(){var B='20261222091624';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+})();</script><script>(function(){var B='20261222092931';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
