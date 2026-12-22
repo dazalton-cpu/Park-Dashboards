@@ -78,11 +78,13 @@ function nextUp(X,D){
   return best;}
 /* the day, the time and the rides as they stand now; mode 'now' plans the rest of today, 'day' the whole day */
 function context(D,opt,mode){
-  if(root.dpEnds&&D.end)root.dpEnds[D.slug]=D.end; // the visitor's choices reset at this closing time
+  /* a later day has choices of its own (Daz, 22 Dec: "plan your trip tomorrow"): K names them, and once the day before it closes
+     (D.e1) they become the attraction's own. They reset when the planned day closes */
+  const K=D.e1>Date.now()?D.slug+'@'+D.day:D.slug;if(root.dpEnds&&D.end){root.dpEnds[K]=D.end;if(K!==D.slug)root.dpFrom[K]=D.e1;}
   const L=localNow(D.tz);let t=L.t;
   if(L.day!==D.day)t=(new Date(L.day)-new Date(D.day))/6e4+L.t; // minutes since the plan day's midnight, also after midnight or before the day
   const live=t>=D.o&&t<D.c;if(!live)mode='day';else if(!mode)mode='now';
-  const now=mode==='now'?t:null,skip=n=>now!=null&&n===opt.from||!!(root.dpSkip&&root.dpSkip(D.slug,n)),fav=n=>!!(root.dpFav&&root.dpFav(D.slug,n));
+  const now=mode==='now'?t:null,skip=n=>now!=null&&n===opt.from||!!(opt.past&&opt.past.has(n))||!!(root.dpSkip&&root.dpSkip(K,n)),fav=n=>!!(root.dpFav&&root.dpFav(K,n));
   const hd=now!=null&&root.dpHead?root.dpHead(D.slug):null,last=now!=null&&!opt.from&&root.dpAt?root.dpAt(D.slug):null; // the ride they're heading for, and the one they last got off
   const rides=D.rides.map(r=>D.live!=null&&t-D.live>45?{...r,w:null,s:''}:{...r}).filter(r=>!opt.kind||r.k===opt.kind||fav(r.n)||hd&&r.n===hd.n); // an old reading says nothing about now
   let start=D.start,me=false;if(now!=null&&opt.here){const m=metres(opt.here,D.start);if(m!=null&&m<1500){start=opt.here;me=true;}}
@@ -91,7 +93,7 @@ function context(D,opt,mode){
   if(pr&&!skip(pr.n)){const bad=!!pr.s&&pr.s!=='open',at0=hd.a!=null?Math.min(hd.a,t+walkMin(start,pr.pos)):t+walkMin(start,pr.pos),q=queueAt(pr,Math.max(at0,t),t),wait=r5(q==null?pr.w||0:q),end=Math.max(at0+wait+pr.m+ONOFF,t+pr.m);
     pin={r:pr,at:at0,walk:walkMin(start,pr.pos),wait,rideEnd:end,ready:end+5,from:null,pin:1,bad};}
   const all=pick({rides},now,skip,fav),chosen=pin?(all.includes(pr)?all.filter(r=>r!==pr):all):all;
-  return {L,t,live,mode,now,skip,rides,start,me,near,at,pin,chosen,out:pin&&!pin.bad?solve(chosen,D.o,D.c,pr.pos,now,pin.ready):solve(chosen,D.o,D.c,start,now)};}
+  return {K,L,t,live,mode,now,skip,rides,start,me,near,at,pin,chosen,out:pin&&!pin.bad?solve(chosen,D.o,D.c,pr.pos,now,pin.ready):solve(chosen,D.o,D.c,start,now)};}
 function route(D,opt,mode){const X=context(D,opt||{},mode),shut=r=>X.now!=null&&['allday','scheduled','done'].includes(r.s);
   X.top=X.out;X.next=nextUp(X,D);const P=X.pin&&!X.pin.bad?X.pin:X.next,slots=(P?[P]:[]).concat(X.out).map(x=>({...x}));
   X.all=fill(slots,X.rides.filter(r=>!slots.some(x=>x.r===r)&&!(X.pin&&X.pin.r===r)&&!X.skip(r.n)&&!shut(r)),D.o,D.c,X.start,X.now);return X;}
@@ -148,11 +150,51 @@ function times(X,D){const T={};if(X.L.day!==D.day||X.t>=D.c)return T;
     const L=hours(D).filter(h=>!(r.x||[]).includes(h)&&r.h[h]!=null&&h*60<D.c-30&&(X.now==null||h*60+30>X.t)).map(h=>({at:Math.max(D.o,h*60,X.now==null?0:X.t),w:r5(r.h[h]),v:r.h[h]}));
     if(!L.length)return;const b=L.reduce((m,y)=>y.w<m.w||y.w===m.w&&y.v<m.v?y:m);T[r.n]={at:b.at,w:b.w,go:X.now!=null&&b.at<=X.t?1:0,any:Math.max(...L.map(y=>y.v))<5?1:0};});
   return T;}
+/* The visitor's saved plan (Daz, 22 Dec: "ensure when someone plans tomorrow they don't lose what they have planned overnight ... provide
+   an alert to let them know there is a better plan"). A plan looked at before the attraction opens is kept as it was, ride by ride,
+   until that day closes. It only changes when the visitor changes something or takes the new plan. Meanwhile the plan is still worked
+   out from the latest data, and X.al says what would be better: a planned ride that has closed, new opening hours, a popular ride that
+   now fits, or at least GAIN minutes (and 10%) less queuing. A plan first opened during the day isn't saved: it follows the live queues. */
+const GAIN=15;
+function keep(X,D,opt){
+  const P=root.dpPlans;if(!P||!opt.save)return X;
+  const K=X.K,before=X.now==null&&X.t<D.o,li=k=>root.dpList?root.dpList(K,k).slice().sort():[],ridden=li('ridden'),go=X.pin?X.pin.r.n:'';
+  let S=P.get(D.slug,D.day),force=opt.again,put=opt.back;opt.again=0;opt.back=null;
+  if(!S&&!(before&&X.all.length))return X;
+  const rideOf=n=>X.rides.find(r=>r.n===n),old=new Set(S?S.old:[]),ch=JSON.stringify([li('fav'),li('no'),opt.kind||'']);
+  const waitAt=(r,at,w)=>{const q=r?queueAt(r,at,X.now==null?null:X.t):null;return q==null?w:r5(q);};
+  if(S){
+    /* a ride whose time has gone by counts as done unless the visitor puts it back */
+    if(X.now!=null)S.r.forEach(([n,at,w])=>{const r=rideOf(n);if(!ridden.includes(n)&&n!==go&&at+waitAt(r,at,w)+(r?r.m:5)+ONOFF<X.t)old.add(n);});
+    S.rd.filter(n=>!ridden.includes(n)).forEach(n=>{old.delete(n);force=1;}); // ticked off by mistake, or to ride it again
+    ridden.concat(go||[]).forEach(n=>old.delete(n));if(put){old.delete(put);force=1;}
+    if(ch!==S.ch||go!==S.go&&!(!go&&ridden.includes(S.go)))force=1;
+  }
+  if(old.size)X=route(D,{...opt,past:old});
+  const save=()=>P.put({s:D.slug,d:D.day,l:D.label,L:D.L,x:D.end,o:D.o,c:D.c,r:X.all.map(x=>[x.r.n,x.at,x.wait,X.top.some(y=>y.r===x.r)||x.pin?1:0]),old:[...old],rd:ridden,ch,go,made:Date.now(),no:null});
+  if(!S||force)S=save();
+  else if(ridden.length!==S.rd.length||old.size!==S.old.length||go!==S.go||S.x!==D.end)S=P.put({...S,rd:ridden,old:[...old],go,x:D.end});
+  /* the saved rides still to come, with today's idea of their queues, and how they'd really go one after another */
+  const shut={down:'has a temporary delay',done:'has closed for the day',allday:"hasn't opened today",scheduled:'is closed for planned work'},closed=[],got={};
+  const mine=S.r.filter(([n])=>!ridden.includes(n)&&!old.has(n)).map(([n,at,w,top])=>{const r=rideOf(n)||{n,pos:[null,null],m:5,h:{},x:[],s:'gone'},wait=waitAt(r,at,w);
+    const bad=r.s==='gone'?"isn't expected to open":X.now!=null&&shut[r.s]&&(r.s!=='down'||at<X.t+60)?shut[r.s]:'';if(bad&&n!==go)closed.push([n,bad]);
+    return {r,at,wait,top,bad,rideEnd:at+wait+r.m+ONOFF,ready:at+wait+r.m+ONOFF+5,...(n===go?{pin:1}:{})};});
+  mine.forEach((x,i)=>{const p=mine[i-1];x.walk=walkMin(p?p.r.pos:X.start,x.r.pos);x.from=p?p.r.n:null;});
+  let at=X.now==null?D.o:Math.max(D.o,X.t),pos=X.start;
+  mine.forEach(x=>{if(x.bad)return;const a=Math.max(x.at,at+walkMin(pos,x.r.pos)),w=waitAt(x.r,a,x.wait),e=a+w+x.r.m+ONOFF;if(a<D.o||e>D.c)return;got[x.r.n]=w;at=e;pos=x.r.pos;});
+  const both=X.all.filter(x=>got[x.r.n]!=null),sum=(l,f)=>l.reduce((s,x)=>s+f(x),0),was=sum(both,x=>got[x.r.n]);
+  const keeps=X.all.length>=Object.keys(got).length&&mine.every(x=>!x.top||got[x.r.n]==null||both.some(y=>y.r===x.r));
+  const gain=keeps?was-sum(both,x=>x.wait):0,fits=keeps?X.top.map(x=>x.r.n).filter(n=>got[n]==null&&!closed.some(c=>c[0]===n)):[],hrs=D.o!==S.o||D.c!==S.c?D.o+'-'+D.c:'';
+  /* "Keep mine" is remembered: the same news isn't told twice, only something new */
+  const N=S.no;if(N){const l=N.n.filter(n=>closed.some(c=>c[0]===n));if(l.length!==N.n.length){N.n=l;S=P.put(S);}}
+  const big=gain>=GAIN&&gain>=0.1*was,tell=closed.some(c=>!N||!N.n.includes(c[0]))||hrs&&(!N||N.h!==hrs)||fits.some(n=>!N||!N.f.includes(n))||big&&(!N||gain>=N.g+GAIN);
+  const no=()=>{P.put({...S,no:{n:closed.map(c=>c[0]),h:hrs,f:[...new Set(fits.concat(N?N.f:[]))],g:Math.max(gain,N?N.g:0)}});};
+  return {...X,all:mine,out:mine.filter(x=>x.top),next:null,saved:S,old:[...old],al:tell?{closed,hrs,fits,gain:big?gain:0,no,diff:X.all.length>0}:null};}
 /* One list (Daz, 22 Dec): the ride to go to now, then the most popular rides at their best times, with other rides for the gaps. */
 function render(el,D,opt){
   if(!el||!D)return;opt=opt||{};
   if(D.msg){el.innerHTML=`<h2>🗓️ Your daily plan</h2><p class="sub">${E(D.msg)}</p>`;return;}
-  const X=route(D,opt),{L,t,live,now,me,near,at,pin,chosen,out}=X,left=chosen.filter(r=>!out.some(x=>x.r.n===r.n)),fresh=now!=null&&D.live!=null&&t-D.live<=45;
+  const X=keep(route(D,opt),D,opt),K=X.K,ahead=X.L.day<D.day,{L,t,live,now,me,near,at,pin,chosen,out}=X,left=chosen.filter(r=>!(X.saved?X.all:out).some(x=>x.r.n===r.n)),fresh=now!=null&&D.live!=null&&t-D.live<=45;
   const M=root.dpMarks,hrs=hours(D);
   const url=n=>`${opt.base||''}ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}`,walkOn=w=>w?`~${w} min`:'walk on';
   const arr=r=>Math.round(t+walkMin(X.start,r.pos)),go=(r,l,c)=>now==null?'':`<button type="button" class="${c}" data-go="${E(r.n)}" data-p="${E(D.slug)}" data-a="${arr(r)}" aria-pressed="false" title="Lock this in as your next ride" aria-label="${E(r.n)}: lock in as your next ride">${l}</button>`;
@@ -160,7 +202,7 @@ function render(el,D,opt){
   const ST=opt.st=opt.st||{op:{}},SHOW=5;
   const item=(x,first)=>{const r=x.r,on=first||x.pin,q=x.wait?`⏳ ~${x.wait} min`:'⏳ walk on';
     return `<li class="dpl-r tl-r${on?' nx':''}" data-n="${E(r.n)}"${fresh&&r.s==='open'&&r.w!=null?` data-w="${r.w}"`:''}><details data-op="${E(r.n)}"${ST.op[r.n]?' open':''}><summary><span class="dpl-t">${hm(x.at)}</span><span class="dpl-n">${x.pin?'<em class="dpl-nx">🔒 Locked in next</em>':first?'<em class="dpl-nx">▶ Ride this next</em>':''}<a class="tl-n" href="${url(r.n)}"><b>${E(r.n)}</b></a>`+
-      `<span class="tl-l"><small>🚶 ${x.walk} min walk<br>${q} <u>more</u>${r.s==='down'&&now!=null?'<br>Temporary delay right now':''}</small>${M?M.row(D.slug,r.n):''}</span></span>${strips(x,D,hrs,X)}</summary><div class="tl-x"><small class="dpl-m1">🚶 ${x.walk} min${x.from?` from ${E(x.from)}`:me?' from where you are':at?` from ${E(at.n)}`:' from the entrance'} · off by <b>${hm(x.rideEnd)}</b>${r.rk?` · 👥 ${r.rk==='1st'?'most':r.rk+' most'} popular`:''}</small>`+
+      `<span class="tl-l"><small>🚶 ${x.walk} min walk<br>${q} <u>more</u>${x.bad?`<br><b class="tl-bad">⚠️ This ride ${x.bad}</b>`:r.s==='down'&&now!=null?'<br>Temporary delay right now':''}</small>${M?M.row(K,r.n,ahead):''}</span></span>${r.s==='gone'?'':strips(x,D,hrs,X)}</summary><div class="tl-x"><small class="dpl-m1">🚶 ${x.walk} min${x.from?` from ${E(x.from)}`:me?' from where you are':at?` from ${E(at.n)}`:' from the entrance'} · off by <b>${hm(x.rideEnd)}</b>${r.rk?` · 👥 ${r.rk==='1st'?'most':r.rk+' most'} popular`:''}</small>`+
       scores(r,t)+`<div class="tl-bs">${x.pin?unlock(r,'🔒 Unlock'):go(r,'🔓 Ride next','tl-b')}</div></div></details></li>`;};
   const unlock=(r,l)=>`<button type="button" class="dpl-go on" data-go="" data-p="${E(D.slug)}" aria-pressed="true" title="Locked in, tap to unlock" aria-label="${E(r.n)}: locked in, tap to unlock">${l||'🔒'}</button>`;
   const why={down:'has a temporary delay',done:'has closed for the day',allday:"hasn't opened today",scheduled:'is closed for planned work'};
@@ -171,27 +213,33 @@ function render(el,D,opt){
   shown.forEach((x,k)=>{if(!x.pin)rows+=free(prev,x.at-x.walk);rows+=item(x,k===0&&!x.pin&&fresh&&x.at-x.walk-t<20);prev=x.ready;});
   if(shown.length&&shown.length===tl.length)rows+=free(prev,D.c,1)+`<li class="tl-e"><span class="dpl-t">${hm(D.c)}</span> Closing time</li>`;
   const more=tl.length>SHOW?`<button type="button" class="tl-m" data-tl>${ST.all?'Show fewer':`Show the whole day (${tl.length} rides)`}</button>`:'';
-  const gone=(k,t,b)=>{const l=root.dpList?root.dpList(D.slug,k):[];return l.length&&M?`<details class="tl-g" data-op="/${k}"${ST.op['/'+k]?' open':''}><summary>${t} (${l.length})</summary>${l.map(n=>`<div><a href="${url(n)}">${E(n)}</a>${M.btn(k,D.slug,n,true,b[1],b[0],'tl-b')}</div>`).join('')}${l.length>1?`<div><span></span>${M.btn('clear-'+k,D.slug,'All rides',true,b[1],'Put all back','tl-b')}</div>`:''}</details>`:'';};
-  const total=out.reduce((a,x)=>a+x.wait,0),n=out.length,nf=out.filter(x=>x.r.fav).length,np=n-nf,undo=gone('ridden','✓ Rides you\'ve ridden',['↻ Ride again','put it back in your plan to ride it again'])+gone('no','✕ Rides you\'ve removed',['↩ Put back','put it back in your plan']),kd=opt.kind?opt.kind+' ':'';
+  const gone=(k,t,b)=>{const l=root.dpList?root.dpList(K,k):[];return l.length&&M?`<details class="tl-g" data-op="/${k}"${ST.op['/'+k]?' open':''}><summary>${t} (${l.length})</summary>${l.map(n=>`<div><a href="${url(n)}">${E(n)}</a>${M.btn(k,K,n,true,b[1],b[0],'tl-b')}</div>`).join('')}${l.length>1?`<div><span></span>${M.btn('clear-'+k,K,'All rides',true,b[1],'Put all back','tl-b')}</div>`:''}</details>`:'';};
+  const total=out.reduce((a,x)=>a+x.wait,0),n=out.length,nf=out.filter(x=>x.r.fav).length,np=n-nf,undo=(X.old&&X.old.length?`<details class="tl-g" data-op="/old"${ST.op['/old']?' open':''}><summary>🕒 Earlier in your plan (${X.old.length})</summary>${X.old.map(n=>`<div><a href="${url(n)}">${E(n)}</a><button type="button" class="tl-b" data-back="${E(n)}" title="Still to ride, so give it a new time">↻ Still to ride</button></div>`).join('')}</details>`:'')+gone('ridden','✓ Rides you\'ve ridden',['↻ Ride again','put it back in your plan to ride it again'])+gone('no','✕ Rides you\'ve removed',['↩ Put back','put it back in your plan']),kd=opt.kind?opt.kind+' ':'';
   const pop=pin&&!pin.bad?`the next ${np===1?'popular ride':np+' popular rides'}`:np===1?`the most popular ${kd}ride`:`the ${np} most popular ${kd}rides`,who=!nf?pop:`${nf===1?'your starred ride':`your ${nf} starred rides`}${np?` and ${np===1?'1 popular ride':`${np} popular rides`}`:''}`;
   /* one short line under the title (Daz, 22 Dec): the day, the hours and the queuing; a sentence only when there is nothing to plan */
   const note=n?'':!chosen.length&&undo?'You\'ve ticked off or removed every ride we can plan.':!chosen.length&&kd?`No ${kd}rides to plan here.`:now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
   const top=n===1?`your top ${kd}ride`:`your top ${n} ${kd}rides`;
   const head=[opt.inhead?'':`<b>${L.day===D.day?'Today':E(D.L.replace(/ \d{4}$/,''))}</b>`,opt.inhead||opt.nohours?'':`${D.est?'about ':''}${hm(D.o)}–${hm(D.c)}`,n?`⏳ ${total?dur(total):'Little or no'} queuing for ${top}`:''].filter(Boolean).join(' · ');
+  /* saved plan: when it was made, a way to start afresh, and the alert when something better turns up (Daz, 22 Dec) */
+  const S=X.saved,al=X.al,li=l=>l.map(E).join(l.length===2?' and ':', '),made=S&&new Date(S.made).toLocaleString('en-GB',{...(new Date(S.made).toDateString()===new Date().toDateString()?{}:{weekday:'long'}),hour:'2-digit',minute:'2-digit'});
+  const kept=S?`<p class="dpl-sv"><span>📌 Plan saved ${made}</span>${al?'':'<button type="button" class="tl-b" data-use title="Work the plan out again from the latest data">↻ New plan</button>'}</p>`:'';
+  const news=al?[...al.closed.map(c=>`<b>${E(c[0])}</b> ${c[1]}.`),al.hrs?`The opening hours are now <b>${hm(D.o)}–${hm(D.c)}</b>.`:'',al.fits.length?`There's now time for <b>${li(al.fits)}</b>.`:'',al.gain?`You'd queue for about <b>${dur(al.gain)} less</b>.`:''].filter(Boolean):[];
+  const alert=al?`<div class="dpl-al" role="status"><b>🔔 ${al.closed.length||al.hrs?'Your plan needs a change':"There's a better plan"}</b><p>${news.join('<br>')}</p><div class="dpl-pb">${al.diff?'<button type="button" class="dpl-done" data-use>Use the new plan</button>':''}<button type="button" class="dpl-g1" data-keep>Keep mine</button></div></div>`:'';
   const open=el.querySelector('.dpl-how[open]'),sel=(k,l,o,v)=>`<select data-s="${k}" aria-label="${l}">${o.map(z=>`<option value="${E(z[0])}"${z[0]===v?' selected':''}>${E(z[1])}</option>`).join('')}</select>`;
   const from=at?at.n:me?'me':'entrance',names=D.rides.filter(r=>r.pos[0]!=null).map(r=>r.n).sort((a,b)=>a.localeCompare(b));
   const opts=`${now!=null?sel('from','Start from',(near?[['me','📍 Where you are']]:[]).concat([['entrance','📍 Entrance']],names.map(z=>[z,'📍 '+z])),from):''}${D.rides.some(r=>r.k==='thrill')&&D.rides.some(r=>r.k==='family')?sel('kind','Kind of ride',[['','All rides'],['family','👨‍👩‍👧 Family rides'],['thrill','⚡ Thrill rides']],opt.kind||''):''}`;
   el.innerHTML=`<h2>🗓️ Your daily plan</h2>
 <div class="sub">${[head,note,now!=null&&!fresh?'No live queues right now, so this uses the forecast.':''].filter(Boolean).join('<br>')}</div>
-${stopped}${rows?`<div class="dpl-k"><span>⏳ queue in minutes</span><span>🛠️ availability %</span></div><div class="dpl"><ol class="tl">${rows}</ol></div>${more}`:''}
+${alert}${stopped}${kept}${rows?`<div class="dpl-k"><span>⏳ queue in minutes</span><span>🛠️ availability %</span></div><div class="dpl"><ol class="tl">${rows}</ol></div>${more}`:''}
 ${undo}${opts?`<details class="tl-g" data-op="/opt"${ST.op['/opt']?' open':''}><summary>⚙️ Starting point and kind of ride</summary><div class="dpl-c">${opts}</div></details>`:''}
 ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
-<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. It updates by itself while this page is open. The queuing time at the top is for ${who}. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the availability score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Some rides close their queue a little before the attraction does, so check with the staff late in the day. Check height limits and opening times with the attraction.</p></details>`;
+<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. ${S?`Your plan is saved on this device until ${ahead?'that day\'s closing time':'closing time'}. It stays as it is unless you change it, and we tell you here if a ride closes or there is a clearly better plan.`:'It updates by itself while this page is open.'} The queuing time at the top is for ${who}. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the availability score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Some rides close their queue a little before the attraction does, so check with the staff late in the day. Check height limits and opening times with the attraction.</p></details>`;
   el.querySelectorAll('[data-op]').forEach(d=>d.addEventListener('toggle',()=>{ST.op[d.dataset.op]=d.open;}));
+  el.querySelectorAll('[data-use],[data-keep],[data-back]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.back)opt.back=b.dataset.back;else if(b.dataset.keep!=null)al.no();else opt.again=1;render(el,D,opt);}));
   const mb=el.querySelector('[data-tl]');if(mb)mb.addEventListener('click',()=>{ST.all=!ST.all;render(el,D,opt);if(!ST.all)el.scrollIntoView({block:'start'});});
   el._D=D;el._times=times(X,D);el.dispatchEvent(new Event('dpl'));
-  el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
+  el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;opt.again=1;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
 }
-root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,score,scores,rideStrips,strip,render};
+root.DayPlan={solve,fill,pick,route,keep,nextUp,queueAt,metres,walkMin,score,scores,rideStrips,strip,render};
 if(typeof module!=='undefined')module.exports=root.DayPlan;
 })(typeof window!=='undefined'?window:globalThis);

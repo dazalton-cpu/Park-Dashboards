@@ -49,6 +49,7 @@
       row('Temporary delays',p.down[0]?`${n(p.down[0],'ride')}, ${p.down[1]} min in total`:'None')+
       (p.wx?row('Weather',`${p.wx[0]===p.wx[1]?'':p.wx[0]+'° to '}${p.wx[1]}°C, ${p.wx[2]?p.wx[2]+' mm rain':'dry'}`):''))+'</dl>'+
       `<details class="sf rl"><summary>${p.r.length===1?'Heat maps for its 1 ride':`All ${p.r.length} rides: heat maps for each`}</summary><div class="rls"><p class="sub">Loading…</p></div></details>`+
+      (p.pl?`<a class="dopen" href="../day.html?p=${encodeURIComponent(p.s)}&d=${p.d.slice(9,19)}">🗓️ Plan this day →</a>`:'')+
       `<a class="dopen" href="../parks/${encodeURIComponent(p.s)}.html">${LATEST?'Queue times now and best times to ride':'Open the attraction page'} →</a>`;}
   /* every ride's heat maps, fetched when the list is first opened. Colours, bands and 5-minute queues match the ride heat maps elsewhere */
   const R5=v=>Math.round(v/5+1e-7)*5,QL=ra=>w=>!w?'quiet':!ra||ra<10?LV(w):w/ra<=.25?'quiet':w/ra<=.5?'moderate':w/ra<=.75?'busy':'vbusy',
