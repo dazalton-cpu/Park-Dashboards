@@ -1978,8 +1978,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         a_sub = "Forecast for the next 7 days"
         if act is not None and not early:
             a_sub = f"Rides running {when_l} {act:.0f}%" + (f", forecast {af['pct']:.0f}%" if af["n"] else "")
-        # order (Daz, 22 Dec): queue times, best time to ride, next 5 rides, queues through the day
-        body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + sub_fold(f"Averages, weather and delays {when_l}",
+        # order (Daz, 22 Dec): queue times with every ride's queues through the day inside it, best time to ride, ride availability, past days
+        body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + (sub_fold("Queues through the day", sec["qheat"]) if sec["qheat"] and not early else "")
+                         + sub_fold(f"Averages, weather and delays {when_l}",
                          f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
                          + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
         # one list: what to ride now and the best times for the most popular rides (Daz, 22 Dec)
@@ -1987,8 +1988,6 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         av_card = avail_fc_card(slug, days, all_metrics)
         if av_card:  # its own card (Daz, 22 Dec)
             body.append(fold("avail", "🛠️", "Ride availability", a_sub, av_card))
-        if sec["qheat"] and not early:
-            body.append(fold("qday", "🌡️", "Queues through the day", f"Every ride {when_l}, quiet to busy", sec["qheat"]))
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
