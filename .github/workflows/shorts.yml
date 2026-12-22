@@ -1,10 +1,9 @@
-name: Make tomorrow's reels
+name: Make tomorrow's best parks reel
 
-# Makes the "top 5 to visit tomorrow" reel and one UK park's timeline reel (parks take turns) each evening and saves them to the "reels" release, where
-# youtube.yml picks them up and uploads them to the channel as private videos.
-# It's started by the collector (collect.yml) from about 6pm UK time (Daz, 22 Dec), because GitHub's own schedule
-# doesn't fire reliably in this repository; the schedule below is only a backup. It never commits
-# anything or uploads the database, so it can't disturb the collector.
+# Makes the "best parks to visit tomorrow" reel each afternoon and saves it to the "reels" release, where youtube.yml picks
+# it up and uploads it to the channel. It's public at 5:30pm UK (Daz, 22 Dec), so the collector (collect.yml) starts this
+# from 4:30pm. It never commits anything or uploads the database, so it can't disturb the collector.
+# The timeline reel has its own run later in the evening: timeline.yml.
 # Countries: UK only for now (Daz, 22 Dec). To add the USA again, add "United States" to COUNTRIES.
 
 on:
@@ -19,8 +18,6 @@ on:
         type: boolean
         required: false
         default: false
-  schedule:
-    - cron: "20 18 * * *"
 
 permissions:
   contents: write

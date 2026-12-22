@@ -71,19 +71,27 @@ jobs:
             done
             exit 1
           fi
-      # From 6pm UK time (Daz, 22 Dec), start tonight's reels (shorts.yml) once. It runs separately and never touches the data,
-      # so a problem there can't affect collecting.
+      # From 4:30pm UK time, start the best parks reel (shorts.yml) once, for 5:30pm. In the evening, once the parks have closed,
+      # start tomorrow's timeline reel (timeline.yml), for 7am; one more try if that goes wrong (Daz's timetable, 22 Dec).
+      # They run separately and never touch the data, so a problem there can't affect collecting.
       - name: Start tonight's reels
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(TZ=Europe/London date +%-H)" -ge 18 ]; then
-            since="$(date -u +%F)T16:30:00Z"
-            runs=$(gh api "repos/${{ github.repository }}/actions/workflows/shorts.yml/runs?created=%3E%3D$since" --jq '.total_count')
+          api="repos/${{ github.repository }}/actions/workflows"
+          since="$(date -u +%F)T15:00:00Z"
+          if [ "$(TZ=Europe/London date +%H%M)" -ge 1630 ]; then
+            runs=$(gh api "$api/shorts.yml/runs?branch=main&created=%3E%3D$since" --jq '.total_count')
             if [ "$runs" = "0" ]; then
-              gh api -X POST "repos/${{ github.repository }}/actions/workflows/shorts.yml/dispatches" -f ref=main && echo "Started tonight's reels."
+              gh api -X POST "$api/shorts.yml/dispatches" -f ref=main && echo "Started the best parks reel."
+            fi
+            if [ "$(python reels.py due)" = "timeline" ]; then
+              ok=$(gh api "$api/timeline.yml/runs?branch=main&created=%3E%3D$since" --jq '.total_count < 2 and all(.workflow_runs[]; .status == "completed")')
+              if [ "$ok" = "true" ]; then
+                gh api -X POST "$api/timeline.yml/dispatches" -f ref=main && echo "Started the timeline reel."
+              fi
             fi
           fi
       # From 9am UK time (every park worldwide has finished the day before), start today's availability reel (availability.yml) once.

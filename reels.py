@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Nightly reels (run by .github/workflows/shorts.yml): "top 5 to visit tomorrow", and a timeline of one UK park's day.
+"""The two daily reels, UK only for now (Daz's timetable, 22 Dec): the best parks to visit tomorrow, public at 5:30pm, and
+a timeline of one of those parks' day (timeline_reel.py), public at 7am that day.
 
-  python reels.py make --out reels       build tomorrow's ranking and render one reel per country,
-                                         then the timeline reel (timeline_reel.py) for the park whose turn it is
-  python reels.py publish --out reels    save them to the "reels" release for the YouTube upload job
+  python reels.py make --out reels       the best parks to visit tomorrow, one reel per country (shorts.yml, from 4:30pm UK)
+  python reels.py timeline --out reels   tomorrow's timeline reel (timeline.yml, in the evening)
+  python reels.py due                    prints "timeline" once it's time to make that one (collect.yml asks every run)
+  python reels.py publish --out reels    save what was made to the "reels" release for the YouTube upload job
 
-The home page only ranks tomorrow once every park in a country has opened, so `make` rebuilds the site's pages
-locally (never committed) with the clock moved to late evening, then reads that ranking. Countries come from the
+The home page only ranks tomorrow once every park in a country has opened, so the reels rebuild the site's pages
+locally (never committed) with the clock moved to late evening, then read those. Countries come from the
 COUNTRIES environment variable (comma separated, default "United Kingdom"). The day is DAY (YYYY-MM-DD) or
 tomorrow in UK time. No videos on the evenings of 25 and 26 December, or when a country's parks are all closed the
 next day (Daz, 22 Dec): see open_parks(). youtube_upload.py keeps to the same two dates.
@@ -19,6 +21,7 @@ import argparse
 import glob
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -66,14 +69,19 @@ def open_parks(country, day):
         return []
     sys.path.insert(0, ROOT)
     import build
-    import shorts
     hours = build.advertised_hours()
-    return [s for s, p in shorts.load_config().items()
+    with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
+        parks = {p["slug"]: p for p in json.load(f)["parks"]}
+    return [s for s, p in parks.items()
             if (p.get("country") or "United Kingdom") == country and (s, day.isoformat()) in hours]
 
 
+def reel_day():
+    return date.fromisoformat(os.environ["DAY"]) if os.environ.get("DAY") else uk_today() + timedelta(days=1)
+
+
 def make(out):
-    day = date.fromisoformat(os.environ["DAY"]) if os.environ.get("DAY") else uk_today() + timedelta(days=1)
+    day = reel_day()
     countries = [c.strip() for c in os.environ.get("COUNTRIES", "United Kingdom").split(",") if c.strip()]
     os.makedirs(out, exist_ok=True)
     for c in [c for c in countries if not open_parks(c, day)]:
@@ -91,66 +99,94 @@ def make(out):
             made += 1
         else:
             print(f"::notice::No reel for {country} on {day} (all parks closed, or no forecast yet)")
-    if "United Kingdom" not in countries:
-        return
-    try:  # a problem here must never hold back the top 5
-        made += make_timeline(out, day)
-    except Exception as e:
-        print(f"::warning::No timeline reel: {e!r}")
     print(f"Made {made} reel(s) for {day}")
 
 
-def make_timeline(out, day):
-    """One UK park a day, taking turns (Daz, 22 Dec): the park with the longest wait since its last timeline reel, going by
-    the files on the "reels" release (kept for a week). Parks that haven't had one go first, most ride photos first.
-    Parks still open are passed over while another has closed: the last hours' queues can still move tomorrow's plan, and the
-    video must match the site (Daz, 22 Dec: Chessington's was made at 6pm, an hour before closing, and ended up 10 min out)."""
+def make_timeline(out):
+    """One UK park a day, picked at random from the evening's best parks reel (Daz, 22 Dec). It's made once the parks have
+    closed: the last hours' queues can still move tomorrow's plan, and the video must match the site (Daz, 22 Dec: one made
+    an hour before closing ended up 10 min out)."""
+    day = reel_day()
+    parks = open_parks("United Kingdom", day)
+    if not parks:
+        print(f"::notice::No timeline reel about {day}: 25 or 26 December, or no park says it's open that day")
+        return
+    os.makedirs(out, exist_ok=True)
+    build_pages_for(day)
     import shorts
     import timeline_reel
     cfg = shorts.load_config()
-    uk = open_parks("United Kingdom", day)
-    frozen = shorts.frozen_parks(uk, cfg)
-    ready = {}
-    for slug in uk:
+    frozen = shorts.frozen_parks(parks, cfg)
+    ready = []
+    for slug in parks:
         try:
-            plan = None if slug in frozen else timeline_reel.load(slug, day)
+            if slug not in frozen and timeline_reel.load(slug, day):
+                ready.append(slug)
         except Exception as e:
             print(f"Timeline: skipping {slug}: {e!r}")
-            continue
-        if plan:
-            ready[slug] = sum(1 for p in plan["plan"] if p["photo"])
     if not ready:
-        print(f"::notice::No timeline reel on {day}: no UK park has a plan for that day")
-        return 0
-    repo = os.environ.get("GITHUB_REPOSITORY", "dazalton-cpu/park-dashboards")
-    r = gh("api", f"repos/{repo}/releases/tags/{TAG}", "--jq", ".assets[].name", check=False)
-    slug = next_park(ready, r.stdout.split() if r.returncode == 0 else [], day, still_open(ready))
-    print(f"Timeline: {slug} (of {', '.join(ready)})")
+        print(f"::notice::No timeline reel about {day}: no UK park has a plan for that day")
+        return
+    names = release_files()
+    top = best_parks(names, day)
+    best = [s for s in ready if cfg[s]["label"] in top]
+    slug = pick_park(best, ready, names, day, still_open(ready))
+    print(f"Timeline: {slug} (from {', '.join(best) or 'all open parks: ' + ', '.join(ready)})")
     base = os.path.join(out, f"uk-timeline-{slug}-{day.isoformat()}")
     subprocess.run([sys.executable, os.path.join(ROOT, "timeline_reel.py"), "--park", slug, "--day", day.isoformat(),
                     "--out", base + ".mp4"], check=True)
-    return int(os.path.exists(base + ".json"))
 
 
-def still_open(slugs):
-    """The parks whose published closing time today hasn't passed yet."""
+def pick_park(best, ready, names, day, busy=()):
+    """best = parks in that evening's best parks reel with a plan for the day; ready = every park with one, used if that reel
+    is missing; names = files on the release; busy = parks still open now, passed over when another has closed. A rerun for
+    the same day keeps its park, and picks the same one again if nothing was saved."""
+    again = [s for s in ready if f"uk-timeline-{s}-{day.isoformat()}.json" in names]
+    if again:
+        return again[0]
+    pool = best or ready
+    return random.Random(day.isoformat()).choice(sorted([s for s in pool if s not in busy] or pool))
+
+
+def best_parks(names, day):
+    """The park names in the UK's best parks reel about `day`, or none if it isn't on the release."""
+    name = reel_id("United Kingdom", day) + ".json"
+    if name not in names:
+        return []
+    r = gh("api", "-H", "Accept: application/octet-stream", names[name], check=False)
+    try:
+        return json.loads(r.stdout)["parks"]
+    except (ValueError, KeyError):
+        return []
+
+
+def release_files():
+    """{file name: API address} of everything on the "reels" release."""
+    repo = os.environ.get("GITHUB_REPOSITORY", "dazalton-cpu/park-dashboards")
+    r = gh("api", f"repos/{repo}/releases/tags/{TAG}", "--jq", '.assets[] | .name + " " + .url', check=False)
+    return dict(x.split(" ", 1) for x in r.stdout.splitlines()) if r.returncode == 0 else {}
+
+
+def still_open(slugs, after=0):
+    """The parks whose published closing time today, plus `after` minutes, hasn't passed yet."""
     import build
     hours = build.advertised_hours()
     now = datetime.now(ZoneInfo("Europe/London"))
     closing = {s: hours[(s, now.date().isoformat())][4] for s in slugs if (s, now.date().isoformat()) in hours}
-    return {s for s, t in closing.items() if (t if t.tzinfo else t.replace(tzinfo=now.tzinfo)) > now}
+    return {s for s, t in closing.items() if (t if t.tzinfo else t.replace(tzinfo=now.tzinfo)) + timedelta(minutes=after) > now}
 
 
-def next_park(ready, names, day, busy=()):
-    """ready = {slug: number of ride photos}; names = files on the release; busy = parks still open now, which only get a
-    turn when no other park is ready. A rerun for the same day keeps its park."""
-    last = {}
-    for n in names:
-        m = re.match(r"uk-timeline-(.+)-(\d{4}-\d\d-\d\d)\.", n)
-        if m:
-            last[m.group(1)] = max(last.get(m.group(1), ""), m.group(2))
-    again = [s for s in ready if last.get(s) == day.isoformat()]
-    return again[0] if again else min(ready, key=lambda s: (s in busy, last.get(s, ""), -ready[s]))
+def timeline_due():
+    """Is it time to make tomorrow's timeline reel? Once every UK park that's open tomorrow has been closed for 20 minutes
+    today and the best parks reel is saved. By 10:30pm at the latest, and without that reel from 8pm. Never twice."""
+    now, day = datetime.now(ZoneInfo("Europe/London")), uk_today() + timedelta(days=1)
+    parks = open_parks("United Kingdom", day)
+    if not parks or now.hour < 16 or (still_open(parks, 20) and (now.hour, now.minute) < (22, 30)):
+        return False
+    names = release_files()
+    if any(n.startswith("uk-timeline-") and n.endswith(f"-{day.isoformat()}.json") for n in names):
+        return False
+    return now.hour >= 20 or reel_id("United Kingdom", day) + ".json" in names
 
 
 def gh(*args, check=True):
@@ -161,7 +197,7 @@ def publish(out):
     repo = os.environ.get("GITHUB_REPOSITORY", "dazalton-cpu/park-dashboards")
     if gh("release", "view", TAG, "-R", repo, check=False).returncode != 0:
         gh("release", "create", TAG, "-R", repo, "--title", "Reels",
-           "--notes", "Nightly reels (made by shorts.yml, uploaded to YouTube as private by youtube.yml).")
+           "--notes", "Daily reels (made by shorts.yml and timeline.yml, uploaded to YouTube as private by youtube.yml).")
     for js in sorted(glob.glob(os.path.join(out, "*.json"))):
         mp4 = js[:-5] + ".mp4"
         if not os.path.exists(mp4):
@@ -184,10 +220,13 @@ def publish(out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["make", "publish"])
+    ap.add_argument("step", choices=["make", "timeline", "due", "publish"])
     ap.add_argument("--out", default="reels")
     a = ap.parse_args()
-    make(a.out) if a.step == "make" else publish(a.out)
+    if a.step == "due":
+        print("timeline" if timeline_due() else "nothing")
+    else:
+        {"make": make, "timeline": make_timeline, "publish": publish}[a.step](a.out)
 
 
 if __name__ == "__main__":

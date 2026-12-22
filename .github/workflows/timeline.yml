@@ -1,0 +1,74 @@
+name: Make tomorrow's timeline reel
+
+# Makes the timeline of one UK park's day, picked at random from the parks in that evening's best parks reel, and saves it to
+# the "reels" release for youtube.yml. It's public at 7am the next morning (Daz, 22 Dec). The collector (collect.yml) starts
+# this in the evening once the parks have closed, so the times match the site: see timeline_due() in reels.py.
+# It never commits anything or uploads the database.
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Day the reels are about (YYYY-MM-DD). Empty = tomorrow."
+        required: false
+        default: ""
+      test:
+        description: "Test: make the reels but don't save or upload them (download them from the run instead)."
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: timeline-reel
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Get the code
+        run: git clone --depth 1 --branch "${{ github.ref_name }}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install video tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter > /dev/null
+          pip install -q matplotlib numpy pillow
+          fc-cache -f > /dev/null
+      - name: "Download the database (read only, this job never uploads it)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        run: python db.py pull
+      - name: Make the reel
+        env:
+          DAY: ${{ inputs.day }}
+          GH_TOKEN: ${{ github.token }}
+        run: python reels.py timeline --out reels
+      - name: Keep a test's reels with the run
+        if: ${{ inputs.test }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-timeline-reel
+          path: reels
+          retention-days: 3
+      - name: Save them to the "reels" release
+        if: ${{ !inputs.test }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python reels.py publish --out reels
+      - name: Start the YouTube upload
+        if: ${{ !inputs.test }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/youtube.yml/dispatches" -f ref=main
