@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Nightly "top 5 to visit tomorrow" reels (run by .github/workflows/shorts.yml).
+"""Nightly reels (run by .github/workflows/shorts.yml): "top 5 to visit tomorrow", and a timeline of one UK park's day.
 
-  python reels.py make --out reels       build tomorrow's ranking and render one reel per country
+  python reels.py make --out reels       build tomorrow's ranking and render one reel per country,
+                                         then the timeline reel (timeline_reel.py) for the park whose turn it is
   python reels.py publish --out reels    save them to the "reels" release for the YouTube upload job
 
 The home page only ranks tomorrow once every park in a country has opened, so `make` rebuilds the site's pages
@@ -69,7 +70,52 @@ def make(out):
             made += 1
         else:
             print(f"::notice::No reel for {country} on {day} (all parks closed, or no forecast yet)")
+    try:  # a problem here must never hold back the top 5
+        made += make_timeline(out, day)
+    except Exception as e:
+        print(f"::warning::No timeline reel: {e!r}")
     print(f"Made {made} reel(s) for {day}")
+
+
+def make_timeline(out, day):
+    """One UK park a day, taking turns (Daz, 22 Dec): the park with the longest wait since its last timeline reel, going by
+    the files on the "reels" release (kept for a week). Parks that haven't had one go first, most ride photos first."""
+    import shorts
+    import timeline_reel
+    cfg = shorts.load_config()
+    uk = [s for s, p in cfg.items() if (p.get("country") or "United Kingdom") == "United Kingdom"]
+    frozen = shorts.frozen_parks(uk, cfg)
+    ready = {}
+    for slug in uk:
+        try:
+            plan = None if slug in frozen else timeline_reel.load(slug, day)
+        except Exception as e:
+            print(f"Timeline: skipping {slug}: {e!r}")
+            continue
+        if plan:
+            ready[slug] = sum(1 for p in plan["plan"] if p["photo"])
+    if not ready:
+        print(f"::notice::No timeline reel on {day}: no UK park has a plan for that day")
+        return 0
+    repo = os.environ.get("GITHUB_REPOSITORY", "dazalton-cpu/park-dashboards")
+    r = gh("api", f"repos/{repo}/releases/tags/{TAG}", "--jq", ".assets[].name", check=False)
+    slug = next_park(ready, r.stdout.split() if r.returncode == 0 else [], day)
+    print(f"Timeline: {slug} (of {', '.join(ready)})")
+    base = os.path.join(out, f"uk-timeline-{slug}-{day.isoformat()}")
+    subprocess.run([sys.executable, os.path.join(ROOT, "timeline_reel.py"), "--park", slug, "--day", day.isoformat(),
+                    "--out", base + ".mp4"], check=True)
+    return int(os.path.exists(base + ".json"))
+
+
+def next_park(ready, names, day):
+    """ready = {slug: number of ride photos}; names = files on the release. A rerun for the same day keeps its park."""
+    last = {}
+    for n in names:
+        m = re.match(r"uk-timeline-(.+)-(\d{4}-\d\d-\d\d)\.", n)
+        if m:
+            last[m.group(1)] = max(last.get(m.group(1), ""), m.group(2))
+    again = [s for s in ready if last.get(s) == day.isoformat()]
+    return again[0] if again else min(ready, key=lambda s: (last.get(s, ""), -ready[s]))
 
 
 def gh(*args, check=True):
@@ -80,7 +126,7 @@ def publish(out):
     repo = os.environ.get("GITHUB_REPOSITORY", "dazalton-cpu/park-dashboards")
     if gh("release", "view", TAG, "-R", repo, check=False).returncode != 0:
         gh("release", "create", TAG, "-R", repo, "--title", "Reels",
-           "--notes", "Nightly top 5 reels (made by shorts.yml, uploaded to YouTube as private by youtube.yml).")
+           "--notes", "Nightly reels (made by shorts.yml, uploaded to YouTube as private by youtube.yml).")
     for js in sorted(glob.glob(os.path.join(out, "*.json"))):
         mp4 = js[:-5] + ".mp4"
         if not os.path.exists(mp4):

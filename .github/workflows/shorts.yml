@@ -1,6 +1,6 @@
 name: Make tomorrow's reels
 
-# Makes the "top 5 to visit tomorrow" reels each evening and saves them to the "reels" release, where
+# Makes the "top 5 to visit tomorrow" reel and one UK park's timeline reel (parks take turns) each evening and saves them to the "reels" release, where
 # youtube.yml picks them up and uploads them to the channel as private videos.
 # It's started by the collector (collect.yml) from about 9pm UK time, because GitHub's own schedule
 # doesn't fire reliably in this repository; the schedule below is only a backup. It never commits
@@ -14,6 +14,11 @@ on:
         description: "Day the reels are about (YYYY-MM-DD). Empty = tomorrow."
         required: false
         default: ""
+      test:
+        description: "Test: make the reels but don't save or upload them (download them from the run instead)."
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: "20 21 * * *"
 
@@ -34,7 +39,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Get the code
-        run: git clone --depth 1 --branch main "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+        run: git clone --depth 1 --branch "${{ github.ref_name }}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -54,12 +59,22 @@ jobs:
       - name: Make the reels
         env:
           DAY: ${{ inputs.day }}
+          GH_TOKEN: ${{ github.token }}
         run: python reels.py make --out reels
+      - name: Keep a test's reels with the run
+        if: ${{ inputs.test }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reels
+          path: reels
+          retention-days: 3
       - name: Save them to the "reels" release
+        if: ${{ !inputs.test }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: python reels.py publish --out reels
       - name: Start the YouTube upload
+        if: ${{ !inputs.test }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
