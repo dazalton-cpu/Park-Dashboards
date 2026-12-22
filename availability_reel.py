@@ -300,7 +300,7 @@ def video(kind, day, out, stills=None):
         # the card: the availability figure counts up beside its bar
         b = ease((tt - .6) / .3)
         up = ease((tt - .7) / .9)
-        x0, wd, y0, h = .15, .67, .246, .276
+        x0, wd, y0, h = .17, .66, .246, .276  # centred, and clear of the like and share buttons (Daz, 22 Dec)
         box(fig, x0, y0, wd, h, "white", .96 * b)
         box(fig, x0, y0 + h - .04, wd, .04, col, b, r=.02)
         text(fig, x0 + wd / 2, y0 + h - .02, "AVAILABILITY", 19, "center", a=b)
@@ -342,7 +342,7 @@ def video(kind, day, out, stills=None):
         a = ease(tt / .35)
         say(fig, .5, .79, "The full rundown", 54, fg="#0a0a23", bg=POP[2], a=a)
         say(fig, .5, .735, ("Popular and rarely closed, " if rides else f"Parks {where}, ") + period, 28, a=a)
-        top, rh, x0, wd = .685, .075, .13, .69
+        top, rh, x0, wd = .685, .075, .17, .66  # centred, as the card
         box(fig, x0, top - rh * n - .062, wd, rh * n + .087, "white", .95 * a, z=3)
         text(fig, x0 + .1, top + .003, "RIDE" if rides else "PARK", 15, col="#5b6475", a=a)
         if rides:
