@@ -36,7 +36,7 @@ INK, WHITE, GOLD, HOT = "#160a3a", "#ffffff", "#FFD23F", "#FF2E63"
 STOP_COLS = ["#FFD23F", "#14E0C6", "#FF8C42", "#5CC8FF", "#FF7AB6"]
 X0, X1 = 80, 1000  # the whole day runs along the track between these
 TRACK_LOW, TRACK_HIGH = 1650, 1465
-T_HOOK, T_FIRST, T_STOP, T_LIST, T_END = 2.5, 4.6, 4.05, 3.1, 3.5  # 29.9 s with 5 rides: Shorts here stay under 30 s
+T_HOOK, T_FIRST, T_STOP, T_LIST, T_END = 2.5, 4.6, 4.05, 7.0, 3.5  # 33.8 s with 5 rides (Daz: more time to read the summary)
 T_HIT = 1.3  # how long a ride's best time stays lit before the next ride
 
 
@@ -484,8 +484,8 @@ class Reel:
         """The big gold sticker: best time to join, with the queue and the chance of running then."""
         p = self.plan[i]
         im = rrect(500, 262, 40, GOLD, 10, INK).copy()
-        lines = [("BEST TIME TO JOIN", 38, 44), (hm(p["at"]), 138, 128),
-                 ((f"{p['wait']} min queue" if p["wait"] else "Walk straight on"), 42, 216)]
+        lines = [("FORECAST BEST TIME", 38, 44), (hm(p["at"]), 138, 128),
+                 ((f"{p['wait']} min forecast queue" if p["wait"] else "No queue forecast"), 40, 216)]
         for txt, size, y in lines:
             t = text(txt, size, HOT if size == 38 else INK, max_w=450)
             im.alpha_composite(t, ((im.width - t.width) // 2, 24 + y - t.height // 2))
@@ -531,7 +531,7 @@ class Reel:
         win = st.crop((off, 0, off + self.VIEW, st.height))
         fr.paste(win, (self.LEFT + slide, y0 + 14), win)
         put(fr, text("Forecast queue", 34, "#5a4f86", weight=800), self.LEFT + slide, y0 + 88, anchor="l")
-        put(fr, text("Chance it's running", 34, "#5a4f86", weight=800), self.LEFT + slide, y0 + 14 + 104 + self.HQ + 28, anchor="l")
+        put(fr, text("Forecast chance it's running", 34, "#5a4f86", weight=800), self.LEFT + slide, y0 + 14 + 104 + self.HQ + 28, anchor="l")
         put(fr, text("green is best", 30, "#0b9d68", weight=800), self.LEFT + self.VIEW + slide, y0 + 88, anchor="r")
         x = self.LEFT + px - off
         if k >= 1:
@@ -571,7 +571,7 @@ class Reel:
         for j, i in enumerate(shots[:4] if len(shots) > 1 else shots):
             sx, sy, ang = spots[j] if len(shots) > 1 else (540, 1080, -3)
             put(fr, self.small(i, ang, len(shots) == 1), sx, sy, scale=1 + .05 * math.sin(clock * 5 + j * 1.6))
-        put(fr, pill(f"{self.day:%A %-d %B}", 46, WHITE, HOT, border=5), W / 2, 1420)
+        put(fr, pill(f"Forecast for {self.day:%A %-d %B}", 46, WHITE, HOT, border=5), W / 2, 1420)
         return fr
 
     @lru_cache(None)
@@ -583,7 +583,7 @@ class Reel:
     def draw_list(self, t, clock):
         fr = self.w.frame(self.plan[-1]["at"], clock)
         put(fr, self.head, W / 2, 96)
-        put(fr, text("YOUR DAY PLAN", 104, GOLD, 12, max_w=1000), W / 2, 222)
+        put(fr, text("FORECAST DAY PLAN", 104, GOLD, 12, max_w=1000), W / 2, 222)
         put(fr, text(self.label, 50, WHITE, 7, max_w=1000), W / 2, 318)
         n = len(self.plan)
         for i, p in enumerate(self.plan):
@@ -592,9 +592,9 @@ class Reel:
             put(fr, self.list_row(i), W / 2 + (1 - k) * 1100, y)
         tot = sum(p["wait"] for p in self.plan)
         y = 470 + n * 166 - 4
-        said = f"About {tot} min queuing in total" if tot else "Barely any queuing all day"
+        said = f"Forecast: about {tot} min queuing in total" if tot else "Forecast: barely any queuing all day"
         put(fr, pill(said, 44, WHITE, HOT, border=5), W / 2, y, scale=pop(t - .6) if t > .6 else 0)
-        put(fr, text("Forecast only. Check ride status on the day.", 30, WHITE, 5), W / 2, y + 78)
+        put(fr, text("Forecasts can change. Check ride status on the day.", 30, WHITE, 5), W / 2, y + 78)
         return fr
 
     @lru_cache(None)
@@ -607,7 +607,7 @@ class Reel:
         im.alpha_composite(a, (24 + 16 + (214 - a.width) // 2, 24 + (146 - a.height) // 2))
         a = text(p["n"], 42, INK, max_w=700)
         im.alpha_composite(a, (24 + 254, 24 + 50 - a.height // 2))
-        sub = (f"{p['wait']} min queue" if p["wait"] else "Walk straight on") + (
+        sub = (f"Forecast: {p['wait']} min queue" if p["wait"] else "Forecast: no queue") + (
             f"  ·  {p['avh']}% likely running" if p["avh"] is not None else "")
         a = text(sub, 32, "#5a4f86", weight=700, max_w=700)
         im.alpha_composite(a, (24 + 254, 24 + 103 - a.height // 2))
@@ -658,15 +658,15 @@ def words(P, label, day):
     """Title, description and tags for YouTube, in the same style as the top 5 reel."""
     plan, first = P["plan"], P["plan"][0]
     tag = "".join(ch for ch in label.replace("World of Adventures", "").title() if ch.isalnum())
-    title = f"Which ride first at {label}? Best ride times for {day:%A %-d %B}"
+    title = f"Which ride first at {label}? Forecast for {day:%A %-d %B}"
     if len(title) > 100:
-        title = f"{label}: best ride times for {day:%A %-d %B}"
-    lines = "\n".join(f"{hm(p['at'])} {p['n']} ({str(p['wait']) + ' min queue' if p['wait'] else 'walk on'}"
+        title = f"{label}: forecast ride times, {day:%A %-d %B}"
+    lines = "\n".join(f"{hm(p['at'])} {p['n']} ({str(p['wait']) + ' min forecast queue' if p['wait'] else 'no queue forecast'}"
                       + (f", {p['avh']}% likely running" if p["avh"] is not None else "") + ")" for p in plan)
     credit = "; ".join(sorted({p["photo"][1] for p in plan if p["photo"]}))
     tags = ["ThemePark", "UKThemeParks", tag, "QueueTimes", "FamilyDayOut", "Shorts"]
     text_ = (f"Going to {label} on {day:%A %-d %B %Y}? 🎢 Start with {first['n']} at {hm(first['at'])}, then follow the "
-             f"day hour by hour. Here are the best times to join the queue for {len(plan)} of the most popular rides:\n\n{lines}\n\n"
+             f"day hour by hour. Here are our forecast best times to join the queue for {len(plan)} of the most popular rides:\n\n{lines}\n\n"
              f"🔔 Like and follow {shorts.CHANNEL.title()} for tomorrow's best ride times.\n\n{shorts.DISCLAIMER}\n\n{shorts.CREDITS}\n"
              + (f"Photos: {credit} (Wikimedia Commons)\n" if credit else "") + "\n" + " ".join("#" + x for x in tags))
     clean = lambda x: x.replace("<", "").replace(">", "")
