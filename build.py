@@ -1325,7 +1325,7 @@ def now_html(park, m, is_latest, group=False):
     if group:
         sorts = ('<div class="chips nowsort" hidden><button type="button" class="chipbtn on" data-s="pop">Popular</button>'
                  '<button type="button" class="chipbtn" data-s="short">Shortest</button>'
-                 + ('<button type="button" class="chipbtn" data-s="area">Group by area</button>' if last_area is not None else "") + '</div>')
+                 + ('<button type="button" class="chipbtn" data-s="area">By area</button>' if last_area is not None else "") + '</div>')
         more = (f'<button type="button" class="showall" hidden>Show all {len(order)} rides</button>'
                 f'<details class="sf"><summary>What the colours mean</summary><p class="sub">{key_note}</p></details>')
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
@@ -1973,12 +1973,17 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     if fc:
         crowd_extras(slug, days, all_metrics, info.get(slug), fc)
 
-    def fold(cid, icon, title, sub, inner):  # the day plan starts open (Daz, 22 Dec)
-        return (f'<details class="card pc" id="{cid}"{" open" if cid == "plan" else ""}><summary><span class="pc-i" aria-hidden="true">{icon}</span><span class="pc-t"><b>{title}</b>'
+    def fold(cid, icon, title, sub, inner):
+        return (f'<details class="card pc" id="{cid}"><summary><span class="pc-i" aria-hidden="true">{icon}</span><span class="pc-t"><b>{title}</b>'
                 f'<small>{sub}</small></span><span class="pc-a" aria-hidden="true"></span></summary><div class="pc-b">{inner}</div></details>')
 
     def sub_fold(title, inner):
         return f'<details class="sf"><summary>{title}</summary>{inner}</details>'
+    # the full plan is on Your day, which opens on this attraction (Daz, 22 Dec); it is still worked out here, unseen,
+    # for the best times and the recommended ride on the Queue times card
+    plan_card = (f'<a class="card pc-day" href="../day.html?p={esc(slug)}"><span class="pc-i" aria-hidden="true">🗓️</span><span class="pc-t"><b>Plan my day</b>'
+                 '<small>What to ride and when, in one plan for the day</small></span><span class="pc-a" aria-hidden="true"></span></a>'
+                 '<div id="plan" hidden><div class="dpl-box" id="dayplan"></div></div>')
     body, charts, hist = ([f'<p class="pc-note">{esc(note)}</p>'] if note else []), {}, []
     plan_data = {"slug": slug}
     if have:
@@ -2021,13 +2026,13 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             crowd = crowd.replace("</section>", row + "</section>") if crowd else f'<section class="card pc-crowd" id="forecast">{row}</section>'
             crowd += f'<div id="avail" hidden>{av_card}</div>'
         body.append(crowd)
-        # order (Daz, 22 Dec): queue times with every ride's queues through the day inside it, best time to ride, past days
+        # order (Daz, 22 Dec): queue times with each ride's best time, plan my day, past days
         body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + (sub_fold("Queues through the day", sec["qheat"]) if sec["qheat"] and not early else "")
                          + sub_fold(f"Averages, weather and delays {when_l}",
                          f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
                          + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
         # one list: what to ride now and the best times for the most popular rides (Daz, 22 Dec)
-        body.append(fold("plan", "🗓️", "Best time to ride", "What to ride next, and the best times today", '<div class="dpl-box" id="dayplan"></div>'))
+        body.append(plan_card)
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
@@ -2055,7 +2060,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(crowd)
         body.append('<section class="card"><h2>⏱️ Queue times</h2><p class="sub">No queue times recorded yet. '
                     'Most UK parks close for winter, so this page will fill in once the park reopens.</p></section>')
-        body.append(fold("plan", "🗓️", "Best time to ride", "What to ride next, and the best times today", '<div class="dpl-box" id="dayplan"></div>'))
+        body.append(plan_card)
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
               f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
@@ -4056,7 +4061,7 @@ RIDE_JS = r"""
     const bestCard=()=>{const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       if(!BD)return `<section class="card" id="rd-best"><h2>🕒 Best time to ride</h2><p class="sub">${R.afc==null?`${E(name)} hasn't run on the attraction's recent open days, so there's no best time until it reopens.`:'There isn\'t enough queue history, or no opening day has been announced yet, so we can\'t pick a best time.'}</p>${heat()}</section>`;
       const r=BD,Q=r.quiet,qv=v=>R5(v)?`about ${R5(v)} min`:'little or no queue',pc=t=>(100*(t-r.a)/(r.z-r.a)).toFixed(2)+'%',wid=m=>(100*m/(r.z-r.a)).toFixed(2)+'%';
-      const plan=`<a href="parks/${slug}.html#dayplan">Best time to ride</a> list for the whole attraction`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
+      const plan=`<a href="day.html?p=${slug}#dayplan">Best time to ride</a> list for the whole attraction`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
       let head,body;
       if(slot){const p=PR.all[slotI-1],n=PR.all[slotI+1],isTop=PR.top.some(x=>x.r.n===name);
         head=`<b>${hm(slot.at)}</b><span>${slot.wait?`expect to queue about ${slot.wait} min`:'expect to walk on'}, and be off by ${hm(slot.rideEnd)}</span>`;
