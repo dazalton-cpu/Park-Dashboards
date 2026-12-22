@@ -555,6 +555,88 @@ def drums(total, beat, meter, start, lift_at, peak, style):
     return out
 
 
+def _band(x, lo, hi):
+    return _lowpass(x, hi) - _lowpass(x, lo)
+
+
+def _clack():
+    """One chain-lift 'clack': a short metallic knock."""
+    ss = np.arange(int(.06 * SR)) / SR
+    n = _RNG.standard_normal(len(ss))
+    ring = sum(np.sin(2 * np.pi * f * ss) * a for f, a in ((1650, .5), (2450, .35), (3900, .2)))
+    return (_band(n, 1200, 6000) * .6 + ring) * np.exp(-ss * 90)
+
+
+def _passby(dur=2.4):
+    """A coaster train roaring past: rumble + rushing wind that swells, sweeps up then down (Doppler) and fades."""
+    k = int(dur * SR)
+    tt = np.arange(k) / SR
+    env = np.exp(-((tt - dur * .42) / (dur * .2)) ** 2)
+    noise = _RNG.standard_normal(k)
+    lo = _band(noise, 120, 700)
+    hi = _band(_RNG.standard_normal(k), 900, 5000)
+    sweep = .5 + .5 * np.tanh((tt - dur * .42) * -4)  # brighter on approach, duller going away
+    wheels = np.sin(2 * np.pi * np.cumsum(170 + 90 * sweep) / SR) * .25  # wheels on the rail
+    clatter = (np.sin(2 * np.pi * 28 * tt) > .6) * _band(_RNG.standard_normal(k), 400, 2500) * .5  # rail joints
+    x = lo * 1.0 + hi * (.35 + .65 * sweep) + wheels + clatter
+    return x * env / (np.abs(x * env).max() + 1e-9)
+
+
+def _crowd(total):
+    """A distant theme park hubbub: many voices' worth of band-limited noise with slow, uneven swells."""
+    n = int(total * SR)
+    x = _band(_RNG.standard_normal(n), 250, 2600)
+    mod = np.zeros(n)
+    for _ in range(12):  # a dozen 'voices' drifting in and out
+        f, ph = _RNG.uniform(.6, 3.2), _RNG.uniform(0, 6.3)
+        mod += np.maximum(0, np.sin(2 * np.pi * f * np.arange(n) / SR + ph)) ** 2
+    return x * (.4 + mod / mod.max()) / (np.abs(x).max() + 1e-9)
+
+
+def park_sfx(total, lift_from, drop_at, passes):
+    """Theme park sound effects, made in code so there's nothing to license (Daz, 22 Dec: coasters, screams,
+    laughing). A chain lift clacking up to the first drop, a roaring pass-by on each reveal, a soft crowd bed underneath.
+    Recorded clips in assets/sounds/ (freely licensed, credited in assets/sounds/credits.json) are mixed in on top."""
+    n = int(total * SR)
+    out = _crowd(total) * .12
+    clack = _clack()
+    t, gap = lift_from, .2
+    while t < drop_at - .25:  # the lift slows as it nears the top
+        _add(out, t, clack, .55)
+        t += gap
+        gap = min(.32, gap * 1.035)
+    for at in [drop_at] + list(passes):
+        _add(out, at - .7, _passby(), .9)
+    for at, clip in recordings(total, drop_at, passes):
+        _add(out, at, clip, 1.0)
+    return out[:n]
+
+
+def recordings(total, drop_at, passes):
+    """(time, samples) for any recorded sounds in assets/sounds: 'scream*' clips on the drop and pass-bys,
+    'laugh*' and 'crowd*' clips after them. Empty when there are none."""
+    d = os.path.join(ROOT, "assets", "sounds")
+    if not os.path.isdir(d):
+        return []
+    clips = {}
+    for f in sorted(os.listdir(d)):
+        if f.endswith(".wav"):
+            with wave.open(os.path.join(d, f)) as w:
+                a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)
+                if w.getnchannels() == 2:
+                    a = a.reshape(-1, 2).mean(1)
+            clips.setdefault(re.sub(r"\d*\.wav$", "", f), []).append(a / (np.abs(a).max() + 1e-9))
+    out, times = [], [drop_at] + list(passes)
+    for i, at in enumerate(times):
+        if clips.get("scream"):
+            c = clips["scream"][i % len(clips["scream"])][:int(2.2 * SR)]
+            out.append((at - .2, c * np.minimum(1, (len(c) - np.arange(len(c))) / (.3 * SR)) * .6))
+        if clips.get("laugh") and i % 2 == 1:
+            c = clips["laugh"][i // 2 % len(clips["laugh"])][:int(1.6 * SR)]
+            out.append((at + 1.6, c * np.minimum(1, (len(c) - np.arange(len(c))) / (.3 * SR)) * .4))
+    return out
+
+
 def write_wav(path, pcm):
     with wave.open(path, "wb") as w:
         w.setnchannels(2)
@@ -1304,7 +1386,12 @@ def countdown_video(args):
         with tempfile.TemporaryDirectory() as tmp:
             wav = os.path.join(tmp, "score.wav")
             # hits[-2] is #1's reveal: the riser, drum fill and key change all land there
-            write_wav(wav, score(total, hits, 0, 0, s_count - 1.2, reveals[-1], not args.no_drums))
+            music = score(total, hits, 0, 0, s_count - 1.2, reveals[-1], not args.no_drums).astype(float) / 32767
+            fx = park_sfx(total, .3, s_count - .1, reveals[1:])
+            fx = fx / (np.abs(fx).max() + 1e-9)
+            mix = np.tanh((music * .8 + fx[:len(music)] * .42) * 1.1)  # music leads; the park sits under it
+            mix *= np.minimum(1, (total - np.arange(len(mix)) / SR) / 1.8)
+            write_wav(wav, (mix / (np.abs(mix).max() + 1e-9) * .89 * 32767).astype(np.int16))
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", wav, "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", args.out],
                            check=True)
