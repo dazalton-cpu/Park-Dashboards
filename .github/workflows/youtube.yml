@@ -26,9 +26,14 @@ on:
         description: "Id of a reel Daz has just uploaded by hand: count it and never send it, upload nothing"
         type: string
         default: ""
+      email:
+        description: "Id of a reel on the release: send Daz its upload email as a test, upload nothing"
+        type: string
+        default: ""
 
 permissions:
   contents: write
+  issues: write  # the comment that GitHub emails to Daz
 
 concurrency:
   group: youtube
@@ -56,8 +61,10 @@ jobs:
           DELETED: ${{ inputs.deleted }}
           NOW: ${{ inputs.now }}
           MANUAL: ${{ inputs.manual }}
+          EMAIL: ${{ inputs.email }}
         run: |
           if [ "$CHECK" = "true" ]; then python youtube_upload.py --check
+          elif [ -n "$EMAIL" ]; then python youtube_upload.py "--email=$EMAIL"
           elif [ -n "$MANUAL" ]; then python youtube_upload.py "--manual=$MANUAL"
           elif [ -n "$AGAIN" ]; then python youtube_upload.py "--again=$AGAIN" "--deleted=$DELETED" $([ "$NOW" = "true" ] && echo --now)
           else python youtube_upload.py; fi

@@ -5,6 +5,7 @@
   python youtube_upload.py --again ID --deleted VIDEO   upload it again because Daz deleted that YouTube video
   python youtube_upload.py --manual ID  note that Daz has just uploaded this reel by hand; uploads nothing
   python youtube_upload.py --waiting print how many reels could go up right now (the collector asks this); uploads nothing
+  python youtube_upload.py --email ID   send Daz the upload email for this reel as a test; uploads nothing
   python youtube_upload.py --check   only test that the Google sign-in works; uploads nothing
 
 The nightly reel job leaves each reel on this repository's "reels" release as two files:
@@ -39,6 +40,9 @@ upload, so there's still time to stop it, but never once the day it's about has 
 with no publish time, until Daz makes it public. So does a remade reel sent with --again without --deleted, because the
 earlier version may still be on the channel.
 
+After each upload Daz gets an email with the reel's details (Daz, 22 Dec). GitHub sends it: we add a comment that mentions the
+repository's owner to one issue, NOTES_TITLE. The repository is public, so nothing private may go in it.
+
 Needs GH_TOKEN and GITHUB_REPOSITORY, plus the repository secrets YOUTUBE_CLIENT_ID,
 YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN. Without those three it does nothing.
 """
@@ -60,6 +64,7 @@ UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 UPLOAD_SCOPES = {"https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"}
 RELEASE_TAG = "reels"
 MARKER = ".youtube.json"
+NOTES_TITLE = "YouTube uploads"  # the issue whose comments GitHub emails to Daz
 CATEGORY = "19"  # Travel & Events
 NO_UPLOAD_DAYS = {(12, 25), (12, 26)}  # (month, day); the same as NO_VIDEO_EVENINGS in reels.py
 GAP_REELS = "availability-"  # these may go up on those days; see availability_reel.py
@@ -142,6 +147,45 @@ def add_marker(release, name, info):
         if e.code == 422:
             return None
         raise
+
+
+def video_length(video):
+    """Seconds, from the MP4's "mvhd" header, or None if it can't be read."""
+    i = video.find(b"mvhd") + 4
+    if i < 4 or len(video) < i + 32:
+        return None
+    number = lambda at, size: int.from_bytes(video[i + at:i + at + size], "big")
+    scale, length = (number(20, 4), number(24, 8)) if video[i] == 1 else (number(12, 4), number(16, 4))
+    return length / scale if scale else None
+
+
+def email_daz(heading, snippet, video, publish, video_id=None):
+    """Comment on the NOTES_TITLE issue, which GitHub emails to the repository's owner. Never raises: the upload is done."""
+    try:
+        repo = os.environ["GITHUB_REPOSITORY"]
+        issues = f"{GITHUB_API}/repos/{repo}/issues"
+        issue = next((i for i in gh("GET", issues + "?state=all&creator=github-actions%5Bbot%5D&per_page=100")
+                      if i["title"] == NOTES_TITLE and "pull_request" not in i), None)
+        if not issue:
+            issue = gh("POST", issues, json.dumps({"title": NOTES_TITLE, "body": (
+                "The upload job adds a comment here after each video it uploads to YouTube.")}).encode())
+        if not issue.get("locked"):
+            gh("PUT", issue["url"] + "/lock", b"{}")  # so nobody else can comment
+        seconds = video_length(video)
+        lines = [f"**{snippet['title']}**", heading,
+                 "- **Goes public:** " + (f"{publish.astimezone(UK):%A %-d %B at %H:%M} UK time" if publish
+                                          else "not by itself, it stays private"),
+                 "- **Length:** " + (f"{seconds:.0f} seconds" if seconds else "unknown")]
+        if video_id:
+            lines += [f"- **Watch or stop it in YouTube Studio:** https://studio.youtube.com/video/{video_id}/edit",
+                      f"- **Link once it's public:** https://youtube.com/shorts/{video_id}"]
+        body = "\n".join([lines[0], "", lines[1], "", *lines[2:], "", "**Description:**", "",
+                          *("> " + x for x in snippet["description"].splitlines()), "", f"@{repo.split('/')[0]}"])
+        print("Emailed the details to Daz through GitHub:", gh("POST", issue["url"] + "/comments", json.dumps({"body": body}).encode())["html_url"])
+        return True
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as e:
+        print(f"::warning::The upload email couldn't be sent: {e!r}")
+        return False
 
 
 # --- YouTube --------------------------------------------------------------------------------------
@@ -254,6 +298,7 @@ def send_reel(token, release, assets, reel_id, marker_name):
         raise
     goes = f"goes public {publish.astimezone(UK):%A %-d %B at %H:%M} UK time" if publish else "stays private"
     print(f"{reel_id}: uploaded as private, {goes}. \"{details['snippet']['title']}\" https://studio.youtube.com/video/{video_id}/edit")
+    email_daz("Uploaded to YouTube as private.", details["snippet"], video, publish, video_id)
     return True
 
 
@@ -346,6 +391,7 @@ def main():
     ap.add_argument("--deleted", metavar="VIDEO", help="with --again: YouTube id of the earlier upload Daz has deleted")
     ap.add_argument("--now", action="store_true", help="with --again: try even if MAX_IN_24H is reached, and don't try again later")
     ap.add_argument("--manual", metavar="ID", help="note that Daz has just uploaded this reel by hand")
+    ap.add_argument("--email", metavar="ID", help="send Daz the upload email for this reel as a test")
     ap.add_argument("--waiting", action="store_true", help="print how many reels could go up right now")
     args = ap.parse_args()
     now = datetime.now(timezone.utc)
@@ -353,6 +399,13 @@ def main():
     if args.waiting:
         print(len(choose(get_release(os.environ["GITHUB_REPOSITORY"])[1], today, now)[0]))
         return 0
+    if args.email:
+        assets = get_release(os.environ["GITHUB_REPOSITORY"])[1]
+        meta = read_json(assets, args.email + ".json")
+        video = gh("GET", assets[args.email + ".mp4"]["url"], accept="application/octet-stream")
+        ok = email_daz("This is a test. Nothing was uploaded, so there are no links.", video_details(meta)["snippet"], video,
+                       publish_time(args.email, date.fromisoformat(meta["date"]), now))
+        return 0 if ok else 1
     if args.manual:
         release, assets = get_release(os.environ["GITHUB_REPOSITORY"])
         if args.manual + ".json" not in assets:
