@@ -229,6 +229,23 @@ def uk_day(days):
     return next((d for d in reversed(days) if d <= uk), days[-1]) if days else None
 
 
+def day_steps(day, days):
+    """(day before, day after) for a dated page's buttons. The today page, with every attraction on its own local day, is the last
+    stop: going forward ends there, and the next day isn't offered before the UK reaches it, even once Asia has started it (Daz,
+    22 Dec: at 11pm on Tuesday the Tuesday page led on to Wednesday, but the today page didn't)."""
+    uk = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+    past = [d for d in days if d < uk]
+    if day > uk:  # only reached from a link to an attraction that is a day ahead
+        return "today", None
+    return next((d for d in reversed(past) if d < day), None), next((d for d in past if d > day), "today")
+
+
+def step_link(d, back, today, cls):
+    """One of those buttons. today = the file name of the today page in that folder."""
+    words = "Today" if d == "today" else nice_date(d, False)
+    return f'<a class="{cls}" href="{today if d == "today" else d}.html">{"‹ " + words if back else words + " ›"}</a>'
+
+
 def local_days(days, all_metrics):
     """Each attraction's own day (Daz, 22 Dec: when Japan moves on it's a new day, with nothing from yesterday in it).
     Returns ({park: day}, {park: day}): attractions that have opened on their own local date, and those still to open, with
@@ -2391,10 +2408,10 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day, l
               for i, p in enumerate(sorted({p for d in days for p in all_metrics[d]}, key=lambda p: labels.get(p, p).lower()))}
     pills = ['<a class="pill" href="../index.html">← Home</a>']
     if prev_day:
-        pills.append(f'<a class="pill" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>')
-    if next_day and not live:
-        pills.append(f'<a class="pill" href="{next_day}.html">{nice_date(next_day, False)} ›</a>')
-    pills.append(f'<a class="pill solid" href="../days/{day}.html">Queue times for this day</a>')
+        pills.append(step_link(prev_day, True, "index", "pill"))
+    if next_day:
+        pills.append(step_link(next_day, False, "index", "pill"))
+    pills.append(f'<a class="pill solid" href="../days/{"today" if live else day}.html">Queue times for this day</a>')
     last_ts = max((metrics[p]["last_ts"] for p in metrics), default=None)
     updated = ""
     if last_ts:
@@ -2961,8 +2978,8 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, o
             # on the today page: 1 = not open yet on its own local day, so these are yesterday's; a date = its day isn't the UK's
             "y": 0 if not own else 1 if own[slug] < park_now(slug, PARK_TZ.get(slug)).date().isoformat() else 0 if own[slug] == day else nice_date(own[slug], False),
             "r": [[r["ride"], round(r["avg"])] for r in rides]})
-    nav = (f'<a class="pill dnav" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>' if prev_day else "") + \
-          (f'<a class="pill dnav" href="{next_day}.html">{nice_date(next_day, False)} ›</a>' if next_day else "")
+    nav = (step_link(prev_day, True, "today", "pill dnav") if prev_day else "") + \
+          (step_link(next_day, False, "today", "pill dnav") if next_day else "")
     hero = (f'<div class="ch"><a class="ch-b" href="../index.html" aria-label="Main page" title="Main page">←</a>'
             f'<div><h1>{esc(nice_date(day))}</h1><p class="lead" id="dlead">{len(parks)} attractions with queue times</p></div></div>'
             f'<div class="pills">{nav}</div>')
@@ -3913,7 +3930,8 @@ def index_page(days, all_metrics, labels, cfg):
         if any(vals):
             hist["rows"][r["slug"]] = vals
 
-    options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
+    options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days)
+                      if d < datetime.now(ZoneInfo("Europe/London")).date().isoformat())  # today has its own button
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink brand" aria-label="{esc(title)} home"><img src="favicon.svg" alt="" width="44" height="44"><span class="bname">{esc(title.rsplit(" ", 1)[0]) + " <b>" + esc(title.rsplit(" ", 1)[-1]) + "</b>" if " " in title else esc(title)}</span></a> <small>UK, Europe, N. America &amp; Asia</small></h1>
 <div class="pills navrow">{f'<a class="pill navb" data-day="days/today.html" href="days/today.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
@@ -5009,9 +5027,8 @@ def main():
                 m["open_now"] = False  # the park says it is closed today: feeds left showing rides "open" are stale
             elif not ss.get("known") and not m.get("peak_wait"):
                 m["open_now"] = False  # off season (no published hours) and not one queue all day: a stale feed
-    for i, d in enumerate(days):
-        prev_day = days[i - 1] if i > 0 else None
-        next_day = days[i + 1] if i + 1 < len(days) else None
+    for d in days:
+        prev_day, next_day = day_steps(d, days)
         with open(os.path.join(OUT, "days", f"{d}.html"), "w", encoding="utf-8") as f:
             f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day, days, all_metrics))
         write_ride_heat(d, all_metrics[d], days, all_metrics)
@@ -5019,17 +5036,15 @@ def main():
         with open(os.path.join(OUT, "days", "today.html"), "w", encoding="utf-8") as f:
             f.write(today_page(days, all_metrics, labels, cfg))
     os.makedirs(os.path.join(OUT, "availability"), exist_ok=True)
-    for i, d in enumerate(days):
-        prev_day = days[i - 1] if i > 0 else None
-        next_day = days[i + 1] if i + 1 < len(days) else None
+    for d in days:
+        prev_day, next_day = day_steps(d, days)
         html_out = availability_page(d, days, all_metrics, labels, cfg, prev_day, next_day)
         with open(os.path.join(OUT, "availability", f"{d}.html"), "w", encoding="utf-8") as f:
             f.write(html_out)
     if days:
         d = uk_day(days)
-        i = days.index(d)
         with open(os.path.join(OUT, "availability", "index.html"), "w", encoding="utf-8") as f:
-            f.write(availability_page(d, days, all_metrics, labels, cfg, days[i - 1] if i else None, None, live=True))
+            f.write(availability_page(d, days, all_metrics, labels, cfg, day_steps(datetime.now(ZoneInfo("Europe/London")).date().isoformat(), days)[0], None, live=True))
     info = park_info()
     fcs = {}
     for slug, p in info.items():
