@@ -15,6 +15,7 @@ import math
 from zoneinfo import ZoneInfo
 import os
 import re
+import shutil
 import time
 import statistics
 from collections import Counter, defaultdict
@@ -2810,10 +2811,17 @@ DAYS_CSS = _asset("days.css")
 DAYS_JS = _asset("days.js")
 
 
+_HEAT = {}  # each attraction's day is needed by its dated page, the today page and the ride files
+
+
 def day_heat(slug, m, day, days, all_metrics):
     """An attraction's queue and ride availability, hour by hour, actual and forecast (Daz, 22 Dec), averaged over its rides.
     None where nothing was recorded, or where fewer than half the rides have a forecast. Hours gone keep the morning's
-    forecast, compared over the rides that ran; hours to come use the same forecast as the attraction pages."""
+    forecast, compared over the rides that ran; hours to come use the same forecast as the attraction pages.
+    "r" has the same four rows for each ride, for write_ride_heat."""
+    if (slug, day, id(m)) in _HEAT:
+        return _HEAT[slug, day, id(m)]
+    _HEAT[slug, day, id(m)] = None
     adv = advertised_hours().get((slug, day))
     first, last = (adv[0], adv[1] if adv[4].date() == adv[3].date() else "24:00") if adv else ("00:00", "24:00")
     inside = lambda h: f"{h}:59" >= first and f"{h}:00" < last
@@ -2829,7 +2837,7 @@ def day_heat(slug, m, day, days, all_metrics):
     if not act_q:  # nothing ran inside the advertised hours: no comparison to make
         return None
     # availability: the share of each hour's readings with the ride running; a ride that unexpectedly never opened counts as 0
-    act_a = defaultdict(list)
+    act_a, ran_a = defaultdict(list), {}
     for r in rides:
         n = defaultdict(lambda: [0, 0])
         for t, w in r.get("series") or []:
@@ -2838,6 +2846,7 @@ def day_heat(slug, m, day, days, all_metrics):
                 n[t[:2]][1] += w is not None
         for h, (k, on) in n.items():
             act_a[h].append(100 * on / k)
+        ran_a[r["ride"]] = {h: round(100 * on / k) for h, (k, on) in n.items()}
     dead = {r["ride"] for r in m["avail"].get("unplanned", [])}
     for h in act_a:
         act_a[h] += [0.0] * len(dead)
@@ -2863,7 +2872,40 @@ def day_heat(slug, m, day, days, all_metrics):
         out.append([h, round(statistics.mean(v for v, _ in ran)) if ran else None, round(statistics.mean(exp)) if enough else None,
                     round(statistics.mean(act_a[h])) if act_a.get(h) else None,
                     round(statistics.mean(fa)) if fa and 2 * len(fa) >= len(expect) else None])
-    return {"h": out, "f": round(af["pct"]) if af["n"] else None}
+    whole = lambda d, h: None if d.get(h) is None else round(d[h])
+    per, a = {}, m["avail"]
+    owed = lambda r: max(r["open_min"], round(a["park_hours"] * 60) if a.get("advertised") else r["possible_min"])  # as on the ride pages
+    # queue, forecast queue, % of the hour running and forecast %, by hour; then the day's averages: forecast queue, availability
+    # (against the whole day, so closing early counts, as in the park's total) and forecast availability
+    for r in rides:
+        q, fq, fa = r.get("hourly", {}), r.get("fc_show", {}), af["hourly"].get(r["ride"], {})
+        hs = [x[0] for x in out]
+        per[r["ride"]] = [[whole(q, h) for h in hs], [whole(fq, h) for h in hs], [ran_a[r["ride"]].get(h) for h in hs], [whole(fa, h) for h in hs],
+                          whole(r, "fc_avg"), round(100 * r["open_min"] / owed(r)) if owed(r) and not a.get("stale") else None,
+                          whole(af["rides"], r["ride"])]
+    _HEAT[slug, day, id(m)] = {"h": out, "f": round(af["pct"]) if af["n"] else None, "r": per}
+    return _HEAT[slug, day, id(m)]
+
+
+def heat_file(country):
+    return re.sub(r"[^a-z]+", "-", country.lower()).strip("-") + ".json"
+
+
+def write_ride_heat(day, metrics, days, all_metrics):
+    """docs/days/<day>/<country>.json: every ride's heat maps, fetched when a visitor opens a park's list of rides (Daz, 22 Dec),
+    so the day page itself stays small. {park: {"h": hours, "r": {ride: day_heat's figures + its worst queue, for the colours}}}"""
+    info, by = park_info(), defaultdict(dict)
+    for slug, m in metrics.items():
+        ht = day_heat(slug, m, day, days, all_metrics)
+        if ht:
+            worst = {r["ride"]: r.get("ravg") for r in m["now"]}
+            by[country_of(info.get(slug, {})) or "Other"][slug] = {
+                "h": [x[0] for x in ht["h"]], "r": {n: rows + [worst.get(n) or 0] for n, rows in ht["r"].items()}}
+    folder = os.path.join(OUT, "days", day)
+    os.makedirs(folder, exist_ok=True)
+    for c, d in by.items():
+        with open(os.path.join(folder, heat_file(c)), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
 
 
 def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, own=None):
@@ -2875,18 +2917,19 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, o
     today = day >= datetime.now(ZoneInfo("Europe/London")).date().isoformat()  # the UK's today, even once Asia has started tomorrow
     parks = []
     for slug, m in sorted(metrics.items(), key=lambda x: -x[1]["avg_wait"]):
-        rides = sorted((r for r in m["rides"] if r["open_min"] or r["avg"]), key=lambda r: (-r["avg"], r["ride"]))
+        rides = sorted(m["rides"], key=lambda r: (-r["avg"], r["ride"]))  # every ride that opened, as counted by the availability figure
         parks.append({
             "s": slug, "l": labels.get(slug, slug), "c": country_of(info.get(slug, {})) or "Other",
-            "avg": round(m["avg_wait"]), "lv": level(m["avg_wait"])[0], "lvn": level(m["avg_wait"])[1],
+            "avg": round(m["avg_wait"]), "lv": level(m["avg_wait"])[0],
             "live": int(bool(m.get("open_now"))), "peak": [round(m["peak_wait"]), m["peak_time"]],
             "down": [m["rides_with_downtime"], m["total_downtime_min"]],
             "wx": [round(m["temp_min"]), round(m["temp_max"]), round(m["rain_mm"] or 0, 1)] if m["temp_min"] is not None else None,
             "av": round(m["avail"]["pct"]) if m["avail"]["pct"] is not None else None, "avl": avail_level(m["avail"]["pct"]),
-            "ht": day_heat(slug, m, own[slug] if own else day, days, all_metrics),
+            "ht": {k: v for k, v in (day_heat(slug, m, own[slug] if own else day, days, all_metrics) or {}).items() if k != "r"} or None,
+            "d": f'{own[slug] if own else day}/{heat_file(country_of(info.get(slug, {})) or "Other")}',  # its rides' heat maps
             # on the today page: 1 = not open yet on its own local day, so these are yesterday's; a date = its day isn't the UK's
             "y": 0 if not own else 1 if own[slug] < park_now(slug, PARK_TZ.get(slug)).date().isoformat() else 0 if own[slug] == day else nice_date(own[slug], False),
-            "r": [[r["ride"], round(r["avg"]), r["max"], r["down_min"]] for r in rides]})
+            "r": [[r["ride"], round(r["avg"])] for r in rides]})
     nav = (f'<a class="pill dnav" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>' if prev_day else "") + \
           (f'<a class="pill dnav" href="{next_day}.html">{nice_date(next_day, False)} ›</a>' if next_day else "")
     hero = (f'<div class="ch"><a class="ch-b" href="../index.html" aria-label="Main page" title="Main page">←</a>'
@@ -2900,7 +2943,7 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, o
         f'<style>{CARDS_CSS}{DPL_CSS}{DAYS_CSS}</style><div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>'
     data = json.dumps(parks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     script = (f'<script>const PARKS={data},LATEST={int(today)},'
-              f'CNAME={json.dumps(CHIP_NAME)},FAR={json.dumps(sorted(FAR_COUNTRIES))};{DAYS_JS}</script>') if parks else ""
+              f'BUILT={json.dumps(BUILD_ID)},CNAME={json.dumps(CHIP_NAME)},FAR={json.dumps(sorted(FAR_COUNTRIES))};{DAYS_JS}</script>') if parks else ""
     return page(f"Queue times {day}", hero, body, cfg, script, "cards days")
 
 
@@ -4883,6 +4926,7 @@ def main():
     for f in glob.glob(os.path.join(OUT, "days", "????-??-??.html")) + glob.glob(os.path.join(OUT, "availability", "????-??-??.html")):
         if os.path.basename(f)[:10] < _cut:
             os.remove(f)
+            shutil.rmtree(f[:-5], ignore_errors=True)  # a day page's ride files
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
 
     all_metrics = {d: analyse_day(d, cfg) for d in days}
@@ -4939,6 +4983,7 @@ def main():
         next_day = days[i + 1] if i + 1 < len(days) else None
         with open(os.path.join(OUT, "days", f"{d}.html"), "w", encoding="utf-8") as f:
             f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day, days, all_metrics))
+        write_ride_heat(d, all_metrics[d], days, all_metrics)
     if days:
         with open(os.path.join(OUT, "days", "today.html"), "w", encoding="utf-8") as f:
             f.write(today_page(days, all_metrics, labels, cfg))
@@ -5001,7 +5046,6 @@ def main():
                             m["rides_with_downtime"], m["total_downtime_min"], m["temp_min"], m["temp_max"],
                             m["rain_mm"], m["wind_max"]])
     open(os.path.join(OUT, ".nojekyll"), "w").close()
-    import shutil
     with open(os.path.join(OUT, "version.json"), "w", encoding="utf-8") as f:
         json.dump({"build": BUILD_ID}, f)
     with open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8") as f:
