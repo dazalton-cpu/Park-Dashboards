@@ -4868,8 +4868,8 @@ function paint(){let c=document.getElementById('homechip');
     const t=document.querySelector('.topbar .pills')||document.querySelector('.hero .wrap');if(!t)return;t.prepend(c);}
   c.href=base+'day.html?p='+encodeURIComponent(h.slug);c.innerHTML='<span class="ni">🏠</span> <span class="nl"><b></b></span><span class="hx"> · Your day →</span>';c.querySelector('b').textContent=h.label;}
 paint();
-/* the plain "Your day" link isn't needed once the chip shows; nor the chip on the Your day page itself */
-if(h)document.querySelectorAll('a.pill[href$="day.html"]').forEach(a=>a.style.display='none');
+/* the plain "Your day" link (not "Today in full", days/today.html) isn't needed once the chip shows; nor the chip on the Your day page itself */
+if(h)document.querySelectorAll('a.pill[href="day.html"],a.pill[href$="/day.html"]').forEach(a=>a.style.display='none');
 })();</script>"""
 
 
