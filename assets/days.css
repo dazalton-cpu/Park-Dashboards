@@ -23,4 +23,5 @@
 .dav{text-align:center;font-size:14px;font-weight:600;margin:18px 0 0}
 .dhw{overflow-x:auto;padding-bottom:2px}.dht .dpl-g{grid-template-columns:var(--l) repeat(var(--n),minmax(19px,1fr))}
 .pc-t small .badge{font-size:11px;margin:2px 4px 2px 0}.nw{white-space:nowrap}
+.rnk small{display:block;font-size:11.5px;line-height:1.3}.rnk:has(small){text-align:right}.pc-no{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.pc-no small{color:var(--mute);font-size:13px;text-align:right}
 @media(max-width:360px){.fgs{gap:6px}.fg small{font-size:11.5px}.fg b{font-size:17px;padding:8px 2px}}
