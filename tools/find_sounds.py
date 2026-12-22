@@ -30,6 +30,7 @@ def search(q, kind, seen):
     r = get({"action": "query", "generator": "search", "gsrsearch": f"{q} filetype:{kind}", "gsrnamespace": 6,
              "gsrlimit": 50, "prop": "imageinfo|categories", "iiprop": "url|extmetadata|size|mime", "cllimit": 20})
     rows = []
+    print(f"{kind} '{q}':", len((r.get("query") or {}).get("pages", [])), "results", "" if r.get("query") else json.dumps(r)[:300])
     for p in (r.get("query") or {}).get("pages", []):
         t = p["title"]
         if t in seen or not p.get("imageinfo") or t.startswith("File:LL-"):
@@ -71,6 +72,10 @@ def main():
                 os.remove(src)
         time.sleep(1.5)
     json.dump({"audio": audio, "video": video}, open(os.path.join(OUT, "report.json"), "w"), indent=1, ensure_ascii=False)
+    for row in audio + video:  # the report in the log too (artifacts can't be fetched everywhere)
+        if row["ok"]:
+            print("ROW", json.dumps({k: row.get(k) for k in ("kind", "title", "lic", "by", "dur", "w", "h", "size", "file", "page", "desc")},
+                                    ensure_ascii=False))
     print(len(audio), "audio,", sum(1 for r in audio if r.get("file")), "downloaded;", len(video), "videos listed")
 
 
