@@ -2845,6 +2845,8 @@ def picked_photo(slug, ride):
         except (OSError, ValueError):
             picks = files = {}
         for s, rides in picks.items():
+            if s.startswith("_"):  # "_rejected": files turned down
+                continue
             for name, e in rides.items():
                 if e is None:
                     _PICKED[(s, norm(name))] = None

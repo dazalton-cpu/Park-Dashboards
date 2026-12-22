@@ -8,17 +8,21 @@ licence (CC0, public domain, CC BY, CC BY-SA) are kept. build.py matches them to
 Wikidata only knows a few rides per park, so ride_photos.json adds hand-picked Commons files, keyed by our own ride names:
 {slug: {ride: {"img": Commons file name, "ok": true once someone has looked at it and it shows that ride}}}. fetch_picked()
 downloads them; build.py shows only the ones marked ok. A ride set to null shows no photo at all (the automatic match was wrong).
+"_rejected" lists files that were looked at and turned down. find_new() looks for photos for rides that appear on the live list
+without one; check_photos.py is how those get looked at.
 
 Run from collect.py with a time budget; each park is looked up again after a week.
 Output: docs/photos/<park slug>/<n>.jpg, docs/photos/photos.json (automatic) and docs/photos/picked.json (hand-picked)
 """
 import hashlib
 import html
+import io
 import json
 import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -29,6 +33,8 @@ OUT = os.path.join(ROOT, "docs", "photos")
 MANIFEST = os.path.join(OUT, "photos.json")
 PICKS = os.path.join(ROOT, "ride_photos.json")
 PICKED = os.path.join(OUT, "picked.json")
+WAITING = os.path.join(OUT, "waiting.json")
+LOOKED = os.path.join(OUT, "looked.json")
 UA = "ParkDashboards/1.0 (https://github.com/dazalton-cpu/Park-Dashboards; ride photo lookup)"
 WD_API = "https://www.wikidata.org/w/api.php"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
@@ -178,19 +184,64 @@ def update_visitors(man):
     return True
 
 
-def fetch_picked(budget_s=60):
-    """Download the hand-picked photos in ride_photos.json that we don't have yet."""
-    t0 = time.time()
-    with open(PICKS, encoding="utf-8") as f:
-        want = {(slug, e["img"]) for slug, rides in json.load(f).items() for e in rides.values() if e}
+def load(path, default):
     try:
-        with open(PICKED, encoding="utf-8") as f:
-            have = json.load(f)
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
     except (OSError, ValueError):
-        have = {}
+        return default
+
+
+def dump(path, obj):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=0, sort_keys=True)
+
+
+def save_photo(body, fn):
+    """Save a photo at the size the site shows it, so the whole site stays inside GitHub Pages' free 1 GB."""
+    path = os.path.join(OUT, fn)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    try:
+        from PIL import Image, ImageOps
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(body))).convert("RGB")
+        im.thumbnail((THUMB_W, 800))
+        im.save(path, "JPEG", quality=78, optimize=True, progressive=True)
+    except ImportError:  # without Pillow, keep the photo as it came
+        with open(path, "wb") as f:
+            f.write(body)
+
+
+def download(slug, img, info):
+    """Save one Commons photo and return what the site needs to show and credit it, or None if it can't be had."""
+    fn = f'{slug}/{hashlib.sha1(img.encode()).hexdigest()[:10]}.jpg'
+    try:
+        body = get(info["thumb"], raw=True)
+        save_photo(body, fn)
+    except urllib.error.HTTPError as e:
+        if e.code in (429, 503):  # asked to slow down: carry on next run
+            raise
+        print(f"photos: {slug}: {img}: {e}", file=sys.stderr)
+        return None
+    except (OSError, ValueError) as e:  # a file Pillow can't read
+        print(f"photos: {slug}: {img}: {e}", file=sys.stderr)
+        return None
+    time.sleep(0.5)
+    return {"f": fn, "by": info["by"], "lic": info["lic"], "page": info["page"]}
+
+
+def fetch_picked(budget_s=60):
+    """Download the hand-picked photos in ride_photos.json that we don't have yet, and forget the ones no longer in it."""
+    t0 = time.time()
+    picks = {s: r for s, r in load(PICKS, {}).items() if not s.startswith("_")}
+    want = {(slug, e["img"]) for slug, rides in picks.items() for e in rides.values() if e}
+    have = load(PICKED, {})
+    waiting = load(WAITING, {})
+    have = {s: {i: v for i, v in d.items() if (s, i) in want} for s, d in have.items()}
+    for slug, rides in waiting.items():  # just approved: we have the photo already
+        for e in rides.values():
+            if (slug, e["img"]) in want:
+                have.setdefault(slug, {})[e["img"]] = {k: e[k] for k in ("f", "by", "lic", "page")}
     todo = sorted((s, i) for s, i in want if i not in have.get(s, {}))
-    if not todo:
-        return
     got = 0
     try:
         for n in range(0, len(todo), 50):
@@ -199,28 +250,114 @@ def fetch_picked(budget_s=60):
                 if time.time() - t0 > budget_s:
                     return
                 info = infos.get(img)
-                if not info:  # remember it, so we don't ask again every 15 minutes
-                    have.setdefault(slug, {})[img] = None
+                if not info:
                     print(f"photos: {slug}: {img}: missing or not free", file=sys.stderr)
-                    continue
-                fn = f'{slug}/{hashlib.sha1(img.encode()).hexdigest()[:10]}.jpg'
-                os.makedirs(os.path.join(OUT, slug), exist_ok=True)
-                try:
-                    body = get(info["thumb"], raw=True)
-                except urllib.error.HTTPError as e:
-                    if e.code in (429, 503):  # asked to slow down: carry on next run
-                        raise
-                    print(f"photos: {slug}: {img}: {e}", file=sys.stderr)
-                    continue
-                with open(os.path.join(OUT, fn), "wb") as f:
-                    f.write(body)
-                have.setdefault(slug, {})[img] = {"f": fn, "by": info["by"], "lic": info["lic"], "page": info["page"]}
-                got += 1
-                time.sleep(0.5)
+                ph = download(slug, img, info) if info else None  # None is kept too, so we don't ask every 15 minutes
+                have.setdefault(slug, {})[img] = ph
+                got += bool(ph)
     finally:  # keep what we have even if Wikimedia asks us to slow down
-        with open(PICKED, "w", encoding="utf-8") as f:
-            json.dump(have, f, ensure_ascii=False, indent=0, sort_keys=True)
-        print(f"photos: {got} of {len(todo)} hand-picked photos downloaded")
+        dump(PICKED, {s: d for s, d in have.items() if d})
+        if todo:
+            print(f"photos: {got} of {len(todo)} hand-picked photos downloaded")
+
+
+# --- New rides: when a ride on an attraction's live list has no photo, look for one on Commons. What we find waits in
+# docs/photos/waiting.json, shown nowhere, until someone has looked at it (check_photos.py).
+
+NOT_A_RIDE = re.compile(r"grotto|\bmeet\b|meet-|shuttle|playground|play area|photo|parking|scare|haunt|character|\bshow\b|locker|"
+                        r"restroom|story ?time|\btalk\b|single rider|parade|fireworks|festival", re.I)
+NOT_A_PHOTO = re.compile(r"\.(webm|ogv|pdf|svg|djvu|gif|tiff?|ogg|mp3|stl)$", re.I)
+UNLIKELY = re.compile(r"logo|layout|\bmap\b|construction|closed|\bsign\b|queue|shop|entrance|plaque|demoli|ticket|removed|\d{4}s\b", re.I)
+SMALL_WORDS = set("the a an of le la les de der die das el los las des du l and und et y at in to on by for with het een "
+                  "ride coaster rollercoaster roller experience attraction adventure".split())
+LOOK_AGAIN_DAYS = 90
+
+
+def words(text):
+    text = "".join(c for c in unicodedata.normalize("NFKD", text or "") if not unicodedata.combining(c)).lower()
+    return [w for w in re.findall(r"[a-z0-9]+", re.sub("['\u2019]", "", text)) if w not in SMALL_WORDS]
+
+
+def ride_names(ride):
+    """The ride's name in full, then without a subtitle or trademark."""
+    return list(dict.fromkeys([ride, re.split(r"\s[-\u2013|]\s|[:(\u00ae\u2122]|,? presented by", ride)[0].strip()]))
+
+
+def best_file(ride, park_words, files):
+    """The Commons file whose name fits the ride best, or None. The whole name must be in the file's name."""
+    for name in ride_names(ride):
+        t = words(name)
+        if len("".join(t)) < 4 or set(t) <= park_words:
+            continue
+        hits = []
+        for f in files:
+            w = words(re.sub(r"\.\w+$", "", f))
+            if NOT_A_PHOTO.search(f) or not any(w[i:i + len(t)] == t for i in range(len(w))):
+                continue
+            extra = sum(1 for x in w if x not in park_words and not x.isdigit()) - len(t)
+            hits.append((5 * bool(UNLIKELY.search(f)) + extra, f))
+        if hits:
+            return min(hits)[1]
+    return None
+
+
+def find_new(cfg, budget_s=40, most=6):
+    """Look for photos for up to `most` rides that have none, those open now first. Each ride is tried again after 90 days."""
+    t0 = time.time()
+    looked, waiting = load(LOOKED, {}), load(WAITING, {})
+    picks = load(PICKS, {})
+    no = {(s, i) for s, imgs in picks.get("_rejected", {}).items() for i in imgs}
+    waiting = {s: {r: e for r, e in d.items() if r not in picks.get(s, {}) and (s, e["img"]) not in no}
+               for s, d in waiting.items()}
+    today, stale = date.today().isoformat(), (date.today() - timedelta(days=LOOK_AGAIN_DAYS)).isoformat()
+    todo = []
+    for p in cfg.get("parks", []):
+        slug = p["slug"]
+        for ride, r in load(os.path.join(ROOT, "docs", "rides", slug + ".json"), {}).get("rides", {}).items():
+            if (r.get("photo") or r.get("kind") == "show" or NOT_A_RIDE.search(ride) or ride in picks.get(slug, {})
+                    or ride in waiting.get(slug, {}) or looked.get(slug, {}).get(ride, "") > stale):
+                continue
+            todo.append(((r.get("now") or {}).get("state") != "open", looked.get(slug, {}).get(ride, ""), slug, ride, p["label"]))
+    found = 0
+    try:
+        for _, _, slug, ride, label in sorted(todo)[:most]:
+            if time.time() - t0 > budget_s:
+                break
+            park = re.sub(r"\s*\(.*?\)", "", label)
+            q = f'"{ride_names(ride)[-1]}" "{park}"'.replace("\u00ae", "").replace("\u2122", "")
+            j = get(COMMONS_API, {"action": "query", "format": "json", "list": "search", "srsearch": q, "srnamespace": 6,
+                                  "srlimit": 50, "srprop": ""})
+            if "error" in j:  # search is busy: try again next run
+                print(f"photos: search: {j['error'].get('code')}", file=sys.stderr)
+                break
+            files = [h["title"][5:] for h in j.get("query", {}).get("search", [])]
+            img = best_file(ride, set(words(label)), [f for f in files if (slug, f) not in no])
+            info = image_info(img) if img else None
+            ph = download(slug, img, info) if info else None
+            if ph:
+                waiting.setdefault(slug, {})[ride] = dict(ph, img=img, found=today)
+                found += 1
+            looked.setdefault(slug, {})[ride] = today
+            time.sleep(1)
+    finally:
+        dump(LOOKED, looked)
+        dump(WAITING, {s: d for s, d in waiting.items() if d})
+        if todo:
+            print(f"photos: {len(todo)} rides without a photo left to look for; found {found} to check")
+
+
+def tidy():
+    """Delete photo files nothing refers to any more (rejected, replaced, or from an attraction's old Wikidata item)."""
+    man, have, waiting = load(MANIFEST, None), load(PICKED, None), load(WAITING, {})
+    if man is None or have is None:
+        return
+    used = {r["f"] for p in man["parks"].values() for r in p.get("rides", [])}
+    used |= {v["f"] for d in have.values() for v in d.values() if v} | {e["f"] for d in waiting.values() for e in d.values()}
+    for d in os.scandir(OUT):
+        if d.is_dir():
+            for f in os.scandir(d.path):
+                if f"{d.name}/{f.name}" not in used:
+                    os.remove(f.path)
 
 
 def update(cfg, budget_s=90):
@@ -263,8 +400,7 @@ def update(cfg, budget_s=90):
                     if not info:
                         continue
                     fn = f'{slug}/{hashlib.sha1(e["img"].encode()).hexdigest()[:10]}.jpg'
-                    with open(os.path.join(OUT, fn), "wb") as f:
-                        f.write(get(info["thumb"], raw=True))
+                    save_photo(get(info["thumb"], raw=True), fn)
                     rec["rides"].append({"names": sorted(e["names"]), "img": e["img"], "f": fn, "by": info["by"],
                                          "lic": info["lic"], "page": info["page"], "qid": q})
                     time.sleep(0.3)

@@ -35,7 +35,9 @@ jobs:
           BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
         run: python db.py pull
       - name: Collect queue times and weather
-        run: python collect.py
+        run: |
+          pip install --quiet pillow || echo "No Pillow: new photos are kept at full size."
+          python collect.py
       - name: Build dashboards
         run: python build.py
       - name: Upload the database
