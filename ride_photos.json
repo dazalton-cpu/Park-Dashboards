@@ -892,6 +892,30 @@
   "KinéMAX": {
    "img": "Kinemax.JPG",
    "ok": true
+  },
+  "Tornado Chasers": {
+   "img": "Chasseurs de tornades façade.jpg",
+   "ok": false
+  },
+  "Dances with Robots": {
+   "img": "Futuroscope (France 2014) 05 Danse avec les Robots.JPG",
+   "ok": false
+  },
+  "Destination Mars": {
+   "img": "20220514 Objectif Mars P1110461.jpg",
+   "ok": false
+  },
+  "The Gyrotour": {
+   "img": "Gyrotour-2009 1112.JPG",
+   "ok": false
+  },
+  "Dynamic Vienne": {
+   "img": "VienneDynamique.JPG",
+   "ok": false
+  },
+  "Arthur, the 4D adventure": {
+   "img": "Interieur Arthur 2010.jpg",
+   "ok": false
   }
  },
  "walibi-rhone-alpes": {
@@ -3097,10 +3121,80 @@
   }
  },
  "tokyo-disneysea": {
-  "Indiana Jones Adventure®: Temple of the Crystal Skull": null,
-  "Tower of Terror": null,
+  "Indiana Jones Adventure®: Temple of the Crystal Skull": {
+   "img": "Indiana Jones Adventure - Temple of the Crystal Skull, Tokyo DisneySea (5887212164).jpg",
+   "ok": false
+  },
+  "Tower of Terror": {
+   "img": "Tokyo DisneySea Tower of Terror.jpg",
+   "ok": false
+  },
   "Turtle Talk": null,
-  "Jumpin' Jellyfish": null
+  "Jumpin' Jellyfish": null,
+  "20,000 Leagues Under the Sea": {
+   "img": "20,000 Leagues Under the Sea 01.jpg",
+   "ok": false
+  },
+  "Anna and Elsa's Frozen Journey": {
+   "img": "Anna and Elsa's Frozen Journey.jpg",
+   "ok": false
+  },
+  "Big City Vehicles": {
+   "img": "Tokyo DisneySea Big City Vehicles Touring Car.jpg",
+   "ok": false
+  },
+  "DisneySea Electric Railway (American Waterfront)": {
+   "img": "DisneySea Electric Railway.jpg",
+   "ok": false
+  },
+  "DisneySea Transit Steamer Line (American Waterfront)": {
+   "img": "DisneySea Transit Steamer Line at Tokyo DisneySea.jpg",
+   "ok": false
+  },
+  "DisneySea Transit Steamer Line (Lost River Delta)": {
+   "img": "DisneySea Transit Steamer Line at Tokyo DisneySea.jpg",
+   "ok": false
+  },
+  "Fairy Tinker Bell's Busy Buggies": {
+   "img": "Fairy Tinker Bell’s Busy Buggies - Sprinting Thistle.jpg",
+   "ok": false
+  },
+  "Flounder's Flying Fish Coaster": {
+   "img": "Flounder's Flying Fish Coaster.JPG",
+   "ok": false
+  },
+  "Fortress Explorations": {
+   "img": "Fortress Explorations, Tokyo DisneySea (8603373790).jpg",
+   "ok": false
+  },
+  "Journey to the Center of the Earth": {
+   "img": "Journey to the Center of the Earth Tokyo DisneySea 01.jpg",
+   "ok": false
+  },
+  "Lost River Delta (Miguel: from 1:30 p.m.)": {
+   "img": "Tokyo DisneySea Lost River Delta View2 201306.jpg",
+   "ok": false
+  },
+  "Lost River Delta (Miguel: until 1:00 p.m.)": {
+   "img": "Tokyo DisneySea Lost River Delta View2 201306.jpg",
+   "ok": false
+  },
+  "Peter Pan's Never Land Adventure": {
+   "img": "Peter Pan’s Never Land.jpg",
+   "ok": false
+  },
+  "Scuttle's Scooters": {
+   "img": "Scuttle's Scooters, Tokyo DisneySea (5886741575).jpg",
+   "ok": false
+  },
+  "Soaring: Fantastic Flight": {
+   "img": "Soaring - Fantastic Flight, Tokyo DisneySea (53427552464).jpg",
+   "ok": false
+  },
+  "Toy Story Mania!": {
+   "img": "Toy Story Mania (Tokyo DisneySea) 1.jpg",
+   "ok": false
+  }
  },
  "tokyo-disneyland": {
   "Peter Pan's Flight": null,
@@ -3190,16 +3284,141 @@
   }
  },
  "shanghai-disneyland": {
-  "Peter Pan’s Flight": null,
-  "The Many Adventures of Winnie the Pooh": null,
+  "Peter Pan’s Flight": {
+   "img": "Peter Pan's Flight (28995521944).jpg",
+   "ok": false
+  },
+  "The Many Adventures of Winnie the Pooh": {
+   "img": "The Many Adventures of Winnie the Pooh (28995644354).jpg",
+   "ok": false
+  },
   "Explorer Canoes": null,
-  "Seven Dwarfs Mine Train": null
+  "Seven Dwarfs Mine Train": {
+   "img": "Seven Dwarfs Mine Train (28995647754).jpg",
+   "ok": false
+  },
+  "Buzz Lightyear Planet Rescue": {
+   "img": "Buzz Lightyear Planet Rescue (28998292243).jpg",
+   "ok": false
+  },
+  "Dumbo the Flying Elephant": {
+   "img": "Dumbo the Flying Elephant (29331970430).jpg",
+   "ok": false
+  },
+  "Fantasia Carousel": {
+   "img": "Fantasia Carousel (125439).jpg",
+   "ok": false
+  },
+  "Hunny Pot Spin": {
+   "img": "Hunny Pot Spin (29331028120).jpg",
+   "ok": false
+  },
+  "Jet Packs": {
+   "img": "Jet Packs (28995777684).jpg",
+   "ok": false
+  },
+  "Rex’s Racer": {
+   "img": "Rex’s Racer, Shanghai Disneyland (53854711247).jpg",
+   "ok": false
+  },
+  "Shipwreck Shore": {
+   "img": "Shipwreck Shore (29510847112).jpg",
+   "ok": false
+  },
+  "Siren's Revenge": {
+   "img": "Siren's Revenge (28995563684).jpg",
+   "ok": false
+  },
+  "Soaring Over the Horizon": {
+   "img": "Soaring Over the Horizon (28996611764).jpg",
+   "ok": false
+  }
  },
  "hong-kong-disneyland": {
   "The Many Adventures of Winnie the Pooh": null
  },
  "universal-studios-japan": {
-  "Illumination's Villain-con Minion Blast": null
+  "Illumination's Villain-con Minion Blast": null,
+  "Despicable Me: Minion Mayhem": {
+   "img": "Despicable Me Minion Mayhem (Universal Studios Japan).jpg",
+   "ok": false
+  },
+  "Flight of the Hippogriff™": {
+   "img": "Flight of the Hippogriff USJ 2024.jpg",
+   "ok": false
+  },
+  "Freeze Ray Sliders": {
+   "img": "Freeze Ray Sliders at Universal Studios Japan.jpg",
+   "ok": false
+  },
+  "Harry Potter and the Forbidden Journey™": {
+   "img": "Harry Potter and the Forbidden Journey USJ.JPG",
+   "ok": false
+  },
+  "Hogwarts™ Castle Walk": {
+   "img": "Hogwarts in Universal Studios Japan.jpg",
+   "ok": false
+  },
+  "Hollywood Dream - The Ride": {
+   "img": "Hollywood Dream The Ride.jpg",
+   "ok": false
+  },
+  "Hollywood Dream - The Ride: Backdrop": {
+   "img": "Hollywood Dream The Ride.jpg",
+   "ok": false
+  },
+  "JAWS": {
+   "img": "Jaws at Universal Studios Japan 01.jpg",
+   "ok": false
+  },
+  "JAWS: Red Alert": {
+   "img": "Jaws at Universal Studios Japan 01.jpg",
+   "ok": false
+  },
+  "Jurassic Park - The Ride in the Dark": {
+   "img": "Jurassic Park (Universal Studios Japan).jpg",
+   "ok": false
+  },
+  "Ollivanders™": {
+   "img": "The Wizarding World of Harry Potter - Ollivanders USJ.JPG",
+   "ok": false
+  },
+  "Power-Up Band™ Key Challenge: Invincible Together for the 5th Anniversary": {
+   "img": "Power up bands at Super Nintendo World (Universal Studios Japan).png",
+   "ok": false
+  },
+  "Power-Up Band™ Key Challenges": {
+   "img": "Power up bands at Super Nintendo World (Universal Studios Japan).png",
+   "ok": false
+  },
+  "Snoopy Studios": {
+   "img": "Snoopy Studios at USJ.JPG",
+   "ok": false
+  },
+  "The Flying Dinosaur": {
+   "img": "Flyingdinosaur.png",
+   "ok": false
+  },
+  "The Flying Snoopy": {
+   "img": "Flying snoopy snoopy studio UWL USJ.jpg",
+   "ok": false
+  },
+  "Hollywood Dream -The Ride - Backdrop-": {
+   "img": "Hollywood Dream The Ride.jpg",
+   "ok": false
+  },
+  "Harry Potter and the Forbidden Journey™ ": {
+   "img": "Harry Potter and the Forbidden Journey USJ.JPG",
+   "ok": false
+  },
+  "Despicable Me Minion Mayhem": {
+   "img": "Despicable Me Minion Mayhem (Universal Studios Japan).jpg",
+   "ok": false
+  },
+  "JAWS™": {
+   "img": "Jaws at Universal Studios Japan 01.jpg",
+   "ok": false
+  }
  },
  "epcot": {
   "Turtle Talk With Crush": null,
@@ -3271,6 +3490,14 @@
   "West Coast Racers": {
    "img": "Six Flags Magic Mountain West Coast Racers.jpg",
    "ok": true
+  },
+  "CraZanity": {
+   "img": "CraZanity (Six Flags Magic Mountain) 2.jpg",
+   "ok": false
+  },
+  "Goliath": {
+   "img": "Goliath (Six Flags Magic Mountain) 10.jpg",
+   "ok": false
   }
  },
  "six-flags-new-england": {
@@ -3571,6 +3798,10 @@
   "Le Cirque Arcanus™": {
    "img": "Preshow tent Le Cirque Arcanus Epic Universe.jpg",
    "ok": true
+  },
+  "Mario Kart™: Bowser's Challenge": {
+   "img": "Mario Kart Bowser's Challenge - 54563797964.jpg",
+   "ok": false
   }
  },
  "universal-islands-of-adventure": {
@@ -3625,6 +3856,14 @@
   "Ollivanders™ Experience in Hogsmeade™": {
    "img": "Ollivanders.JPG",
    "ok": true
+  },
+  "The Amazing Adventures of Spider-Man®": {
+   "img": "The Amazing Adventures of Spider-Man at Universal Islands of Adventure.jpg",
+   "ok": false
+  },
+  "Frog Choir": {
+   "img": "Frog Choir (41525208710).jpg",
+   "ok": false
   }
  },
  "universal-studios-florida": {
@@ -3671,6 +3910,10 @@
   "The Bourne Stuntacular": {
    "img": "The Bourne Stuntacular 1.jpg",
    "ok": true
+  },
+  "Revenge of the Mummy": {
+   "img": "Revenge of the Mummy (Universal Studios Florida) facade.jpg",
+   "ok": false
   }
  },
  "universal-studios-hollywood": {
@@ -3942,6 +4185,138 @@
   },
   "Spitfire": {
    "img": "Spitfire (Six Flags Qiddiya City) 1.jpg",
+   "ok": false
+  }
+ },
+ "fuji-q-highland": {
+  "Fujiyama - King of Coasters": {
+   "img": "Fujiyama 1.jpg",
+   "ok": false
+  },
+  "Tekkotsubanchou - Sky Tower Swinger": {
+   "img": "Tekkotsu-Banchou.JPG",
+   "ok": false
+  },
+  "Tentekomai - Sky Roller": {
+   "img": "Fujiq.tentekomai.jpg",
+   "ok": false
+  },
+  "Tondemina - Super Pendulum": {
+   "img": "W-KEYAKI FES. 2022 at Fuji-Q Highland Tondemina (52481632645).jpg",
+   "ok": false
+  }
+ },
+ "legoland-japan": {
+  "LEGO ® Factory Tour": {
+   "img": "Lego Potato 20170621.jpg",
+   "ok": false
+  },
+  "Miniland": {
+   "img": "MINILAND (33355563972).jpg",
+   "ok": false
+  },
+  "Observation Tower": {
+   "img": "Observation Tower - flickr 33354070402 513f6872f6 o.jpg",
+   "ok": false
+  },
+  "The Secret Chamber of Amset-ra": {
+   "img": "The Secret Chamber of Amset-ra (33383048581).jpg",
+   "ok": false
+  }
+ },
+ "parc-asterix": {
+  "The Hydra of Lerna": {
+   "img": "L'Hydre de Lerne (Parc Astérix).jpg",
+   "ok": false
+  },
+  "Thunder 2 Zeus": {
+   "img": "Tonnerre de Zeus 1.jpg",
+   "ok": false
+  },
+  "The Trojan Horse": {
+   "img": "Le Cheval de Troie (Parc Astérix).jpg",
+   "ok": false
+  },
+  "Icarus's Flight": {
+   "img": "Le Vol d'Icare.jpg",
+   "ok": false
+  },
+  "Caesar's Carousel": {
+   "img": "Le Carrousel de César.jpg",
+   "ok": false
+  },
+  "The Descent of the Nile": {
+   "img": "The station of La Descente du Nil at Parc Astérix.jpg",
+   "ok": false
+  },
+  "Romulus and Rapidus": {
+   "img": "Romus et Rapidus.jpg",
+   "ok": false
+  },
+  "By Toutatis!": {
+   "img": "Toutatis 6.jpg",
+   "ok": false
+  },
+  "Osiris Convolvulis": {
+   "img": "OzIris train.jpg",
+   "ok": false
+  },
+  "The Flight of Ibis": {
+   "img": "L'Envol d'Ibis Parc Astérix.jpg",
+   "ok": false
+  },
+  "The Menhir Express": {
+   "img": "Menhir Express.jpg",
+   "ok": false
+  },
+  "The \"Hurrah\" Trail": {
+   "img": "La Trace du Hourra train.jpg",
+   "ok": false
+  },
+  "The Pegasus Express": {
+   "img": "Pégase Express.jpg",
+   "ok": false
+  },
+  "The Pirate's Revenge - The Big Splash": {
+   "img": "Effets aquatiques du Grand Splatch.JPG",
+   "ok": false
+  }
+ },
+ "universal-studios-beijing": {
+  "Camp Jurassic": {
+   "img": "Camp Jurassic, Universal Studios Beijing (53686107049).jpg",
+   "ok": false
+  },
+  "Flight of the Hippogriff™": {
+   "img": "Universal Studios Beijing Flight of the Hippogriff.jpg",
+   "ok": false
+  },
+  "Harry Potter and the Forbidden Journey™": {
+   "img": "Harry Potter and the Forbidden Journey, Universal Studios Beijing (53686369235).jpg",
+   "ok": false
+  },
+  "Kung Fu Games": {
+   "img": "Kung Fu Games, Universal Studios Beijing (53686187513).jpg",
+   "ok": false
+  },
+  "Kung Fu Panda Journey of the Dragon Warrior": {
+   "img": "Kung Fu Panda Journey of the Dragon Warrior, Universal Studios Beijing (53686353889).jpg",
+   "ok": false
+  },
+  "Ollivanders™": {
+   "img": "Ollivanders, Universal Studios Beijing (53686363775).jpg",
+   "ok": false
+  },
+  "Raptor Encounter": {
+   "img": "Raptor Encounter, Universal Studios Beijing (53686318773).jpg",
+   "ok": false
+  },
+  "Super Swirly": {
+   "img": "Super Swirly, Universal Studios Beijing (53685237587).jpg",
+   "ok": false
+  },
+  "Transformers: Battle for the AllSpark": {
+   "img": "Transformers Battle for the AllSpark - 53685192347.jpg",
    "ok": false
   }
  }

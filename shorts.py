@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo
 
 import matplotlib
 import matplotlib.colors
+import matplotlib.transforms
 
 matplotlib.use("Agg")
 matplotlib.rcParams["font.family"] = ["Inter", "DejaVu Sans"]  # Inter like the site (apt: fonts-inter)
@@ -40,7 +41,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 CHANNEL = "THEME PARK CLOCK"
 # No site link in videos for now (Daz, 20 Dec): set SHORTS_URL (e.g. tinyurl.com/ParkDashboards) to show one again
 SITE = os.environ.get("SHORTS_URL", "")
-CTA = "Like and follow for more"
+CTA = "Like, share and follow for more"
 W, H, FPS = 1080, 1920, 30
 
 # The site's dark theme and queue colours (build.py)
@@ -861,6 +862,34 @@ def animated_logo(fig, rect, te):
         ax.add_patch(Circle((560, 230), 12 * ck, color="#0b1f3a", zorder=8))
 
 
+def _icon_axes(fig, x, y, size, rot):
+    ax = fig.add_axes([x - size / 2, y - size * W / H / 2, size, size * W / H], zorder=8)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    tr = matplotlib.transforms.Affine2D().rotate_deg_around(.5, .5, rot) + ax.transData
+    return ax, tr
+
+
+def _thumb_icon(fig, x, y, size, rot=0):
+    """A thumbs-up drawn from shapes (no emoji font needed)."""
+    ax, tr = _icon_axes(fig, x, y, size, rot)
+    for patch in (FancyBboxPatch((.08, .1), .2, .48, boxstyle="round,pad=0,rounding_size=.05"),  # cuff
+                  FancyBboxPatch((.34, .1), .56, .5, boxstyle="round,pad=0,rounding_size=.12"),  # fist
+                  Polygon([(.36, .55), (.5, .93), (.62, .95), (.66, .84), (.6, .58)])):  # thumb
+        patch.set(color=NAVY, transform=tr)
+        ax.add_patch(patch)
+    for yy in (.24, .36, .48):  # finger lines
+        ax.plot([.62, .9], [yy, yy], color=ACCENT, lw=size * 60, transform=tr, solid_capstyle="round")
+
+
+def _share_icon(fig, x, y, size, rot=0):
+    """A curved 'share' arrow drawn from shapes."""
+    ax, tr = _icon_axes(fig, x, y, size, rot)
+    u = np.linspace(0, 1, 30)
+    ax.plot(.12 + .4 * (1 - np.cos(u * np.pi / 2)), .1 + .5 * np.sin(u * np.pi / 2), color=NAVY, lw=size * 170,
+            solid_capstyle="round", transform=tr)  # rises, then bends to the right...
+    ax.add_patch(Polygon([(.5, .36), (.95, .6), (.5, .84)], color=NAVY, transform=tr))  # ...into the arrow head
+
+
 def end_card(fig, a, date_txt, follow="Follow for more ride stories", te=None):
     """The closing card. te = seconds since it began (defaults from a); everything lands one after another:
     logo pops and comes alive, title rises, bullets slide in, the Like & follow button bounces and pulses."""
@@ -894,12 +923,18 @@ def end_card(fig, a, date_txt, follow="Follow for more ride stories", te=None):
     if bp > 0:
         pulse = 1 + .035 * max(0, np.sin((te - 1.7) * 5.5)) * (te > 1.7)
         sc = bp * pulse
-        bw, bh = .76 * sc, .06 * sc
+        # kept inside x .16-.84 so YouTube's own buttons down the right edge don't cover it
+        bw, bh = .68 * sc, .06 * sc
         fig.patches.append(FancyBboxPatch((.5 - bw / 2, .385 - bh / 2), bw, bh,
                                           boxstyle=f"round,pad=0,rounding_size={.025 * sc}",
                                           transform=fig.transFigure, color=ACCENT, alpha=min(1, bp)))
-        fig.text(.5, .385, SITE or "Like & follow", ha="center", va="center", color=NAVY,
-                 fontsize=(38 if SITE else 44) * max(sc, .01), fontweight="bold", alpha=min(1, bp))
+        fig.text(.5, .385, SITE or "Like, share & follow", ha="center", va="center", color=NAVY,
+                 fontsize=(34 if SITE else 36) * max(sc, .01), fontweight="bold", alpha=min(1, bp))
+        for k, (x, icon) in enumerate(((.215, _thumb_icon), (.785, _share_icon))):  # pop in, then a little wiggle
+            ip = ease_back((te - 1.5 - k * .18) / .4, 3)
+            if ip > 0:
+                wig = 14 * np.sin((te - 1.9 - k * .3) * 9) * np.exp(-max(0, te - 1.9 - k * .3) * 2.5) * (te > 1.9 + k * .3)
+                icon(fig, x, .385, .05 * ip * sc, wig)
     fa = ease((te - 1.6) / .5)
     two = "\n" in follow
     fig.text(.5, .305 if two else .32, follow, ha="center", va="center", color=ACCENT, fontsize=30,
@@ -1563,7 +1598,7 @@ def countdown_video(args):
         f"on {date_txt}, ranked by forecast queues, opening hours and forecast ride availability.\n\n"
         + (f"📲 Plan your visit, track ride performance, forecast ride availability and maximise your day: "
            f"{SITE}\n\n" if SITE else "")
-        + f"🔔 Like and follow {CHANNEL.title()}, and check back on {(nxt - timedelta(days=1)).strftime('%A %-d %B')} "
+        + f"🔔 Like, share and follow {CHANNEL.title()}, and check back on {(nxt - timedelta(days=1)).strftime('%A %-d %B')} "
           f"for the top {n} for {nxt.strftime('%A %-d %B')}.\n\n"
         f"{DISCLAIMER}\n\n{CREDITS}\n"
         + "".join(f"{it['label']} photos: {it['credit']} (Wikimedia Commons)\n" for it in items if it.get("credit"))

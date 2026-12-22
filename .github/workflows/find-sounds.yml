@@ -1,0 +1,20 @@
+name: Find reel sounds (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        run: git clone --depth 1 "https://github.com/${{ github.repository }}.git" .
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Search Wikimedia Commons
+        run: python3 tools/find_sounds.py sounds_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sounds
+          path: sounds_out
