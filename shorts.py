@@ -567,19 +567,42 @@ def _clack():
     return (_band(n, 1200, 6000) * .6 + ring) * np.exp(-ss * 90)
 
 
-def _passby(dur=2.4):
-    """A coaster train roaring past: rumble + rushing wind that swells, sweeps up then down (Doppler) and fades."""
+def _passby(dur=1.5):
+    """A coaster train screaming past: a sharp swell of wheel roar and wind that peaks fast and drops away,
+    pitched down as it passes (Doppler). Kept in the 500 Hz-6 kHz range so it carries on phone speakers.
+    Returns (samples, pan) where pan runs -1 (left) to +1 (right) as the train goes by."""
     k = int(dur * SR)
     tt = np.arange(k) / SR
-    env = np.exp(-((tt - dur * .42) / (dur * .2)) ** 2)
-    noise = _RNG.standard_normal(k)
-    lo = _band(noise, 120, 700)
-    hi = _band(_RNG.standard_normal(k), 900, 5000)
-    sweep = .5 + .5 * np.tanh((tt - dur * .42) * -4)  # brighter on approach, duller going away
-    wheels = np.sin(2 * np.pi * np.cumsum(170 + 90 * sweep) / SR) * .25  # wheels on the rail
-    clatter = (np.sin(2 * np.pi * 28 * tt) > .6) * _band(_RNG.standard_normal(k), 400, 2500) * .5  # rail joints
-    x = lo * 1.0 + hi * (.35 + .65 * sweep) + wheels + clatter
-    return x * env / (np.abs(x * env).max() + 1e-9)
+    c = dur * .4
+    env = np.where(tt < c, np.exp(-((tt - c) / (c * .45)) ** 2), np.exp(-((tt - c) / (dur * .22)) ** 2))
+    after = .5 + .5 * np.tanh((tt - c) * 14)  # 0 approaching, 1 going away
+    wind = _band(_RNG.standard_normal(k), 700, 6000)
+    roar = _band(_RNG.standard_normal(k), 350, 1800)
+    f0 = 520 - 230 * after  # wheel whine dropping in pitch
+    whine = sum(np.sin(2 * np.pi * np.cumsum(f0 * m) / SR) / m for m in (1, 2, 3)) * .35
+    clatter = (np.sin(2 * np.pi * 34 * tt) > .7) * _band(_RNG.standard_normal(k), 800, 4000) * .7
+    x = wind * (1 - .5 * after) + roar * .8 + whine + clatter
+    x = np.tanh(2.2 * x * env / (np.abs(x * env).max() + 1e-9))
+    return x, np.tanh((tt - c) * 5)
+
+
+def _scream(dur=1.6, voices=6):
+    """A group 'aaah!' as the train drops: several high voices gliding up then down with vibrato, shaped by
+    an 'ah' vowel (formants ~850 Hz, 1250 Hz, 2800 Hz)."""
+    k = int(dur * SR)
+    tt = np.arange(k) / SR
+    out = np.zeros(k)
+    for _ in range(voices):
+        f = _RNG.uniform(520, 900)
+        d0 = _RNG.uniform(0, .15)
+        glide = f * (1 + .25 * np.sin(np.pi * np.clip((tt - d0) / (dur * .8), 0, 1)))
+        vib = 1 + .03 * np.sin(2 * np.pi * _RNG.uniform(5, 7) * tt)
+        ph = 2 * np.pi * np.cumsum(glide * vib) / SR
+        src = sum(np.sin(m * ph) / m ** .8 for m in range(1, 9)) + .3 * _RNG.standard_normal(k)
+        e = np.clip((tt - d0) / .08, 0, 1) * np.clip((dur - tt) / .5, 0, 1)
+        out += src * e * _RNG.uniform(.6, 1)
+    v = sum(_band(out, f * .85, f * 1.15) * g for f, g in ((850, 1), (1250, .8), (2800, .45)))
+    return v / (np.abs(v).max() + 1e-9)
 
 
 def _crowd(total):
@@ -593,23 +616,46 @@ def _crowd(total):
     return x * (.4 + mod / mod.max()) / (np.abs(x).max() + 1e-9)
 
 
-def park_sfx(total, lift_from, drop_at, passes):
+def park_sfx_stereo(total, lift_from, drop_at, passes):
     """Theme park sound effects, made in code so there's nothing to license (Daz, 22 Dec: coasters, screams,
-    laughing). A chain lift clacking up to the first drop, a roaring pass-by on each reveal, a soft crowd bed underneath.
-    Recorded clips in assets/sounds/ (freely licensed, credited in assets/sounds/credits.json) are mixed in on top."""
+    laughing). A chain lift clacking up to the first drop, then on the drop and each reveal a coaster rushing past
+    from left to right with riders screaming, over a soft crowd bed. Recorded clips in assets/sounds/ (freely licensed,
+    credited in assets/sounds/credits.json) are mixed in on top. Returns an (n, 2) float array."""
     n = int(total * SR)
-    out = _crowd(total) * .12
+    mono = _crowd(total) * .1
     clack = _clack()
     t, gap = lift_from, .2
     while t < drop_at - .25:  # the lift slows as it nears the top
-        _add(out, t, clack, .55)
+        _add(mono, t, clack, .5)
         t += gap
         gap = min(.32, gap * 1.035)
-    for at in [drop_at] + list(passes):
-        _add(out, at - .7, _passby(), .9)
     for at, clip in recordings(total, drop_at, passes):
-        _add(out, at, clip, 1.0)
-    return out[:n]
+        _add(mono, at, clip, 1.0)
+    L, R = mono.copy(), mono.copy()
+    for i, at in enumerate([drop_at] + list(passes)):
+        x, pan = _passby()
+        if i % 2:
+            pan = -pan  # alternate direction
+        _add(L, at - .55, x * np.sqrt((1 - pan) / 2), 1.0)
+        _add(R, at - .55, x * np.sqrt((1 + pan) / 2), 1.0)
+        sc = _scream()
+        _add(L, at - .35, sc * np.sqrt((1 - pan[:len(sc)]) / 2) if len(pan) >= len(sc) else sc * .7, .55)
+        _add(R, at - .35, sc * np.sqrt((1 + pan[:len(sc)]) / 2) if len(pan) >= len(sc) else sc * .7, .55)
+    return np.stack([L[:n], R[:n]], 1)
+
+
+def park_sfx(total, lift_from, drop_at, passes):
+    """Mono version of park_sfx_stereo (kept for callers that mix in mono)."""
+    return park_sfx_stereo(total, lift_from, drop_at, passes).mean(1)
+
+
+def sfx_moments(total, at_list, width=1.4):
+    """0..1 curve that is 1 around each coaster pass-by, used to duck the music so the ride cuts through."""
+    tt = np.arange(int(total * SR)) / SR
+    d = np.zeros_like(tt)
+    for at in at_list:
+        d = np.maximum(d, np.exp(-((tt - at + .2) / (width / 2)) ** 2))
+    return d
 
 
 def recordings(total, drop_at, passes):
@@ -642,7 +688,7 @@ def write_wav(path, pcm):
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
-        w.writeframes(np.repeat(pcm[:, None], 2, axis=1).tobytes())
+        w.writeframes((pcm if pcm.ndim == 2 else np.repeat(pcm[:, None], 2, axis=1)).astype(np.int16).tobytes())
 
 
 class Video:
@@ -1387,10 +1433,12 @@ def countdown_video(args):
             wav = os.path.join(tmp, "score.wav")
             # hits[-2] is #1's reveal: the riser, drum fill and key change all land there
             music = score(total, hits, 0, 0, s_count - 1.2, reveals[-1], not args.no_drums).astype(float) / 32767
-            fx = park_sfx(total, .3, s_count - .1, reveals[1:])
+            passes = [s_count - .1] + reveals[1:]
+            fx = park_sfx_stereo(total, .3, passes[0], passes[1:])[:len(music)]
             fx = fx / (np.abs(fx).max() + 1e-9)
-            mix = np.tanh((music * .8 + fx[:len(music)] * .42) * 1.1)  # music leads; the park sits under it
-            mix *= np.minimum(1, (total - np.arange(len(mix)) / SR) / 1.8)
+            duck = 1 - .55 * sfx_moments(total, passes)[:len(music)]  # the music dips as each train rushes past
+            mix = np.tanh((music[:, None] * (.8 * duck)[:, None] + fx * .75) * 1.1)
+            mix *= np.minimum(1, (total - np.arange(len(mix)) / SR) / 1.8)[:, None]
             write_wav(wav, (mix / (np.abs(mix).max() + 1e-9) * .89 * 32767).astype(np.int16))
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", wav, "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", args.out],
