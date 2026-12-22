@@ -82,6 +82,10 @@ jobs:
           name: test-availability-reels
           path: reels
           retention-days: 3
+      - name: Hold them back from the upload until youtube.yml is started with "again"
+        if: ${{ inputs.hold }}
+        run: |
+          for f in reels/*.json; do jq '.hold = true' "$f" > tmp && mv tmp "$f"; done
       - name: Save them to the "reels" release
         if: ${{ !inputs.test }}
         run: python reels.py publish --out reels
