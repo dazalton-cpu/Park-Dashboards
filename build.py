@@ -206,6 +206,28 @@ def despike(samples, ts_sorted):
 LOOKBACK_DAYS = 7  # a ride that ran on any of the park's last 7 open days is expected to be running
 
 
+def stale_days(all_metrics):
+    """{(park, day)} where the feed can't be believed, so no availability is worked out: the attraction publishes no hours
+    and its rides are still "running" in the small hours, day and night (22 Dec: six attractions, some shut for winter).
+    The days either side count too, because the feed was already stuck before midnight."""
+    hours, out = advertised_hours(), set()
+    for d, parks in all_metrics.items():
+        for park, m in parks.items():
+            if any("02:00" <= p["t"] < "06:00" and p["open"] for p in m["timeline"]):
+                for n in (-1, 0, 1):
+                    k = (park, (date.fromisoformat(d) + timedelta(days=n)).isoformat())
+                    if k not in hours:
+                        out.add(k)
+    return out
+
+
+def uk_day(days):
+    """The day the all-attraction pages call today: the UK date. Asia starts the next day while the UK, Europe and America
+    are still on this one, so the newest day with data would be a page of one or two attractions."""
+    uk = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+    return next((d for d in reversed(days) if d <= uk), days[-1]) if days else None
+
+
 def classify_closures(days, all_metrics, cfg):
     """Split rides that never opened on a day into scheduled closures and unplanned all-day closures.
 
@@ -215,6 +237,7 @@ def classify_closures(days, all_metrics, cfg):
     """
     manual = {slug: {n.lower() for n in names} for slug, names in cfg.get("scheduled_closures", {}).items()}
     history = defaultdict(list)  # park -> [set of rides that ran] for previous open days
+    stale = stale_days(all_metrics)
     for d in days:
         for park, m in all_metrics[d].items():
             prev = history[park][-LOOKBACK_DAYS:]
@@ -278,6 +301,9 @@ def classify_closures(days, all_metrics, cfg):
             if adv:
                 a["edge_h"] = round(max(0.0, a["possible_h"] - a["actual_h"] - a["down_h"] - a["allday_h"]), 1)
             a["pct"] = round(min(100.0, 100 * a["actual_h"] / a["possible_h"]), 1) if a["possible_h"] else None
+            if (park, d) in stale:
+                a["stale"] = True
+                a.update(possible_h=0.0, actual_h=0.0, down_h=0.0, edge_h=0.0, allday_h=0.0, pct=None)
             sched_keys = {(x["ride"], x["land"]) for x in sched}
             unpl_keys = {(x["ride"], x["land"]) for x in unpl}
             for r in m["now"]:
@@ -599,13 +625,22 @@ def analyse_day(day, cfg=None):
         # readings before the advertised opening (rides testing, early entry) don't count towards availability (Daz, 21 Dec:
         # UK showed 18% before any park had opened)
         open_at = adv[3] if adv and adv[3].tzinfo else None
-        pre = {t for t in ts_sorted if open_at is not None and datetime.fromisoformat(t) < open_at}
+        outside = {t for t in ts_sorted if open_at is not None and datetime.fromisoformat(t) < open_at}
+        # nor do readings at or after the advertised close: the time owed stops there, so counting them hid real delays
+        # (22 Dec: LEGOLAND Windsor showed 100% on a day it lost about 5 ride-hours)
+        outside |= {t for t in ts_sorted if close_at is not None and datetime.fromisoformat(t) >= close_at}
+        # minutes each counted reading stands for: the usual gap, or less when extra readings would add up to more than the
+        # time the attraction has been open
+        n_possible, step = len(ts_sorted) - len(outside), interval  # every sample within its advertised hours
+        if n_possible and open_at is not None and close_at is not None:
+            end = min(close_at, times[-1] + timedelta(minutes=interval))
+            step = min(interval, (end - open_at).total_seconds() / 60 / n_possible)
         for (rid, name, land), obs in rides.items():
             open_idx = [i for i, o in enumerate(obs) if o[1]]
             if not open_idx:
                 continue  # never opened today (seasonal, refurbishment) - not a breakdown
             first, last = open_idx[0], open_idx[-1]
-            down_samples = sum(1 for o in obs[first:last + 1] if not o[1] and o[0] not in pre)
+            down_samples = sum(1 for o in obs[first:last + 1] if not o[1] and o[0] not in outside)
             # closed after its last opening while the park was still in full swing: that's a delay too (otherwise a ride
             # that is down right now wouldn't show until it reopened). Once the park starts winding down (fewer than 75% of
             # its rides running, or within 45 minutes of the advertised close) it counts as closed for the day instead.
@@ -616,21 +651,20 @@ def analyse_day(day, cfg=None):
                 if winding:
                     closed_from = loc[o[0]]
                     break
-                if o[0] not in pre:
+                if o[0] not in outside:
                     down_samples += 1
             waits = [o[2] for o in obs if o[1] and o[2] > 0]
-            n_possible = len(ts_sorted) - len(pre)   # every sample while the park was operating (from its advertised opening)
-            n_open = sum(1 for i in open_idx if obs[i][0] not in pre)
+            n_open = sum(1 for i in open_idx if obs[i][0] not in outside)
             ride_stats.append({
                 "ride": name, "land": land,
                 "avg": round(statistics.mean(waits), 1) if waits else 0,
                 "max": max(waits) if waits else 0,
-                "down_min": int(round(down_samples * interval)),
+                "down_min": int(round(down_samples * step)),
                 "hourly": {h: round(statistics.mean(v), 1) for h, v in _by_hour(obs, samples).items()},
                 # availability: park operating time vs time this ride was actually running
-                "possible_min": int(round(n_possible * interval)),
-                "open_min": int(round(n_open * interval)),
-                "edge_min": int(round(max(0, n_possible - n_open - down_samples) * interval)),  # late open / early close
+                "possible_min": int(round(n_possible * step)),
+                "open_min": int(round(n_open * step)),
+                "edge_min": int(round(max(0, n_possible - n_open - down_samples) * step)),  # late open / early close
                 "series": [[loc[o[0]], o[2] if o[1] else None] for o in obs],
                 "closed_from": closed_from,  # local time it closed for the day (None: still counted as a delay, or open)
             })
@@ -2094,7 +2128,7 @@ def avail_forecast(slug, before, days, all_metrics, lookback=30):
     weighted most, pulled towards the attraction's own figure while there's little history; the attraction's
     figure is pulled towards FC_PRIOR the same way. So a forecast for a past day can be checked against what happened.
     """
-    hist = [d for d in days if d < before and slug in all_metrics[d]][-lookback:]
+    hist = [d for d in days if d < before and slug in all_metrics[d] and not all_metrics[d][slug]["avail"].get("stale")][-lookback:]
     pm, pw = _wmean([all_metrics[d][slug]["avail"]["pct"] for d in hist if all_metrics[d][slug]["avail"]["pct"] is not None])
     pf = (pm * pw + FC_PRIOR * FC_K) / (pw + FC_K) if pw else FC_PRIOR
     per = defaultdict(dict)
@@ -2321,7 +2355,8 @@ AVAIL_NOTE = ('<div class="card availnote"><span class="an-i">💜</span><div><b
 
 
 def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
-    metrics = all_metrics[day]
+    metrics = {p: m for p, m in all_metrics[day].items() if not m["avail"].get("stale")}
+    current = uk_day(days)
     parks = sorted(metrics, key=lambda p: (metrics[p]["avail"]["pct"] if metrics[p]["avail"]["pct"] is not None else 101, labels.get(p, p)))
     colour = {p: PARK_COLOURS[i % len(PARK_COLOURS)]
               for i, p in enumerate(sorted({p for d in days for p in all_metrics[d]}, key=lambda p: labels.get(p, p).lower()))}
@@ -2343,6 +2378,9 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
             'and how much was lost to temporary delays or rides opening late and closing early.</p>'
             f'<div class="pills">{"".join(pills)}</div>')
     body = [AVAIL_NOTE]
+    if day > current:
+        body.append(f'<div class="card"><b>This day has only just started.</b> It is already {date.fromisoformat(day).strftime("%A")} in some time zones, so only '
+                    f'attractions there are shown so far. <a href="{current}.html">See {nice_date(current, False)} →</a></div>')
     if not parks:
         body.append('<div class="card"><h2>No visitor attractions open</h2><p class="sub">No visitor attraction recorded any data on this day.</p></div>')
 
@@ -2374,7 +2412,7 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
     fw = [(fcp(p), metrics[p]["avail"]["possible_h"]) for p in parks if fcp(p) is not None]
     fc_all = sum(v * w for v, w in fw) / sum(w for _, w in fw) if fw and sum(w for _, w in fw) else None
     if parks:
-        day_word = "Today" if day == date.today().isoformat() else nice_date(day, False)
+        day_word = "Today" if day == datetime.now(ZoneInfo("Europe/London")).date().isoformat() else nice_date(day, False)
         # rides with temporary delays and unplanned all-day closures, for the drill-down panels
         delays = sorted(((p, r) for p in parks for r in metrics[p]["rides"] if r["down_min"]), key=lambda x: -x[1]["down_min"])
         shut = [(p, x) for p in parks for x in metrics[p]["avail"]["unplanned"]]
@@ -2403,8 +2441,8 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day):
 <div class="avpop" id="sec-shut"><h3>🚫 Unplanned all-day closures</h3><div class="sub">Ran in the last {LOOKBACK_DAYS} open days but did not open today.</div>
 <div class="tablewrap scrolly"><table><thead><tr><th>Ride</th><th>Attraction</th></tr></thead><tbody>{sh_rows}</tbody></table></div></div></div>""")
 
-    if day == days[-1]:
-        allp = sorted({p for d in days for p in all_metrics[d]}, key=lambda p: labels.get(p, p).lower())
+    if day == current:
+        allp = sorted({p for d in days for p in all_metrics[d] if not all_metrics[d][p]["avail"].get("stale")}, key=lambda p: labels.get(p, p).lower())
         wk = {p: week_ahead(p, days, all_metrics) for p in allp}
         dates = [x["date"] for x in next(iter(wk.values()))[0]] if wk else []
         hc = lambda v: "quiet" if v >= 97 else "moderate" if v >= 92 else "busy" if v >= 85 else "vbusy"
@@ -3367,8 +3405,7 @@ function autoHome(p){if(!window.QTHome||QTHome.get()||!p)return;const r=x=>x*Mat
 
 def index_page(days, all_metrics, labels, cfg):
     # "Today in full" follows the UK date: Riyadh passes midnight hours before the rest, leaving a one-park day
-    uk_today = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
-    latest = (uk_today if uk_today in days else days[-1]) if days else None
+    latest = uk_day(days)
     title = cfg.get("site_title", "Theme Park Queue Tracker")
     info = park_info()
     mp = load_map()
@@ -4811,7 +4848,7 @@ def main():
         html_out = availability_page(d, days, all_metrics, labels, cfg, prev_day, next_day)
         with open(os.path.join(OUT, "availability", f"{d}.html"), "w", encoding="utf-8") as f:
             f.write(html_out)
-        if next_day is None:
+        if d == uk_day(days):
             with open(os.path.join(OUT, "availability", "index.html"), "w", encoding="utf-8") as f:
                 f.write(html_out)
     info = park_info()
