@@ -29,12 +29,12 @@ function solve(rides,o,c,start,now,from){ // from: not free before this minute (
   const S=stepFor(c,now),up=x=>Math.ceil(x/S-1e-9)*S,t0=up(Math.max(o,now==null?o:now,from||0)),T=Math.floor((c-t0)/S)+1;if(T<2)return [];
   const slot=rides.map(r=>Array.from({length:T},(_,i)=>{const t=t0+i*S;if(t>lastJoin(c,now)||now!=null&&r.s==='down'&&t<now+60)return null; // queues often shut before the gates do
     const q=queueAt(r,t,now);if(q==null)return null;const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));
-    return end>c?null:{q,wait,end,ready};}));
+    return (now==null?ready:end)>c?null:{q,wait,end,ready};}));
   const walk=(i,j)=>walkMin(i<0?start:rides[i].pos,rides[j].pos);
   const best=new Map();/* "mask,last" -> cheapest way to have finished by each time */
   const go=(mask,last,j,F)=>{const k=(mask|1<<j)+','+j;let G=best.get(k);if(!G)best.set(k,G=Array(T).fill(null));const wk=walk(last,j),ws=up(wk)/S;
     for(let i=ws;i<T;i++){const s=slot[j][i];if(!s)continue;const p=F?F[i-ws]:{cost:0};if(!p)continue;
-      const cost=p.cost+s.q+0.3*wk+0.005*i*S;const e=Math.min(T-1,Math.ceil((s.ready-t0)/S)); // the last ride needs no spare time after it
+      const cost=p.cost+s.q+0.3*wk+0.005*i*S;let e=Math.ceil((s.ready-t0)/S);if(e>=T){if(now==null)continue;e=T-1;} // on the day itself the last ride needs no spare time after it
       if(!G[e]||cost<G[e].cost)G[e]={cost,j,at:t0+i*S,walk:wk,from:last,prev:F?p:null,...{wait:s.wait,end:s.end,ready:s.ready}};}};
   for(let j=0;j<N;j++)go(0,-1,j,null);
   let win=null;
@@ -55,10 +55,10 @@ function fill(slots,rides,o,c,start,now){
   const out=slots.slice(),S=stepFor(c,now),t0=Math.ceil(Math.max(o,now==null?o:now)/S-1e-9)*S;
   for(const r of rides){let best=null;
     const T=[];for(let t=t0;t<=lastJoin(c,now);t+=S){if(now!=null&&r.s==='down'&&t<now+60)continue;const q=queueAt(r,t,now);if(q==null)continue;
-      const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if(end<=c)T.push({t,q,wait,end,ready});}
+      const wait=r5(q),end=t+wait+r.m+ONOFF,ready=end+Math.max(5,up5(wait*0.2));if((now==null?ready:end)<=c)T.push({t,q,wait,end,ready});}
     for(let i=0;i<=out.length;i++){const a=out[i-1],b=out[i],w1=walkMin(a?a.r.pos:start,r.pos),w2=b?walkMin(r.pos,b.r.pos):0,lo=(a?a.ready:t0)+w1,hi=b?b.at-w2:c;
-      if(hi-lo<r.m+ONOFF+(b?5:0))continue;
-      for(const x of T){if(x.t<lo||(b?x.ready:x.end)>hi)continue;
+      if(hi-lo<r.m+ONOFF+(b||now==null?5:0))continue;
+      for(const x of T){if(x.t<lo||(b||now==null?x.ready:x.end)>hi)continue;
         const cost=x.q+0.3*(w1+w2)+0.1*(Math.min(30,x.t-lo)+Math.min(30,hi-x.ready))+0.005*(x.t-t0); // the 0.1 part avoids leaving gaps too short to use
         if(!best||cost<best.cost)best={cost,i,x};}}
     if(best)out.splice(best.i,0,{r,at:best.x.t,wait:best.x.wait,rideEnd:best.x.end,ready:best.x.ready});}
