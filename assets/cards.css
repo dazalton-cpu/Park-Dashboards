@@ -1,11 +1,11 @@
 /* attraction pages: folded cards under a short header (Daz, 22 Dec) */
 .cards .wrap{max-width:860px}
-.cards .hero{padding:12px 0 44px}.cards .hero:after{height:80px;bottom:-52px}.cards .hero-art{opacity:.14;bottom:10px;width:min(420px,60vw)}
+:is(.cards,.rp) .hero{padding:12px 0 44px}:is(.cards,.rp) .hero:after{height:80px;bottom:-52px}:is(.cards,.rp) .hero-art{opacity:.14;bottom:10px;width:min(420px,60vw)}
 .ch{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:12px;align-items:center}
 .ch-b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}.ch-b:hover{text-decoration:none;background:rgba(255,255,255,.28)}
-.cards .hero h1{font-size:clamp(20px,5.6vw,30px);margin:0;line-height:1.15}.cards .hero .lead{font-size:14.5px;margin-top:2px;line-height:1.35}
-.cards .hero .homechip{margin-top:10px}
-.cards main.wrap{margin-top:-28px}.cards .card{margin:12px 0;padding:16px}
+:is(.cards,.rp) .hero h1{font-size:clamp(20px,5.6vw,30px);margin:0;line-height:1.15}:is(.cards,.rp) .hero .lead{font-size:14.5px;margin-top:2px;line-height:1.35}
+:is(.cards,.rp) .hero .homechip{margin-top:10px}
+:is(.cards,.rp) main.wrap{margin-top:-28px}.cards .card{margin:12px 0;padding:16px}
 .pc-note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--moderate);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
 .cards details.pc{padding:0}
 .cards details.pc>summary{display:grid;grid-template-columns:30px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:15px 16px;color:inherit;font-weight:400;border-radius:18px}
@@ -40,3 +40,6 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 .mo-i{min-height:42px;margin:12px 0 0;font-size:14px}.mo .legend{margin:12px 0 0}
 .pc-fa{font-size:13px;color:var(--mute);margin-top:9px}.pc-fa b{color:var(--ink)}
 .wf{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}.wf>small{font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}
+/* ride pages share the short header; the photo is a slim strip under it (22 Dec) */
+.rp .rd-ph{margin:0 0 12px;max-width:none}.rp .rd-ph img{height:150px;max-height:none;box-shadow:var(--shadow)}.rp .rd-ph figcaption,.rp .rd-ph figcaption a{color:var(--mute);opacity:1}.rp .rd-ph figcaption{font-size:11px;margin-top:4px}
+.rp #rd>.card:first-child{margin-top:0}@media(min-width:800px){.rp .rd-ph img{height:220px}}

@@ -1240,9 +1240,9 @@ def now_html(park, m, is_latest, group=False):
                 'green is under a quarter of it. 👥 is the popularity rank (1st = the most popular ride here).</span>')
     sorts = more = ""
     if group:
-        sorts = ('<div class="chips nowsort" hidden><button type="button" class="chipbtn on" data-s="pop">Most popular</button>'
-                 '<button type="button" class="chipbtn" data-s="short">Shortest queue</button>'
-                 + ('<button type="button" class="chipbtn" data-s="area">By area</button>' if last_area is not None else "") + '</div>')
+        sorts = ('<div class="chips nowsort" hidden><button type="button" class="chipbtn on" data-s="pop">Popular</button>'
+                 '<button type="button" class="chipbtn" data-s="short">Shortest</button>'
+                 + ('<button type="button" class="chipbtn" data-s="area">Group by area</button>' if last_area is not None else "") + '</div>')
         more = (f'<button type="button" class="showall" hidden>Show all {len(order)} rides</button>'
                 f'<details class="sf"><summary>What the colours mean</summary><p class="sub">{key_note}</p></details>')
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
@@ -1867,10 +1867,12 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
                       '<p class="sub" style="margin:4px 0 0;font-size:12px">Advertised hours, local time.</p></details>')
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts)
     site = official_site(slug, cfg)
-    info_body = (f'<dl class="pc-dl">{dl}</dl>{hours_html}'
-                 f'<details class="sf"><summary>Map and directions</summary><div class="pc-map">{mini_map(slug, info, labels)}</div>'
+    # the map shows as soon as the card is opened (Daz, 22 Dec)
+    info_body = (f'<dl class="pc-dl">{dl}</dl>'
+                 f'<div class="pc-map">{mini_map(slug, info, labels)}</div>'
                  f'<p class="sub" style="margin:10px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={p.get("lat", 0)},{p.get("lon", 0)}&travelmode=driving" target="_blank" rel="noopener">🚗 Drive time with live traffic →</a> '
-                 f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p></details>'
+                 f'<span id="drive" class="sub"></span><br><a href="https://www.openstreetmap.org/?mlat={p.get("lat", 0)}&mlon={p.get("lon", 0)}#map=14/{p.get("lat", 0)}/{p.get("lon", 0)}" rel="noopener">Open in OpenStreetMap →</a></p>'
+                 f'{hours_html}'
                  + (f'<a class="sfl" href="{esc(site)}" target="_blank" rel="noopener">🎟️ Tickets (official site)<span>→</span></a>' if site else ""))
     lt = f' · local time <span data-tz="{esc(p["tz"])}">{park_now(slug, p["tz"]).strftime("%H:%M")}</span>' if p.get("tz") else ""
     info_sub = (f'Open {esc(ss["hours"])}{lt}' if ss.get("hours") and not (have and all_metrics[have[-1]][slug].get("frozen")) else
@@ -1925,13 +1927,13 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         a_sub = "Ride availability and past days"
         if act is not None and not early:
             a_sub = f"Rides running {when_l} {act:.0f}%" + (f", forecast {af['pct']:.0f}%" if af["n"] else "")
-        # order (Daz, 22 Dec): day plan, next 5 rides, queue times, queues through the day
-        body.append(fold("plan", "🗓️", "Day plan", "Best times for the 5 most popular rides",
-                         '<div class="dpl-lite"><div class="dpl-box" id="dayplan"></div></div><button type="button" class="showall" id="dplmore" hidden>Show hour by hour</button>'))
-        body.append(fold("next5", "🗺️", "Your next 5 rides", "Shortest walk and queue from where you are" if live_now else "Appears while the attraction is open", planner))
+        # order (Daz, 22 Dec): queue times, best time to ride, next 5 rides, queues through the day
         body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + sub_fold(f"Averages, weather and delays {when_l}",
                          f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
                          + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
+        body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing",
+                         '<div class="dpl-lite"><div class="dpl-box" id="dayplan"></div></div><button type="button" class="showall" id="dplmore" hidden>Show hour by hour</button>'))
+        body.append(fold("next5", "🗺️", "Your next 5 rides", "Shortest walk and queue from where you are" if live_now else "Appears while the attraction is open", planner))
         if sec["qheat"] and not early:
             body.append(fold("qday", "🌡️", "Queues through the day", f"Every ride {when_l}, quiet to busy", sec["qheat"]))
         rows = []
@@ -1960,9 +1962,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     else:
         body.append(fold("info", "ℹ️", "Park information", info_sub, info_body))
         body.append(crowd)
-        body.append(fold("plan", "🗓️", "Day plan", "Best times for the 5 most popular rides", '<div id="dayplan"></div>'))
         body.append('<section class="card"><h2>⏱️ Queue times</h2><p class="sub">No queue times recorded yet. '
                     'Most UK parks close for winter, so this page will fill in once the park reopens.</p>' + more_sel + '</section>')
+        body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing", '<div id="dayplan"></div>'))
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
               f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
@@ -2665,7 +2667,7 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day):
         title = f'<a href="../parks/{esc(park)}.html" style="color:inherit">{esc(labels.get(park, park))}</a>'
         body.append(park_section(park, metrics[park], title, cid, next_day is None,
                                  f' · <a href="../parks/{esc(park)}.html">attraction page →</a>',
-                                 mid=(f'<details class="dpl-d" data-p="{esc(park)}"><summary>🗓️ Best times to ride the most popular rides</summary>'
+                                 mid=(f'<details class="dpl-d" data-p="{esc(park)}"><summary>🗓️ Best time to ride</summary>'
                                       '<div class="lbcard dpl-box"><p class="sub">Loading…</p></div></details>') if next_day is None else ""))
 
     if not metrics:
@@ -3841,7 +3843,7 @@ RIDE_JS = r"""
     document.title=name+' · '+D.label;
     $('rd-title').textContent=name;
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
-    $('rd-back').href='parks/'+slug+'.html';
+    $('rd-back').href='parks/'+slug+'.html';$('rd-home').href='day.html?p='+encodeURIComponent(slug);
     if(R&&R.photo){const P=R.photo;$('rd-photo').innerHTML=`<figure class="rd-ph"><img src="photos/${P.f}" alt="${name}" loading="lazy">`+
       `<figcaption>Photo: ${(P.by&&!/^unknown/i.test(P.by))?P.by.replace(/</g,'&lt;'):'author named on the file page'} · <a href="${P.page}" target="_blank" rel="noopener">${P.lic}</a>, via Wikimedia Commons</figcaption></figure>`;}
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
@@ -3912,7 +3914,7 @@ RIDE_JS = r"""
     const bestCard=()=>{const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       if(!BD)return `<section class="card" id="rd-best"><h2>🕒 Best time to ride</h2><p class="sub">${R.afc==null?`${E(name)} hasn't run on the attraction's recent open days, so there's no best time until it reopens.`:'There isn\'t enough queue history, or no opening day has been announced yet, so we can\'t pick a best time.'}</p></section>`;
       const r=BD,Q=r.quiet,qv=v=>Math.round(v)?`about ${Math.round(v)} min`:'little or no queue',pc=t=>(100*(t-r.a)/(r.z-r.a)).toFixed(2)+'%',wid=m=>(100*m/(r.z-r.a)).toFixed(2)+'%';
-      const plan=`<a href="parks/${slug}.html#dayplan">day plan</a>`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
+      const plan=`<a href="parks/${slug}.html#dayplan">Best time to ride</a> list for the whole attraction`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
       let head,body;
       if(slot){const p=PR.all[slotI-1],n=PR.all[slotI+1],isTop=PR.top.some(x=>x.r.n===name);
         head=`<b>${hm(slot.at)}</b><span>${slot.wait?`expect to queue about ${slot.wait} min`:'expect to walk on'}, and be off by ${hm(slot.rideEnd)}</span>`;
@@ -4516,11 +4518,12 @@ def day_planner_page(cfg):
 
 
 def ride_page(cfg):
-    hero = ('<span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p><div id="rd-photo"></div>'
-            '<div class="pills"><a class="pill" href="index.html">← All attractions</a><a class="pill" id="rd-back" href="index.html">← Back to the attraction</a></div>')
-    body = f'<style>{RIDE_CSS}{DAYP_CSS}{DPL_CSS}</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
+    hero = ('<div class="ch"><a class="ch-b" id="rd-back" href="index.html" aria-label="Back to the attraction" title="Back to the attraction">←</a>'
+            '<div><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p></div>'
+            '<a class="ch-b" id="rd-home" href="day.html" aria-label="Plan my day here" title="Plan my day here">🏠</a></div>')
+    body = f'<style>{RIDE_CSS}{DAYP_CSS}{DPL_CSS}{CARDS_CSS}</style><div id="rd-photo"></div><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
     script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + PROFILE_JS + DPL_JS + RIDE_JS + '</script>'
-    return page("Ride details", hero, body, cfg, script, body_class="wide")
+    return page("Ride details", hero, body, cfg, script, body_class="wide rp")
 
 
 def main():
