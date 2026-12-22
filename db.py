@@ -3,10 +3,11 @@
 
 When the TURSO_DATABASE_URL and TURSO_AUTH_TOKEN secrets are set, the master copy is on Turso (hosted SQLite,
 browsable in Turso's website) and each run sends its new rows there. A copy of the file is also kept on GitHub
-as an asset of the release tagged "database"
-(https://github.com/<owner>/<repo>/releases/tag/database), not in the repository itself.
+as an asset of the release tagged "database" in the private repository BACKUP_REPO, because the data sources' terms
+don't allow their data to be offered for download. That needs the BACKUP_TOKEN secret (a fine-grained token with
+Contents: read and write on that repository); without it the release on this repository is used, as before.
 Each collector run downloads it, adds the new readings and uploads it again.
-To look at it yourself, download parks.db.gz from that page, unzip it and open it in the free
+To look at it yourself, download parks.db.gz from that release, unzip it and open it in the free
 "DB Browser for SQLite" app. The views queue_readings and weather_readings show one row per reading.
 
 Tables
@@ -27,6 +28,7 @@ Command line (standard library only; push and pull use the GitHub CLI, as in the
 import csv
 import glob
 import gzip
+import hashlib
 import os
 import shutil
 import sqlite3
@@ -388,8 +390,47 @@ def prune():
 
 # ---------- keeping the file on the GitHub release ----------
 
-def _gh(*args, check=True):
-    return subprocess.run(["gh", *args], check=check, capture_output=True, text=True)
+BACKUP_REPO = os.environ.get("BACKUP_REPO", "dazalton-cpu/ThemeParkClock-Backups")
+FROM_PRIVATE = os.path.join(DATA, "_from_private")  # left by pull when this run started from the private copy
+
+
+def private():
+    return bool(os.environ.get("BACKUP_TOKEN"))
+
+
+def _gh(*args, check=True, public=False):
+    """Run the GitHub CLI against the private backup repository when its token is set, otherwise this repository."""
+    env = dict(os.environ)
+    if private() and not public:
+        env["GH_TOKEN"] = os.environ["BACKUP_TOKEN"].strip()
+        args = (*args, "-R", BACKUP_REPO)
+    return subprocess.run(["gh", *args], check=check, capture_output=True, text=True, env=env)
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def retire_public_copy(gz):
+    """Once the private copy has been read by a run and holds exactly what this run uploaded, delete the public release."""
+    if not (private() and os.path.exists(FROM_PRIVATE)):
+        return
+    if _gh("release", "view", RELEASE_TAG, check=False, public=True).returncode != 0:
+        return  # already gone
+    tmp = os.path.join(DATA, "_verify")
+    shutil.rmtree(tmp, ignore_errors=True)
+    r = _gh("release", "download", RELEASE_TAG, "-p", ASSET, "-D", tmp, check=False)
+    same = r.returncode == 0 and _sha256(os.path.join(tmp, ASSET)) == _sha256(gz)
+    shutil.rmtree(tmp, ignore_errors=True)
+    if not same:
+        print("::warning::The private backup doesn't match this run's file, so the public copy stays for now.")
+        return
+    d = _gh("release", "delete", RELEASE_TAG, "--yes", "--cleanup-tag", check=False, public=True)
+    print("Deleted the public copy of the database" if d.returncode == 0 else f"::warning::Could not delete the public copy: {d.stderr.strip()}")
 
 
 def _gunzip(src, dst):
@@ -400,19 +441,22 @@ def _gunzip(src, dst):
 
 
 def pull():
-    """Download the database. Falls back to the daily backup, then to building it from CSV files."""
+    """Download the database. Falls back to the daily backup, then to the old public copy, then to Turso."""
     if os.path.exists(DB_PATH):
         print("Using the database already in", DB_PATH)
     else:
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
         tmp = os.path.join(DATA, "_download")
-        for asset in (ASSET, BACKUP_ASSET):
+        places = [(ASSET, False), (BACKUP_ASSET, False)] + ([(ASSET, True)] if private() else [])
+        for asset, public in places:
             shutil.rmtree(tmp, ignore_errors=True)
-            r = _gh("release", "download", RELEASE_TAG, "-p", asset, "-D", tmp, check=False)
+            r = _gh("release", "download", RELEASE_TAG, "-p", asset, "-D", tmp, check=False, public=public)
             if r.returncode == 0:
                 try:
                     _gunzip(os.path.join(tmp, asset), DB_PATH)
-                    print("Downloaded", asset)
+                    print("Downloaded", asset, "from", "this repository" if public or not private() else BACKUP_REPO)
+                    if private() and not public and asset == ASSET:
+                        open(FROM_PRIVATE, "w").close()
                     break
                 except Exception as e:
                     print(f"{asset} could not be read: {e}", file=sys.stderr)
@@ -422,7 +466,7 @@ def pull():
         if not os.path.exists(DB_PATH):
             if turso_enabled():
                 print("No copy on the release: rebuilding the local copy from Turso")
-            elif _gh("release", "view", RELEASE_TAG, check=False).returncode == 0:
+            elif private() or _gh("release", "view", RELEASE_TAG, check=False).returncode == 0:
                 # never start an empty database (and later upload it over the real one) because a download failed
                 sys.exit("The database release exists but could not be downloaded. Stopping so nothing is overwritten.")
             else:
@@ -444,6 +488,18 @@ def push():
     gz = DB_PATH + ".gz"
     with open(DB_PATH, "rb") as fi, gzip.open(gz, "wb", compresslevel=6) as fo:
         shutil.copyfileobj(fi, fo)
+    try:
+        upload(gz)
+    except subprocess.CalledProcessError as e:
+        # An expired backup token must not stop the site: Turso has the readings. Never fall back to a public upload.
+        if not (private() and turso_enabled()):
+            raise
+        print(f"::warning::The private database backup failed (has BACKUP_TOKEN expired?): {(e.stderr or '').strip()}")
+        return
+    retire_public_copy(gz)
+
+
+def upload(gz):
     if _gh("release", "view", RELEASE_TAG, check=False).returncode != 0:
         _gh("release", "create", RELEASE_TAG, "--title", "Queue database",
             "--notes", "The collected queue times, weather and opening hours, as a SQLite database "
