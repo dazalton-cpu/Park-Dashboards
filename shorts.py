@@ -1392,7 +1392,7 @@ def countdown_video(args):
     country_short = {"United Kingdom": "UK", "United States": "USA"}.get(args.country, args.country)
     nxt = next_forecast_day(args.country, day, cfg)  # next video covers this day, posted the day before
     check_back = f"Check back {(nxt - timedelta(days=1)).strftime('%A %-d %b')}\nfor {nxt.strftime('%A %-d %b')}'s top {n}"
-    title = f"Top {n} {country_short} theme parks\nto visit {day.strftime('%a %-d %B')}"
+    title = f"Top {n} {country_short} theme parks\nto visit on {day.strftime('%a %-d %B')}"
     for it in items:
         it["loc"] = PARK_LATLON.get(it["slug"]) or park_location(it["slug"], cfg, None)
         it["photos"] = [] if args.no_photos else park_photos(it["slug"], [r for r, _ in it.get("top_rides") or []])
@@ -1518,12 +1518,8 @@ def countdown_video(args):
             b = ease((t - 1.5) / .35)
             if b:
                 for i, ln in enumerate(title.split("\n")):
-                    say(fig, .5, .36 - i * .062, ln, 52 if i == 0 else 46, fg=INK if i else "#0a0a23",
+                    say(fig, .5, .27 - i * .062, ln, 52 if i == 0 else 46, fg=INK if i else "#0a0a23",
                         bg=None if i else POP[2], a=b)
-                # how the list is ranked (Daz, 22 Dec), kept above YouTube's caption area at the bottom
-                b2 = ease((t - 1.85) / .35)
-                for i, ln in enumerate(("based on forecast queues,", "opening hours & ride availability")):
-                    say(fig, .5, .225 - i * .048, ln, 36, fg="#0a0a23", bg=POP[0], a=b2)
             return
         k = min(int((t - s_count) / T_EACH), n - 1)  # 0 shows #n, the last shows #1
         tt = t - s_count - k * T_EACH
@@ -1645,7 +1641,7 @@ def countdown_video(args):
                                          .replace("LEGOLAND", "Legoland").title().replace(" ", ""))
                          for it in items[:4])
     # Daz's posted description is the template
-    yt_title = f"Top {n} {country_short} theme parks to visit {day.strftime('%A %-d %B')}"
+    yt_title = f"Top {n} {country_short} theme parks to visit on {day.strftime('%A %-d %B')}"
     hashtags = f"{args.tags or f'#ThemePark #{country_short}ThemeParks #FamilyDayOut'} {park_tags} #Shorts"
     description = (
         f"Beat the queues tomorrow 🎢 Here's the rundown of the top {n} {country_short} theme parks to visit "
