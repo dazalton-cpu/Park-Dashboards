@@ -17,7 +17,8 @@
   const qt=$('#queues summary .pc-t'),pb=$('#plan .pc-b');
   if(qt&&pb){const el=document.createElement('small');el.className='pc-nx';el.hidden=true;qt.appendChild(el);
     const go=()=>{const r=pb.querySelector('.dpl-r'),n=r&&pb.querySelector('[data-s=from]')?nm(r.querySelector('.dpl-n a')):'';el.hidden=!n;if(!n)return;
-      const v=r.querySelector('.dpl-go.on')?`🔒 Next ride, locked in: <b>${E(n)}</b>`:`We recommend: <b>${E(n)}</b>${r.querySelector('.dpl-nx')?'':' at '+E(r.querySelector('.dpl-t').textContent)}`;
+      const w=r.dataset.w,go1=r.querySelector('.dpl-nx'),q=w==null?'':+w?`, ${w} min${go1?'':' now'}`:go1?', walk on':', walk on now'; /* its queue right now, as in the list below */
+      const v=(r.querySelector('.dpl-go.on')?'🔒 Next ride, locked in: ':'We recommend: ')+`<b>${E(n)}</b>${go1?'':' at '+E(r.querySelector('.dpl-t').textContent)}${q}`;
       if(el.innerHTML!==v)el.innerHTML=v;};go();new MutationObserver(go).observe(pb,{childList:true,subtree:true});}
   /* queue times: the 8 most popular, the shortest queues, or by area */
   const rides=$('#queues .rides'),bar=$('.nowsort'),btn=$('#queues .now .showall'),N=8;
