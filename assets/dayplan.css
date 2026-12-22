@@ -28,7 +28,9 @@
 .mk-b[data-mk=fav][aria-pressed=true]{background:#ffb02e;border-color:#ffb02e;color:#0f1e33}.mk-b[data-mk=ridden][aria-pressed=true]{background:var(--quiet);border-color:var(--quiet);color:#0f1e33}
 .mk-u{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}.mk-u .chipbtn{min-height:34px;font:inherit;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-align:left}
 .mk-t{font-size:12.5px;margin:10px 0 0}
-.dpl-b{display:grid;gap:5px;justify-items:end}.dpl-go,.dpl-g1,.dpl-done,.dpl-can{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.dpl-b{display:grid;gap:5px;justify-items:end}.dpl-go,.dpl-g1,.dpl-done{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
 .dpl-go{font-size:11.5px;width:82px;height:30px;padding:0;white-space:nowrap}.dpl-g1{font-size:14px;width:34px;height:30px;padding:0;flex:none}.dpl-fl>span{padding:2px 0}
-.dpl-pb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.dpl-done{background:var(--accent);border-color:var(--accent);color:#fff;font-size:14.5px;min-height:42px;padding:6px 16px;flex:1}.dpl-can{font-size:14px;min-height:42px;padding:6px 14px}
+.dpl-pb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.dpl-done{background:var(--accent);border-color:var(--accent);color:#fff;font-size:14.5px;min-height:42px;padding:6px 16px;flex:1}
 .dpl-stop{border:1px solid var(--line);border-left:4px solid var(--busy);border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:14px;line-height:1.45}.dpl-up{font-size:12.5px;margin-top:4px}
+.dpl-go.on{background:var(--accent);border-color:var(--accent);color:#fff}.dpl-pb .dpl-go{height:auto;min-height:42px;width:auto;padding:6px 12px;font-size:13px}
+.mk-b[data-mk=ridden]:not([aria-pressed=true]){color:#0b8a5c;border-color:color-mix(in srgb,var(--quiet) 55%,var(--line));font-weight:800}

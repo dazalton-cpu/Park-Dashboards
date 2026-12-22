@@ -11,7 +11,7 @@
   const line=(id,fn)=>{const c=$('#'+id);if(!c)return;const s=c.querySelector('summary small'),base=s.innerHTML,box=c.querySelector('.pc-b');
     const go=()=>{const t=fn(box);const v=t?E(t).replace(/\n/g,'<br>'):base;if(s.innerHTML!==v)s.innerHTML=v;};go();new MutationObserver(go).observe(box,{childList:true,subtree:true});};
   const nm=a=>a?a.textContent.replace(/\s*›\s*$/,'').trim():'';
-  line('plan',b=>{const l=[...b.querySelectorAll('.dpl-r')].slice(0,2).map(e=>[e.querySelector('.dpl-nx')&&(e.querySelector('.dpl-pb')?'🔒 Locked in':'Next'),nm(e.querySelector('.dpl-n a')),e.querySelector('.dpl-t').textContent]);
+  line('plan',b=>{const l=[...b.querySelectorAll('.dpl-r')].slice(0,2).map(e=>[e.querySelector('.dpl-nx')&&(e.querySelector('.dpl-go.on')?'🔒 Locked in':'Next'),nm(e.querySelector('.dpl-n a')),e.querySelector('.dpl-t').textContent]);
     return l.map(([nx,n,t],i)=>nx?`${nx}: ${n}`:`${i?'Then':'First'}: ${n} at ${t}`).join('\n');});
   /* queue times: the 8 most popular, the shortest queues, or by area */
   const rides=$('#queues .rides'),bar=$('.nowsort'),btn=$('#queues .now .showall'),N=8;
