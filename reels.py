@@ -102,7 +102,9 @@ def make(out):
 
 def make_timeline(out, day):
     """One UK park a day, taking turns (Daz, 22 Dec): the park with the longest wait since its last timeline reel, going by
-    the files on the "reels" release (kept for a week). Parks that haven't had one go first, most ride photos first."""
+    the files on the "reels" release (kept for a week). Parks that haven't had one go first, most ride photos first.
+    Parks still open are passed over while another has closed: the last hours' queues can still move tomorrow's plan, and the
+    video must match the site (Daz, 22 Dec: Chessington's was made at 6pm, an hour before closing, and ended up 10 min out)."""
     import shorts
     import timeline_reel
     cfg = shorts.load_config()
@@ -122,7 +124,7 @@ def make_timeline(out, day):
         return 0
     repo = os.environ.get("GITHUB_REPOSITORY", "dazalton-cpu/park-dashboards")
     r = gh("api", f"repos/{repo}/releases/tags/{TAG}", "--jq", ".assets[].name", check=False)
-    slug = next_park(ready, r.stdout.split() if r.returncode == 0 else [], day)
+    slug = next_park(ready, r.stdout.split() if r.returncode == 0 else [], day, still_open(ready))
     print(f"Timeline: {slug} (of {', '.join(ready)})")
     base = os.path.join(out, f"uk-timeline-{slug}-{day.isoformat()}")
     subprocess.run([sys.executable, os.path.join(ROOT, "timeline_reel.py"), "--park", slug, "--day", day.isoformat(),
@@ -130,15 +132,25 @@ def make_timeline(out, day):
     return int(os.path.exists(base + ".json"))
 
 
-def next_park(ready, names, day):
-    """ready = {slug: number of ride photos}; names = files on the release. A rerun for the same day keeps its park."""
+def still_open(slugs):
+    """The parks whose published closing time today hasn't passed yet."""
+    import build
+    hours = build.advertised_hours()
+    now = datetime.now(ZoneInfo("Europe/London"))
+    closing = {s: hours[(s, now.date().isoformat())][4] for s in slugs if (s, now.date().isoformat()) in hours}
+    return {s for s, t in closing.items() if (t if t.tzinfo else t.replace(tzinfo=now.tzinfo)) > now}
+
+
+def next_park(ready, names, day, busy=()):
+    """ready = {slug: number of ride photos}; names = files on the release; busy = parks still open now, which only get a
+    turn when no other park is ready. A rerun for the same day keeps its park."""
     last = {}
     for n in names:
         m = re.match(r"uk-timeline-(.+)-(\d{4}-\d\d-\d\d)\.", n)
         if m:
             last[m.group(1)] = max(last.get(m.group(1), ""), m.group(2))
     again = [s for s in ready if last.get(s) == day.isoformat()]
-    return again[0] if again else min(ready, key=lambda s: (last.get(s, ""), -ready[s]))
+    return again[0] if again else min(ready, key=lambda s: (s in busy, last.get(s, ""), -ready[s]))
 
 
 def gh(*args, check=True):
