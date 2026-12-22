@@ -28,7 +28,7 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 .cards .now .rides{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}@media(max-width:640px){.cards .now .rides{grid-template-columns:1fr}}
 .rides.flat .area-h{display:none!important}.rides:not(.srch) .ride.cut{display:none!important}
 .cards .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 0}.cards .lbcard h3{margin:0 0 8px;font-size:15px}
-.cards .sf .tiles{margin-top:12px}.cards #avail-fc{padding:0;border:0;box-shadow:none;margin:10px 0 0}.cards #avail-fc>h2{display:none}
+.cards .sf .tiles{margin-top:12px}.cards #avail-fc{padding:0;border:0;box-shadow:none;margin:10px 0 0}
 .cards .dpl-box{margin:0}.cards .pc .dpl-box>h2{display:none}
 .pc-go{font:inherit;font-size:14px;font-weight:600;width:100%;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 /* the month, opened from the crowd forecast */
@@ -44,3 +44,9 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 .rp #rd>.card:first-child{margin-top:0}@media(min-width:800px){.rp .rd-ph img{height:220px}}
 .pc-t .badge{vertical-align:2px;margin-left:4px;padding:3px 9px}
 .pc-t .pc-nx{margin-top:3px}.pc-t .pc-nx[hidden]{display:none}.pc-t .pc-nx b{display:inline;font-size:inherit;color:var(--accent)}
+.fc7-s{font-size:19px;line-height:1.25;margin-top:3px}
+.fc7-a{display:block;width:100%;font:inherit;font-size:11.5px;font-weight:700;line-height:1.2;color:inherit;background:none;border:0;border-top:1px solid rgba(255,255,255,.45);margin:3px 0 -6px;padding:6px 0 9px;cursor:pointer}
+.pc-crowd .fc7-m{font:inherit;font-size:13.5px;font-weight:700;color:var(--accent);background:none;border:0;padding:4px 0;cursor:pointer}
+.fc7-r{display:flex;justify-content:space-between;gap:10px;width:100%;font:inherit;font-size:13.5px;text-align:left;color:var(--ink);background:none;border:0;padding:12px 0 2px;cursor:pointer}.fc7-r span:last-child{color:var(--accent);font-weight:700}
+.av-sh .card{box-shadow:none;border:0;padding:0;margin:0;background:none}.av-sh h2{margin-right:34px}.av-bk{margin:0 40px 10px 0}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){.msheet.on{animation:shup .24s ease-out}@keyframes shup{from{transform:translateY(105%)}}}

@@ -41,17 +41,24 @@
   const fc=$('#forecast');
   function month(){const days=FC1.days.slice(0,35),D=d=>new Date(d+'T12:00:00'),pad=(D(days[0].d).getDay()+6)%7;
     const info=x=>`<b>${D(x.d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</b>${x.hours?` · open ${x.hours}`:''}<br>`+
-      (x.open===false?(x.tbc?'Opening hours not announced yet.':'Closed.'):`${LVN[x.lv]}: ${[x.fam!=null?`👨‍👩‍👧 family rides ~${x.fam} min`:'',x.thr!=null?`⚡ thrill rides ~${x.thr} min`:''].filter(Boolean).join(', ')||`average queue ~${Math.round(x.wait)} min`}${x.why.length?' · '+E(x.why.join(', ')):''}`);
+      (x.open===false?(x.tbc?'Opening hours not announced yet.':'Closed.'):`${LVN[x.lv]}: ${[x.fam!=null?`👨‍👩‍👧 family rides ~${x.fam} min`:'',x.thr!=null?`⚡ thrill rides ~${x.thr} min`:''].filter(Boolean).join(', ')||`average queue ~${Math.round(x.wait)} min`}${x.why.length?' · '+E(x.why.join(', ')):''}${x.wx?`<br>${WXN[x.wx[0]][0]} ${WXN[x.wx[0]][1]} expected${x.wx[1]!=null?`, up to ${x.wx[1]}°C`:''}`:''}${x.av!=null?`<br>🛠️ Rides expected to run about ${x.av}% of the time`:''}`);
     openSheet(`<div class="mo"><h3>📅 Crowd forecast: the month ahead</h3><div class="sub">Expected average queue each day. Tap a day for more.</div><div class="mo-g">`+
       ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="mo-h">${x}</div>`).join('')+'<div></div>'.repeat(pad)+
       days.map((x,i)=>{const n=D(x.d).getDate();return `<button type="button" class="mo-d lv-bg-${x.open===false?'none':x.lv}" data-i="${i}"><b>${n===1?'1 '+D(x.d).toLocaleDateString('en-GB',{month:'short'}):n}</b><span>${x.open===false?(x.tbc?'–':'Closed'):'~'+Math.round(x.wait)+' min'}</span></button>`;}).join('')+
       `</div><p class="mo-i"></p><div class="legend"><span><i class="bg-quiet"></i>Quiet</span><span><i class="bg-moderate"></i>Moderate</span><span><i class="bg-busy"></i>Busy</span><span><i class="bg-vbusy"></i>Very busy</span>${days.some(x=>x.tbc)?'<span>– Hours not announced</span>':''}</div></div>`,'wide');
     const box=$('.msheet .mo'),pick=i=>{box.querySelectorAll('.mo-d').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));box.querySelector('.mo-i').innerHTML=info(days[i]);};
     box.querySelector('.mo-g').addEventListener('click',e=>{const b=e.target.closest('.mo-d');if(b)pick(+b.dataset.i);});pick(0);}
-  if(fc&&FC1){fc.addEventListener('click',()=>setTimeout(month,0));fc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();month();}});}
+  /* a percentage opens ride by ride availability, which has no section of its own (Daz, 22 Dec) */
+  const avc=$('#avail-fc');
+  function avail(){openSheet('<div class="av-sh"></div>','wide');const box=$('.msheet .av-sh');box.appendChild(avc);$('.msheet').scrollTop=0;}
+  /* on phones a day's hour by hour view takes over the pop-up, so offer the way back */
+  if(avc)avc.addEventListener('click',()=>setTimeout(()=>{const s=$('.msheet');if(avc.isConnected||!s)return;
+    s.insertAdjacentHTML('afterbegin','<button type="button" class="chipbtn av-bk">‹ All days</button>');s.querySelector('.av-bk').onclick=avail;},0));
+  if(fc)fc.addEventListener('click',e=>{const a=avc&&e.target.closest('[data-av]');setTimeout(()=>a?avail():FC1&&month(),0);});
   const chip=$('#homechip');if(chip&&window.QTHome&&(QTHome.get()||{}).slug===SLUG)chip.remove();  /* the 🏠 button already goes there */
   /* links such as #dayplan open the card they point into */
   const jump=()=>{const id=decodeURIComponent(location.hash.slice(1));if(!id)return;if(id==='forecast'){addEventListener('load',()=>fc&&FC1&&month());return;}
+    if(/^avail(-fc)?$/.test(id)&&avc){document.readyState==='complete'?avail():addEventListener('load',avail);return;}
     const el=document.getElementById(id);if(!el)return;for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;(el.closest('details.pc')||el).scrollIntoView({block:'start'});};
   jump();addEventListener('hashchange',jump);
 })();

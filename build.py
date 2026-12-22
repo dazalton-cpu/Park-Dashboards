@@ -764,7 +764,7 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 .avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
 .avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
 
-.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}\n.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#1166b3);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}\n.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f1e33;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n.fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}\n.afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}\n.fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}\n.fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}\n.fcw .hm-n,.fcw .hm-c0{position:sticky;left:0;z-index:5;background:var(--card);padding-right:6px;align-self:stretch;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;box-shadow:3px 0 0 var(--card)}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:26px}@media(max-width:640px){.fcw .hm-n{line-height:30px}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:24px}}.fcw .hm-n.hl{color:var(--accent);font-weight:800}.fcw .fc-c.hl{outline:2px solid var(--ink);outline-offset:-2px}\n.msheet.wide{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:82vh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.msheet .afc-dh{padding-right:36px}\n.fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
+.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}\n.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#1166b3);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}\n.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f1e33;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n.fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}\n.afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}\n.fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}\n.fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}\n.fcw .hm-n,.fcw .hm-c0{position:sticky;left:0;z-index:5;background:var(--card);padding-right:6px;align-self:stretch;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;box-shadow:3px 0 0 var(--card)}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:26px}@media(max-width:640px){.fcw .hm-n{line-height:30px}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:24px}}.fcw .hm-n.hl{color:var(--accent);font-weight:800}.fcw .fc-c.hl{outline:2px solid var(--ink);outline-offset:-2px}\n@media(max-width:700px){.msheet.wide{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:82vh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}.msheet .afc-dh{padding-right:36px}\n.fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
 .hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
 .hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
 
@@ -1825,6 +1825,41 @@ CARDS_JS = _asset("cards.js")
 PULL_JS = "<script>" + _asset("pull.js") + "</script>"  # pull down to refresh, on every page
 
 
+_WEEK_WEATHER = None
+
+
+def weather_days(info):
+    """{date: [kind of weather, highest temperature]} for the days MET Norway forecasts (about nine), from collect.py."""
+    global _WEEK_WEATHER
+    if _WEEK_WEATHER is None:
+        try:
+            with open(os.path.join(DATA, "cache", "met_cache.json"), encoding="utf-8") as f:
+                _WEEK_WEATHER = json.load(f)
+        except (OSError, ValueError):
+            _WEEK_WEATHER = {}
+    if (info or {}).get("lat") is None or info.get("lon") is None:
+        return {}
+    return _WEEK_WEATHER.get(f"{info['lat']:.4f},{info['lon']:.4f}", {}).get("days") or {}
+
+
+def crowd_extras(slug, days, all_metrics, info, fc):
+    """Add the weather (wx) and expected ride availability (av) to each open day of the crowd forecast (Daz, 22 Dec)."""
+    weather, (wk, wf) = weather_days(info), week_ahead(slug, days, all_metrics, n=35)
+    # with no recorded days there is only a starting guess, which isn't worth showing
+    avail = {x["date"]: x["pct"] for x in wk if x["state"] == "open"} if wf["n"] else {}
+    today = fc["days"][0]["d"]
+    af = avail_forecast(slug, today, days, all_metrics)  # today's figure leaves today's own readings out
+    if af["n"]:
+        avail[today] = af["pct"]
+    for x in fc["days"]:
+        if x["open"] is False:
+            continue
+        if x["d"] in weather:
+            x["wx"] = weather[x["d"]]
+        if avail.get(x["d"]) is not None:
+            x["av"] = round(avail[x["d"]])
+
+
 def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     have = [d for d in days if slug in all_metrics[d]]
     others = sorted((s for s in info if s != slug), key=lambda s: labels.get(s, s).lower())
@@ -1932,9 +1967,11 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     info_sub = " · ".join(x for x in (lt, f'today {esc(ss["hours"])}' if ss.get("hours") and not frozen else
                                       f'opens {esc(ss["next"])}' if ss.get("next") else "") if x) or "Hours, map and tickets"
     more_sel = f'<select class="pc-go" aria-label="Go to another attraction" onchange="if(this.value)location.href=this.value"><option value="">🎢 Go to another attraction</option>{jump}</select>'
-    # small crowd forecast card, always open; a tap opens the month (Daz, 22 Dec)
-    crowd = ('<section class="card pc-crowd" id="forecast" role="button" tabindex="0" aria-label="Crowd forecast, see the month"><div class="fc7-h"><span>📅 Crowd forecast</span><b>See the month ›</b></div>'
+    # small crowd forecast card, always open; a tap opens the month, or ride availability from a percentage (Daz, 22 Dec)
+    crowd = ('<section class="card pc-crowd" id="forecast"><div class="fc7-h"><span>📅 Crowd forecast</span><button type="button" class="fc7-m">See the month ›</button></div>'
              '<div class="fc7" id="fc7"></div></section>') if fc else ""
+    if fc:
+        crowd_extras(slug, days, all_metrics, info.get(slug), fc)
 
     def fold(cid, icon, title, sub, inner):  # the day plan starts open (Daz, 22 Dec)
         return (f'<details class="card pc" id="{cid}"{" open" if cid == "plan" else ""}><summary><span class="pc-i" aria-hidden="true">{icon}</span><span class="pc-t"><b>{title}</b>'
@@ -1973,21 +2010,24 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         td = fc["days"][0] if fc else {}
         if title == "Today" and live_now and td.get("open"):  # what we forecast for today, next to how it's going
             crowd = crowd.replace("</section>", f'<div class="pc-fa">Today: <b>{level(lm["avg_wait"])[1].lower()}</b> so far, forecast <b>{esc({"quiet": "quiet", "moderate": "moderate", "busy": "busy", "vbusy": "very busy"}.get(td["lv"], ""))}</b></div></section>')
-        body.append(crowd)
         af, act = avail_forecast(slug, last, days, all_metrics), lm["avail"]["pct"]
-        a_sub = "Forecast for the next 7 days"
+        a_sub = "Ride availability forecast"
         if act is not None and not early:
-            a_sub = f"Rides running {when_l} {act:.0f}%" + (f", forecast {af['pct']:.0f}%" if af["n"] else "")
-        # order (Daz, 22 Dec): queue times with every ride's queues through the day inside it, best time to ride, ride availability, past days
+            a_sub = f"Ride availability: <b>{act:.0f}%</b> {when_l}" + (f", forecast <b>{af['pct']:.0f}%</b>" if af["n"] and title == "Today" else "")
+        # ride by ride availability has no section of its own: it opens from the crowd forecast (Daz, 22 Dec)
+        av_card = avail_fc_card(slug, days, all_metrics, today=next((x.get("av") for x in fc["days"][:1]), None) if fc else None)
+        if av_card:
+            row = f'<button type="button" class="fc7-r" data-av><span>🛠️ {a_sub}</span><span aria-hidden="true">›</span></button>'
+            crowd = crowd.replace("</section>", row + "</section>") if crowd else f'<section class="card pc-crowd" id="forecast">{row}</section>'
+            crowd += f'<div id="avail" hidden>{av_card}</div>'
+        body.append(crowd)
+        # order (Daz, 22 Dec): queue times with every ride's queues through the day inside it, best time to ride, past days
         body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + (sub_fold("Queues through the day", sec["qheat"]) if sec["qheat"] and not early else "")
                          + sub_fold(f"Averages, weather and delays {when_l}",
                          f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
                          + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
         # one list: what to ride now and the best times for the most popular rides (Daz, 22 Dec)
         body.append(fold("plan", "🗓️", "Best time to ride", "What to ride next, and the best times today", '<div class="dpl-box" id="dayplan"></div>'))
-        av_card = avail_fc_card(slug, days, all_metrics)
-        if av_card:  # its own card (Daz, 22 Dec)
-            body.append(fold("avail", "🛠️", "Ride availability", a_sub, av_card))
         rows = []
         for d in reversed(have):
             m = all_metrics[d][slug]
@@ -2147,12 +2187,14 @@ root.querySelectorAll('.fcd').forEach(x=>{x.style.cursor='pointer';x.addEventLis
 """
 
 
-def avail_fc_card(slug, days, all_metrics, parts=False, link_prefix="../"):
+def avail_fc_card(slug, days, all_metrics, parts=False, link_prefix="../", today=None):
     """Park page: the next 7 days' availability forecast as a ride-by-day heatmap. Tapping a day opens that day
     hour by hour (each ride's expected % running in each hour of the advertised opening hours)."""
     wk, fc = week_ahead(slug, days, all_metrics)
     if not fc["n"]:
         return ""
+    if today is not None and wk[0]["pct"] is not None:  # the same figure for today as the crowd forecast shows
+        wk[0]["pct"] = today
     hc = lambda v: "quiet" if v >= 97 else "moderate" if v >= 92 else "busy" if v >= 85 else "vbusy"
     cells, heads = "", ""
     for i, x in enumerate(wk):
@@ -2581,6 +2623,7 @@ def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
 
 FORECAST_JS = """
 const LVN={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'Closed'};
+const WXN={sun:['☀️','Sunny'],fair:['🌤️','Mostly sunny'],partly:['⛅','Sunny spells'],cloudy:['☁️','Cloudy'],rain:['🌧️','Rain'],sleet:['🌨️','Sleet'],snow:['❄️','Snow'],storm:['⛈️','Thunderstorms'],fog:['🌫️','Fog']};
 function cal(f,link){
   const first=new Date(f.days[0].d+'T12:00:00');const pad=(first.getDay()+6)%7;
   let h='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="cal-h">${x}</div>`).join('')+'<div class="cal-pad"></div>'.repeat(pad);
@@ -2612,7 +2655,7 @@ function monthCal(f,y,m){
   box.innerHTML=wk.map((x,i)=>{const dt=new Date(x.d+'T12:00:00');
     return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}">`+
       `<div class="fc7-w">${i===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="fc7-n">${dt.getDate()}</div>`+
-      `<div class="fc7-l">${x.open===false?(x.tbc?'TBC':'Closed'):LVN[x.lv]}</div></div>`;}).join('');
+      `<div class="fc7-l">${x.open===false?(x.tbc?'TBC':'Closed'):LVN[x.lv]}</div>${x.wx?`<div class="fc7-s" role="img" aria-label="${WXN[x.wx[0]][1]}">${WXN[x.wx[0]][0]}</div>`:''}${x.av!=null?`<button type="button" class="fc7-a" data-av aria-label="Ride availability ${x.av}%, see each ride">${x.av}%</button>`:''}</div>`;}).join('');
   return;
   const pop=document.createElement('div');pop.className='fcpop';document.body.appendChild(pop);let t=null;
   function show(el){clearTimeout(t);const d=new Date((el.dataset.d||wk[0].d)+'T12:00:00');pop.innerHTML=monthCal(FC1,d.getFullYear(),d.getMonth());
