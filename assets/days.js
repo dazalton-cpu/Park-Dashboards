@@ -11,8 +11,11 @@
   /* folded card: average queue, average availability and how many rides opened, each labelled (Daz, 22 Dec). The count shows when the
      averages rest on very little, as at Flamingo Land in winter */
   const fig=(l,v,u,lv)=>`<span class="fg"><small>${l}</small><b class="${v==null?'':'lv-'+lv}">${v==null?'Not known':v+u}</b></span>`;
-  function card(p){const b=p.r[0],st=[p.live?'open now':'',p.y===1?'yesterday':p.y?p.y+' there':''].filter(Boolean).join(' · '),
-      sub=[st&&st[0].toUpperCase()+st.slice(1),b&&b[1]?`Busiest: ${E(b[0])}, ${b[1]}&nbsp;min`:''].filter(Boolean).join('<br>');
+  function card(p){const b=p.r[0],
+      /* status right now (today's page only; the same badge as the attraction page, turning to "Open now" at the advertised opening),
+         the hours and how busy it was (Daz, 22 Dec) */
+      N=p.now,t=Date.now(),on=N&&N[2]&&t>=N[2]&&t<N[3],
+      sub=[(N?`<span class="badge ${on?'lv-quiet':N[0]}">${on?'Open now':N[1]}</span> `:'')+[p.o,p.lvn+(p.y===1?' yesterday':'')].map(x=>`<span class="nw">${x}</span>`).join(' · ')+(p.y&&p.y!==1?` · <span class="nw">${p.y} there</span>`:''),b&&b[1]?`Busiest: ${E(b[0])}, ${b[1]}&nbsp;min`:''].filter(Boolean).join('<br>');
     return `<details class="card pc" id="p-${p.s}" data-s="${p.s}"><summary><span class="pc-t"><b>${E(p.l)}</b>${sub?`<small>${sub}</small>`:''}</span><span class="pc-a"></span>`+
       `<span class="fgs">${fig('⏳ Average<br>queue',p.avg,' min',p.lv)}${fig('🛠️ Average<br>availability',p.av,'%',p.avl)}${fig('🎢 Rides<br>opened',p.r.length,'','n')}</span>`+
       '</summary><div class="pc-b"></div></details>';}
