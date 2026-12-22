@@ -1407,10 +1407,11 @@ def countdown_video(args):
     cx, cy = W / 2, H * .5
     R_PARK = 16000  # zoom on each park (about 150 km across the screen)
 
-    T_INTRO, T_EACH, T_END = 4.0, 4.0, 4.5
+    T_INTRO, T_EACH, T_RECAP, T_END = (4.0, 4.0, 3.2, 4.5) if n <= 4 else (3.5, 4.0, 2.7, 3.6)  # always under 30 s
     s_count = T_INTRO
-    s_end = s_count + n * T_EACH
-    total = s_end + T_END
+    s_recap = s_count + n * T_EACH  # the full table, before the end card (Daz, 22 Dec)
+    s_end = s_recap + T_RECAP
+    total = s_end + T_END  # 27.7 s with 4 parks, 29.8 s with 5
 
     def project(lat, lon, lat0, lon0, r):
         la, lo, la0, lo0 = map(math.radians, (lat, lon, lat0, lon0))
@@ -1451,9 +1452,53 @@ def countdown_video(args):
         ax.imshow(_vgrad(POP_BG), aspect="auto", interpolation="bilinear")
         ax.axis("off")
 
+    def recap(fig, tt):
+        """The whole ranking in one table: rank, attraction, opening hours and forecast average queue."""
+        vivid(fig)
+        header(fig)
+        a = ease(tt / .35)
+        say(fig, .5, .80, "The full rundown", 56, fg="#0a0a23", bg=POP[2], a=a)
+        say(fig, .5, .735, date_txt, 34, fg=INK, a=a)
+        top, rh = .66, .088
+        fig.patches.append(FancyBboxPatch((.06, top - rh * n - .07), .88, rh * n + .1,
+                                          boxstyle="round,pad=0,rounding_size=.03", transform=fig.transFigure,
+                                          color="white", alpha=.95 * a, zorder=3))
+        for x, txt, ha in ((.2, "ATTRACTION", "left"), (.68, "OPEN", "center"), (.86, "QUEUE*", "center")):
+            fig.text(x, top - .005, txt, ha=ha, va="center", color="#5b6475", fontsize=20, fontweight="bold",
+                     alpha=a, zorder=4)
+        for r in range(n):
+            it = items[r]
+            b = ease((tt - .25 - r * .12) / .3)
+            if b <= 0:
+                continue
+            y = top - .05 - r * rh
+            dx = .3 * (1 - b)
+            col = POP[r % len(POP)]
+            fig.patches.append(Ellipse((.13 + dx, y), .085, .085 * W / H, transform=fig.transFigure, color=col,
+                                       alpha=b, zorder=4))
+            fig.text(.13 + dx, y, f"#{r + 1}", ha="center", va="center", color="#0a0a23", fontsize=30,
+                     fontweight="bold", alpha=b, zorder=5)
+            name = it["label"].replace(" World of Adventures", "")
+            fig.text(.2 + dx, y, name if len(name) <= 15 else name[:14].rstrip() + "…", ha="left", va="center",
+                     color=NAVY, fontsize=29, fontweight="bold", alpha=b, zorder=5)
+            hrs = it["hours"] if not it["hours"].startswith("Hours") else "TBC"
+            fig.text(.68 + dx, y, hrs.replace("–", "-"), ha="center", va="center", color=NAVY, fontsize=23,
+                     alpha=b, zorder=5)
+            if it.get("wait") is not None:
+                fig.patches.append(FancyBboxPatch((.86 - .065 + dx, y - .016), .13, .032,
+                                                  boxstyle="round,pad=0,rounding_size=.016", transform=fig.transFigure,
+                                                  color=col, alpha=b, zorder=4))
+                fig.text(.86 + dx, y, f"{it['wait']} min", ha="center", va="center", color="#0a0a23",
+                         fontsize=25, fontweight="bold", alpha=b, zorder=5)
+        fig.text(.5, top - rh * n - .045, "*forecast average queue across the attraction's rides", ha="center",
+                 va="center", color="#5b6475", fontsize=19, alpha=a, zorder=5)
+
     def draw(fig, t):
         if t >= s_end:
             end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow=check_back, te=t - s_end)
+            return
+        if t >= s_recap:
+            recap(fig, t - s_recap)
             return
         if t < s_count:  # fast colourful photo montage with the hook (the first seconds decide if people stay)
             if montage:
@@ -1486,18 +1531,18 @@ def countdown_video(args):
         it = items[rank - 1]
         col = POP[(rank - 1) % len(POP)]
         photos = it["photos"]
-        t_ph = .55 if photos else 99  # the map shows only while the pin drops, then the photos take over
+        t_ph = 1.05 if photos else 99  # the map shows while the pin drops (Daz: half a second longer), then photos
         if tt < t_ph + .3:
             vivid(fig)
             ax = map_axes(fig)
             la0, lo0, r0 = (lat_c, lon_c, r_map) if k == 0 else (*items[rank]["loc"], R_PARK)
             la1, lo1 = it["loc"]
-            u = ease(tt / .45)
+            u = ease(tt / .7)
             cam_lat, cam_lon = la0 + (la1 - la0) * u, lo0 + (lo1 - lo0) * u
             cam_r = (r0 + (R_PARK - r0) * u) * (1 - .4 * math.sin(math.pi * u) * (k > 0))
             globe.draw(ax, cam_lon, cam_lat, cx, cy, cam_r)
             x, y = project(*it["loc"], cam_lat, cam_lon, cam_r)
-            drop = ease((tt - .3) / .25)
+            drop = ease((tt - .55) / .3)
             pin(ax, x, y + (1 - drop) * 260, drop, big=rank == 1, label=str(rank))
         if photos and tt >= t_ph:
             seg = (T_EACH - t_ph) / len(photos)
