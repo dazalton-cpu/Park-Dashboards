@@ -2734,35 +2734,93 @@ DAYS_CSS = _asset("days.css")
 DAYS_JS = _asset("days.js")
 
 
-def day_page(day, metrics, labels, cfg, prev_day, next_day):
+def day_heat(slug, m, day, days, all_metrics):
+    """An attraction's queue and ride availability, hour by hour, actual and forecast (Daz, 22 Dec), averaged over its rides.
+    None where nothing was recorded, or where fewer than half the rides have a forecast. Hours gone keep the morning's
+    forecast, compared over the rides that ran; hours to come use the same forecast as the attraction pages."""
+    adv = advertised_hours().get((slug, day))
+    first, last = (adv[0], adv[1] if adv[4].date() == adv[3].date() else "24:00") if adv else ("00:00", "24:00")
+    inside = lambda h: f"{h}:59" >= first and f"{h}:00" < last
+    rides = m["rides"]
+    act_q, fc_q = defaultdict(list), defaultdict(list)
+    for r in rides:
+        for h, v in r.get("hourly", {}).items():
+            if inside(h):
+                act_q[h].append((v, r.get("fc_show", {}).get(h)))
+        for h, v in r.get("fc_show", {}).items():
+            if inside(h):
+                fc_q[h].append(v)
+    if not act_q:  # nothing ran inside the advertised hours: no comparison to make
+        return None
+    # availability: the share of each hour's readings with the ride running; a ride that unexpectedly never opened counts as 0
+    act_a = defaultdict(list)
+    for r in rides:
+        n = defaultdict(lambda: [0, 0])
+        for t, w in r.get("series") or []:
+            if first <= t <= last and inside(t[:2]) and not (r.get("closed_from") and t >= r["closed_from"]):
+                n[t[:2]][0] += 1
+                n[t[:2]][1] += w is not None
+        for h, (k, on) in n.items():
+            act_a[h].append(100 * on / k)
+    dead = {r["ride"] for r in m["avail"].get("unplanned", [])}
+    for h in act_a:
+        act_a[h] += [0.0] * len(dead)
+    af = avail_forecast(slug, day, days, all_metrics)
+    off = {r["ride"] for r in m["avail"].get("scheduled", [])}
+    expect = af["expect"] - off
+    fc_a = defaultdict(list)
+    for name in expect:
+        for h, v in af["hourly"].get(name, {}).items():
+            if inside(h):
+                fc_a[h].append(v)
+    newest = max(act_q)
+    hours = set(act_q) | {h for h, v in fc_q.items() if 2 * len(v) >= len(rides) and (adv or h < newest)}
+    if adv:
+        hours |= {f"{h:02d}" for h in range(24) if inside(f"{h:02d}")}
+    out = []
+    for h in sorted(hours):
+        ran = act_q.get(h, [])
+        both = [f for _, f in ran if f is not None]
+        exp = both if ran else fc_q.get(h, [])
+        enough = exp and 2 * len(exp) >= (len(ran) or len(rides))
+        fa = fc_a.get(h, [])
+        out.append([h, round(statistics.mean(v for v, _ in ran)) if ran else None, round(statistics.mean(exp)) if enough else None,
+                    round(statistics.mean(act_a[h])) if act_a.get(h) else None,
+                    round(statistics.mean(fa)) if fa and 2 * len(fa) >= len(expect) else None])
+    return {"h": out, "f": round(af["pct"]) if af["n"] else None}
+
+
+def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics):
     """A day at a glance (Daz, 22 Dec): only the attractions in the country picked on the main page's map, one folded card each.
     #<country> or #<attraction> in the address says what to show; with neither, the last pick on this device, else a list of countries.
     Live queues, best times and the ride heat maps are on the attraction pages, so they aren't repeated here."""
     info = park_info()
+    today = day >= datetime.now(ZoneInfo("Europe/London")).date().isoformat()  # the UK's today, even once Asia has started tomorrow
     parks = []
     for slug, m in sorted(metrics.items(), key=lambda x: -x[1]["avg_wait"]):
         rides = sorted((r for r in m["rides"] if r["open_min"] or r["avg"]), key=lambda r: (-r["avg"], r["ride"]))
         parks.append({
             "s": slug, "l": labels.get(slug, slug), "c": country_of(info.get(slug, {})) or "Other",
             "avg": round(m["avg_wait"]), "lv": level(m["avg_wait"])[0], "lvn": level(m["avg_wait"])[1],
-            "live": int(next_day is None and bool(m.get("open_now"))), "peak": [round(m["peak_wait"]), m["peak_time"]],
-            "quiet": m["quiet_hour"], "down": [m["rides_with_downtime"], m["total_downtime_min"]],
+            "live": int(bool(m.get("open_now"))), "peak": [round(m["peak_wait"]), m["peak_time"]],
+            "down": [m["rides_with_downtime"], m["total_downtime_min"]],
             "wx": [round(m["temp_min"]), round(m["temp_max"]), round(m["rain_mm"] or 0, 1)] if m["temp_min"] is not None else None,
-            "tl": [[p["t"], round(p["avg"], 1)] for p in m["timeline"]],
+            "av": round(m["avail"]["pct"]) if m["avail"]["pct"] is not None else None, "avl": avail_level(m["avail"]["pct"]),
+            "ht": day_heat(slug, m, day, days, all_metrics),
             "r": [[r["ride"], round(r["avg"]), r["max"], r["down_min"]] for r in rides]})
     nav = (f'<a class="pill dnav" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>' if prev_day else "") + \
           (f'<a class="pill dnav" href="{next_day}.html">{nice_date(next_day, False)} ›</a>' if next_day else "")
     hero = (f'<div class="ch"><a class="ch-b" href="../index.html" aria-label="Main page" title="Main page">←</a>'
             f'<div><h1>{esc(nice_date(day))}</h1><p class="lead" id="dlead">{len(parks)} attractions with queue times</p></div></div>'
             f'<div class="pills">{nav}</div>')
-    body = (f'<style>{CARDS_CSS}{DAYS_CSS}</style>'
+    body = (f'<style>{CARDS_CSS}{DPL_CSS}{DAYS_CSS}</style>'
             '<a class="card dsel" href="../index.html#mapcard"><span class="pc-i">🗺️</span><span class="pc-t"><b id="dname">All countries</b>'
             '<small>Change it on the map</small></span><span class="pc-a"></span></a>'
             '<div id="dlist"></div>'
             f'<p class="dav"><a href="../availability/{day}.html">🛠️ Ride availability for this day →</a></p>') if parks else \
-        f'<style>{CARDS_CSS}{DAYS_CSS}</style><div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>'
+        f'<style>{CARDS_CSS}{DPL_CSS}{DAYS_CSS}</style><div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>'
     data = json.dumps(parks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    script = (f'<script src="{CHART_JS}" defer></script><script>const PARKS={data},LATEST={int(next_day is None)},'
+    script = (f'<script>const PARKS={data},LATEST={int(today)},'
               f'CNAME={json.dumps(CHIP_NAME)},FAR={json.dumps(sorted(FAR_COUNTRIES))};{DAYS_JS}</script>') if parks else ""
     return page(f"Queue times {day}", hero, body, cfg, script, "cards days")
 
@@ -4785,7 +4843,7 @@ def main():
         prev_day = days[i - 1] if i > 0 else None
         next_day = days[i + 1] if i + 1 < len(days) else None
         with open(os.path.join(OUT, "days", f"{d}.html"), "w", encoding="utf-8") as f:
-            f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day))
+            f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day, days, all_metrics))
     os.makedirs(os.path.join(OUT, "availability"), exist_ok=True)
     for i, d in enumerate(days):
         prev_day = days[i - 1] if i > 0 else None

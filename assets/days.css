@@ -7,8 +7,11 @@
 .dq{display:block;border-radius:12px;color:#fff;text-align:center;font-weight:800;font-size:20px;line-height:1.05;padding:6px 2px}.dq small{display:block;font-size:11px;font-weight:600}
 .dq.n{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 .dh{margin:18px 4px 0;font-size:13.5px;color:var(--mute)}
-.days .pc-b h3{margin:12px 0 6px;font-size:14px}.days .chart{height:190px}
+.days .pc-b h3{margin:12px 0 6px;font-size:14px}
+.dht{--l:58px}.dht .dpl-g u{font-size:12px;font-weight:600;color:var(--mute)}.dht .fr{margin-top:3px}
+.dht .dpl-g.q i{height:26px;line-height:26px}.dht .dpl-g.q .fc-p{line-height:24px}.pc-t small b.av{display:inline;font-size:inherit}
 .days .pc-dl{margin-top:14px}
 .drt td:first-child{font-weight:600}.drt a{color:inherit}.drt th,.drt td{padding:8px 6px}
 .dopen{display:block;text-align:center;font-weight:700;font-size:14.5px;padding:11px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .dav{text-align:center;font-size:14px;font-weight:600;margin:18px 0 0}
+.dhw{overflow-x:auto;padding-bottom:2px}.dht .dpl-g{grid-template-columns:var(--l) repeat(var(--n),minmax(19px,1fr))}

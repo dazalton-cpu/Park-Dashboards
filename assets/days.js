@@ -2,31 +2,38 @@
 (function(){
   const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
     nm=c=>CNAME[c]||c,has=c=>PARKS.some(p=>p.c===c),n=(k,w)=>`${k} ${w}${k===1?'':'s'}`,
-    LV=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy',css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  let country='All',chart=null;
+    LV=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
+  let country='All';
   const save=c=>{try{localStorage.setItem('qt_country',c);}catch(e){}};
   const setHash=h=>{history.replaceState(null,'','#'+encodeURIComponent(h));links();};
   /* the day before and after open on the same country or attraction */
   const links=()=>document.querySelectorAll('.dnav').forEach(a=>{a.href=a.href.split('#')[0]+location.hash;});
   const q=(v,lv)=>`<span class="dq lv-${lv}">${v}<small>min</small></span>`;
   function card(p){const b=p.r[0];
-    return `<details class="card pc" id="p-${p.s}" data-s="${p.s}"><summary>${q(p.avg,p.lv)}<span class="pc-t"><b>${E(p.l)}</b><small>${p.lvn}${p.live?' · open now':''}`+
+    return `<details class="card pc" id="p-${p.s}" data-s="${p.s}"><summary>${q(p.avg,p.lv)}<span class="pc-t"><b>${E(p.l)}</b><small>${p.lvn}${p.av==null?'':` · availability <b class="av tx-${p.avl}">${p.av}%</b>`}${p.live?' · open now':''}`+
       `${b&&b[1]?`<br>Busiest: ${E(b[0])}, ${b[1]}&nbsp;min`:''}</small></span><span class="pc-a"></span></summary><div class="pc-b"></div></details>`;}
-  function fill(d,p){const el=d.querySelector('.pc-b'),row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
-    if(!el.firstChild)el.innerHTML='<h3>Average queue through the day</h3><div class="chart"><canvas></canvas></div><dl class="pc-dl">'+
-      row('Peak',`${p.peak[0]} min at ${p.peak[1]}`)+(p.quiet?row('Quietest',`around ${p.quiet}:00`):'')+
+  /* one heat map: hours across, what happened in solid colour, our forecast in pale boxes underneath (as on the ride heat maps) */
+  const AV=v=>v>=95?'quiet':v>=85?'moderate':v>=70?'busy':'vbusy'; /* same bands as avail_level in build.py */
+  function heat(H,ia,ic,lv,unit,what){
+    const cell=(x,i,pale)=>{const v=x[i],t=`${x[0]}:00 · ${what} ${pale?'forecast':'actual'} `;
+      return v==null?`<i class="no" title="${t}not known"></i>`:`<i class="${pale?'fc-p bd':'bg'}-${lv(v)}${v>99?' n3':''}" title="${t}${v}${unit}">${v}</i>`;};
+    const row=(l,c,f)=>`<div class="dpl-g ${c}"><u>${l}</u>${H.map(f).join('')}</div>`;
+    return `<div class="dhw"><div class="dpl-s dht" style="--n:${H.length}">`+row('','ax',x=>`<i>${x[0]}</i>`)+row('Actual','q',x=>cell(x,ia))+row('Forecast','q fr',x=>cell(x,ic,1))+'</div></div>';}
+  function maps(p){const T=p.ht;if(!T)return '<p class="sub">No readings during opening hours yet, so there are no heat maps to show.</p>';
+    const H=T.h,gap=H.some(x=>x[2]==null||x[4]==null);
+    return `<h3>⏳ Average queue, in minutes</h3>${heat(H,1,2,LV,' min','average queue')}`+
+      `<h3>🛠️ Ride availability, %</h3>${heat(H,3,4,AV,'%','ride availability')}`+
+      `<p class="sub">Averages across the attraction's rides, by hour. The day's total also counts rides that closed early.${gap?' A blank box means no readings, or not enough history for a forecast.':''}</p>`;}
+  function fill(d,p){const el=d.querySelector('.pc-b'),row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;if(el.firstChild)return;
+    el.innerHTML=maps(p)+'<dl class="pc-dl">'+
+      (p.av==null?'':row(LATEST?'Availability today':'Availability that day',`<span class="tx-${p.avl}">${p.av}%</span>${p.ht&&p.ht.f!=null?`, forecast ${p.ht.f}%`:''}`))+
+      row('Peak average queue',`${p.peak[0]} min at ${p.peak[1]}`)+
       row('Temporary delays',p.down[0]?`${n(p.down[0],'ride')}, ${p.down[1]} min in total`:'None')+
       (p.wx?row('Weather',`${p.wx[0]===p.wx[1]?'':p.wx[0]+'° to '}${p.wx[1]}°C, ${p.wx[2]?p.wx[2]+' mm rain':'dry'}`):'')+'</dl>'+
       `<details class="sf"><summary>All ${n(p.r.length,'ride')}</summary><table class="drt"><thead><tr><th>Ride</th><th class="n">Average</th><th class="n">Longest</th><th class="n">Delay</th></tr></thead><tbody>`+
       p.r.map(r=>`<tr><td><a href="../ride.html?p=${encodeURIComponent(p.s)}&r=${encodeURIComponent(r[0])}">${E(r[0])}</a></td><td class="n"><span class="chip lv-${LV(r[1])}">${r[1]}</span></td><td class="n">${r[2]}</td><td class="n">${r[3]||'–'}</td></tr>`).join('')+
       '</tbody></table><p class="sub">All times are in minutes. Tap a ride for its own page.</p></details>'+
-      `<a class="dopen" href="../parks/${encodeURIComponent(p.s)}.html">${LATEST?'Queue times now and best times to ride':'Open the attraction page'} →</a>`;
-    if(chart){chart.destroy();chart=null;}
-    const cv=el.querySelector('canvas');if(!window.Chart){cv.parentNode.hidden=true;return;}
-    cv.parentNode.hidden=false;const A=css('--accent');Chart.defaults.font.family='Outfit, system-ui, sans-serif';Chart.defaults.color=css('--mute');
-    chart=new Chart(cv,{type:'line',data:{labels:p.tl.map(x=>x[0]),datasets:[{data:p.tl.map(x=>x[1]),borderColor:A,borderWidth:3,backgroundColor:A+'22',fill:true,pointRadius:0,pointHoverRadius:5,tension:.35}]},
-      options:{maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{displayColors:false,callbacks:{label:x=>Math.round(x.raw)+' min'}}},
-        scales:{x:{ticks:{maxTicksLimit:7,maxRotation:0},grid:{display:false}},y:{beginAtZero:true,suggestedMax:10,ticks:{maxTicksLimit:5},title:{display:true,text:'minutes'},grid:{color:css('--line')},border:{display:false}}}}});}
+      `<a class="dopen" href="../parks/${encodeURIComponent(p.s)}.html">${LATEST?'Queue times now and best times to ride':'Open the attraction page'} →</a>`;}
   function show(slug){
     const ps=PARKS.filter(p=>p.c===country),L=$('dlist');
     if(ps.length){
