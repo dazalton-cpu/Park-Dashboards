@@ -1468,9 +1468,9 @@ def best_pick(m, kind):
     return min(c, key=lambda r: (r["wait"] - 0.3 * max(0, r.get("typ", 0) - r["wait"]) - 0.15 * r.get("pop", 0), r["wait"]))
 
 
-def park_section(park, m, title_html, cid, is_latest, sub_extra="", mid="", group=False):
-    """One attraction on a day page. With group=True (attraction pages) returns the pieces, for park_page to put in its cards."""
-    lv, lvname = level(m["avg_wait"])
+def park_section(park, m, cid, is_latest):
+    """An attraction's day on its own page: the pieces, for park_page to put in its cards. (Day pages have their own, shorter version: day_page.)"""
+    lv, _ = level(m["avg_wait"])
     temp = (f'{fmt(m["temp_min"],"°",0)} – {fmt(m["temp_max"],"°C",0)}'
             if m["temp_min"] is not None else "–")
     fcr = [r for r in m["rides"] if r.get("fc_avg") is not None and r["avg"]]
@@ -1504,7 +1504,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", mid="", grou
     keys = ["avg", "peak", "quiet", "busy", "down", "wx", "thrill", "family"]
     tiles_html = "".join(
         f'<div class="tile{" pick" if pk else ""}" data-tip="{key}" data-sec="{cid}"><div class="k"><span class="ic">{ic}</span>{k}</div><div class="v">{v}</div><div class="s">{s_}</div></div>'
-        for (ic, k, v, s_, pk), key in zip(tiles, keys) if not (group and pk))
+        for (ic, k, v, s_, pk), key in zip(tiles, keys) if not pk)
     by_name = {r["ride"]: r for r in m["rides"]}
     pick_names = {}
     for kind in ("thrill", "family"):
@@ -1533,7 +1533,7 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", mid="", grou
     qheat = ""
     ravg = {r["ride"]: r.get("ravg") for r in m["now"]}
     hr = [r for r in m["rides"] if r.get("series") and any(v is not None for _, v in r["series"])]
-    if group and hr and len(m["timeline"]) > 1:
+    if hr and len(m["timeline"]) > 1:
         times = [p["t"] for p in m["timeline"]]
         hrow = []
         amap = {x["ride"]: (x.get("area") or (x["land"] if x["land"].strip().lower() not in GENERIC_AREAS else "")) for x in m["now"]}
@@ -1578,21 +1578,8 @@ def park_section(park, m, title_html, cid, is_latest, sub_extra="", mid="", grou
              f'<tbody>{rows}</tbody></table></div></details>')
     longest = f'<div class="lbcard"><h3>🎢 Longest average queues today</h3>{ride_list(m["rides"], "avg", " min")}</div>'
     delays = f'<div class="lbcard"><h3>🔧 Most time in temporary delay</h3>{ride_list(m["rides"], "down_min", " min")}</div>'
-    now = now_html(park, m, is_latest, group)
-    if group:
-        return {"tiles": tiles_html, "now": now, "qheat": qheat, "longest": longest, "delays": delays, "every": every, "weather": temp, "fc": pf}
-    return f"""<section class="card" id="{esc(park)}">
-<div class="park-head"><div><h2>{title_html}</h2><div class="sub">Data from {m['first']} to {m['last']} local time{sub_extra}</div></div>
-<span class="badge lv-{lv}">{lvname}</span></div>
-<div class="tiles park-tiles">{tiles_html}</div>{mid}
-<div class="park-body"><div class="park-main">
-{now}
-<div class="chart"><canvas id="{cid}"></canvas></div>
-</div><aside class="park-side">
-{longest}
-{delays}
-</aside></div>
-{every.replace(' class="sf"', "")}</section>"""
+    now = now_html(park, m, is_latest, True)
+    return {"tiles": tiles_html, "now": now, "qheat": qheat, "longest": longest, "delays": delays, "every": every, "weather": temp, "fc": pf}
 
 
 HISTORY_JS = """
@@ -1991,7 +1978,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         title = "Today" if last == park_now(slug, info.get(slug, {}).get("tz")).date().isoformat() else esc(nice_date(last))
         lm = all_metrics[last][slug]
         live_now = bool(lm.get("open_now"))
-        sec = park_section(slug, lm, title, "c0", True, group=True)
+        sec = park_section(slug, lm, "c0", True)
         when_l = "today" if title == "Today" else f"on {nice_date(last, False)}"
         openr = [r for r in lm["now"] if r["state"] == "open"]
         big = max(openr, key=lambda r: r["wait"], default=None)
@@ -2743,40 +2730,99 @@ const h=location.hash.slice(1);show(FC[h]?h:sel.value);
     return page("Crowd forecast", hero, f"<style>{FORECAST_CSS}{MINI_CSS}</style>" + body, cfg, script)
 
 
-def day_page(day, metrics, labels, cfg, prev_day, next_day):
-    pills = ['<a class="pill" href="../index.html">← All attractions</a>']
-    if prev_day:
-        pills.append(f'<a class="pill" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>')
-    if next_day:
-        pills.append(f'<a class="pill" href="{next_day}.html">{nice_date(next_day, False)} ›</a>')
-    pills.append(f'<a class="pill" href="../availability/{day}.html">🛠️ Ride availability</a>')
-    order = sorted(metrics, key=lambda p: -metrics[p]["avg_wait"])
-    if len(order) > 1:
-        pills += [f'<a class="pill solid" href="#{esc(p)}">{esc(labels.get(p, p))}</a>' for p in order]
-    hero = (f'<span class="eyebrow">📅 Daily dashboard</span>'
-            f'<h1>{esc(nice_date(day))}</h1>'
-            f'<p class="lead">{len(metrics)} park{"s" if len(metrics) != 1 else ""} with data · queue times and weather through the day</p>'
-            f'<div class="pills">{"".join(pills)}</div>')
+DAYS_CSS = _asset("days.css")
+DAYS_JS = _asset("days.js")
 
-    body = []
-    charts = {}
-    for i, park in enumerate(order):
-        cid = f"c{i}"
-        charts[cid] = metrics[park]["timeline"]
-        title = f'<a href="../parks/{esc(park)}.html" style="color:inherit">{esc(labels.get(park, park))}</a>'
-        body.append(park_section(park, metrics[park], title, cid, next_day is None,
-                                 f' · <a href="../parks/{esc(park)}.html">attraction page →</a>',
-                                 mid=(f'<details class="dpl-d" data-p="{esc(park)}"><summary>🗓️ Best time to ride</summary>'
-                                      '<div class="lbcard dpl-box"><p class="sub">Loading…</p></div></details>') if next_day is None else ""))
 
-    if not metrics:
-        body.append('<div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>')
-    script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};'
-              + CHART_HELPERS + DAY_CHART_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + '</script>')
-    if next_day is None:
-        script += '<script>' + PROFILE_JS + DPL_JS + DPL_DAY_JS + '</script>'
-        body.insert(0, f"<style>{DPL_CSS}</style>")
-    return page(f"Queue dashboard {day}", hero, "".join(body), cfg, script)
+def day_heat(slug, m, day, days, all_metrics):
+    """An attraction's queue and ride availability, hour by hour, actual and forecast (Daz, 22 Dec), averaged over its rides.
+    None where nothing was recorded, or where fewer than half the rides have a forecast. Hours gone keep the morning's
+    forecast, compared over the rides that ran; hours to come use the same forecast as the attraction pages."""
+    adv = advertised_hours().get((slug, day))
+    first, last = (adv[0], adv[1] if adv[4].date() == adv[3].date() else "24:00") if adv else ("00:00", "24:00")
+    inside = lambda h: f"{h}:59" >= first and f"{h}:00" < last
+    rides = m["rides"]
+    act_q, fc_q = defaultdict(list), defaultdict(list)
+    for r in rides:
+        for h, v in r.get("hourly", {}).items():
+            if inside(h):
+                act_q[h].append((v, r.get("fc_show", {}).get(h)))
+        for h, v in r.get("fc_show", {}).items():
+            if inside(h):
+                fc_q[h].append(v)
+    if not act_q:  # nothing ran inside the advertised hours: no comparison to make
+        return None
+    # availability: the share of each hour's readings with the ride running; a ride that unexpectedly never opened counts as 0
+    act_a = defaultdict(list)
+    for r in rides:
+        n = defaultdict(lambda: [0, 0])
+        for t, w in r.get("series") or []:
+            if first <= t <= last and inside(t[:2]) and not (r.get("closed_from") and t >= r["closed_from"]):
+                n[t[:2]][0] += 1
+                n[t[:2]][1] += w is not None
+        for h, (k, on) in n.items():
+            act_a[h].append(100 * on / k)
+    dead = {r["ride"] for r in m["avail"].get("unplanned", [])}
+    for h in act_a:
+        act_a[h] += [0.0] * len(dead)
+    af = avail_forecast(slug, day, days, all_metrics)
+    off = {r["ride"] for r in m["avail"].get("scheduled", [])}
+    expect = af["expect"] - off
+    fc_a = defaultdict(list)
+    for name in expect:
+        for h, v in af["hourly"].get(name, {}).items():
+            if inside(h):
+                fc_a[h].append(v)
+    newest = max(act_q)
+    hours = set(act_q) | {h for h, v in fc_q.items() if 2 * len(v) >= len(rides) and (adv or h < newest)}
+    if adv:
+        hours |= {f"{h:02d}" for h in range(24) if inside(f"{h:02d}")}
+    out = []
+    for h in sorted(hours):
+        ran = act_q.get(h, [])
+        both = [f for _, f in ran if f is not None]
+        exp = both if ran else fc_q.get(h, [])
+        enough = exp and 2 * len(exp) >= (len(ran) or len(rides))
+        fa = fc_a.get(h, [])
+        out.append([h, round(statistics.mean(v for v, _ in ran)) if ran else None, round(statistics.mean(exp)) if enough else None,
+                    round(statistics.mean(act_a[h])) if act_a.get(h) else None,
+                    round(statistics.mean(fa)) if fa and 2 * len(fa) >= len(expect) else None])
+    return {"h": out, "f": round(af["pct"]) if af["n"] else None}
+
+
+def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics):
+    """A day at a glance (Daz, 22 Dec): only the attractions in the country picked on the main page's map, one folded card each.
+    #<country> or #<attraction> in the address says what to show; with neither, the last pick on this device, else a list of countries.
+    Live queues, best times and the ride heat maps are on the attraction pages, so they aren't repeated here."""
+    info = park_info()
+    today = day >= datetime.now(ZoneInfo("Europe/London")).date().isoformat()  # the UK's today, even once Asia has started tomorrow
+    parks = []
+    for slug, m in sorted(metrics.items(), key=lambda x: -x[1]["avg_wait"]):
+        rides = sorted((r for r in m["rides"] if r["open_min"] or r["avg"]), key=lambda r: (-r["avg"], r["ride"]))
+        parks.append({
+            "s": slug, "l": labels.get(slug, slug), "c": country_of(info.get(slug, {})) or "Other",
+            "avg": round(m["avg_wait"]), "lv": level(m["avg_wait"])[0], "lvn": level(m["avg_wait"])[1],
+            "live": int(bool(m.get("open_now"))), "peak": [round(m["peak_wait"]), m["peak_time"]],
+            "down": [m["rides_with_downtime"], m["total_downtime_min"]],
+            "wx": [round(m["temp_min"]), round(m["temp_max"]), round(m["rain_mm"] or 0, 1)] if m["temp_min"] is not None else None,
+            "av": round(m["avail"]["pct"]) if m["avail"]["pct"] is not None else None, "avl": avail_level(m["avail"]["pct"]),
+            "ht": day_heat(slug, m, day, days, all_metrics),
+            "r": [[r["ride"], round(r["avg"]), r["max"], r["down_min"]] for r in rides]})
+    nav = (f'<a class="pill dnav" href="{prev_day}.html">‹ {nice_date(prev_day, False)}</a>' if prev_day else "") + \
+          (f'<a class="pill dnav" href="{next_day}.html">{nice_date(next_day, False)} ›</a>' if next_day else "")
+    hero = (f'<div class="ch"><a class="ch-b" href="../index.html" aria-label="Main page" title="Main page">←</a>'
+            f'<div><h1>{esc(nice_date(day))}</h1><p class="lead" id="dlead">{len(parks)} attractions with queue times</p></div></div>'
+            f'<div class="pills">{nav}</div>')
+    body = (f'<style>{CARDS_CSS}{DPL_CSS}{DAYS_CSS}</style>'
+            '<a class="card dsel" href="../index.html#mapcard"><span class="pc-i">🗺️</span><span class="pc-t"><b id="dname">All countries</b>'
+            '<small>Change it on the map</small></span><span class="pc-a"></span></a>'
+            '<div id="dlist"></div>'
+            f'<p class="dav"><a href="../availability/{day}.html">🛠️ Ride availability for this day →</a></p>') if parks else \
+        f'<style>{CARDS_CSS}{DPL_CSS}{DAYS_CSS}</style><div class="card"><p class="sub">No visitor attractions were open on this day.</p></div>'
+    data = json.dumps(parks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    script = (f'<script>const PARKS={data},LATEST={int(today)},'
+              f'CNAME={json.dumps(CHIP_NAME)},FAR={json.dumps(sorted(FAR_COUNTRIES))};{DAYS_JS}</script>') if parks else ""
+    return page(f"Queue times {day}", hero, body, cfg, script, "cards days")
 
 
 UK_NATIONS = {"England", "Scotland", "Wales", "Northern Ireland", "United Kingdom"}
@@ -3301,7 +3347,10 @@ function renderMap(){
   const r=TOUCH?7:country==='All'?6:5; document.querySelectorAll('#map .dot').forEach(el=>el.setAttribute('r',el.classList.contains('off')?r-1.5:r));
   touchDots();
 }
-function pick(c,auto){country=c;if(!auto){try{localStorage.setItem('qt_country',c);}catch(e){}}renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;bestLocal();}
+/* "Today in full", under the map too, and past days open on the country picked here (Daz, 22 Dec) */
+function dayLinks(){const h='#'+encodeURIComponent(country);document.querySelectorAll('a[data-day]').forEach(a=>{a.href=a.dataset.day+h;});
+  const t=document.getElementById('mapday');if(t)t.textContent=`📊 Today in full: ${{'All':'all countries','United Kingdom':'UK','United States':'USA'}[country]||country} →`;}
+function pick(c,auto){country=c;dayLinks();if(!auto){try{localStorage.setItem('qt_country',c);}catch(e){}}renderMap();renderList();{const t=[...document.querySelectorAll('template.kpiset')].find(x=>x.dataset.c===c)||document.querySelector('template.kpiset[data-c="All"]');if(t)document.getElementById('kpis').innerHTML=t.innerHTML;bestLocal();}
   document.getElementById('listtitle').textContent=c==='All'?'Visitor Attractions':`Visitor Attractions in ${c}`;
   if(!auto)history.replaceState(null,'',c==='All'?location.pathname:'#'+encodeURIComponent(c));}
 document.querySelectorAll('[data-c]').forEach(el=>{if(!el.classList.contains('dot'))el.addEventListener('click',()=>pick(country===el.dataset.c&&el.tagName!=='BUTTON'?'All':el.dataset.c));});
@@ -3322,7 +3371,8 @@ document.querySelectorAll('#sortbar .chipbtn').forEach(b=>b.addEventListener('cl
 document.querySelectorAll('#kindbar .chipbtn').forEach(b=>{b.classList.toggle('on',b.dataset.k===rideKind);
   b.addEventListener('click',()=>{rideKind=b.dataset.k;try{localStorage.setItem('qt_kind',rideKind);}catch(e){}
     document.querySelectorAll('#kindbar .chipbtn').forEach(x=>x.classList.toggle('on',x===b));renderList();});});
-document.getElementById('dayjump').addEventListener('change',e=>{if(e.target.value)location.href=e.target.value;});
+document.getElementById('dayjump').addEventListener('change',e=>{if(e.target.value)location.href=e.target.value+'#'+encodeURIComponent(country);});
+dayLinks();
 const start=decodeURIComponent(location.hash.slice(1));
 /* Which country the page opens on: a link to one (#France), else the visitor's last pick on this device,
    else their own country (from the shared location check, or failing that their time zone), else everywhere. */
@@ -3697,7 +3747,7 @@ def index_page(days, all_metrics, labels, cfg):
     options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days))
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink brand" aria-label="{esc(title)} home"><img src="favicon.svg" alt="" width="44" height="44"><span class="bname">{esc(title.rsplit(" ", 1)[0]) + " <b>" + esc(title.rsplit(" ", 1)[-1]) + "</b>" if " " in title else esc(title)}</span></a> <small>UK, Europe, N. America &amp; Asia</small></h1>
-<div class="pills navrow">{f'<a class="pill navb" href="days/{latest}.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
+<div class="pills navrow">{f'<a class="pill navb" data-day="days/{latest}.html" href="days/{latest}.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
 <a class="pill navb" href="day.html"><span class="ni">🏠</span><span class="nl">Your day</span></a>
 <a class="pill navb" href="availability/index.html"><span class="ni">🛠️</span><span class="nl nlsm">Ride performance</span></a>
 <label class="pill navb navsel"><span class="ni">📅</span><span class="nl">Past days</span><select id="dayjump" aria-label="Open a past day"><option value="">Past days</option>{options}</select></label>
@@ -3707,7 +3757,7 @@ def index_page(days, all_metrics, labels, cfg):
 <div class="cbar"><span class="cbar-l">🌍 Country</span><div class="chips onerow">{''.join(chips)}</div></div>
 <div class="kpis" id="kpis">{kpi_html}</div>{"".join(f'<template class="kpiset" data-c="{esc(c)}">{h}</template>' for c, h in kpi_sets.items())}
 <div class="panes">
-<section class="pane"><div class="pane-head"><h2>🗺️ Map</h2></div>
+<section class="pane" id="mapcard"><div class="pane-head"><h2>🗺️ Map</h2>{f'<a id="mapday" data-day="days/{latest}.html" href="days/{latest}.html">📊 Today in full →</a>' if latest else ''}</div>
 <div class="mapbox">{map_svg}<div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="all" aria-label="Show everywhere" style="font-size:15px">⤢</button></div><div class="maptip" id="maptip"></div><div class="maphint">Drag to spin · pinch or +/− to zoom · tap a dot</div></div></section>
 <section class="pane"><div class="pane-head"><h2 id="listtitle">Visitor Attractions</h2>
 <div class="tabs"><button class="on" data-t="parks">Right now</button><button data-t="hist">Last 14 days</button></div></div>
@@ -4438,16 +4488,6 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf()
 """
 
 
-# "Today in full": each attraction's plan, fetched and worked out when its panel is opened
-DPL_DAY_JS = r"""
-document.querySelectorAll('.dpl-d').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const el=d.querySelector('.dpl-box');
-  const get=()=>fetch('../day/'+encodeURIComponent(d.dataset.p)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();});
-  const o={base:'../'};let D=null;const go=()=>DayPlan.render(el,D,o);
-  if(!el._t)el._t=setInterval(()=>{if(d.open&&D&&!document.hidden&&!(document.activeElement&&document.activeElement.matches('select')))get().then(j=>{D=j.dp;go();}).catch(()=>{});},300000);
-  get().then(j=>{D=j.dp;go();const L=window.dplBoxes=window.dplBoxes||[];if(el._go)L.splice(L.indexOf(el._go),1);L.push(el._go=go);}).catch(()=>{el.innerHTML='<p class="sub">The plan could not be loaded. Close this and open it again to retry.</p>';});}));
-"""
-
-
 def day_data(slug, p, days, all_metrics, cfg):
     """Everything the "Your day" page shows for one attraction: today's status, the day plan, the queue forecast
     hour by hour and the ride availability forecast hour by hour for the next 7 days."""
@@ -4803,7 +4843,7 @@ def main():
         prev_day = days[i - 1] if i > 0 else None
         next_day = days[i + 1] if i + 1 < len(days) else None
         with open(os.path.join(OUT, "days", f"{d}.html"), "w", encoding="utf-8") as f:
-            f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day))
+            f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day, days, all_metrics))
     os.makedirs(os.path.join(OUT, "availability"), exist_ok=True)
     for i, d in enumerate(days):
         prev_day = days[i - 1] if i > 0 else None
