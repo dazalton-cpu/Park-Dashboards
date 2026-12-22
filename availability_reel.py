@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Best ride availability reels (Daz, 22 Dec): three takes on the last week, in the same style as the nightly top 5.
+"""Best ride availability reels (Daz, 22 Dec): takes on the last week, in the same style as the nightly top 5.
 
+  python availability_reel.py video --kind uk --out reels/x.mp4        the UK parks
   python availability_reel.py video --kind europe --out reels/x.mp4    top 5 parks in Europe (UK included)
   python availability_reel.py video --kind america --out reels/x.mp4   top 5 parks in the USA
   python availability_reel.py video --kind rides --out reels/x.mp4     top 5 rides in the world: popular and rarely closed
-  python availability_reel.py daily --out reels                        make today's (run by .github/workflows/availability.yml)
+  python availability_reel.py daily --out reels                        make the day's (run by .github/workflows/availability.yml)
 
 Everything is read from the site's own pages (docs/rides/<slug>.json, docs/index.html), so no database is needed. Park
 figures count only rides with a posted queue, so they can differ a little from the site's. The period is the 7 days up to
 yesterday, or as much of it as has been recorded; the reel always shows the dates it really covers.
 
-Timetable, all reels together (Daz, 22 Dec): at most three a day, spaced out. The two nightly reels are made at about
-6pm: "top 5 tomorrow" is for posting that evening and the timeline reel for the next morning. That leaves midday for one
-of these. On days without nightly reels (25 and 26 December, or when the UK parks are closed the next day) these fill
-the free places, but the same one never comes back within three days unless there would be nothing at all. Another reel
-already on the release for today, such as a weekly "biggest queues" one, takes its place first.
+Timetable (Daz, 22 Dec evening): the UK reel every Saturday, public at 9am. The two daily reels are made by reels.py. The
+other kinds, and the two weekly biggest queues reels (biggest_queues.py), are held: they're only made when asked for by
+name (KINDS), and only go up when sent by hand. American parks are to follow later, with the same three reels.
 """
 import argparse
 import glob
@@ -36,13 +35,15 @@ from matplotlib.patches import Circle, Ellipse, FancyBboxPatch, Polygon
 import matplotlib.patheffects as pe
 
 ROOT = shorts.ROOT
-KINDS = ("europe", "america", "rides")
+KINDS = ("uk", "europe", "america", "rides")
+QUEUES = {"queues-uk": "United Kingdom", "queues-usa": "United States"}  # biggest_queues.py
+PLAN = {5: ("uk",)}  # weekday (Monday is 0): what is made that day
 EUROPE = {"United Kingdom", "Ireland", "France", "Germany", "Netherlands", "Belgium", "Spain", "Italy", "Denmark",
           "Sweden", "Norway", "Finland", "Poland", "Austria", "Switzerland", "Portugal"}
-WEEKLY = {6: "United Kingdom", 0: "United States"}  # biggest_queues.py has the midday place on Sundays and Mondays
-PER_DAY = 3      # reels a day in total; youtube_upload.py has the same limit
 MIN_DAYS = 3     # recorded days a park or ride needs
 MIN_RIDES = 10   # with a posted queue, so a park with a handful of rides can't win on them alone
+MIN_RIDES_UK = 8  # fewer parks to choose from, and Alton Towers has just 10 in winter
+AREA = {"uk": "in the UK", "europe": "in Europe", "america": "in the USA", "rides": "in the world"}
 RIDE_OPEN = 95   # "rarely closed": running at least this % of its park's opening hours
 # close-ups of visitors, models or machines rather than rides, a ride as it looked before it was rebuilt (Test Track), and
 # one filed under another ride's name (Dragon's Apprentice, shown for The Dragon)
@@ -54,7 +55,7 @@ SKIP_PHOTOS = {"legoland-windsor/ac99380fda.jpg",
                "legoland-florida/321a1ecf4e.jpg",
                "legoland-deutschland/14331a3e6d.jpg",
                "universal-epic-universe/70dee4bcf1.jpg"}
-VIEW = {"europe": (50, 8, 1500), "america": (38.5, -96, 1500), "rides": (35, -60, 700)}
+VIEW = {"uk": (53.5, -2.5, 4200), "europe": (50, 8, 1500), "america": (38.5, -96, 1500), "rides": (35, -60, 700)}
 
 
 # --- the figures ----------------------------------------------------------------------------------
@@ -110,13 +111,13 @@ def ranking(kind, last, n=5):
     people want to ride), one ride per park."""
     parks = load_parks(last)
     if kind != "rides":
-        want = EUROPE if kind == "europe" else {"United States"}
+        want = {"uk": {"United Kingdom"}, "europe": EUROPE, "america": {"United States"}}[kind]
         # Only rides whose posted queue moved count: a figure that never changes (Gardaland's 5 minutes all day) isn't live. Otherwise playgrounds and model displays, which never close, would lift a park
         # (LEGOLAND Deutschland's Miniland), and shows and character meets with set times would drag one down.
         for p in parks.values():
             p["rides"] = {k: x for k, x in p["rides"].items() if x["live"] and pickable(k, x)}
             p["pct"] = 100 * sum(x["open"] for x in p["rides"].values()) / max(1, sum(x["of"] for x in p["rides"].values()))
-        items = [p for p in parks.values() if p["country"] in want and len(p["rides"]) >= MIN_RIDES]
+        items = [p for p in parks.values() if p["country"] in want and len(p["rides"]) >= (MIN_RIDES_UK if kind == "uk" else MIN_RIDES)]
         items.sort(key=lambda p: -p["pct"])
         for p in items[:n]:
             names = sorted((r for r in p["rides"] if pickable(r, p["rides"][r])), key=lambda r: p["rides"][r]["rank"])
@@ -183,7 +184,7 @@ def question(kind, items):
     dates = f"between {a.day if a.month == b.month else f'{a:%-d %B}'} and {b:%-d %B}?"
     if kind == "rides":
         return f"Which popular rides had\nthe best availability\n{dates}"
-    return f"Which parks {'in Europe' if kind == 'europe' else 'in the USA'} had\nthe best ride availability\n{dates}"
+    return f"Which parks {AREA[kind]} had\nthe best ride availability\n{dates}"
 
 
 # --- the video ------------------------------------------------------------------------------------
@@ -202,7 +203,7 @@ def video(kind, day, out, stills=None, until=None):
     rides = kind == "rides"
     period = span([d for it in items for d in it["days"]])
     full = len({d for it in items for d in it["days"]}) >= 7
-    where = {"europe": "in Europe", "america": "in the USA", "rides": "in the world"}[kind]
+    where = AREA[kind]
     hook = question(kind, items)
     title = f"Top {n} rides {where}" if rides else f"Top {n} parks {where}"
     pos = positions()
@@ -323,11 +324,11 @@ def video(kind, day, out, stills=None, until=None):
         if not rides:
             text(fig, x0 + .03, y0 + .132, "ITS MOST POPULAR RIDES", 14, col="#5b6475", a=b)
         rows = ([("Park", it["label"]), ("Average queue", f"{it['queue']:.0f} min"), ("Country", it["country"])] if rides
-                else [(tidy(r, 24), f"{p:.0f}%") for r, p in it["top"]])
+                else [(tidy(r, 33), f"{p:.0f}%") for r, p in it["top"]])
         for i, (left, right) in enumerate(rows):
             c = ease((tt - .9 - i * .15) / .3)
             yy = y0 + (.115 if rides else .102) - i * .037
-            text(fig, x0 + .03, yy, left, 21, a=c, col="#5b6475" if rides else "#0a0a23")
+            text(fig, x0 + .03, yy, left, 21 if len(left) <= 26 else 18.5, a=c, col="#5b6475" if rides else "#0a0a23")
             if rides and i != 1:
                 text(fig, x0 + wd - .03, yy, tidy(right, 27), 21, "right", a=c)
             else:
@@ -369,7 +370,7 @@ def video(kind, day, out, stills=None, until=None):
                 text(fig, x0 + wd - .165 + dx, y, f"{it['queue']:.0f} min", 18, "right", NAVY, a=b)
             else:
                 text(fig, x0 + .1 + dx, y + .011, tidy(it["label"], 28), 19, col=NAVY, a=b)
-                text(fig, x0 + .1 + dx, y - .013, it["country"], 14, col="#5b6475", a=b)
+                text(fig, x0 + .1 + dx, y - .013, f"{len(it['rides'])} rides with queues" if kind == "uk" else it["country"], 14, col="#5b6475", a=b)
             text(fig, x0 + wd - .035 + dx, y, f"{it['pct']:.1f}%", 20, "right", a=b, z=9,
                  bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.6", fc=col, ec="none", alpha=b))
         note = ("Longest queues among rides with 95%+ availability, one per park" if rides else
@@ -436,7 +437,7 @@ def write_caption(base, kind, items, day, period, full, where):
     else:
         ask = f"Planning a theme park trip {where}?"
         does = f"compare how often the rides were open at parks {where} {when}."
-        tags = "#ThemePark #RideAvailability " + ("#EuropeanThemeParks" if kind == "europe" else "#USAThemeParks") + " #Shorts"
+        tags = "#ThemePark #RideAvailability " + {"uk": "#UKThemeParks", "europe": "#EuropeanThemeParks", "america": "#USAThemeParks"}[kind] + " #Shorts"
     text = shorts.describe(ask, does, [c for it in items for _, c, _ in it["photos"]], tags)
     with open(base + ".txt", "w", encoding="utf-8") as f:
         f.write(f"TITLE\n{yt}\n\nDESCRIPTION\n{text}\n")
@@ -446,67 +447,40 @@ def write_caption(base, kind, items, day, period, full, where):
                    "parks": [it["label"] for it in items]}, f, ensure_ascii=False, indent=1)
 
 
-# --- the daily job --------------------------------------------------------------------------------
-
-def places(day, uk_reels_about):
-    """How many of these fit on `day`. uk_reels_about(d) says whether the nightly job makes its two reels about d."""
-    morning = 1 if uk_reels_about(day) else 0                  # last night's timeline reel, posted this morning
-    tonight = 1 if uk_reels_about(day + timedelta(days=1)) else 0  # tonight's top 5
-    return (1 if tonight else PER_DAY - morning), not tonight
-
-
-def due(names, day, room, gap):
-    """Which kinds to make, longest ago first. `names` are the files on the "reels" release (kept for a week)."""
-    last = {}
-    for x in names:
-        m = re.match(r"availability-([a-z]+)-(\d{4}-\d\d-\d\d)\.", x)
-        if m:
-            last[m[1]] = max(last.get(m[1], ""), m[2])
-    done = [k for k in KINDS if last.get(k) == day.isoformat()]  # a rerun remakes nothing extra
-    # other daytime reels for today, such as the weekly biggest queues, go first ("uk-..." are the two nightly ones)
-    others = {x[:-4] for x in names if x.endswith(f"-{day.isoformat()}.mp4") and not x.startswith(("availability-", "uk-t"))}
-    order = sorted((k for k in KINDS if k not in done), key=lambda k: last.get(k, ""))
-    fresh = [k for k in order if last.get(k, "") < (day - timedelta(days=2)).isoformat()]
-    if gap and not fresh and not done and not others:
-        fresh = order[:1]
-    return fresh, max(0, room - len(done) - len(others))
-
+# --- the timetable ----------------------------------------------------------------------------------
 
 def daily(out):
+    """Make what PLAN says for the day and isn't on the "reels" release yet, or exactly the KINDS asked for."""
     import reels
     day = date.fromisoformat(os.environ["DAY"]) if os.environ.get("DAY") else reels.uk_today()
-    cfg = shorts.load_config()
-    room, gap = places(day, lambda d: shorts.reel_day_ok("United Kingdom", d, cfg)[0])
-    repo = os.environ.get("GITHUB_REPOSITORY", "dazalton-cpu/park-dashboards")
-    r = reels.gh("api", f"repos/{repo}/releases/tags/{reels.TAG}", "--jq", ".assets[].name", check=False)
-    if r.returncode:
-        sys.exit("Couldn't read the reels release, so it isn't clear which reel is due")
-    kinds, room = due(r.stdout.split(), day, room, gap)
-    if os.environ.get("KINDS"):
-        kinds = [k for k in os.environ["KINDS"].split(",") if k in KINDS]
-        room = len(kinds)
-    print(f"{day}: room for {room}, in turn: {', '.join(kinds) or 'none'}")
+    asked = [k for k in os.environ.get("KINDS", "").split(",") if k in KINDS or k in QUEUES]
+    kinds = asked or PLAN.get(day.weekday(), ())
+    if kinds and not asked:
+        repo = os.environ.get("GITHUB_REPOSITORY", "dazalton-cpu/park-dashboards")
+        r = reels.gh("api", f"repos/{repo}/releases/tags/{reels.TAG}", "--jq", ".assets[].name", check=False)
+        if r.returncode:
+            sys.exit("Couldn't read the reels release, so it isn't clear whether today's reel has been made")
+        kinds = [k for k in kinds if f"availability-{k}-{day.isoformat()}.json" not in r.stdout.split()]
+    print(f"{day}: making {', '.join(kinds) or 'nothing'}")
     os.makedirs(out, exist_ok=True)
-    made = 0
-    weekly = WEEKLY.get(day.weekday())
-    if weekly and room and not os.environ.get("KINDS") and os.path.exists(os.path.join(ROOT, "biggest_queues.py")):
-        try:  # its problems must never cost the day its reel: availability steps in
-            import biggest_queues
-            made += bool(biggest_queues.make(weekly, day, out))
-        except Exception as e:
-            print(f"::warning::No biggest queues reel for {weekly}: {e!r}")
+    failed = []
     for kind in kinds:
-        if made >= room:
-            break
+        if kind in QUEUES:
+            import biggest_queues
+            if not biggest_queues.make(QUEUES[kind], day, out):
+                failed.append(kind)
+            continue
         base = os.path.join(out, f"availability-{kind}-{day.isoformat()}")
         subprocess.run([sys.executable, os.path.abspath(__file__), "video", "--kind", kind, "--day", day.isoformat(),
                         "--out", base + ".mp4"] + (["--until", os.environ["UNTIL"]] if os.environ.get("UNTIL") else []))
-        if os.path.exists(base + ".json"):
-            made += 1
-        else:  # leave nothing half-made behind for the publish step
+        if not os.path.exists(base + ".json"):  # leave nothing half-made behind for the publish step
             for f in glob.glob(base + "*"):
                 os.remove(f)
-            print(f"::warning::No {kind} availability reel for {day}")
+            failed.append(kind)
+    if failed:
+        print(f"::warning::Not made for {day}: {', '.join(failed)}")
+    if kinds and len(failed) == len(kinds):
+        sys.exit(1)  # so the run shows as failed, and the collector tries again
 
 
 def main():

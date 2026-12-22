@@ -94,18 +94,20 @@ jobs:
               fi
             fi
           fi
-      # From 9am UK time (every park worldwide has finished the day before), start today's availability reel (availability.yml) once.
-      - name: Start today's availability reel
+      # Saturdays from 5am UK time: start the UK availability reel (availability.yml), public at 9am (Daz, 22 Dec). Tried again
+      # up to three times if it isn't on the "reels" release.
+      - name: Start Saturday's availability reel
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          hour="$(TZ=Europe/London date +%-H)"
-          if [ "$hour" -ge 9 ] && [ "$hour" -lt 19 ]; then
-            runs=$(gh api "repos/${{ github.repository }}/actions/workflows/availability.yml/runs?branch=main&created=%3E%3D$(date -u +%F)T00:00:00Z" --jq '.total_count')
-            if [ "$runs" = "0" ]; then
-              gh api -X POST "repos/${{ github.repository }}/actions/workflows/availability.yml/dispatches" -f ref=main && echo "Started today's availability reel."
+          hour="$(TZ=Europe/London date +%-H)"; today="$(TZ=Europe/London date +%F)"
+          if [ "$(TZ=Europe/London date +%u)" = "6" ] && [ "$hour" -ge 5 ] && [ "$hour" -lt 12 ]; then
+            made=$(gh api "repos/${{ github.repository }}/releases/tags/reels" --jq "[.assets[] | select(.name == \"availability-uk-$today.json\")] | length")
+            runs=$(gh api "repos/${{ github.repository }}/actions/workflows/availability.yml/runs?branch=main&created=%3E%3D${today}T03:00:00Z" --jq '"\(.total_count) \([.workflow_runs[] | select(.status != "completed")] | length)"')
+            if [ "$made" = "0" ] && [ "${runs#* }" = "0" ] && [ "${runs% *}" -lt 3 ]; then
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/availability.yml/dispatches" -f ref=main && echo "Started Saturday's availability reel."
             fi
           fi
       # Reels that had to wait for YouTube's upload limit (youtube_upload.py): start the upload again once there's room,
