@@ -50,3 +50,4 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 .fc7-r{display:flex;justify-content:space-between;gap:10px;width:100%;font:inherit;font-size:13.5px;text-align:left;color:var(--ink);background:none;border:0;padding:12px 0 2px;cursor:pointer}.fc7-r span:last-child{color:var(--accent);font-weight:700}
 .av-sh .card{box-shadow:none;border:0;padding:0;margin:0;background:none}.av-sh h2{margin-right:34px}.av-bk{margin:0 40px 10px 0}
 @media(max-width:700px) and (prefers-reduced-motion:no-preference){.msheet.on{animation:shup .24s ease-out}@keyframes shup{from{transform:translateY(105%)}}}
+.fc7-a{white-space:nowrap;margin-left:-4px;margin-right:-4px;width:calc(100% + 8px)}.fc7-a i{font-style:normal;font-size:10px;margin-right:2px}@media(max-width:360px){.fc7-a{font-size:10.5px}.fc7-a i{font-size:8.5px;margin-right:1px}}
