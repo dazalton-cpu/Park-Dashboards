@@ -430,20 +430,14 @@ def write_caption(base, kind, items, day, period, full, where):
     yt = question(kind, items).replace("\n", " ")
     when = f"in the last week ({period})" if full else f"over {period}"
     if kind == "rides":
-        lead = f"🎢 Huge queues, hardly ever closed: the popular rides you could count on {when}. Is your favourite in the countdown?"
+        ask = "Looking for a popular ride you can count on?"
+        does = f"find rides with huge queues that hardly ever closed {when}."
         tags = "#ThemePark #RollerCoaster #BestRides #Shorts"
     else:
-        lead = (f"🎢 We tracked ride availability at the parks {where} {when}. Can you guess which one came out on top? "
-                "Watch the countdown to find out.")
+        ask = f"Planning a theme park trip {where}?"
+        does = f"compare how often the rides were open at parks {where} {when}."
         tags = "#ThemePark #RideAvailability " + ("#EuropeanThemeParks" if kind == "europe" else "#USAThemeParks") + " #Shorts"
-    who = sorted({c for it in items for _, c, _ in it["photos"]}, key=str.lower)
-    credits = "Photos from Wikimedia Commons: " + "; ".join(who) + "\n" if who else ""
-    sounds = shorts.sound_credits()
-    text = (f"{lead}\n\n🔔 Like, share and follow {shorts.CHANNEL.title()} for more.\n\n"
-            f"{shorts.DISCLAIMER}\n\n{shorts.CREDITS}\n{credits}" + (sounds + "\n" if sounds else "") + f"\n{tags}")
-    text = re.sub("[<>]", "", text)
-    if len(text.encode()) > 5000:
-        sys.exit("The description is too long for YouTube")  # never drop photo credits quietly
+    text = shorts.describe(ask, does, [c for it in items for _, c, _ in it["photos"]], tags)
     with open(base + ".txt", "w", encoding="utf-8") as f:
         f.write(f"TITLE\n{yt}\n\nDESCRIPTION\n{text}\n")
     with open(base + ".json", "w", encoding="utf-8") as f:

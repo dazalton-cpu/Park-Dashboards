@@ -369,9 +369,9 @@ def words(reel, day):
     parks = {re.sub(r"[^A-Za-z0-9]", "", it["park"].replace("World of Adventures", "").replace("LEGOLAND", "Legoland").title())
              for it in items}
     text = shorts.describe(
-        f"How long would you queue for one ride? 🎢 Count down the {len(items)} biggest queues in {THE.get(c, c)} from {reel.dates}, and "
-        "see how close our forecasts came.\n\nQueues are the longest times the parks advertised.",
-        f"Like, share and follow {shorts.CHANNEL.title()} for next week's top {len(items)}.",
+        "How long would you queue for one ride?",
+        f"count down the {len(items)} biggest queues in {THE.get(c, c)} from {reel.dates}, and see how close our forecasts came. "
+        "Queues are the longest times the parks advertised.",
         [it["credit"] for it in items], hashtags)
     clean = lambda x: x.replace("<", "").replace(">", "")
     return {"title": clean(f"Top {len(items)} biggest theme park queues in {THE.get(c, c)}, {reel.dates}")[:100],
