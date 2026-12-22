@@ -8,6 +8,9 @@ The nightly reel job leaves each reel on this repository's "reels" release as tw
   <id>.mp4    the video
   <id>.json   {"title": ..., "description": ..., "tags": [...], "date": "YYYY-MM-DD"}
 The date is the day the reel is about. Reels whose date has passed are never uploaded.
+On 25 and 26 December only the reels that fill the gap are uploaded: "availability-..." (Daz, 22 Dec).
+At most MAX_A_DAY reels go up on one day, UK time (Daz, 22 Dec). Any more wait for the next run. A remade reel
+sent with --again replaces an earlier one, so it doesn't count.
 
 Before a reel is sent, <id>.youtube.json is added to the release. GitHub refuses a second file with
 the same name, so a reel can't go up twice, even if two runs overlap. If an upload breaks off in a
@@ -42,6 +45,9 @@ UPLOAD_SCOPES = {"https://www.googleapis.com/auth/youtube.upload", "https://www.
 RELEASE_TAG = "reels"
 MARKER = ".youtube.json"
 CATEGORY = "19"  # Travel & Events
+NO_UPLOAD_DAYS = {(12, 25), (12, 26)}  # (month, day); the same as NO_VIDEO_EVENINGS in reels.py
+GAP_REELS = "availability-"  # these may go up on those days; see availability_reel.py
+MAX_A_DAY = 3
 KEYS = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
 
 
@@ -199,6 +205,12 @@ def send_reel(token, release, assets, reel_id, marker_name):
     return True
 
 
+def sent_on(assets, day):
+    """How many different reels were sent for the first time on `day` (UK). Markers of remade reels (<id>.<number>...) don't count."""
+    return sum(1 for n, a in assets.items() if n.endswith(MARKER) and "." not in n[:-len(MARKER)]
+               and datetime.fromisoformat(a["created_at"].replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/London")).date() == day)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Upload finished reels to YouTube as private videos.")
     ap.add_argument("--check", action="store_true", help="only test the Google sign-in")
@@ -218,6 +230,12 @@ def main():
         print("The Google sign-in works and allows uploads. Nothing uploaded.")
         return 0
 
+    today = datetime.now(ZoneInfo("Europe/London")).date()
+    quiet = (today.month, today.day) in NO_UPLOAD_DAYS
+    if quiet and args.again and not args.again.startswith(GAP_REELS):
+        print("Only availability reels on 25 and 26 December. Nothing uploaded.")
+        return 0
+
     release, assets = get_release(os.environ["GITHUB_REPOSITORY"])
     if args.again:
         video, sent = assets.get(args.again + ".mp4"), assets.get(args.again + MARKER)
@@ -231,14 +249,19 @@ def main():
     else:
         waiting = {n[:-5]: n[:-5] + MARKER for n in sorted(assets)
                    if n.endswith(".json") and not n.endswith(MARKER)
-                   and n[:-5] + ".mp4" in assets and n[:-5] + MARKER not in assets}
+                   and n[:-5] + ".mp4" in assets and n[:-5] + MARKER not in assets
+                   and (not quiet or n.startswith(GAP_REELS))}
     if not waiting:
         print("No new reels to upload.")
         return 0
     failed = False
+    left = MAX_A_DAY - sent_on(assets, today)
     for reel_id, marker_name in waiting.items():
+        if not args.again and left <= 0:
+            print(f"{reel_id}: {MAX_A_DAY} reels have gone up today, so it waits.")
+            continue
         try:
-            send_reel(token, release, assets, reel_id, marker_name)
+            left -= send_reel(token, release, assets, reel_id, marker_name)
         except UploadError as e:
             failed = True
             note = " It won't be retried: check YouTube Studio for it first." if e.unsure else ""

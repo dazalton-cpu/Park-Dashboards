@@ -71,7 +71,7 @@ jobs:
             done
             exit 1
           fi
-      # From 9pm UK time, start tonight's reels (shorts.yml) once. It runs separately and never touches the data,
+      # From 6pm UK time (Daz, 22 Dec), start tonight's reels (shorts.yml) once. It runs separately and never touches the data,
       # so a problem there can't affect collecting.
       - name: Start tonight's reels
         if: always()
@@ -79,11 +79,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(TZ=Europe/London date +%-H)" -ge 21 ]; then
-            since="$(date -u +%F)T19:30:00Z"
+          if [ "$(TZ=Europe/London date +%-H)" -ge 18 ]; then
+            since="$(date -u +%F)T16:30:00Z"
             runs=$(gh api "repos/${{ github.repository }}/actions/workflows/shorts.yml/runs?created=%3E%3D$since" --jq '.total_count')
             if [ "$runs" = "0" ]; then
               gh api -X POST "repos/${{ github.repository }}/actions/workflows/shorts.yml/dispatches" -f ref=main && echo "Started tonight's reels."
+            fi
+          fi
+      # From 9am UK time (every park worldwide has finished the day before), start today's availability reel (availability.yml) once.
+      - name: Start today's availability reel
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          hour="$(TZ=Europe/London date +%-H)"
+          if [ "$hour" -ge 9 ] && [ "$hour" -lt 19 ]; then
+            runs=$(gh api "repos/${{ github.repository }}/actions/workflows/availability.yml/runs?branch=main&created=%3E%3D$(date -u +%F)T00:00:00Z" --jq '.total_count')
+            if [ "$runs" = "0" ]; then
+              gh api -X POST "repos/${{ github.repository }}/actions/workflows/availability.yml/dispatches" -f ref=main && echo "Started today's availability reel."
             fi
           fi
       # GitHub's cron often doesn't fire for this repo, so each manual run queues the next one

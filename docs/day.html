@@ -270,7 +270,7 @@ button.pill{font-family:inherit;cursor:pointer}
 <circle cx="560" cy="56" r="26" fill="#0b1f3a" fill-opacity=".35" stroke="#ffffff" stroke-width="3"/>
 <path d="M560 40V56L571 63" stroke="#5eead4" stroke-width="3.5"/>
 </svg>
-</div><div class="wrap"><span class="eyebrow">🏠 Your day</span><h1 id="dp-title">Your day</h1><p class="lead" id="dp-sub"></p><div class="pills"><a class="pill" href="index.html">← All attractions</a></div></div></header>
+</div><div class="wrap"><span class="eyebrow">🏠 Your day</span><h1 id="dp-title">Your day</h1><p class="lead" id="dp-sub"></p><div class="pills" id="dp-pills"><a class="pill" href="index.html">← All attractions</a></div></div></header>
 <main class="wrap"><style>
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
@@ -302,7 +302,7 @@ button.pill{font-family:inherit;cursor:pointer}
 .minimap .facts dt{color:var(--mute)}.minimap .facts dd{margin:0;font-weight:600;text-align:right}
 
 .dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-cur{font-size:16px;margin-right:4px}
-#dp-list{margin-top:10px}#dp-q{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.dp-sh .dp-opts{max-height:40vh}#dp-list{margin-top:10px}#dp-q{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .dp-opts{margin-top:8px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
 .dp-o{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .dp-o span{color:var(--mute);font-size:13px;flex:none}.dp-o.on{background:color-mix(in srgb,var(--accent) 12%,var(--card))}.dp-o:last-child{border-bottom:0}.dp-opts:not(.q) .dp-o.dp-far{display:none!important}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
@@ -344,7 +344,7 @@ button.pill{font-family:inherit;cursor:pointer}
 .dpl-b{display:grid;grid-template-columns:38px 38px;gap:6px}.dpl-b .mk{display:contents}.dpl-b .dpl-go{order:1}.dpl-b [data-mk=no]{order:2}.dpl-b2{display:flex;gap:6px;flex:none}.dpl-go,.dpl-g1,.dpl-done{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
 .dpl-go{font-size:16px;width:38px;height:36px;padding:0;white-space:nowrap}.dpl-g1{font-size:16px;width:38px;height:36px;padding:0;flex:none}.dpl-fl>span{padding:2px 0}
 .dpl-pb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.dpl-done{background:var(--accent);border-color:var(--accent);color:#fff;font-size:14.5px;min-height:42px;padding:6px 16px;flex:1}
-.dpl-stop{border:1px solid var(--line);border-left:4px solid var(--busy);border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:14px;line-height:1.45}.dpl-up{font-size:12.5px;margin-top:4px}
+.dpl-stop{border:1px solid var(--line);border-left:4px solid var(--busy);border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:14px;line-height:1.45}
 .dpl-go.on{background:var(--accent);border-color:var(--accent);color:#fff}.dpl-pb .dpl-go{height:auto;min-height:42px;width:auto;padding:6px 12px;font-size:13px}
 .mk-b[data-mk=ridden]:not([aria-pressed=true]){color:#0b8a5c;border-color:color-mix(in srgb,var(--quiet) 55%,var(--line));font-weight:800}
 .mk-b[data-mk=no]{font-size:15px}.mk-b[data-mk=no][aria-pressed=true]{background:var(--mute);border-color:var(--mute);color:#fff}
@@ -374,7 +374,7 @@ button.pill{font-family:inherit;cursor:pointer}
 .tl-m{font:inherit;font-weight:700;width:100%;min-height:46px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--accent);cursor:pointer}
 .tl-g{margin:10px 0 0;border-top:1px solid var(--line)}.tl-g>summary{padding:12px 0 2px;font-size:14px;font-weight:600;cursor:pointer}.tl-g>div:not(.dpl-c){display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:14.5px}.tl-g>div>a{color:var(--ink);font-weight:600}
 </style><div id="dp-top"></div><div id="dp-body"></div>
-<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and <a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p><ul class="srcs" aria-label="Our other sources"><li><b>Weather:</b> <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> (The Norwegian Meteorological Institute), CC BY 4.0</li><li><b>Ride capacities:</b> <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a></li><li><b>Ride photos:</b> <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page</li><li><b>Visitor numbers:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index</li><li><b>Official website links:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a></li><li><b>Drive times:</b> <a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></li><li><b>Maps:</b> <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a></li></ul><p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts are guidance only. Always check official sources before you travel.</p><p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p><p>Theme Park Clock · updated 22 Dec 2026, 17:32 UTC</p></footer></main>
+<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and <a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p><ul class="srcs" aria-label="Our other sources"><li><b>Weather:</b> <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> (The Norwegian Meteorological Institute), CC BY 4.0</li><li><b>Ride capacities:</b> <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a></li><li><b>Ride photos:</b> <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page</li><li><b>Visitor numbers:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index</li><li><b>Official website links:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a></li><li><b>Drive times:</b> <a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></li><li><b>Maps:</b> <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a></li></ul><p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts are guidance only. Always check official sources before you travel.</p><p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p><p>Theme Park Clock · updated 22 Dec 2026, 19:01 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -613,7 +613,7 @@ function times(X,D){const T={};if(X.L.day!==D.day||X.t>=D.c)return T;
 /* One list (Daz, 22 Dec): the ride to go to now, then the most popular rides at their best times, with other rides for the gaps. */
 function render(el,D,opt){
   if(!el||!D)return;opt=opt||{};
-  if(D.msg){el.innerHTML=`<h2>🗓️ Best time to ride</h2><p class="sub">${E(D.msg)}</p>`;return;}
+  if(D.msg){el.innerHTML=`<h2>🗓️ Your daily plan</h2><p class="sub">${E(D.msg)}</p>`;return;}
   const X=route(D,opt),{L,t,live,now,me,near,at,pin,chosen,out}=X,left=chosen.filter(r=>!out.some(x=>x.r.n===r.n)),fresh=now!=null&&D.live!=null&&t-D.live<=45;
   const M=root.dpMarks,hrs=hours(D);
   const url=n=>`${opt.base||''}ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}`,walkOn=w=>w?`~${w} min`:'walk on';
@@ -636,21 +636,22 @@ function render(el,D,opt){
   const gone=(k,t,b)=>{const l=root.dpList?root.dpList(D.slug,k):[];return l.length&&M?`<details class="tl-g" data-op="/${k}"${ST.op['/'+k]?' open':''}><summary>${t} (${l.length})</summary>${l.map(n=>`<div><a href="${url(n)}">${E(n)}</a>${M.btn(k,D.slug,n,true,b[1],b[0],'tl-b')}</div>`).join('')}${l.length>1?`<div><span></span>${M.btn('clear-'+k,D.slug,'All rides',true,b[1],'Put all back','tl-b')}</div>`:''}</details>`:'';};
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length,nf=out.filter(x=>x.r.fav).length,np=n-nf,undo=gone('ridden','✓ Rides you\'ve ridden',['↻ Ride again','put it back in your plan to ride it again'])+gone('no','✕ Rides you\'ve removed',['↩ Put back','put it back in your plan']),kd=opt.kind?opt.kind+' ':'';
   const pop=pin&&!pin.bad?`the next ${np===1?'popular ride':np+' popular rides'}`:np===1?`the most popular ${kd}ride`:`the ${np} most popular ${kd}rides`,who=!nf?pop:`${nf===1?'your starred ride':`your ${nf} starred rides`}${np?` and ${np===1?'1 popular ride':`${np} popular rides`}`:''}`;
-  const head=n?`${total?`About <b>${dur(total)}</b>`:'Little or no'} queuing for ${who}${undo&&np?' still on your list':''}.`:
-    !chosen.length&&undo?'You\'ve ticked off or excluded every ride we can plan.':!chosen.length&&kd?`No ${kd}rides to plan here.`:now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
+  /* one short line under the title (Daz, 22 Dec): the day, the hours and the queuing; a sentence only when there is nothing to plan */
+  const note=n?'':!chosen.length&&undo?'You\'ve ticked off or removed every ride we can plan.':!chosen.length&&kd?`No ${kd}rides to plan here.`:now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
+  const top=n===1?`your top ${kd}ride`:`your top ${n} ${kd}rides`;
+  const head=[opt.inhead?'':`<b>${L.day===D.day?'Today':E(D.L.replace(/ \d{4}$/,''))}</b>`,opt.inhead||opt.nohours?'':`${D.est?'about ':''}${hm(D.o)}–${hm(D.c)}`,n?`⏳ ${total?dur(total):'Little or no'} queuing for ${top}`:''].filter(Boolean).join(' · ');
   const open=el.querySelector('.dpl-how[open]'),sel=(k,l,o,v)=>`<select data-s="${k}" aria-label="${l}">${o.map(z=>`<option value="${E(z[0])}"${z[0]===v?' selected':''}>${E(z[1])}</option>`).join('')}</select>`;
   const from=at?at.n:me?'me':'entrance',names=D.rides.filter(r=>r.pos[0]!=null).map(r=>r.n).sort((a,b)=>a.localeCompare(b));
   const opts=`${now!=null?sel('from','Start from',(near?[['me','📍 Where you are']]:[]).concat([['entrance','📍 Entrance']],names.map(z=>[z,'📍 '+z])),from):''}${D.rides.some(r=>r.k==='thrill')&&D.rides.some(r=>r.k==='family')?sel('kind','Kind of ride',[['','All rides'],['family','👨‍👩‍👧 Family rides'],['thrill','⚡ Thrill rides']],opt.kind||''):''}`;
-  el.innerHTML=`<h2>🗓️ Best time to ride</h2>
-<div class="sub"><b>${L.day===D.day?'Today':E(D.L)}</b>${opt.nohours?'':`, ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b>`}${opt.nohours&&/^(About|Little)/.test(head)?': '+head[0].toLowerCase()+head.slice(1):'. '+head}${now!=null&&!fresh?' No live queues right now, so these times come from the forecast.':''}</div>
-<div class="sub dpl-up">🔄 Updated <b>${hm(L.t)}</b>${fresh?`, using live queues from ${hm(D.live)}`:''}. Updates by itself while this page is open.</div>
-${stopped}${rows?`<div class="dpl-k"><span>⏳ queue, minutes</span><span>🛠️ running, % of the hour</span></div><div class="dpl"><ol class="tl">${rows}</ol></div>${more}`:''}
+  el.innerHTML=`<h2>🗓️ Your daily plan</h2>
+<div class="sub">${[head,note,now!=null&&!fresh?'No live queues right now, so this uses the forecast.':''].filter(Boolean).join('<br>')}</div>
+${stopped}${rows?`<div class="dpl-k"><span>⏳ queue in minutes</span><span>🛠️ % running</span></div><div class="dpl"><ol class="tl">${rows}</ol></div>${more}`:''}
 ${undo}${opts?`<details class="tl-g" data-op="/opt"${ST.op['/opt']?' open':''}><summary>⚙️ Starting point and kind of ride</summary><div class="dpl-c">${opts}</div></details>`:''}
 ${left.length?`<p class="sub">No room for ${left.map(r=>E(r.n)).join(', ')} ${now!=null?'in the time left today':'within opening hours'}.</p>`:''}
-<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the running score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Some rides close their queue a little before the attraction does, so check with the staff late in the day. Check height limits and opening times with the attraction.</p></details>`;
+<details class="dpl-how"${open?' open':''}><summary>How this is worked out</summary><p class="sub dpl-f"><b>Worked out for you at ${hm(L.t)} local time</b> from ${fresh?`the live queues at ${hm(D.live)} and `:''}the queue forecast. It updates by itself while this page is open. The queuing time at the top is for ${who}. "Best" is the time that fits every ride in with the least queuing, so it isn't always that ride's quietest hour. Each time allows for the walk, the queue, the ride and at least 5 minutes spare, so rides don't overlap. <b>Forecast accuracy</b> compares the forecast made that morning with what has happened in each full hour since. The queue score is how close we were as a share of the actual queue, and the running score is how close we were on the share of time the ride ran. ${D.est?'This attraction publishes no opening hours, so they are taken from when its rides ran on recent days. ':''}Ride lengths are typical times for the type of ride, and walks are estimated from the map.${D.n<3?' Still learning: only a few days recorded so far.':''} Some rides close their queue a little before the attraction does, so check with the staff late in the day. Check height limits and opening times with the attraction.</p></details>`;
   el.querySelectorAll('[data-op]').forEach(d=>d.addEventListener('toggle',()=>{ST.op[d.dataset.op]=d.open;}));
   const mb=el.querySelector('[data-tl]');if(mb)mb.addEventListener('click',()=>{ST.all=!ST.all;render(el,D,opt);if(!ST.all)el.scrollIntoView({block:'start'});});
-  el._times=times(X,D);el.dispatchEvent(new Event('dpl'));
+  el._D=D;el._times=times(X,D);el.dispatchEvent(new Event('dpl'));
   el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('change',()=>{opt[b.dataset.s]=b.value;if(opt.onset)opt.onset(b.dataset.s,b.value);render(el,D,opt);}));
 }
 root.DayPlan={solve,fill,pick,route,nextUp,queueAt,metres,walkMin,score,scores,rideStrips,render};
@@ -660,7 +661,7 @@ if(typeof module!=='undefined')module.exports=root.DayPlan;
 window.dpSkip=(p,n)=>Prof.has(p,'ridden',n)||Prof.has(p,'no',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpHas=(p,k,n)=>Prof.has(p,k,n);window.dpList=(p,k)=>Prof.list(p,k);window.dpMarks=Marks;window.dpHead=p=>Prof.one(p,'go');window.dpAt=p=>(Prof.one(p,'at')||{}).n;
 /* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
    readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
-function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base,nohours:base==='../'}; /* attraction pages have the hours on the Park information card (Daz, 22 Dec) */
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base,nohours:base==='../',inhead:!base}; /* attraction pages have the hours on the Park information card, Your day has the date and hours in its header (Daz, 22 Dec) */
   try{o.kind=localStorage.getItem('qt_dpk')||'';}catch(e){}
   o.onset=(k,v)=>{if(k==='kind')try{localStorage.setItem('qt_dpk',v);}catch(e){}};const go=()=>DayPlan.render(el,D,o);
   let sf=0;el.addEventListener('focusin',e=>{if(e.target.matches('select'))sf=Date.now();});
@@ -677,19 +678,20 @@ const $=id=>document.getElementById(id),E=s=>String(s==null?'':s).replace(/[&<>"
 const AVC=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy';
 const QLV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
 function metres(a,b){const R0=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h));}
-function picker(cur){const p=PARKS.find(x=>x.s===cur);
-  return `<div class="dp-pick">${p?`<div class="dp-cur">🏠 <b>${E(p.l)}</b> <span class="sub">(${E(p.c)})</span></div><button type="button" class="chipbtn" id="dp-chg">Change</button>`:''}`+
-  `<button type="button" class="chipbtn" id="dp-loc">📍 Use my location</button>${cur?'<button type="button" class="chipbtn" id="dp-clr">Clear</button>':''}</div>`+
-  `<div id="dp-list"${p?' hidden':''}><input id="dp-q" type="search" placeholder="Search attractions…" autocomplete="off" aria-label="Search attractions">`+
-  `<div class="dp-opts">${PARKS.map(x=>`<button type="button" class="dp-o${x.s===cur?' on':''}" data-s="${E(x.s)}"><b>${E(x.l)}</b><span>${E(x.c)}</span></button>`).join('')}</div></div>`+
-  `<div class="sub" id="dp-locmsg" style="margin-top:6px"></div>`;}
+/* the list of attractions, in a card that Change in the header opens (Daz, 22 Dec), or on the page while none is picked */
+function picker(cur){
+  return `<div class="dp-pick"><button type="button" class="chipbtn" id="dp-loc">📍 Use my location</button><span class="sub" id="dp-locmsg">Puts the nearest first</span></div>`+
+  `<div id="dp-list"><input id="dp-q" type="search" placeholder="Search attractions…" autocomplete="off" aria-label="Search attractions">`+
+  `<div class="dp-opts">${PARKS.map(x=>`<button type="button" class="dp-o${x.s===cur?' on':''}" data-s="${E(x.s)}"><b>${E(x.l)}</b><span>${E(x.c)}</span></button>`).join('')}</div></div>`;}
+function pickSheet(){const h=QTHome.get();openSheet(`<h4>🏠 Choose your attraction</h4>${picker(h&&h.slug)}`,'wide dp-sh');wirePicker();}
+function pills(on){const w=$('dp-pills');w.querySelectorAll('button').forEach(b=>b.remove());if(!on)return;
+  [['Clear',()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);}],['📍 Use my location',()=>{pickSheet();$('dp-loc').click();}],['Change',pickSheet]].forEach(([t,f])=>{
+    const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=t;b.onclick=e=>{e.stopPropagation();f();};w.prepend(b);});}
 function wirePicker(){const L=$('dp-list');
   L.addEventListener('click',ev=>{const b=ev.target.closest('.dp-o');if(b){ev.preventDefault();choose(b.dataset.s,false);}});
   $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelector('.dp-opts').classList.toggle('q',!!q);L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
-  const g=$('dp-chg');if(g)g.onclick=()=>{L.hidden=!L.hidden;if(!L.hidden)$('dp-q').focus();};
-  const c=$('dp-clr');if(c)c.onclick=()=>{QTHome.clear();history.replaceState(null,'','day.html');render(null);};
   $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};
-  const here=QTGeo.cached&&QTGeo.cached(3*3600000);if(here)sortNear(here);}
+  const here=QTGeo.cached&&QTGeo.cached(3*3600000);if(here){sortNear(here);$('dp-locmsg').textContent='Nearest first';}}
 function nearest(p){let best=null;for(const q of PARKS){if(q.lat==null)continue;const d=metres(p,[q.lat,q.lon]);if(!best||d<best[0])best=[d,q];}return best;}
 function sortNear(p){const L=document.querySelector('.dp-opts');if(!L)return;
   const km=x=>x.lat==null?1e9:metres(p,[x.lat,x.lon])/1000,by={};PARKS.forEach(x=>by[x.s]=x);
@@ -703,13 +705,13 @@ function sortNear(p){const L=document.querySelector('.dp-opts');if(!L)return;
   L.scrollTop=0;}
 function locate(manual){QTGeo.get(p=>{
     sortNear(p);
-    const n=nearest(p);if(n&&n[0]<NEAR_M){choose(n[1].s,true);}else if(manual){const Lst=$('dp-list');if(Lst)Lst.hidden=false;}if(!(n&&n[0]<NEAR_M)&&manual)$('dp-locmsg').textContent=n?`You're not at an attraction right now (nearest: ${n[1].l}, ${n[0]<10000?(n[0]/1000).toFixed(1):Math.round(n[0]/1000)} km). The list below is now sorted nearest first.`:'';},
-    {ask:!!manual},()=>{if(manual)$('dp-locmsg').textContent='Location was not allowed. Pick your attraction from the list.';});}
-function choose(slug,auto){const p=PARKS.find(x=>x.s===slug);if(!p)return;QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug));render(slug);}
+    const n=nearest(p),m=$('dp-locmsg');if(n&&n[0]<NEAR_M)choose(n[1].s,true);else if(manual&&m)m.textContent='Nearest first';},
+    {ask:!!manual},()=>{const m=$('dp-locmsg');if(manual&&m)m.textContent='Location was not allowed. Pick your attraction from the list.';});}
+function choose(slug,auto){const p=PARKS.find(x=>x.s===slug);if(!p)return;if(window.closeSheet)closeSheet();QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug));render(slug);}
 function heat(hours,rows,cell,nowH){const head='<div></div>'+hours.map(h=>`<div class="hm-t${h===nowH?' now':''}">${h}:00</div>`).join('');
   return `<div class="hm-wrap"><div class="fcw dph" style="--nh:${hours.length}">${head}${rows.map(r=>r.name+hours.map(h=>cell(r,h)).join('')).join('')}</div></div>`;}
 function render(slug){
-  const top=$('dp-top');
+  const top=$('dp-top');pills(!!slug);
   if(!slug){$('dp-title').textContent='Your day';$('dp-sub').textContent='Pick the attraction you are visiting today. We remember it on this device until midnight.';
     top.innerHTML=`<section class="card"><h2>🏠 Where are you today?</h2>${picker('')}<p class="sub" style="margin-top:8px">If you're at an attraction, we set it for you automatically.</p></section>`;$('dp-body').innerHTML='';wirePicker();return;}
   $('dp-body').innerHTML='<div class="card"><p class="sub">Loading…</p></div>';
@@ -722,8 +724,12 @@ function show(D){
   const nowH=tnow.slice(0,2),isToday=D.q.day===D.today;
   document.title='Your day · '+D.label;$('dp-title').textContent='Your day at '+D.label;
   if(D.plan.oh&&/^Opens/.test(D.status)&&Date.now()>=D.plan.oh[0]&&Date.now()<D.plan.oh[1])D.status='Open now · today '+(D.q.oc||'')+' · no queue data yet';
-  $('dp-sub').innerHTML=`${E(D.status)} · local time <b>${tnow}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;
-  $('dp-top').innerHTML=`<section class="card"><h2>🏠 Your attraction today</h2>${picker(D.slug)}</section>`;wirePicker();
+  /* header: the day being planned and its hours, then the attraction's status (Daz, 22 Dec) */
+  const hd=dp=>{const f=o=>new Date().toLocaleString(o.l||'en-GB',{timeZone:D.tz||undefined,...o.o}),day=f({l:'sv-SE',o:{year:'numeric',month:'2-digit',day:'2-digit'}}),HM=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+    const over=D.plan.oh&&/^Open now/.test(D.status)&&Date.now()>=D.plan.oh[1],st=over?'Closed for the day':dp&&dp.L?D.status.split(' · ')[0]:D.status;
+    $('dp-sub').innerHTML=(dp&&dp.L?`<b>${dp.day===day?'Today, ':''}${E(dp.L.replace(/ \d{4}$/,''))} · ${dp.est?'about ':''}${HM(dp.o)}–${HM(dp.c)}</b><br>`:'')+`${E(st)} · local time <b>${f({o:{hour:'2-digit',minute:'2-digit'}})}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;};
+  hd(D.dp);
+  $('dp-top').innerHTML='';
   const learn=D.learn<3?' Still learning: only a few days recorded so far.':'';
   let html=`<section class="card" id="dayplan"></section>`;
   /* queue forecast, hour by hour */
@@ -737,6 +743,7 @@ function show(D){
   html+=D.afc&&D.afc[0]?D.afc[0]:'';
   $('dp-body').innerHTML=html;
   if(D.afc&&D.afc[1])initAfc($('avail-fc'),D.afc[1]);
+  $('dayplan').addEventListener('dpl',e=>hd(e.currentTarget._D));
   dayPlan(D.dp,'',D.slug);
 }
 const want=new URLSearchParams(location.search).get('p'),home=QTHome.get();
@@ -789,7 +796,7 @@ function steps(){
 document.addEventListener('click',function(e){var b=e.target.closest('.instb');if(!b)return;e.preventDefault();
  if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;});return;}
  if(window.openSheet)openSheet(steps());});
-})();</script><script>(function(){var B='20261222173156';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script><script>/* Pull down to refresh, for the site opened from an iPhone or iPad home screen. Every browser, and Android's installed
+})();</script><script>(function(){var B='20261222190134';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script><script>/* Pull down to refresh, for the site opened from an iPhone or iPad home screen. Every browser, and Android's installed
    app, already has its own pull to refresh; only iOS drops it there, and navigator.standalone is true only there. */
 (function(){
 if(navigator.standalone!==true)return;

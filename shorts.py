@@ -113,9 +113,11 @@ def park_photo(slug, aspect):
     return img, f"Photo: {c['author']}, {c['licence']} (Wikimedia Commons)"
 
 
-def next_forecast_day(country, day, cfg):
-    """The next date after `day` when at least one of the country's parks is advertised open (so Christmas Day,
-    when everything is shut, is skipped). Falls back to the day after `day` if no schedule says so."""
+NO_REEL_EVENINGS = {(12, 25), (12, 26)}  # Daz, 22 Dec: no videos on the evenings of 25 and 26 December
+
+
+def open_days(country, cfg):
+    """ISO dates on which at least one of the country's parks is advertised open with published hours."""
     opens = set()
     for slug, p in cfg.items():
         if (p.get("country") or "United Kingdom") != country:  # UK parks carry no country
@@ -126,7 +128,35 @@ def next_forecast_day(country, day, cfg):
         except (OSError, ValueError):
             continue
         opens.update(w["d"] for w in week if w.get("s") == "open" and w.get("oc"))  # with published hours
-    later = sorted(d for d in opens if d > day.isoformat())
+    return opens
+
+
+def park_closed_on(slug, day):
+    """True if the park's published schedule says it is closed on `day` (unknown counts as not closed)."""
+    try:
+        with open(os.path.join(ROOT, "docs", "rides", slug + ".json")) as fh:
+            week = json.load(fh).get("week") or []
+    except (OSError, ValueError):
+        return False
+    return any(w.get("d") == day.isoformat() and w.get("s") == "closed" for w in week)
+
+
+def reel_day_ok(country, day, cfg):
+    """(True, "") if there should be a reel about `day` (made the evening before), else (False, why).
+    Daz, 22 Dec: no videos on 25 and 26 December, nor when the parks are closed the following day."""
+    eve = day - timedelta(days=1)
+    if (eve.month, eve.day) in NO_REEL_EVENINGS:
+        return False, f"no reels on the evening of {eve:%-d %B}"
+    if day.isoformat() not in open_days(country, cfg):
+        return False, f"no {country} park is advertised open on {day:%A %-d %B}"
+    return True, ""
+
+
+def next_forecast_day(country, day, cfg):
+    """The next date after `day` that gets a reel: a park in the country is advertised open and its eve isn't one of
+    the no-video evenings (so Christmas and Boxing Day are skipped). Falls back to the day after `day`."""
+    later = sorted(d for d in open_days(country, cfg) if d > day.isoformat()
+                   and reel_day_ok(country, date.fromisoformat(d), cfg)[0])
     return date.fromisoformat(later[0]) if later else day + timedelta(days=1)
 
 
@@ -169,7 +199,7 @@ def park_photos(slug, rides=(), k=3):
     except (OSError, ValueError):
         checked, files = {}, {}
     hand = [dict(files[v["img"]], names=[ride]) for ride, v in checked.items()
-            if v.get("ok") and v.get("img") in files and files[v["img"]].get("f") and files[v["img"]].get("lic")]
+            if v and v.get("ok") and v.get("img") in files and files[v["img"]].get("f") and files[v["img"]].get("lic")]
     seen = {e["f"] for e in hand}
     entries = hand + [e for e in meta.get("rides", []) if e.get("f") and e.get("lic") and e["f"] not in seen]
     entries.sort(key=lambda e: 0 if any(n.lower() in want or any(n.lower() in w or w in n.lower() for w in want)
@@ -1413,6 +1443,12 @@ def tomorrow_ranking(country, n=5, day=None):
             if thin:  # e.g. a park closed for winter whose feed still lists one attraction
                 print("Leaving out (fewer than 3 rides running recently): " + ", ".join(sorted(thin)))
                 items = [i for i in items if i["slug"] not in thin]
+            shut = {i["slug"] for i in items if park_closed_on(i["slug"], day)}
+            if shut:  # Daz, 22 Dec: no closed parks, and no video at all when every park is closed
+                print(f"Leaving out (closed on {day}): " + ", ".join(sorted(shut)))
+                items = [i for i in items if i["slug"] not in shut]
+                if not items:
+                    sys.exit(f"Every {country} park in the ranking is closed on {day}, so no video was made")
             if frozen:
                 print("Leaving out (live data has stopped): " + ", ".join(sorted(frozen)))
                 items = [i for i in items if i["slug"] not in frozen]
@@ -1505,10 +1541,10 @@ def countdown_video(args):
         say(fig, .5, .78, "The full rundown", 56, fg="#0a0a23", bg=POP[2], a=a)
         say(fig, .5, .725, date_txt, 34, fg=INK, a=a)
         top, rh = .675, .075  # inside the area YouTube leaves clear (Daz, 22 Dec)
-        fig.patches.append(FancyBboxPatch((.05, top - rh * n - .07), .77, rh * n + .1,
+        fig.patches.append(FancyBboxPatch((.17, top - rh * n - .07), .66, rh * n + .1,
                                           boxstyle="round,pad=0,rounding_size=.03", transform=fig.transFigure,
                                           color="white", alpha=.95 * a, zorder=3))
-        for x, txt, ha in ((.16, "ATTRACTION", "left"), (.56, "OPEN", "center"), (.81, "FORECASTED\nAVERAGE QUEUE*", "right")):
+        for x, txt, ha in ((.27, "ATTRACTION", "left"), (.6, "OPEN", "center"), (.815, "FORECASTED\nAVERAGE QUEUE*", "right")):
             fig.text(x, top - .005, txt, ha=ha, va="center", color="#5b6475", fontsize=15, fontweight="bold", linespacing=1.1,
                      alpha=a, zorder=4)
         for r in range(n):
@@ -1519,23 +1555,23 @@ def countdown_video(args):
             y = top - .05 - r * rh
             dx = .3 * (1 - b)
             col = POP[r % len(POP)]
-            fig.patches.append(Ellipse((.1 + dx, y), .075, .075 * W / H, transform=fig.transFigure, color=col,
+            fig.patches.append(Ellipse((.22 + dx, y), .065, .065 * W / H, transform=fig.transFigure, color=col,
                                        alpha=b, zorder=4))
-            fig.text(.1 + dx, y, f"#{r + 1}", ha="center", va="center", color="#0a0a23", fontsize=26,
+            fig.text(.22 + dx, y, f"#{r + 1}", ha="center", va="center", color="#0a0a23", fontsize=22,
                      fontweight="bold", alpha=b, zorder=5)
             name = it["label"].replace(" World of Adventures", "")
-            fig.text(.16 + dx, y, name if len(name) <= 14 else name[:13].rstrip() + "…", ha="left", va="center",
-                     color=NAVY, fontsize=26, fontweight="bold", alpha=b, zorder=5)
+            fig.text(.27 + dx, y, name if len(name) <= 14 else name[:13].rstrip() + "…", ha="left", va="center",
+                     color=NAVY, fontsize=21, fontweight="bold", alpha=b, zorder=5)
             hrs = it["hours"] if not it["hours"].startswith("Hours") else "TBC"
-            fig.text(.56 + dx, y, hrs.replace("–", "-"), ha="center", va="center", color=NAVY, fontsize=20,
+            fig.text(.615 + dx, y, hrs.replace("–", "-"), ha="center", va="center", color=NAVY, fontsize=17,
                      alpha=b, zorder=5)
             if it.get("wait") is not None:
-                fig.patches.append(FancyBboxPatch((.745 - .055 + dx, y - .015), .11, .03,
+                fig.patches.append(FancyBboxPatch((.755 - .05 + dx, y - .014), .10, .028,
                                                   boxstyle="round,pad=0,rounding_size=.016", transform=fig.transFigure,
                                                   color=col, alpha=b, zorder=4))
-                fig.text(.745 + dx, y, f"{it['wait']} min", ha="center", va="center", color="#0a0a23",
-                         fontsize=22, fontweight="bold", alpha=b, zorder=5)
-        fig.text(.44, top - rh * n - .045, "*across all of the attraction's rides", ha="center",
+                fig.text(.755 + dx, y, f"{it['wait']} min", ha="center", va="center", color="#0a0a23",
+                         fontsize=19, fontweight="bold", alpha=b, zorder=5)
+        fig.text(.5, top - rh * n - .045, "*across all of the attraction's rides", ha="center",
                  va="center", color="#5b6475", fontsize=19, alpha=a, zorder=5)
 
     def draw(fig, t):
@@ -1592,7 +1628,7 @@ def countdown_video(args):
             if q > 0 and tt - t_ph - q * seg < .25:  # quick crossfade from the previous photo
                 show_photo(fig, photos[q - 1][0], 1, alpha=1 - (tt - t_ph - q * seg) / .25, z=1.5)
             shade(fig)
-            fig.text(.06, .555, photos[q][1], ha="left", va="center", color="white", fontsize=15, alpha=.9, zorder=6,
+            fig.text(.5, .555, photos[q][1], ha="center", va="center", color="white", fontsize=15, alpha=.9, zorder=6,
                      path_effects=[pe.withStroke(linewidth=3, foreground="black")])
         header(fig, date_txt)
         # rank badge and park name
@@ -1611,29 +1647,29 @@ def countdown_video(args):
         top = it.get("top_rides") or []
         h_card = .08 + .05 * max(len(top), 1)
         y0 = .29  # clear of YouTube's channel name/caption (bottom) and buttons (right), Daz 22 Dec
-        fig.patches.append(FancyBboxPatch((.05, y0), .77, h_card, boxstyle="round,pad=0,rounding_size=.03",
+        fig.patches.append(FancyBboxPatch((.17, y0), .66, h_card, boxstyle="round,pad=0,rounding_size=.03",
                                           transform=fig.transFigure, color="white", alpha=.96 * b, zorder=7))
-        fig.patches.append(FancyBboxPatch((.05, y0 + h_card - .045), .77, .045, boxstyle="round,pad=0,rounding_size=.02",
+        fig.patches.append(FancyBboxPatch((.17, y0 + h_card - .045), .66, .045, boxstyle="round,pad=0,rounding_size=.02",
                                           transform=fig.transFigure, color=col, alpha=b, zorder=7))
         ytop = y0 + h_card - .0225
-        fig.text(.08, ytop, "MOST POPULAR RIDES", ha="left", va="center", color="#0a0a23", fontsize=20,
+        fig.text(.2, ytop, "MOST POPULAR RIDES", ha="left", va="center", color="#0a0a23", fontsize=17,
                  fontweight="bold", alpha=b, zorder=8)
-        fig.text(.80, ytop, "AVERAGE QUEUE", ha="right", va="center", color="#0a0a23", fontsize=20,
+        fig.text(.80, ytop, "AVERAGE QUEUE", ha="right", va="center", color="#0a0a23", fontsize=17,
                  fontweight="bold", alpha=b, zorder=8)
         for i, (ride, avg) in enumerate(top):
             yy = ytop - .05 * (i + 1) - .006
             a2 = ease((tt - .9 - i * .18) / .3)
-            nm = ride if len(ride) <= 20 else ride[:19].rstrip() + "…"  # leaves room for "NN min avg"
-            fig.text(.08, yy, nm, ha="left", va="center", color="#0a0a23", fontsize=28, fontweight="bold",
+            nm = ride if len(ride) <= 19 else ride[:18].rstrip() + "…"  # leaves room for "NN min avg"
+            fig.text(.2, yy, nm, ha="left", va="center", color="#0a0a23", fontsize=23, fontweight="bold",
                      alpha=a2, zorder=8)
-            fig.text(.80, yy, f"{avg} min avg", ha="right", va="center", color="white", fontsize=26,
+            fig.text(.80, yy, f"{avg} min avg", ha="right", va="center", color="white", fontsize=23,
                      fontweight="bold", alpha=a2, zorder=9,
                      bbox=dict(boxstyle="round,pad=0.3,rounding_size=0.6", fc=band(avg, 60), ec="none", alpha=a2))
         if not top:
-            fig.text(.44, ytop - .05, "Not enough ride data yet", ha="center", va="center", color="#555",
+            fig.text(.5, ytop - .05, "Not enough ride data yet", ha="center", va="center", color="#555",
                      fontsize=28, alpha=b, zorder=8)
         hours = it["hours"]
-        say(fig, .44, y0 - .035, f"Open {hours}" if not hours.startswith("Hours") else "Opening hours not yet published",
+        say(fig, .5, y0 - .035, f"Open {hours}" if not hours.startswith("Hours") else "Opening hours not yet published",
             30, fg="#0a0a23", bg=col, a=b)
         if rank == 1 and tt > .9:  # confetti for number one
             for q in range(26):
