@@ -113,9 +113,11 @@ def park_photo(slug, aspect):
     return img, f"Photo: {c['author']}, {c['licence']} (Wikimedia Commons)"
 
 
-def next_forecast_day(country, day, cfg):
-    """The next date after `day` when at least one of the country's parks is advertised open (so Christmas Day,
-    when everything is shut, is skipped). Falls back to the day after `day` if no schedule says so."""
+NO_REEL_EVENINGS = {(12, 25), (12, 26)}  # Daz, 22 Dec: no videos on the evenings of 25 and 26 December
+
+
+def open_days(country, cfg):
+    """ISO dates on which at least one of the country's parks is advertised open with published hours."""
     opens = set()
     for slug, p in cfg.items():
         if (p.get("country") or "United Kingdom") != country:  # UK parks carry no country
@@ -126,7 +128,35 @@ def next_forecast_day(country, day, cfg):
         except (OSError, ValueError):
             continue
         opens.update(w["d"] for w in week if w.get("s") == "open" and w.get("oc"))  # with published hours
-    later = sorted(d for d in opens if d > day.isoformat())
+    return opens
+
+
+def park_closed_on(slug, day):
+    """True if the park's published schedule says it is closed on `day` (unknown counts as not closed)."""
+    try:
+        with open(os.path.join(ROOT, "docs", "rides", slug + ".json")) as fh:
+            week = json.load(fh).get("week") or []
+    except (OSError, ValueError):
+        return False
+    return any(w.get("d") == day.isoformat() and w.get("s") == "closed" for w in week)
+
+
+def reel_day_ok(country, day, cfg):
+    """(True, "") if there should be a reel about `day` (made the evening before), else (False, why).
+    Daz, 22 Dec: no videos on 25 and 26 December, nor when the parks are closed the following day."""
+    eve = day - timedelta(days=1)
+    if (eve.month, eve.day) in NO_REEL_EVENINGS:
+        return False, f"no reels on the evening of {eve:%-d %B}"
+    if day.isoformat() not in open_days(country, cfg):
+        return False, f"no {country} park is advertised open on {day:%A %-d %B}"
+    return True, ""
+
+
+def next_forecast_day(country, day, cfg):
+    """The next date after `day` that gets a reel: a park in the country is advertised open and its eve isn't one of
+    the no-video evenings (so Christmas and Boxing Day are skipped). Falls back to the day after `day`."""
+    later = sorted(d for d in open_days(country, cfg) if d > day.isoformat()
+                   and reel_day_ok(country, date.fromisoformat(d), cfg)[0])
     return date.fromisoformat(later[0]) if later else day + timedelta(days=1)
 
 
@@ -1413,6 +1443,12 @@ def tomorrow_ranking(country, n=5, day=None):
             if thin:  # e.g. a park closed for winter whose feed still lists one attraction
                 print("Leaving out (fewer than 3 rides running recently): " + ", ".join(sorted(thin)))
                 items = [i for i in items if i["slug"] not in thin]
+            shut = {i["slug"] for i in items if park_closed_on(i["slug"], day)}
+            if shut:  # Daz, 22 Dec: no closed parks, and no video at all when every park is closed
+                print(f"Leaving out (closed on {day}): " + ", ".join(sorted(shut)))
+                items = [i for i in items if i["slug"] not in shut]
+                if not items:
+                    sys.exit(f"Every {country} park in the ranking is closed on {day}, so no video was made")
             if frozen:
                 print("Leaving out (live data has stopped): " + ", ".join(sorted(frozen)))
                 items = [i for i in items if i["slug"] not in frozen]
