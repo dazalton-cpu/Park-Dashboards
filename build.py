@@ -1144,9 +1144,28 @@ def next_hour(r, now_hhmm):
     return int(round(r["wait"] * min(2.5, max(0.4, b / a)) / 5) * 5)
 
 
+PARK_TZ = {}  # slug -> time zone, filled from config in main()
+
+
+def new_day_status(park, m):
+    """From 02:00 park-local time (Daz, 22 Dec: covers parks open until midnight), a park that isn't open yet shows today's
+    plan instead of yesterday's closing: "Opens 10:00" or "Closed today". None when that doesn't apply."""
+    if m.get("open_now"):
+        return None
+    tz = PARK_TZ.get(park)
+    now = park_now(park, tz)
+    if now.hour < 2:
+        return None
+    ss = park_schedule_status(park, tz)  # before today's opening, readings since 02:00 are only rides testing
+    if not ss.get("known") or ss.get("state") not in ("before", "closed_today"):
+        return None
+    return ss
+
+
 def now_html(park, m, is_latest, group=False):
     closed_now = is_latest and not m.get("open_now", True)
     is_latest = is_latest and not closed_now
+    nd = new_day_status(park, m) if closed_now else None
     cells = []
     order = sorted(m["now"], key=lambda r: (STATE_ORDER.get(r["state"], 3), -r["wait"], r["ride"]))
     area = lambda r: r.get("area") or (r["land"] if r["land"].strip().lower() not in GENERIC_AREAS else "")
@@ -1170,7 +1189,11 @@ def now_html(park, m, is_latest, group=False):
         ph = ride_photo(park, r["ride"], {x.get("land") for x in m["now"]} | {area(x) for x in m["now"]}, [x["ride"] for x in m["now"]])
         thumb = f'<img class="rthumb" src="../photos/{esc(ph["f"])}" alt="" loading="lazy">' if ph else ""
         name = f'{thumb}<div class="rn">{esc(r["ride"])}<small>{esc(sm)}{popt}</small></div>'
-        if r["state"] == "open" and closed_now:  # the park has closed: every ride is closed for the day
+        if nd and r["state"] != "scheduled":  # a new day: today's planned opening, not yesterday's closing
+            label, tip = ((f'Opens {nd["hours"][:5]}', f'Planned opening today {nd["hours"]}') if nd["state"] == "before"
+                          else ("Closed today", "The attraction isn't open today" + (f'; opens {nd["next"]}' if nd.get("next") else "")))
+            cells.append(f'<a class="ride shut" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}" title="{esc(tip)}">{name}<span class="w tag">{label}</span></a>')
+        elif r["state"] == "open" and closed_now:  # the park has closed: every ride is closed for the day
             label, cls, tip = CLOSED_LABEL["done"]
             cells.append(f'<a class="ride shut" href="{href}" data-n="{key}" data-r="{esc(r["ride"])}" title="{esc(tip)}">{name}<span class="w tag {cls}">{label}</span></a>')
         elif r["state"] == "open":
@@ -1192,13 +1215,17 @@ def now_html(park, m, is_latest, group=False):
     for r in m["now"]:
         counts[r["state"]] += 1
     bits = [f'{counts["open"]} running'] if not closed_now else [f'{counts["open"]} were running at the last reading']
-    if counts["down"]:
+    if nd:  # yesterday's delays and non-openers don't carry into a new day
+        bits = [f'{counts["open"] + counts["down"] + counts["allday"] + counts["done"] + counts["notyet"]} rides' + (f' open at {nd["hours"][:5]}' if nd["state"] == "before" else "")]
+    if not nd and counts["down"]:
         bits.append(f'<span class="tx-vbusy">{counts["down"]} with temporary delay</span>')
-    if counts["allday"]:
+    if not nd and counts["allday"]:
         bits.append(f'<span class="tx-busy">{counts["allday"]} not opened today</span>')
     if counts["scheduled"]:
         bits.append(f'{counts["scheduled"]} seasonal closure{"s" if counts["scheduled"] != 1 else ""}')
     title = ("Current Queue Times" if is_latest else
+             f'<span class="badge lv-none">Not yet open today</span> Opens at {nd["hours"][:5]}' if nd and nd["state"] == "before" else
+             '<span class="badge lv-none">Closed today</span>' + (f' Opens {esc(nd["next"])}' if nd.get("next") else "") if nd else
              '<span class="badge lv-none">Park closed</span> Closed for the day' if closed_now else "Last reading of the day")
     return f"""<div class="now"><div class="now-head"><div><h3><span class="live{'' if is_latest else ' stale'}" data-ts="{esc(m['last_ts'])}"></span>{title}</h3>
 <div class="sub">As of {m['last']} local time<span class="age"></span><br>{' · '.join(bits)}<br><span style="font-size:12px">Colours compare each ride with the worst queue we've seen on it: red is near its worst, green is under a quarter of it. 👥 is the popularity rank (1st = the most popular ride here).</span></div></div>
@@ -1741,6 +1768,10 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         lead = f"{lvname} {when}: average posted wait {fmt(m['avg_wait'],' min',0)}, peaking at {fmt(m['peak_wait'],' min',0)}."
         if not m.get("open_now"):
             lead = f"Park closed right now. Last open {when}: average posted wait {fmt(m['avg_wait'],' min',0)}."
+        _nd = new_day_status(slug, m)
+        if _nd:
+            lead = (f"Park not yet open today. Opens at {_nd['hours'][:5]} (advertised {_nd['hours']})." if _nd["state"] == "before"
+                    else "Closed today." + (f" Next opening {_nd['next']}." if _nd.get("next") else ""))
         if m.get("frozen") and when == "today":
             lead = ("No live data right now. This attraction's feed has been sending the same readings for hours, "
                     "so we can't tell whether it's open. Check the official website before you go.")
@@ -1774,7 +1805,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     status = ('<span class="badge lv-quiet" style="font-size:11px">Open now</span>' if have
               and all_metrics[have[-1]][slug].get("open_now") else
               '<span class="badge lv-none" style="font-size:11px">No live data</span>' if nolive or (have and all_metrics[have[-1]][slug].get("frozen")) else
-              '<span class="badge lv-none" style="font-size:11px" id="pstat">Park closed</span>')
+              ('<span class="badge lv-none" style="font-size:11px" id="pstat">Not yet open today</span>' if have and (new_day_status(slug, all_metrics[have[-1]][slug]) or {}).get("state") == "before" else
+               '<span class="badge lv-none" style="font-size:11px" id="pstat">Closed today</span>' if have and new_day_status(slug, all_metrics[have[-1]][slug]) else
+               '<span class="badge lv-none" style="font-size:11px" id="pstat">Park closed</span>'))
     facts = [("Status", status), ("Country", esc(country_of(p)) if p else "–"),
              ("Days recorded", str(len(have))), ("Local time zone", esc(p.get("tz", "–")))]
     if have:
@@ -4216,6 +4249,7 @@ def ride_page(cfg):
 
 def main():
     cfg = load_config()
+    PARK_TZ.update({p["slug"]: p.get("tz") for p in (cfg.get("parks") if isinstance(cfg.get("parks"), list) else [])})
     labels = park_labels()
     days = db.days()
     os.makedirs(os.path.join(OUT, "days"), exist_ok=True)
