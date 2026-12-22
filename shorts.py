@@ -485,7 +485,7 @@ DISCLAIMER = ("ℹ️ Independent and not affiliated with any park. Data is coll
               "errors, and forecasts are a guide only, so check official sources before you travel. Parks work hard "
               "to keep every ride running, and rides pause for reasons like weather or safety checks. Ride "
               "availability isn't a criticism: it's here to help you get the most from your day.")
-CREDITS = "Queue data: Queue-Times.com"
+CREDITS = "Data: Queue-Times.com and ThemeParks.wiki"
 TAGLINE = "Ride performance and forecasting for theme parks\nacross UK, Europe and North America"
 
 
@@ -615,6 +615,13 @@ def park_location(slug, cfg, latlon):
     for key in ("entrance", "latlon", "location"):
         if p.get(key):
             return p[key][:2]
+    try:  # the collector's resolved park list (Queue-Times / ThemeParks.wiki coordinates)
+        with open(os.path.join(ROOT, "data", "cache", "parks_resolved.json"), encoding="utf-8") as fh:
+            q = next((x for x in json.load(fh).get("parks", []) if x.get("slug") == slug), None)
+        if q and q.get("lat") is not None and q.get("lon") is not None:
+            return [float(q["lat"]), float(q["lon"])]
+    except (OSError, ValueError):
+        pass
     f = os.path.join(ROOT, "docs", "rides", f"{slug}.json")
     if os.path.exists(f):  # centre of the park's rides
         try:
@@ -889,7 +896,7 @@ PARK_LATLON = {
 COUNTRY_VIEW = {  # globe centre (lat, lon) and zoom radius in pixels for the countdown map
     "United Kingdom": (53.6, -2.6, 5600), "Germany": (51.0, 10.0, 4200), "France": (46.6, 2.4, 3600),
     "Netherlands": (52.2, 5.4, 9000), "Belgium": (50.7, 4.5, 10000), "Spain": (40.2, -3.6, 3800),
-    "Italy": (42.5, 12.5, 3400),
+    "Italy": (42.5, 12.5, 3400), "United States": (38.5, -96.0, 1900),
 }
 
 
@@ -910,13 +917,20 @@ def popular_rides(slug, k=3):
     return out
 
 
-def tomorrow_ranking(country, n=5):
-    """The site's 'Best attractions to visit tomorrow' list for one country, read from the built home page
-    (docs/index.html), so the video always matches the site."""
+def tomorrow_ranking(country, n=5, day=None):
+    """The site's 'Best attractions to visit ...' list for one country and day, read from the built home page
+    (docs/index.html), so the video always matches the site. Before the parks open the site lists today,
+    afterwards tomorrow, so the list is only used when it is for `day` (default: tomorrow, park-local)."""
     cfg = load_config()
-    in_country = {sl for sl, p in cfg.items() if p.get("country", "United Kingdom") == country}
+    in_country = {sl for sl, p in cfg.items() if (p.get("country") or "United Kingdom") == country}
+    tz = ZoneInfo(next((cfg[sl].get("tz") for sl in sorted(in_country) if cfg[sl].get("tz")), "Europe/London"))
+    local_today = datetime.now(tz).date()
+    day = day or local_today + timedelta(days=1)
+    want = {0: "today", 1: "tomorrow"}.get((day - local_today).days)
+    if not want:
+        sys.exit(f"The site only ranks today and tomorrow; {day} is neither in {country}")
     page = open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8").read()
-    for blk in re.findall(r"Best attractions to visit tomorrow</h4><ul class=\"poplist\">(.*?)</ul>", page, re.S):
+    for blk in re.findall(rf"Best attractions to visit {want}</h4><ul class=\"poplist\">(.*?)</ul>", page, re.S):
         items = []
         for li in re.findall(r"<li>(.*?)</li>", blk, re.S):
             slug = re.search(r'href="parks/([^".]+)\.html"', li).group(1)
@@ -932,28 +946,33 @@ def tomorrow_ranking(country, n=5):
             for it in items[:n]:
                 it["top_rides"] = popular_rides(it["slug"])
             return items[:n]
-    sys.exit(f"No tomorrow ranking for {country} in docs/index.html (build the site first)")
+    other = "today" if want == "tomorrow" else "tomorrow"
+    sys.exit(f"docs/index.html has no '{want}' ranking for {country} yet (it may still show '{other}': the site "
+             f"switches to tomorrow once the parks open; rebuild the site or try after opening time)")
 
 
 def countdown_video(args):
     """Top-N countdown of the best attractions to visit tomorrow in one country, hopping a pin around the map."""
     cfg = load_config()
-    items = tomorrow_ranking(args.country, args.top)
+    items = tomorrow_ranking(args.country, args.top, date.fromisoformat(args.day) if args.day else None)
     n = len(items)
     tz = ZoneInfo(cfg[items[0]["slug"]].get("tz", "Europe/London"))
     day = date.fromisoformat(args.day) if args.day else (datetime.now(tz) + timedelta(days=1)).date()
     date_txt = day.strftime("%A %-d %B %Y")
     when = f"on {day.strftime('%A %-d %B')}" if args.say_date else "tomorrow"
     hook = args.hook or f"Looking for something to do\nwith your family {when}?"
-    country_short = {"United Kingdom": "UK"}.get(args.country, args.country)
+    country_short = {"United Kingdom": "UK", "United States": "USA"}.get(args.country, args.country)
     nxt = next_forecast_day(args.country, day, cfg)  # next video covers this day, posted the day before
     check_back = f"Check back {(nxt - timedelta(days=1)).strftime('%A %-d %b')}\nfor {nxt.strftime('%A %-d %b')}'s top {n}"
-    title = f"Top {n} {country_short} theme parks\nto visit {day.strftime('%A %-d %B')}"
+    title = f"Top {n} {country_short} theme parks\nto visit {day.strftime('%a %-d %B')}"
     PH_Y0, PH_H = .405, .29  # photo band between the park name and the rides card
     for it in items:
         it["loc"] = PARK_LATLON.get(it["slug"]) or park_location(it["slug"], cfg, None)
         it["photo"], it["credit"] = (None, None) if args.no_photos else park_photo(it["slug"], W / (H * PH_H))
-    lat_c, lon_c, r_map = COUNTRY_VIEW.get(args.country, (items[0]["loc"][0], items[0]["loc"][1], 4000))
+    missing = [it["label"] for it in items if not it["loc"]]
+    if missing:
+        sys.exit("No map position for " + ", ".join(missing) + " (pull the database first, or add 'latlon' in config)")
+    lat_c, lon_c, r_map = COUNTRY_VIEW.get(args.country) or (items[0]["loc"][0], items[0]["loc"][1], 4000)
     globe = Globe()
     cx, cy = W / 2, H * .5
     R_PARK = 16000  # zoom on each park (about 150 km across the screen)
@@ -1075,7 +1094,7 @@ def countdown_video(args):
         for i, (ride, avg) in enumerate(top):
             yy = ytop - .045 * (i + 1)
             a2 = ease((tt - 1.1 - i * .2) / .35)
-            nm = ride if len(ride) <= 28 else ride[:27].rstrip() + "…"
+            nm = ride if len(ride) <= 25 else ride[:24].rstrip() + "…"  # leaves room for "NN min avg"
             fig.text(.1, yy, nm, ha="left", va="center", color=INK, fontsize=30, fontweight="bold", alpha=a2,
                      zorder=6)
             fig.text(.9, yy, f"{avg} min avg", ha="right", va="center", color=band(avg, 60), fontsize=32,
@@ -1140,7 +1159,7 @@ def countdown_video(args):
                 f"{DISCLAIMER}\n\n{CREDITS}\n"
                 + "".join(f"{it['label']} photo: {it['credit'][7:]}\n" for it in items if it.get("credit"))
                 + "\n"
-                f"{args.tags or '#ThemePark #UKThemeParks #FamilyDayOut'} {park_tags} #Shorts\n\n"
+                f"{args.tags or f'#ThemePark #{country_short}ThemeParks #FamilyDayOut'} {park_tags} #Shorts\n\n"
                 f"(For your notes, not the description) The countdown with average queues on each park's most "
                 f"popular rides:\n{lines}\n")
     print(f"Wrote {args.out} ({total:.1f}s): " + ", ".join(f"#{i + 1} {it['label']}" for i, it in enumerate(items)))
