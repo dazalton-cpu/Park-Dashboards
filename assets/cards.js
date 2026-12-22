@@ -9,14 +9,10 @@
     d.addEventListener('toggle',()=>{try{sessionStorage.setItem(K,JSON.stringify(cards.filter(x=>x.open).map(x=>x.id)));}catch(e){}});});
   /* one line on each closed card, taken from what is inside it so the two always agree */
   const line=(id,fn)=>{const c=$('#'+id);if(!c)return;const s=c.querySelector('summary small'),base=s.innerHTML,box=c.querySelector('.pc-b');
-    const go=()=>{const t=fn(box);const v=t?E(t):base;if(s.innerHTML!==v)s.innerHTML=v;};go();new MutationObserver(go).observe(box,{childList:true,subtree:true});};
+    const go=()=>{const t=fn(box);const v=t?E(t).replace(/\n/g,'<br>'):base;if(s.innerHTML!==v)s.innerHTML=v;};go();new MutationObserver(go).observe(box,{childList:true,subtree:true});};
   const nm=a=>a?a.textContent.replace(/\s*›\s*$/,'').trim():'';
-  line('plan',b=>{const l=b.querySelector('.dpl li:not(.dpl-gap)');return l?`First: ${nm(l.querySelector('.dpl-n a'))} at ${l.querySelector('.dpl-t').textContent}`:'';});
-  line('next5',b=>{const l=b.querySelector('.plan-body .lb li');return l?`Next: ${nm(l.querySelector('.plan-rl'))}, ${l.querySelector('.val').textContent}`:'';});
-  /* day plan: one line a ride, with the hour-by-hour strips behind a button */
-  const more=$('#dplmore'),lite=$('.dpl-lite');
-  if(more&&lite){const show=()=>{more.hidden=!lite.querySelector('.dpl li');};show();new MutationObserver(show).observe(lite,{childList:true,subtree:true});
-    more.addEventListener('click',()=>{more.textContent=lite.classList.toggle('full')?'Hide hour by hour':'Show hour by hour';});}
+  line('plan',b=>{const l=[...b.querySelectorAll('.dpl-r')].slice(0,2).map(e=>[e.querySelector('.dpl-nx')&&(e.querySelector('.dpl-go.on')?'🔒 Locked in':'Next'),nm(e.querySelector('.dpl-n a')),e.querySelector('.dpl-t').textContent]);
+    return l.map(([nx,n,t],i)=>nx?`${nx}: ${n}`:`${i?'Then':'First'}: ${n} at ${t}`).join('\n');});
   /* queue times: the 8 most popular, the shortest queues, or by area */
   const rides=$('#queues .rides'),bar=$('.nowsort'),btn=$('#queues .now .showall'),N=8;
   if(rides&&bar&&btn){const orig=[...rides.children],cells=orig.filter(e=>e.classList.contains('ride'));let mode='pop',full=false;

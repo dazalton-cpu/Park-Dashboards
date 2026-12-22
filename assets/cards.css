@@ -29,8 +29,7 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 .rides.flat .area-h{display:none!important}.rides:not(.srch) .ride.cut{display:none!important}
 .cards .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 0}.cards .lbcard h3{margin:0 0 8px;font-size:15px}
 .cards .sf .tiles{margin-top:12px}.cards #avail-fc{padding:0;border:0;box-shadow:none;margin:10px 0 0}.cards #avail-fc>h2{display:none}
-.cards .dpl-box{margin:0}.cards .dpl-lite .dpl-box>h2{display:none}
-.dpl-lite:not(.full) .dpl-ax,.dpl-lite:not(.full) .dpl-tr,.dpl-lite:not(.full) .dpl-k,.dpl-lite:not(.full) .dpl-f{display:none}.dpl-lite:not(.full) .dpl-h{margin-bottom:0}
+.cards .dpl-box{margin:0}.cards .pc .dpl-box>h2{display:none}
 .pc-go{font:inherit;font-size:14px;font-weight:600;width:100%;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 /* the month, opened from the crowd forecast */
 .mo h3{margin:0 36px 2px 0;font-size:18px}.mo-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}

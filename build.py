@@ -17,7 +17,7 @@ import os
 import re
 import time
 import statistics
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -1639,7 +1639,6 @@ def mini_map(slug, info, labels):
 MINI_CSS = """
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
-.plan-rl{color:inherit;font-weight:700}.plan-rl:hover{color:var(--accent)}
 .chipbtn:hover{border-color:var(--accent)}.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .hero select{font:inherit;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px}
 .hero select option{color:#0f1e33}
@@ -1660,9 +1659,7 @@ MINI_CSS = """
 .minimap .facts{padding:14px 16px}
 .minimap .facts h3{margin:0 0 6px;font-size:16px}
 .minimap .facts dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13.5px}
-.planner .plan-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .lbcard select{font:inherit;font-size:13px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
-.planner select{font:inherit;font-size:13.5px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:240px}
 .plan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .plan li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px}
 .plan .step{width:26px;height:26px;border-radius:50%;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
@@ -1676,7 +1673,11 @@ const Prof={load(){try{return JSON.parse(localStorage.getItem('qt_profile')||'{}
   save(o){try{localStorage.setItem('qt_profile',JSON.stringify(o));}catch(e){}},
   list(p,k){const o=this.load();return (o[p]&&o[p][k])||[];},has(p,k,n){return this.list(p,k).includes(n);},
   toggle(p,k,n){const o=this.load();o[p]=o[p]||{};const l=o[p][k]||[];const i=l.indexOf(n);if(i<0)l.push(n);else l.splice(i,1);o[p][k]=l;this.save(o);},
-  clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);}};
+  clear(p,k){const o=this.load();if(o[p])o[p][k]=[];this.save(o);},
+  /* the one ride they're heading for ('go') and the one they last got off ('at'), for today only (Daz, 22 Dec) */
+  day(){return new Date(Date.now()-72e5).toLocaleDateString('en-CA');}, /* a new day starts at 02:00, as some attractions stay open past midnight */
+  today(p,k){const v=(this.load()[p]||{})[k];return v&&v.d===this.day()?v:null;},
+  mark(p,k,n,a){const o=this.load();o[p]=o[p]||{};if(n)o[p][k]={n,a,d:this.day()};else delete o[p][k];this.save(o);}};
 const R5=v=>Math.round(v/5+1e-7)*5; /* a queue as visitors see it: 5-minute steps, like posted queues (same as r5 in build.py) */
 const FAV_BONUS=10; /* a favourite is worth about 10 minutes of queue */
 /* ★ and ✓ buttons for the ride cards (Daz, 22 Dec). Every card on the page is worked out again after a tap. */
@@ -1686,75 +1687,19 @@ const Marks={e:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&
     return '<span class="mk">'+this.btn('fav',p,n,f,f?'starred, tap to remove the star':'star it to give it priority','★')+this.btn('ridden',p,n,r,r?'ridden, tap to undo':'tick it off once ridden','✓')+'</span>';},
   undo(p){const l=Prof.list(p,'ridden');return l.length?'<div class="mk-u"><span>✓ Ridden, tap to put back:</span>'+l.map(n=>this.btn('ridden',p,n,true,'put it back',this.e(n)+' ↩','chipbtn')).join('')+
     (l.length>1?this.btn('clear',p,'All rides',true,'put them all back','Put all back','chipbtn'):'')+'</div>':'';},
-  changed(){if(window.myRidesChanged)window.myRidesChanged();else{if(window.replan)window.replan();if(window.dayPlanAgain)window.dayPlanAgain();}
+  changed(){if(window.myRidesChanged)window.myRidesChanged();else if(window.dayPlanAgain)window.dayPlanAgain();
     if(window.rideAgain)window.rideAgain();(window.dplBoxes||[]).forEach(f=>f());}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;e.preventDefault();
-  const {mk,p,n}=b.dataset,box=b.closest('#dayplan,.dpl-box,.plan-body,#rd-best');if(mk==='clear')Prof.clear(p,'ridden');else Prof.toggle(p,mk,n);Marks.changed();
+  const {mk,p,n}=b.dataset,box=b.closest('#dayplan,.dpl-box,#rd-best');if(mk==='clear')Prof.clear(p,'ridden');else Prof.toggle(p,mk,n);
+  const g=Prof.today(p,'go');if(mk==='ridden'&&g&&g.n===n){Prof.mark(p,'go');Prof.mark(p,'at',n);} /* the next ride is planned from here */
+  Marks.changed();
   if(!b.isConnected){const q=box&&box.isConnected?box:document,t=[...q.querySelectorAll('.mk [data-mk]')].find(x=>x.dataset.mk===mk&&x.dataset.n===n);if(t)t.focus({preventScroll:true});}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;e.preventDefault();
+  const el=b.closest('#dayplan,.dpl-box');Prof.mark(b.dataset.p,'go',b.dataset.go,b.dataset.a?+b.dataset.a:null);Marks.changed();
+  if(b.dataset.go&&el){const t=el.querySelector('.nx,.dpl-stop');if(t)t.scrollIntoView({block:'center',behavior:'smooth'});}});
 /* a tap made on another page or tab counts here too */
 window.addEventListener('pageshow',e=>{if(e.persisted)Marks.changed();});window.addEventListener('storage',e=>{if(e.key==='qt_profile')Marks.changed();});
 """
-
-PLAN_JS = """
-(function(){
-  const box=document.getElementById('planner');if(!box)return;
-  if(!PLAN.open||!PLAN.rides.length){ /* nothing to plan with: hide the choices, so there is no empty "Starting from" box (Daz, 22 Dec) */
-    [box.querySelector('.chips'),box.querySelector('select').parentNode].forEach(e=>{e.style.display='none';});
-    const say=()=>{const n=Date.now(),on=PLAN.open||(PLAN.oh&&n>=PLAN.oh[0]&&n<PLAN.oh[1]);
-      box.querySelector('.plan-body').innerHTML='<p class="sub">'+(on?'No data yet. Your ride plan appears here as soon as the first queue report comes through.':'The attraction is closed right now. Your ride plan appears here while it is open.')+'</p>';};
-    say();const w=PLAN.oh?PLAN.oh[0]-Date.now():0;if(w>0&&w<864e5)setTimeout(say,w+500);return;}
-  let kind=localStorage.getItem('qt_kind')==='thrill'?'thrill':'family', start='entrance', me=null;
-  const R=PLAN.rides, hm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(Math.round(t%60)).padStart(2,'0')}`;
-  const toMin=s=>+s.slice(0,2)*60+ +s.slice(3,5);
-  function metres(a,b){if(a[0]==null||b[0]==null)return null;const R0=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
-    const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h))*1.3;} // paths aren't straight
-  function predict(r,t,t0){const h=String(Math.floor(t/60)%24).padStart(2,'0'),h0=String(Math.floor(t0/60)%24).padStart(2,'0');
-    let f=1;if(r.prof[h]!=null&&r.prof[h0]>0)f=Math.min(2.5,Math.max(0.4,r.prof[h]/r.prof[h0]));
-    return Math.round(r.w*f/5)*5;}
-  /* the visitor's next rides of one kind: shortest walk + predicted queue from where they are (or the entrance) */
-  function route(kind){
-    const t0=toMin(PLAN.now);let t=t0;
-    let here=start==='me'&&me?me:start==='entrance'?PLAN.start:(R.find(r=>r.n===start)||{}).pos||PLAN.start;
-    let from=start==='me'&&me?'you':start==='entrance'||!R.find(r=>r.n===start)?'the entrance':start;
-    const left=R.filter(r=>r.k===kind&&r.n!==start&&!Prof.has(PLAN.slug,'ridden',r.n));const out=[];
-    while(out.length<5&&left.length){
-      let best=null;
-      const favs=left.filter(r=>Prof.has(PLAN.slug,'fav',r.n));  /* favourites go into the plan first, in the quickest order */
-      for(const r of (favs.length?favs:left)){const m=metres(here,r.pos);const walk=m==null?6:m/70;const wait=predict(r,t+walk,t0);
-        const rise=Math.max(0,predict(r,t+walk+60,t0)-wait);  /* queue due to grow in the next hour: better done now than later */
-        const cost=walk+wait-0.3*Math.max(0,r.typ-wait)-0.25*rise-0.15*(r.pop||0)-(Prof.has(PLAN.slug,'fav',r.n)?FAV_BONUS:0); /* shortest walk + queue wins; bonus if below usual and for popular rides */if(!best||cost<best.cost)best={r,m,walk,wait,cost,rise};}
-      left.splice(left.indexOf(best.r),1);t+=best.walk;
-      out.push({...best,at:t,from});t+=best.wait+5;if(best.r.pos[0]!=null){here=best.r.pos;from=best.r.n;}
-    }
-    out.end=t;return out;}
-  window.planRoute=route;
-  function plan(){
-    const out=route(kind),t=out.end;if(window.updPicks)window.updPicks();
-    if(!out.length){box.querySelector('.plan-body').innerHTML=`<p class="sub">No ${kind} rides left to recommend right now${Prof.list(PLAN.slug,'ridden').length?' (rides you have ridden are skipped)':''}.</p>`+Marks.undo(PLAN.slug);return;}
-    const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy'; /* quarters of the ride's worst queue */
-    const top=Math.max(...out.map(x=>Math.max(x.wait,x.r.typ)),5);
-    box.querySelector('.plan-body').innerHTML='<ol class="lb">'+out.map((x,i)=>`<li><span class="rank">${i+1}</span><div>`+
-      `<div class="name"><a class="plan-rl" href="${/[/]parks[/]/.test(location.pathname)?'../':''}ride.html?p=${encodeURIComponent(PLAN.slug)}&r=${encodeURIComponent(x.r.n)}">${x.r.n} ›</a><small>${x.m==null?'':`🚶 ${Math.max(1,Math.round(x.walk))} min (${x.m<1000?Math.round(x.m/10)*10+' m':(x.m/1000).toFixed(1)+' km'}) from ${x.from} · `}arrive ~${hm(x.at)}${x.r.av!=null?` · ✅ ${x.r.av}% likely running`:''}${x.r.typ>x.wait+4?` · usually ${R5(x.r.typ)} min`:''}${x.rise>=10?` · <span class="trend up">queue rising, go early</span>`:''}</small></div>`+
-      `<div class="bar"><i style="width:${Math.max(4,Math.round(100*x.wait/top))}%;background:var(--${LV(x.wait,x.r.ra)})"></i></div></div>`+
-      `<span class="plan-r"><span class="val">${x.wait?'~'+x.wait+' min':'walk on'}</span>${Marks.row(PLAN.slug,x.r.n)}</span></li>`).join('')+'</ol>'+Marks.undo(PLAN.slug)+
-      `<p class="sub" style="margin:8px 0 0;font-size:12px">★ gives a ride priority, ✓ takes it off once you've ridden it. ${PLAN.note?PLAN.note+' ':''}Done by about ${hm(t)}. Waits are predicted from today's queues and each ride's usual pattern through the day, and rides whose queues are about to grow are moved earlier; updates every 15 minutes.</p>`;
-  }
-  box.querySelectorAll('[data-pk]').forEach(b=>{b.classList.toggle('on',b.dataset.pk===kind);b.addEventListener('click',()=>{kind=b.dataset.pk;
-    box.querySelectorAll('[data-pk]').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('qt_kind',kind);}catch(e){}plan();});});
-  const sel=box.querySelector('select');
-  sel.innerHTML='<option value="entrance">the park entrance</option>'+R.filter(r=>r.pos[0]!=null).map(r=>`<option>${r.n}</option>`).join('');
-  sel.addEventListener('change',()=>{start=sel.value;plan();});
-  window.replan=plan;
-  plan();
-  /* If the visitor is inside the park, start from where they are */
-  function near(p){const pts=[PLAN.start,...R.map(r=>r.pos)].filter(q=>q&&q[0]!=null);return pts.some(q=>metres(p,q)<1200);}
-  function useMe(p){if(!near(p))return;me=p;if(window.QTHome&&!QTHome.get()&&PLAN.label)QTHome.set(PLAN.slug,PLAN.label,true);if(!sel.querySelector('option[value="me"]'))sel.insertAdjacentHTML('afterbegin','<option value="me">📍 your current location</option>');
-    if(start==='entrance'){start='me';sel.value='me';plan();}}
-  try{const c=JSON.parse(localStorage.getItem('qt_here')||'null');if(c&&Date.now()-c.t<300000)useMe(c.p);}catch(e){}
-  if(window.QTGeo)QTGeo.get(useMe,{fresh:true});
-})();
-"""
-
 
 MYRIDES_JS = """
 (function(){
@@ -1769,22 +1714,7 @@ MYRIDES_JS = """
       `<span class="mybtns">${f?`<button class="chipbtn" data-clr="fav">Clear favourites (${f})</button>`:''}${r?`<button class="chipbtn" data-clr="ridden">Clear ridden (${r})</button>`:''}</span>`;
     bar.querySelectorAll('[data-clr]').forEach(b=>b.addEventListener('click',()=>{Prof.clear(P,b.dataset.clr);Marks.changed();}));
   }
-  function picks(){
-    for(const k of ['thrill','family']){const t=document.querySelector(`.tile[data-tip="${k}"]`);if(!t||!PLAN.open)continue;
-      /* the same first ride as "Your next 5 rides" for this kind, so the tile and the plan always agree */
-      let b=null;const fr=window.planRoute?window.planRoute(k):null;
-      if(fr&&fr.length)b={n:fr[0].r.n,w:fr[0].wait,typ:fr[0].r.typ,ra:fr[0].r.ra,walk:fr[0].m==null?null:Math.max(1,Math.round(fr[0].walk))};
-      else{const c=PLAN.rides.filter(r=>r.k===k&&!Prof.has(P,'ridden',r.n));
-        const sc=r=>r.w-0.3*Math.max(0,r.typ-r.w)-0.15*(r.pop||0)-(Prof.has(P,'fav',r.n)?FAV_BONUS:0);c.sort((a,b)=>sc(a)-sc(b)||a.w-b.w);b=c[0];}
-      const v=t.querySelector('.v'),s=t.querySelector('.s');
-      if(!b){v.textContent='–';s.textContent=`no ${k} rides left to recommend`;continue;}
-      const LV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
-      v.textContent=(Prof.has(P,'fav',b.n)?'★ ':'')+b.n;
-      s.innerHTML=(b.w?`<span class="chip lv-${LV(b.w,b.ra)}">${b.w} min</span>`:'<span class="chip lv-quiet">walk on</span>')+(b.walk?` · 🚶 ${b.walk} min`:'')+(b.typ>b.w+4?` · usually ${R5(b.typ)} min`:'');}
-  }
-  window.updPicks=picks;
-  window.myRidesChanged=update;
-  function update(){paint();picks();if(window.replan)window.replan();if(window.dayPlanAgain)window.dayPlanAgain();}
+  function update(){paint();if(window.dayPlanAgain)window.dayPlanAgain();}
   cells.forEach(a=>{const k=document.createElement('span');k.className='rk';
     k.innerHTML='<i class="kf" title="Favourite: give this ride priority">★</i><i class="kr" title="Ridden: stop recommending it">✓</i>';const rn=a.querySelector('.rn');const sm=rn&&rn.querySelector('small');if(sm)rn.insertBefore(k,sm);else(rn||a).appendChild(k);
     k.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const w=e.target.closest('i');if(!w)return;
@@ -2004,24 +1934,13 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
     def sub_fold(title, inner):
         return f'<details class="sf"><summary>{title}</summary>{inner}</details>'
     body, charts, hist = ([f'<p class="pc-note">{esc(note)}</p>'] if note else []), {}, []
-    _oh = advertised_hours().get((slug, _today))
-    _oh = [int(x.timestamp() * 1000) for x in _oh[3:5]] if _oh and _oh[3].tzinfo else None
-    plan_data = {"slug": slug, "open": False, "now": "00:00", "start": [None, None], "rides": []}
+    plan_data = {"slug": slug}
     if have:
         last = have[-1]
         charts["c0"] = all_metrics[last][slug]["timeline"]
         title = "Today" if last == park_now(slug, info.get(slug, {}).get("tz")).date().isoformat() else esc(nice_date(last))
         lm = all_metrics[last][slug]
         live_now = bool(lm.get("open_now"))
-        plan_data = {"slug": slug, "label": label, "open": bool(live_now), "oh": _oh if gap != "silent" else None, "now": lm["last"], "start": p.get("entrance") or [p.get("lat"), p.get("lon")],
-                     "rides": [{"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"],
-                                "typ": r.get("typ", 0), "ra": r.get("ravg", 0), "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {})}
-                               for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show" and not r.get("nopick")]}
-        planner = (f'<div class="planner{" is-open" if live_now else ""}" id="planner">'
-                   '<div class="chips" style="margin-bottom:8px"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button>'
-                   '<button class="chipbtn" data-pk="thrill">⚡ Thrill</button></div>'
-                   '<div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div>'
-                   '<div class="plan-body"></div></div>')
         sec = park_section(slug, lm, title, "c0", True, group=True)
         when_l = "today" if title == "Today" else f"on {nice_date(last, False)}"
         openr = [r for r in lm["now"] if r["state"] == "open"]
@@ -2054,10 +1973,8 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + sub_fold(f"Averages, weather and delays {when_l}",
                          f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
                          + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
-        body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing",
-                         '<div class="dpl-lite"><div class="dpl-box" id="dayplan"></div></div><button type="button" class="showall" id="dplmore" hidden>Show hour by hour</button>'))
-        body.append(fold("next5", "🗺️", "Your next 5 rides", "Shortest walk and queue from where you are" if live_now else "No data yet" if waiting else
-                         '<span data-wo="No data yet">Appears while the attraction is open</span>', planner))
+        # one list: what to ride now and the best times for the most popular rides (Daz, 22 Dec)
+        body.append(fold("plan", "🗓️", "Best time to ride", "What to ride next, and the best times today", '<div class="dpl-box" id="dayplan"></div>'))
         av_card = avail_fc_card(slug, days, all_metrics)
         if av_card:  # its own card (Daz, 22 Dec)
             body.append(fold("avail", "🛠️", "Ride availability", a_sub, av_card))
@@ -2090,11 +2007,11 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(crowd)
         body.append('<section class="card"><h2>⏱️ Queue times</h2><p class="sub">No queue times recorded yet. '
                     'Most UK parks close for winter, so this page will fill in once the park reopens.</p></section>')
-        body.append(fold("plan", "🗓️", "Best time to ride", "The 5 most popular rides, opening to closing", '<div id="dayplan"></div>'))
+        body.append(fold("plan", "🗓️", "Best time to ride", "What to ride next, and the best times today", '<div class="dpl-box" id="dayplan"></div>'))
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
               f'const PLAN={json.dumps(plan_data)};const FC1={json.dumps(fc)};'
-              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + DRIVE_JS + PROFILE_JS + PLAN_JS + MYRIDES_JS + FORECAST_JS +
+              + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + DRIVE_JS + PROFILE_JS + MYRIDES_JS + FORECAST_JS +
               DPL_JS + "dayPlan(" + json.dumps(day_plan(slug, p, days, all_metrics, cfg), ensure_ascii=False).replace("</", "<\\/") + ",'../',SLUG);" +
               CARDS_JS + '</script>')
     return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}{DPL_CSS}{CARDS_CSS}</style>" + "".join(body), cfg, script, body_class="cards")
@@ -4384,6 +4301,11 @@ def day_plan(slug, p, days, all_metrics, cfg):
     live = bool(lm.get("open_now") and have[-1] == today == day)
     meta = {norm(r["ride"]): r for d in have[-LOOKBACK_DAYS:] for r in all_metrics[d][slug]["now"]}
     hours = range(o // 60, (c - 1) // 60 + 1)
+    # what has happened so far today, hour by hour, to set against the forecast (Daz, 22 Dec)
+    fday = avail_forecast(slug, day, days, all_metrics)["hourly"]
+    sofar = {norm(r["ride"]): r for r in lm["rides"]} if have[-1] == today == day else {}
+    hour_of = lambda t: int(t[:2]) + (24 if int(t[:2]) * 60 + int(t[3:5]) < o and c > 24 * 60 else 0)
+    seen = Counter(hour_of(x["t"]) for x in lm["timeline"] if hour_of(x["t"]) * 60 + int(x["t"][3:5]) >= o) if sofar else {}
     rides = []
     ranked = popular_rides(slug, days, all_metrics)
     ranked += [(n, None) for n in sorted(fc["expect"] - {n for n, _ in ranked})]  # never had a queue: in the route, not the top 5
@@ -4398,8 +4320,20 @@ def day_plan(slug, p, days, all_metrics, cfg):
             continue
         fh = fc["hourly"].get(name, {})
         x = {"n": name, **({"rk": f"{rank}{'th' if 10 <= rank % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(rank % 10, 'th')}"} if rank else {"u": 1}),
-             "ra": r.get("ravg", 0), "pos": [r.get("lat"), r.get("lon")], "m": ride_minutes(slug, name, r.get("kind"), cfg), "h": q,
+             "k": r.get("kind", "family"), "ra": r.get("ravg", 0), "pos": [r.get("lat"), r.get("lon")], "m": ride_minutes(slug, name, r.get("kind"), cfg), "h": q,
              "x": [h for h in q if fh.get(f"{h % 24:02d}", 100) < 50]}  # hours it's more likely shut than running
+        af = {h: round(fday[name][f"{h % 24:02d}"]) for h in hours if f"{h % 24:02d}" in fday.get(name, {})}
+        if af:
+            x["af"] = af
+        if seen:
+            s = sofar.get(norm(name), {})
+            by = defaultdict(list)
+            for t, w in s.get("series", []):
+                by[hour_of(t)].append(w)
+            x["ar"] = {h: round(100 * sum(w is not None for w in by[h]) / len(by[h])) if by.get(h) else 0 for h in hours if h in seen}
+            x["a"] = {h: round(statistics.mean(w for w in by[h] if w is not None), 1) for h in x["ar"] if x["ar"][h]}
+            morning = s.get("fc_hourly") or {}
+            x["mf"] = {h: morning[f"{h % 24:02d}"] for h in x["ar"] if f"{h % 24:02d}" in morning}
         if live:
             x.update(w=r.get("wait"), s=r.get("state"))
         rides.append(x)
@@ -4407,7 +4341,7 @@ def day_plan(slug, p, days, all_metrics, cfg):
         return {"msg": "Too few rides are running to plan a day around, and no opening hours are published. The plan appears once more rides open."}
     if all(r.get("u") for r in rides):
         return {"msg": "This attraction's feed hasn't shown any queues yet, so we can't tell which rides are most popular."}
-    out = {"slug": slug, "tz": tz, "day": day, "L": nice_date(day), "o": o, "c": c, "est": est, "n": fc["n"],
+    out = {"slug": slug, "label": p["label"], "tz": tz, "day": day, "L": nice_date(day), "o": o, "c": c, "est": est, "n": fc["n"],
            "start": p.get("entrance") or [p.get("lat"), p.get("lon")], "rides": rides}
     if live:
         out["live"] = int(lm["last"][:2]) * 60 + int(lm["last"][3:5])
@@ -4416,14 +4350,18 @@ def day_plan(slug, p, days, all_metrics, cfg):
 
 DPL_CSS = _asset("dayplan.css")
 DPL_JS = _asset("dayplan.js") + """
-window.dpRidden=(p,n)=>Prof.has(p,'ridden',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpMarks=Marks;
+window.dpRidden=(p,n)=>Prof.has(p,'ridden',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpMarks=Marks;window.dpHead=p=>Prof.today(p,'go');window.dpAt=p=>(Prof.today(p,'at')||{}).n;
 /* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
    readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
-function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};if(typeof PLAN!=='undefined'&&PLAN.open&&PLAN.rides)o.now=Object.fromEntries(PLAN.rides.map(r=>[r.n,r.w])); /* actual queue next to the forecast */const go=()=>DayPlan.render(el,D,o);
+function dayPlan(D,base,slug){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base};try{o.kind=localStorage.getItem('qt_dpk')||'';}catch(e){}
+  o.onset=(k,v)=>{if(k==='kind')try{localStorage.setItem('qt_dpk',v);}catch(e){}};const go=()=>DayPlan.render(el,D,o);
+  let sf=0;el.addEventListener('focusin',e=>{if(e.target.matches('select'))sf=Date.now();});
+  const auto=()=>{const a=document.activeElement;if(a&&a.matches('select')&&el.contains(a)&&Date.now()-sf<60000)return;go();}; /* never close a menu the visitor has open */
   const fresh=()=>fetch(base+'day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
-    .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=j.dp;go();}).catch(()=>{if(el.isConnected)go();});
+    .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=j.dp;auto();}).catch(()=>{if(el.isConnected)auto();});
   clearInterval(window._dpt);window._dpt=setInterval(fresh,300000);window.dayPlanAgain=go;window._dpf=fresh;go();fresh();
-  if(window.QTGeo&&D.start)QTGeo.get(p=>{o.here=p;go();});}
+  /* inside the attraction: start from where the visitor is, and make it their attraction for today */
+  if(window.QTGeo&&D.start)QTGeo.get(p=>{o.here=p;auto();if(DayPlan.metres(p,D.start)<1200&&window.QTHome&&!QTHome.get()&&D.label)QTHome.set(slug,D.label,true);},{fresh:true});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._dpf)window._dpf();});
 window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf();});
 """
@@ -4432,13 +4370,15 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf()
 # "Today in full": each attraction's plan, fetched and worked out when its panel is opened
 DPL_DAY_JS = r"""
 document.querySelectorAll('.dpl-d').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const el=d.querySelector('.dpl-box');
-  fetch('../day/'+encodeURIComponent(d.dataset.p)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();})
-    .then(j=>{const go=()=>DayPlan.render(el,j.dp,{base:'../'});go();(window.dplBoxes=window.dplBoxes||[]).push(go);}).catch(()=>{el.innerHTML='<p class="sub">The plan could not be loaded. Close this and open it again to retry.</p>';});}));
+  const get=()=>fetch('../day/'+encodeURIComponent(d.dataset.p)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json();});
+  const o={base:'../'};let D=null;const go=()=>DayPlan.render(el,D,o);
+  if(!el._t)el._t=setInterval(()=>{if(d.open&&D&&!document.hidden&&!(document.activeElement&&document.activeElement.matches('select')))get().then(j=>{D=j.dp;go();}).catch(()=>{});},300000);
+  get().then(j=>{D=j.dp;go();const L=window.dplBoxes=window.dplBoxes||[];if(el._go)L.splice(L.indexOf(el._go),1);L.push(el._go=go);}).catch(()=>{el.innerHTML='<p class="sub">The plan could not be loaded. Close this and open it again to retry.</p>';});}));
 """
 
 
 def day_data(slug, p, days, all_metrics, cfg):
-    """Everything the "Your day" page shows for one attraction: today's status, a 5-ride plan, the queue forecast
+    """Everything the "Your day" page shows for one attraction: today's status, the day plan, the queue forecast
     hour by hour and the ride availability forecast hour by hour for the next 7 days."""
     tz = p.get("tz")
     now = park_now(slug, tz)
@@ -4481,32 +4421,10 @@ def day_data(slug, p, days, all_metrics, cfg):
             r = meta.get(norm(name), {})
             qrows.append([name, r.get("kind", "family"), r.get("ravg", 0), vals])
     qrows.sort(key=lambda x: -statistics.mean(x[3].values()))
-    hh_now = now.strftime("%H")
-    av_now = lambda name: round(fc["hourly"].get(name, {}).get(hh_now, fc["rides"].get(name, fc["pct"])))
-    # the 5-ride plan: live queues while open; before opening, the forecast queues from the opening hour
     gap = first_report_gap(slug, lm)
     adv = advertised_hours().get((slug, today))
     oh = ([int(x.timestamp() * 1000) for x in adv[3:5]] if adv and adv[3].tzinfo and not open_now and gap != "silent"
           and (not lm or datetime.fromisoformat(lm["last_ts"]) < adv[3]) else None)
-    plan = {"slug": slug, "label": p["label"], "open": False, "oh": oh, "now": "00:00", "start": p.get("entrance") or [p.get("lat"), p.get("lon")], "rides": []}
-    if open_now:
-        plan.update(open=True, now=lm["last"], rides=[
-            {"n": r["ride"], "land": r["land"], "k": r.get("kind", "family"), "w": r["wait"], "typ": r.get("typ", 0), "ra": r.get("ravg", 0),
-             "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": r.get("prof", {}), "av": av_now(r["ride"])}
-            for r in lm["now"] if r["state"] == "open" and r.get("kind") != "show" and not r.get("nopick")])
-    elif qday == today and oc and hours:
-        h0 = hours[0]
-        rides = []
-        for name, kind, ra, vals in qrows:
-            r = meta.get(norm(name), {})
-            prof = qf.get(name, {})
-            w = prof.get(h0, statistics.mean(prof.values()) if prof else 0)
-            rides.append({"n": name, "land": r.get("land", ""), "k": kind, "w": int(round(w / 5) * 5), "typ": r.get("typ", 0), "ra": ra,
-                          "pop": r.get("pop", 0), "pos": [r.get("lat"), r.get("lon")], "prof": prof,
-                          "av": round(fc["hourly"].get(name, {}).get(h0, fc["rides"].get(name, fc["pct"])))})
-        plan.update(open=True, now=oc[0], rides=rides, pre=True,
-                    note=f"A plan for when the gates open at {oc[0]}, from the forecast queues. It switches to live queues once the attraction opens." if ss.get("state") == "before" else
-                         "No data yet from the attraction today, so this uses the forecast queues. It switches to live queues once the first report comes through.")
     if ss.get("state") == "open" or open_now:
         status = f"Open now · today {ss['hours']}" if ss.get("hours") else "Open now"
         if gap:
@@ -4529,7 +4447,7 @@ def day_data(slug, p, days, all_metrics, cfg):
               "st": x["state"], "h": span(x) if x["state"] == "open" else [], "oc": f'{x["oc"][0]}–{x["oc"][1]}' if x["oc"] else ""} for x in wk]
     arides = sorted(([n, round(fc["rides"][n]), {h: round(v) for h, v in fc["hourly"].get(n, {}).items()}] for n in expect if ok(n)), key=lambda x: x[1])
     return {"slug": slug, "label": p["label"], "tz": tz, "today": today, "status": status, "open": open_now, "learn": fc["n"],
-            "plan": plan, "dp": day_plan(slug, p, days, all_metrics, cfg), "q": {"day": qday, "lab": qlab, "oc": f"{oc[0]}–{oc[1]}" if oc else "", "hours": hours, "rows": qrows},
+            "plan": {"slug": slug, "open": False, "oh": oh, "rides": []}, "dp": day_plan(slug, p, days, all_metrics, cfg), "q": {"day": qday, "lab": qlab, "oc": f"{oc[0]}–{oc[1]}" if oc else "", "hours": hours, "rows": qrows},
             "a": {"days": adays, "rides": arides}, "afc": list(avail_fc_card(slug, days, all_metrics, parts=True, link_prefix="") or ("", None))}
 
 
@@ -4650,9 +4568,7 @@ function show(D){
   $('dp-sub').innerHTML=`${E(D.status)} · local time <b>${tnow}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;
   $('dp-top').innerHTML=`<section class="card"><h2>🏠 Your attraction today</h2>${picker(D.slug)}</section>`;wirePicker();
   const learn=D.learn<3?' Still learning: only a few days recorded so far.':'';
-  let html=`<section class="card" id="dayplan"></section><section class="card"><div class="lbcard planner" id="planner" style="margin:0;border:0;padding:0;background:none"><h2 style="margin-bottom:6px">🗺️ Your next 5 rides</h2>
-    <div class="chips" style="margin-bottom:8px"><button class="chipbtn" data-pk="family">👨‍👩‍👧 Family</button><button class="chipbtn" data-pk="thrill">⚡ Thrill</button></div>
-    <div class="sub" style="margin-bottom:4px">Starting from <select aria-label="Start from"></select></div><div class="plan-body"></div></div></section>`;
+  let html=`<section class="card" id="dayplan"></section>`;
   /* queue forecast, hour by hour */
   const q=D.q;
   if(q.day&&q.rows.length){
@@ -4664,7 +4580,7 @@ function show(D){
   html+=D.afc&&D.afc[0]?D.afc[0]:'';
   $('dp-body').innerHTML=html;
   if(D.afc&&D.afc[1])initAfc($('avail-fc'),D.afc[1]);
-  window.PLAN=D.plan;runPlan();dayPlan(D.dp,'',D.slug);
+  dayPlan(D.dp,'',D.slug);
 }
 const want=new URLSearchParams(location.search).get('p'),home=QTHome.get();
 if(want&&PARKS.find(x=>x.s===want)){const p=PARKS.find(x=>x.s===want);if(!home||home.slug!==want)QTHome.set(want,p.l,false);render(want);}
@@ -4680,7 +4596,7 @@ def day_planner_page(cfg):
             '<div class="pills"><a class="pill" href="index.html">← All attractions</a></div>')
     body = f'<style>{MINI_CSS}{DAYP_CSS}{DPL_CSS}</style><div id="dp-top"></div><div id="dp-body"></div>'
     script = ('<script>const PARKS=' + json.dumps(parks, ensure_ascii=False) + ';const NEAR_M=2000;'
-              + PROFILE_JS + AFC_JS + DPL_JS + 'function runPlan(){' + PLAN_JS + '}' + DAYP_JS + '</script>')
+              + PROFILE_JS + AFC_JS + DPL_JS + DAYP_JS + '</script>')
     return page("Your day", hero, body, cfg, script, body_class="wide")
 
 
