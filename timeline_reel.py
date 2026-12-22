@@ -685,7 +685,7 @@ def words(P, label, day):
     text_ = (f"Going to {label} on {day:%A %-d %B %Y}? 🎢 Start with {first['n']} at {hm(first['at'])}, then follow the "
              f"day hour by hour. Here are our forecast best times to join the queue for {len(plan)} of the most popular rides:\n\n{lines}\n\n"
              f"🔔 Like, share and follow {shorts.CHANNEL.title()} for tomorrow's best ride times.\n\n{shorts.DISCLAIMER}\n\n{shorts.CREDITS}\n"
-             + (f"Photos: {credit} (Wikimedia Commons)\n" if credit else "") + "\n" + " ".join("#" + x for x in tags))
+             + (f"Photos: {credit} (Wikimedia Commons)\n" if credit else "") + (shorts.sound_credits() + "\n" if shorts.sound_credits() else "") + "\n" + " ".join("#" + x for x in tags))
     clean = lambda x: x.replace("<", "").replace(">", "")
     return {"title": clean(title)[:100], "description": clean(text_), "tags": tags, "date": day.isoformat(),
             "country": "United Kingdom", "parks": [label]}
