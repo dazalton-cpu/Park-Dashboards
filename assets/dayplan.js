@@ -163,7 +163,7 @@ function render(el,D,opt){
   const open=el.querySelector('.dpl-how[open]'),sel=(k,l,o,v)=>`<select data-s="${k}" aria-label="${l}">${o.map(z=>`<option value="${E(z[0])}"${z[0]===v?' selected':''}>${E(z[1])}</option>`).join('')}</select>`;
   const from=at?at.n:me?'me':'entrance',names=D.rides.filter(r=>r.pos[0]!=null).map(r=>r.n).sort((a,b)=>a.localeCompare(b));
   el.innerHTML=`<h2>🗓️ Best time to ride</h2>
-<div class="sub"><b>${L.day===D.day?'Today':E(D.L)}</b>, ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b>. ${head}${now!=null&&!fresh?' No live queues right now, so these times come from the forecast.':''}</div>
+<div class="sub"><b>${L.day===D.day?'Today':E(D.L)}</b>${opt.nohours?'':`, ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b>`}${opt.nohours&&/^About/.test(head)?': a'+head.slice(1):'. '+head}${now!=null&&!fresh?' No live queues right now, so these times come from the forecast.':''}</div>
 <div class="sub dpl-up">🔄 Updated <b>${hm(L.t)}</b>${fresh?`, using live queues from ${hm(D.live)}`:''}. Updates by itself while this page is open.</div>
 <div class="dpl-c">${now!=null?sel('from','Start from',(near?[['me','📍 Where you are']]:[]).concat([['entrance','📍 Entrance']],names.map(z=>[z,'📍 '+z])),from):''}${D.rides.some(r=>r.k==='thrill')&&D.rides.some(r=>r.k==='family')?sel('kind','Kind of ride',[['','All rides'],['family','👨‍👩‍👧 Family rides'],['thrill','⚡ Thrill rides']],opt.kind||''):''}</div>
 ${stopped}${rows?`<div class="dpl-k"><span>⏳ queue, minutes</span><span>🛠️ running, % of the hour</span></div><div class="dpl"><ol>${rows}</ol></div>`:''}
