@@ -16,7 +16,7 @@
          the hours and how busy it was (Daz, 22 Dec) */
       N=p.now,t=Date.now(),on=N&&N[2]&&t>=N[2]&&t<N[3],
       sub=[(N?`<span class="badge ${on?'lv-quiet':N[0]}">${on?'Open now':N[1]}</span> `:'')+[p.o,p.lvn+(p.y===1?' yesterday':'')].map(x=>`<span class="nw">${x}</span>`).join(' · ')+(p.y&&p.y!==1?` · <span class="nw">${p.y} there</span>`:''),b&&b[1]?`Busiest: ${E(b[0])}, ${b[1]}&nbsp;min`:''].filter(Boolean).join('<br>');
-    return `<details class="card pc" id="p-${p.s}" data-s="${p.s}"><summary><span class="pc-t"><b>${E(p.l)}</b>${sub?`<small>${sub}</small>`:''}</span><span class="pc-a"></span>`+
+    return `<details class="card pc" id="p-${p.s}" data-s="${p.s}"><summary><span class="pc-t"><b>${E(p.l)}</b></span><span class="rnk">${p.rk&&p.y!==1?`Rank <b>${p.rk}</b>`:''}</span><span class="pc-a"></span><span class="pc-t pc-s"><small>${sub}</small></span>`+
       `<span class="fgs">${fig('⏳ Average<br>queue',p.avg,' min',p.lv)}${fig('🛠️ Average<br>availability',p.av,'%',p.avl)}${fig('🎢 Rides<br>opened',p.r.length,'','n')}</span>`+
       '</summary><div class="pc-b"></div></details>';}
   /* one heat map: hours across, what happened in solid colour, our forecast in pale boxes underneath (as on the ride heat maps) */
@@ -59,9 +59,10 @@
       .catch(()=>{delete files[p.d];el.innerHTML='<p class="sub">The rides could not be loaded. Close this list and open it again to retry.</p>';});}
   /* best first: each attraction's place for availability plus its place for average queue, counted equally; ties go to the shorter
      queue. With only one ride open there is too little to rank, so those go after the rest, then those with no availability figure (Daz, 22 Dec) */
+  /* p.rk = "1 of 4", its place among the ranked ones, shown on its card */
   function best(ps){const g=p=>p.av==null?2:p.r.length<2?1:0,
       place=(p,f)=>ps.filter(x=>g(x)===g(p)&&f(x)<f(p)).length,sum=p=>place(p,x=>-x.av)+place(p,x=>x.avg);
-    return ps.map(p=>[g(p),sum(p),p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2].avg-b[2].avg||a[2].l.localeCompare(b[2].l)).map(x=>x[2]);}
+    return ps.map(p=>[g(p),sum(p),p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2].avg-b[2].avg||a[2].l.localeCompare(b[2].l)).map((x,i)=>{x[2].rk=x[0]?'':`${i+1} of ${ps.filter(p=>!g(p)).length}`;return x[2];});}
   function show(slug){
     const ps=PARKS.filter(p=>p.c===country),L=$('dlist');
     if(ps.length){
