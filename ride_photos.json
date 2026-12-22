@@ -892,6 +892,30 @@
   "KinéMAX": {
    "img": "Kinemax.JPG",
    "ok": true
+  },
+  "Tornado Chasers": {
+   "img": "Chasseurs de tornades façade.jpg",
+   "ok": false
+  },
+  "Dances with Robots": {
+   "img": "Futuroscope (France 2014) 05 Danse avec les Robots.JPG",
+   "ok": false
+  },
+  "Destination Mars": {
+   "img": "20220514 Objectif Mars P1110461.jpg",
+   "ok": false
+  },
+  "The Gyrotour": {
+   "img": "Gyrotour-2009 1112.JPG",
+   "ok": false
+  },
+  "Dynamic Vienne": {
+   "img": "VienneDynamique.JPG",
+   "ok": false
+  },
+  "Arthur, the 4D adventure": {
+   "img": "Interieur Arthur 2010.jpg",
+   "ok": false
   }
  },
  "walibi-rhone-alpes": {
@@ -4197,6 +4221,102 @@
   },
   "The Secret Chamber of Amset-ra": {
    "img": "The Secret Chamber of Amset-ra (33383048581).jpg",
+   "ok": false
+  }
+ },
+ "parc-asterix": {
+  "The Hydra of Lerna": {
+   "img": "L'Hydre de Lerne (Parc Astérix).jpg",
+   "ok": false
+  },
+  "Thunder 2 Zeus": {
+   "img": "Tonnerre de Zeus 1.jpg",
+   "ok": false
+  },
+  "The Trojan Horse": {
+   "img": "Le Cheval de Troie (Parc Astérix).jpg",
+   "ok": false
+  },
+  "Icarus's Flight": {
+   "img": "Le Vol d'Icare.jpg",
+   "ok": false
+  },
+  "Caesar's Carousel": {
+   "img": "Le Carrousel de César.jpg",
+   "ok": false
+  },
+  "The Descent of the Nile": {
+   "img": "The station of La Descente du Nil at Parc Astérix.jpg",
+   "ok": false
+  },
+  "Romulus and Rapidus": {
+   "img": "Romus et Rapidus.jpg",
+   "ok": false
+  },
+  "By Toutatis!": {
+   "img": "Toutatis 6.jpg",
+   "ok": false
+  },
+  "Osiris Convolvulis": {
+   "img": "OzIris train.jpg",
+   "ok": false
+  },
+  "The Flight of Ibis": {
+   "img": "L'Envol d'Ibis Parc Astérix.jpg",
+   "ok": false
+  },
+  "The Menhir Express": {
+   "img": "Menhir Express.jpg",
+   "ok": false
+  },
+  "The \"Hurrah\" Trail": {
+   "img": "La Trace du Hourra train.jpg",
+   "ok": false
+  },
+  "The Pegasus Express": {
+   "img": "Pégase Express.jpg",
+   "ok": false
+  },
+  "The Pirate's Revenge - The Big Splash": {
+   "img": "Effets aquatiques du Grand Splatch.JPG",
+   "ok": false
+  }
+ },
+ "universal-studios-beijing": {
+  "Camp Jurassic": {
+   "img": "Camp Jurassic, Universal Studios Beijing (53686107049).jpg",
+   "ok": false
+  },
+  "Flight of the Hippogriff™": {
+   "img": "Universal Studios Beijing Flight of the Hippogriff.jpg",
+   "ok": false
+  },
+  "Harry Potter and the Forbidden Journey™": {
+   "img": "Harry Potter and the Forbidden Journey, Universal Studios Beijing (53686369235).jpg",
+   "ok": false
+  },
+  "Kung Fu Games": {
+   "img": "Kung Fu Games, Universal Studios Beijing (53686187513).jpg",
+   "ok": false
+  },
+  "Kung Fu Panda Journey of the Dragon Warrior": {
+   "img": "Kung Fu Panda Journey of the Dragon Warrior, Universal Studios Beijing (53686353889).jpg",
+   "ok": false
+  },
+  "Ollivanders™": {
+   "img": "Ollivanders, Universal Studios Beijing (53686363775).jpg",
+   "ok": false
+  },
+  "Raptor Encounter": {
+   "img": "Raptor Encounter, Universal Studios Beijing (53686318773).jpg",
+   "ok": false
+  },
+  "Super Swirly": {
+   "img": "Super Swirly, Universal Studios Beijing (53685237587).jpg",
+   "ok": false
+  },
+  "Transformers: Battle for the AllSpark": {
+   "img": "Transformers Battle for the AllSpark - 53685192347.jpg",
    "ok": false
   }
  }
