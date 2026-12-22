@@ -16,6 +16,7 @@ Tables
   queues    one row per ride per sample: open or not, posted wait in minutes
   weather   one row per sample: temperature, rain next hour, wind, cloud, symbol
   hours     advertised opening hours per park per day
+  ride_capacity  published riders per hour, looked up once, each with its source (loaded from capacities.csv)
   files     the collector's cache files (ride catalogue, weather cache), kept between runs
 
 Command line (standard library only; push and pull use the GitHub CLI, as in the workflow)
@@ -65,6 +66,9 @@ CREATE TABLE IF NOT EXISTS weather (
   wind_ms REAL, cloud_pct REAL, symbol TEXT);
 CREATE TABLE IF NOT EXISTS hours (
   park TEXT NOT NULL, date TEXT NOT NULL, open TEXT, close TEXT, PRIMARY KEY (park, date));
+CREATE TABLE IF NOT EXISTS ride_capacity (
+  park TEXT NOT NULL, ride TEXT NOT NULL, riders_per_hour INTEGER NOT NULL, source TEXT NOT NULL, source_url TEXT NOT NULL,
+  licence TEXT NOT NULL, checked TEXT NOT NULL, PRIMARY KEY (park, ride));
 CREATE TABLE IF NOT EXISTS files (name TEXT PRIMARY KEY, body BLOB NOT NULL, saved_utc TEXT NOT NULL);
 CREATE VIEW IF NOT EXISTS queue_readings AS
   SELECT s.ts_utc, s.day, s.local_time, s.park, r.land, r.ride_id, r.ride, q.is_open, q.wait_minutes
@@ -175,6 +179,31 @@ def save_hours(rows):
     c.executemany("INSERT OR REPLACE INTO hours VALUES (?,?,?,?)",
                   [(r["park"], r["date"], r.get("open", ""), r.get("close", "")) for r in rows])
     c.commit()
+
+
+# ---------- ride capacities ----------
+
+CAP_FIELDS = ["park", "ride", "riders_per_hour", "source", "source_url", "licence", "checked"]
+
+
+def load_capacities():
+    """Bring the table into line with capacities.csv. The figures were looked up once; nothing fetches them again."""
+    p = os.path.join(ROOT, "capacities.csv")
+    if not os.path.exists(p):
+        return
+    rows = [tuple(int(r[k]) if k == "riders_per_hour" else r[k] for k in CAP_FIELDS) for r in _read_csv(p)]
+    c = conn()
+    c.execute("DELETE FROM ride_capacity")
+    c.executemany("INSERT OR REPLACE INTO ride_capacity VALUES (?,?,?,?,?,?,?)", rows)
+    c.commit()
+
+
+def capacities():
+    """{park: {ride: riders per hour}}"""
+    out = {}
+    for park, ride, n in conn().execute("SELECT park, ride, riders_per_hour FROM ride_capacity"):
+        out.setdefault(park, {})[ride] = n
+    return out
 
 
 # ---------- cache files ----------
@@ -357,6 +386,10 @@ def turso_push():
     hrs = c.execute("SELECT park, date, open, close FROM hours WHERE date >= ?", (since,)).fetchall()
     if hrs:
         turso([("INSERT OR REPLACE INTO hours VALUES (?,?,?,?)", list(h)) for h in hrs])
+    q = f"SELECT {', '.join(CAP_FIELDS)} FROM ride_capacity ORDER BY park, ride"
+    caps = [list(x) for x in c.execute(q)]
+    if caps != turso([(q, [])])[0]:  # only after capacities.csv has been edited
+        turso([("DELETE FROM ride_capacity", [])] + [("INSERT INTO ride_capacity VALUES (?,?,?,?,?,?,?)", x) for x in caps])
     print(f"Turso: sent {sent} rows")
 
 
@@ -475,6 +508,7 @@ def pull():
     if os.path.exists(os.path.join(DATA, "queues")):  # old-style CSV files: fold them in (duplicates are ignored)
         print("Imported", import_csv(), "queue readings from CSV files")
     turso_catch_up()
+    load_capacities()
     restore_files()
 
 
