@@ -532,6 +532,7 @@
 "Welcome to Starport: A Star Wars Encounter": "2026-12-22"
 },
 "disneys-animal-kingdom": {
+"Animal Care at Conservation Station": "2026-12-22",
 "Bluey's Wild World at Conservation Station": "2026-12-22",
 "Jumping Junction": "2026-12-22",
 "Wilderness Explorers": "2026-12-22",
@@ -901,6 +902,10 @@
 "Zadra Made In Małopolska": "2026-12-22",
 "Zagroda Reniferów": "2026-12-22",
 "Śmiejżelki Energuś": "2026-12-22"
+},
+"epcot": {
+"SeaBase Aquarium": "2026-12-22",
+"Soarin' Across America": "2026-12-22"
 },
 "europa-park": {
 "'Bellevue' Ferris Wheel": "2026-12-22",
@@ -2695,6 +2700,9 @@
 "Wild Buffalos": "2026-12-22",
 "Yucatán": "2026-12-22"
 },
+"seaworld-orlando": {
+"ALL NEW! Expedition Odyssey Fire & Ice": "2026-12-22"
+},
 "seaworld-san-antonio": {
 "A Joyful Splash": "2026-12-22",
 "A Wondrous Animal Connection": "2026-12-22",
@@ -3037,6 +3045,10 @@
 "Waku Waku": "2026-12-22",
 "Waterdwarf Alley": "2026-12-22",
 "Wirbelbaum": "2026-12-22"
+},
+"universal-islands-of-adventure": {
+"Doctor Doom's Fearfall®": "2026-12-22",
+"The High in the Sky Seuss Trolley Train Ride!™": "2026-12-22"
 },
 "walibi-belgium": {
 "4D - Wanted Alive": "2026-12-22",
