@@ -1747,7 +1747,7 @@ def countdown_video(args):
         for i, it in ((i, items[n - 1 - i]) for i in range(n)))
     park_tags = sorted(re.sub(r"[^A-Za-z0-9]", "", it["label"].replace("World of Adventures", "")
                               .replace("LEGOLAND", "Legoland").title()) for it in items[:4])  # A to Z: not the ranking
-    yt_title = f"Top {n} {country_short} theme parks to visit on {day.strftime('%A %-d %B')}"
+    yt_title = f"Top {n} {country_short} theme parks to visit on {day.strftime('%A %-d %B %Y')}"  # always with the year (Daz, 22 Dec)
     hashtags = f"{args.tags or f'#ThemePark #{country_short}ThemeParks #FamilyDayOut'} #Shorts"
     description = describe(
         f"Planning a day out at a {country_short} theme park on {date_txt}?",
