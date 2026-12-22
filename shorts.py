@@ -620,7 +620,22 @@ def _crowd(total):
 SYNTH_SCREAMS = False  # Daz wants happy on-ride screams; the code-made ones sounded more frightened, so they're off
 
 
-def park_sfx_stereo(total, lift_from, drop_at, passes):
+def ride_roar(slug, rides):
+    """A free recording of one of the #1 park's featured rides, if we have one (Daz: 'a roar from the ride at
+    number one if it's a rollercoaster'): assets/sounds/rides/<park slug>/<ride name, lower case, a-z0-9 and ->.wav,
+    credited in assets/sounds/credits.json under "rides/<slug>/<file>". None when there isn't one."""
+    for name in rides:
+        f = os.path.join(ROOT, "assets", "sounds", "rides", slug, re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") + ".wav")
+        if os.path.exists(f):
+            with wave.open(f) as w:
+                a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)
+                if w.getnchannels() == 2:
+                    a = a.reshape(-1, 2).mean(1)
+            return a / (np.abs(a).max() + 1e-9)
+    return None
+
+
+def park_sfx_stereo(total, lift_from, drop_at, passes, final_roar=None):
     """Theme park sound effects, made in code so there's nothing to license (Daz, 22 Dec: coasters, screams,
     laughing). A chain lift clacking up to the first drop, then on the drop and each reveal a coaster rushing past
     from left to right with riders screaming, over a soft crowd bed. Recorded clips in assets/sounds/ (freely licensed,
@@ -638,10 +653,26 @@ def park_sfx_stereo(total, lift_from, drop_at, passes):
     L, R = mono.copy(), mono.copy()
     for i, at in enumerate([drop_at] + list(passes)):
         x, pan = _passby()
+        clips = sound_clips()
+        rides = clips.get("ride")
+        if (final_roar is not None or clips.get("roar")) and i == len(passes):
+            # #1: a longer real coaster roar that builds into the reveal (Daz): the #1 park's own ride when we have it
+            r = final_roar if final_roar is not None else clips["roar"][0]
+            lead = 3.0
+            x = r * np.minimum(1, np.arange(len(r)) / (lead * SR)) ** 1.5  # swells up to the reveal
+            pan = np.tanh((np.arange(len(r)) / SR - lead) * 1.2)
+            if i % 2:
+                pan = -pan
+            _add(L, at - lead, x * np.sqrt((1 - pan) / 2), 1.15)
+            _add(R, at - lead, x * np.sqrt((1 + pan) / 2), 1.15)
+            continue
+        if rides:  # a real on-ride recording of the train at speed, panned the same way
+            r = rides[i % len(rides)][:len(x)]
+            x = np.zeros(len(x)); x[:len(r)] = r
         if i % 2:
             pan = -pan  # alternate direction
-        _add(L, at - .55, x * np.sqrt((1 - pan) / 2), 1.0)
-        _add(R, at - .55, x * np.sqrt((1 + pan) / 2), 1.0)
+        _add(L, at - .55, x * np.sqrt((1 - pan) / 2), .75)
+        _add(R, at - .55, x * np.sqrt((1 + pan) / 2), .75)
         if not SYNTH_SCREAMS:
             continue
         sc = _scream()
@@ -664,28 +695,47 @@ def sfx_moments(total, at_list, width=1.4):
     return d
 
 
-def recordings(total, drop_at, passes):
-    """(time, samples) for any recorded sounds in assets/sounds: 'scream*' clips on the drop and pass-bys,
-    'laugh*' and 'crowd*' clips after them. Empty when there are none."""
+def sound_clips():
+    """Recorded clips in assets/sounds, by kind ('ride', 'scream', 'laugh'), each normalised to peak 1."""
     d = os.path.join(ROOT, "assets", "sounds")
-    if not os.path.isdir(d):
-        return []
     clips = {}
-    for f in sorted(os.listdir(d)):
-        if f.endswith(".wav"):
-            with wave.open(os.path.join(d, f)) as w:
-                a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)
-                if w.getnchannels() == 2:
-                    a = a.reshape(-1, 2).mean(1)
-            clips.setdefault(re.sub(r"\d*\.wav$", "", f), []).append(a / (np.abs(a).max() + 1e-9))
+    if os.path.isdir(d):
+        for f in sorted(os.listdir(d)):
+            if f.endswith(".wav"):
+                with wave.open(os.path.join(d, f)) as w:
+                    a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)
+                    if w.getnchannels() == 2:
+                        a = a.reshape(-1, 2).mean(1)
+                clips.setdefault(re.sub(r"\d*\.wav$", "", f), []).append(a / (np.abs(a).max() + 1e-9))
+    return clips
+
+
+def sound_credits():
+    """'Sounds: by (licence), ...' for the caption, from assets/sounds/credits.json (CC BY needs a credit)."""
+    f = os.path.join(ROOT, "assets", "sounds", "credits.json")
+    if not os.path.exists(f):
+        return ""
+    seen = []
+    for c in json.load(open(f, encoding="utf-8")).values():
+        x = f"{c['by']} ({c['lic']})"
+        if x not in seen:
+            seen.append(x)
+    return "Sounds from Wikimedia Commons: " + ", ".join(seen)
+
+
+def recordings(total, drop_at, passes):
+    """(time, samples) for recorded happy screams on the drop and pass-bys, and laughter after every other one."""
+    clips = sound_clips()
     out, times = [], [drop_at] + list(passes)
+    fade = lambda c: c * np.minimum(1, (len(c) - np.arange(len(c))) / (.3 * SR))
     for i, at in enumerate(times):
         if clips.get("scream"):
-            c = clips["scream"][i % len(clips["scream"])][:int(2.2 * SR)]
-            out.append((at - .2, c * np.minimum(1, (len(c) - np.arange(len(c))) / (.3 * SR)) * .6))
+            c = clips["scream"][i % len(clips["scream"])][:int(3.5 * SR)]
+            c = c + 2.0 * _band(c, 900, 4000)  # lift the voices out of the ride noise so they carry on phones
+            out.append((at - .4, fade(c / (np.abs(c).max() + 1e-9)) * 1.5))
         if clips.get("laugh") and i % 2 == 1:
-            c = clips["laugh"][i // 2 % len(clips["laugh"])][:int(1.6 * SR)]
-            out.append((at + 1.6, c * np.minimum(1, (len(c) - np.arange(len(c))) / (.3 * SR)) * .4))
+            c = clips["laugh"][i // 2 % len(clips["laugh"])][:int(1.8 * SR)]
+            out.append((at + 1.8, fade(c) * .6))
     return out
 
 
@@ -1620,9 +1670,11 @@ def countdown_video(args):
             # hits[-2] is #1's reveal: the riser, drum fill and key change all land there
             music = score(total, hits, 0, 0, s_count - 1.2, reveals[-1], not args.no_drums).astype(float) / 32767
             passes = [s_count - .1] + reveals[1:]
-            fx = park_sfx_stereo(total, .3, passes[0], passes[1:])[:len(music)]
+            top = items[0]
+            fx = park_sfx_stereo(total, .3, passes[0], passes[1:],
+                                 ride_roar(top["slug"], [r for r, _ in top.get("top_rides") or []]))[:len(music)]
             fx = fx / (np.abs(fx).max() + 1e-9)
-            duck = 1 - .55 * sfx_moments(total, passes)[:len(music)]  # the music dips as each train rushes past
+            duck = 1 - .55 * np.maximum(sfx_moments(total, passes), sfx_moments(total, [passes[-1] - 1.2], 3.0))[:len(music)]  # the music dips as each train rushes past
             mix = np.tanh((music[:, None] * (.8 * duck)[:, None] + fx * .75) * 1.1)
             mix *= np.minimum(1, (total - np.arange(len(mix)) / SR) / 1.8)[:, None]
             write_wav(wav, (mix / (np.abs(mix).max() + 1e-9) * .89 * 32767).astype(np.int16))
@@ -1652,6 +1704,7 @@ def countdown_video(args):
           f"for the top {n} for {nxt.strftime('%A %-d %B')}.\n\n"
         f"{DISCLAIMER}\n\n{CREDITS}\n"
         + "".join(f"{it['label']} photos: {it['credit']} (Wikimedia Commons)\n" for it in items if it.get("credit"))
+        + (sound_credits() + "\n" if sound_credits() and not args.no_music else "")
         + f"\n{hashtags}")
     base = os.path.splitext(args.out)[0]
     with open(base + ".txt", "w") as f:
