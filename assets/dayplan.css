@@ -45,3 +45,4 @@
 .dpl-l i{position:absolute;top:0;height:12px;min-width:2px}.dpl-k i{border-radius:3px}
 .dpl .wk,.dpl-k .wk{background:var(--mute)}.dpl .qu,.dpl-k .qu{background:var(--accent2)}.dpl .ri,.dpl-k .ri{background:var(--accent)}
 @media(max-width:640px){.dpl-ax em{display:none}.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}}
+.dpl-s.wide{--l:58px;margin-top:12px}.wide .dpl-g u{font-size:11.5px;font-weight:600;color:var(--mute)}.wide .dpl-g.q i{height:28px;line-height:28px}.wide .dpl-g.q .fc-p{line-height:26px}.wide .dpl-g.v i{height:18px;line-height:18px}.wide .dpl-g.v .fc-p{line-height:17px}.dpl-s.pv{margin:2px 0 10px}
