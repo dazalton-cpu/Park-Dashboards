@@ -40,7 +40,7 @@ T_HOOK, T_FIRST, T_STOP, T_LIST, T_END = 2.5, 4.6, 4.05, 7.0, 3.5  # 33.8 s with
 # YouTube covers part of a Short while it plays (measured on Daz's iPhone, 22 Dec): icons above y=250, the channel name
 # and title below y=1500, the like and share buttons right of x=900 from y=1010 down, and about 40 px cropped off each side.
 # All text stays clear of those; only scenery goes under them.
-MID, MID_W = 478, 836  # centre and width of anything below y=1010
+MID, MID_W = W // 2, 730  # centre and width of anything below y=1010: in the middle (Daz) and still clear of the buttons
 T_HIT = 1.3  # how long a ride's best time stays lit before the next ride
 
 
@@ -460,7 +460,7 @@ class Reel:
         return Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3].copy())
 
     # rides: photo, the ride's own heat map scrolling through the day, and its best time, all on one screen (Daz, 22 Dec)
-    CW, LEFT, VIEW, HEAD_X = 204, 78, 800, 370  # width of an hour, left edge and width of the window, where "now" sits
+    CW, LEFT, VIEW, HEAD_X = 174, 192, 696, 450  # width of an hour, left edge and width of the window, where "now" sits
     TOP, HQ, HA = 990, 156, 100  # top of the heat map card, heights of the queue and the availability cells
 
     def strip(self, p):
@@ -564,7 +564,7 @@ class Reel:
                 d = ImageDraw.Draw(fr, "RGBA")
                 d.line([x, y0 + 40, x, y0 + ph - 14], fill=INK, width=14)
                 d.line([x, y0 + 40, x, y0 + ph - 16], fill=HOT, width=8)
-            put(fr, pill(hm(p["at"] if lit else now // 5 * 5), 52, WHITE, HOT, border=5), min(max(x, 145), MID + MID_W / 2 - 85), y0 + 28)
+            put(fr, pill(hm(p["at"] if lit else now // 5 * 5), 52, WHITE, HOT, border=5), min(max(x, MID - MID_W / 2 + 85), MID + MID_W / 2 - 85), y0 + 28)
             if lit:
                 put(fr, self.ticket(i), 735, 852, scale=pop(t - hit + .06, .32))
                 if i == 0:
