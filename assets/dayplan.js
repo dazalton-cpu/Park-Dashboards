@@ -95,7 +95,7 @@ function render(el,D,opt){
     if(gap>=30)rows+=`<li class="dpl-gap">☕ ${dur(Math.floor(gap/STEP)*STEP)} free for other rides, food and shows</li>`;
     rows+=`<li><div class="dpl-h"><span class="dpl-t">${hm(x.at)}</span><div class="dpl-n"><a href="${opt.base||''}ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(x.r.n)}">${E(x.r.n)} ›</a></div>`+
       `<span class="dpl-p" title="Popularity rank here, from how long its queues usually are">👥 ${x.r.rk}</span>`+
-      `<small>${[`🚶 ${x.walk} min from ${x.from?E(x.from):me?'where you are':'the entrance'}`,x.wait?`⏳ queue ~${x.wait} min`:'⏳ walk on',`🎢 ride ~${x.r.m} min`,`off by <b>${hm(x.rideEnd)}</b>`,
+      `<small>${[`🚶 ${x.walk} min from ${x.from?E(x.from):me?'where you are':'the entrance'}`,(x.wait?`⏳ queue ~${x.wait} min`:'⏳ walk on')+(opt.now&&opt.now[x.r.n]!=null?` (now ${opt.now[x.r.n]?opt.now[x.r.n]+' min':'walk on'})`:''),`🎢 ride ~${x.r.m} min`,`off by <b>${hm(x.rideEnd)}</b>`,
         p&&p[1]>=x.wait+10?`busiest around ${hm(p[0]*60)} (~${Math.round(p[1])} min)`:'',x.r.s==='down'&&now!=null?'temporary delay right now':''].filter(Boolean).map(z=>`<span>${z}</span>`).join(' · ')}</small></div>${strip(x)}</li>`;prev=x.ready;});
   if(out.length&&D.c-prev>=30)rows+=`<li class="dpl-gap">☕ ${dur(Math.floor((D.c-prev)/STEP)*STEP)} left until closing at ${hm(D.c)}</li>`;
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length;
