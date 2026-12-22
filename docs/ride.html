@@ -246,7 +246,7 @@ button.pill{font-family:inherit;cursor:pointer}
 .instchip{font-size:12px;font-weight:700;letter-spacing:.02em;color:#fff;background:rgba(20,184,166,.9);border:0;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit}
 .ytline{font-weight:600;color:var(--ink,#0f172a)}.ytline a{color:#c4302b;font-weight:700}.ytline .yti{color:#c4302b}
 .homechip{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#fff;color:#0f1e33!important;font-size:13px;font-weight:600;text-decoration:none;margin:0 8px 10px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}.hero .wrap>.homechip{display:flex;width:max-content;max-width:100%}.topbar .homechip{margin:0 6px 0 0}</style></head>
-<body class="wide"><header class="hero"><div class="hero-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<body class="wide rp"><header class="hero"><div class="hero-art" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <!-- skyline: ferris wheel, coaster with loop, drop tower, clock; white and teal line art -->
 <g stroke="#ffffff" stroke-opacity=".9" stroke-width="3">
 <circle cx="150" cy="118" r="78"/>
@@ -269,7 +269,7 @@ button.pill{font-family:inherit;cursor:pointer}
 <circle cx="560" cy="56" r="26" fill="#0b1f3a" fill-opacity=".35" stroke="#ffffff" stroke-width="3"/>
 <path d="M560 40V56L571 63" stroke="#5eead4" stroke-width="3.5"/>
 </svg>
-</div><div class="wrap"><span class="eyebrow">🎢 Ride details</span><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p><div id="rd-photo"></div><div class="pills"><a class="pill" href="index.html">← All attractions</a><a class="pill" id="rd-back" href="index.html">← Back to the attraction</a></div></div></header>
+</div><div class="wrap"><div class="ch"><a class="ch-b" id="rd-back" href="index.html" aria-label="Back to the attraction" title="Back to the attraction">←</a><div><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p></div><a class="ch-b" id="rd-home" href="day.html" aria-label="Plan my day here" title="Plan my day here">🏠</a></div></div></header>
 <main class="wrap"><style>
 .mfcw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.mfc-h{font-size:11px;font-weight:700;color:var(--mute);text-align:center}
 .mfc{border-radius:8px;padding:5px 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0f1e33;line-height:1.15}.mfc b{font-size:11px;font-weight:600;opacity:.8}.mfc span{font-size:14px;font-weight:800}.mfc small{font-size:10px;opacity:.75}.mfc.bg-none{opacity:.55;color:var(--ink)}
@@ -331,8 +331,53 @@ button.pill{font-family:inherit;cursor:pointer}
 .dpl-box{margin:16px 0}.dpl-box h2{margin-top:0}.dpl-d{margin-top:14px}.dpl-d>.dpl-box{margin-top:8px}
 .dpl-m .chipbtn{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.dpl-m .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .dpl-box+.planner{margin-bottom:16px}
-</style><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p><p>Theme Park Clock · updated 22 Dec 2026, 09:46 UTC</p></footer></main>
+/* attraction pages: folded cards under a short header (Daz, 22 Dec) */
+.cards .wrap{max-width:860px}
+:is(.cards,.rp) .hero{padding:12px 0 44px}:is(.cards,.rp) .hero:after{height:80px;bottom:-52px}:is(.cards,.rp) .hero-art{opacity:.14;bottom:10px;width:min(420px,60vw)}
+.ch{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:12px;align-items:center}
+.ch-b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}.ch-b:hover{text-decoration:none;background:rgba(255,255,255,.28)}
+:is(.cards,.rp) .hero h1{font-size:clamp(20px,5.6vw,30px);margin:0;line-height:1.15}:is(.cards,.rp) .hero .lead{font-size:14.5px;margin-top:2px;line-height:1.35}
+:is(.cards,.rp) .hero .homechip{margin-top:10px}
+:is(.cards,.rp) main.wrap{margin-top:-28px}.cards .card{margin:12px 0;padding:16px}
+.pc-note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--moderate);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
+.cards details.pc{padding:0}
+.cards details.pc>summary{display:grid;grid-template-columns:30px minmax(0,1fr) 20px;gap:12px;align-items:center;padding:15px 16px;color:inherit;font-weight:400;border-radius:18px}
+.cards details.pc>summary:before{content:none!important}.pc-i{font-size:23px;line-height:1}
+.pc-t b{display:block;font-size:17px;line-height:1.25}.pc-t small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:1px}
+.pc-a{width:9px;height:9px;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);justify-self:center;margin-top:-5px;transition:transform .15s}
+details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
+.pc-b{padding:4px 16px 16px;border-top:1px solid var(--line)}.pc-b>:first-child{margin-top:10px}
+.pc-dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:10px 0 0;font-size:14px}.pc-dl dt{color:var(--mute)}.pc-dl dd{margin:0;font-weight:600;text-align:right}
+.pc-map{border-radius:12px;overflow:hidden;margin-top:10px}.pc-map svg.mini{display:block;width:100%;height:190px;background:color-mix(in srgb,var(--rain) 14%,var(--card))}
+.cards details.sf{margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line)}.cards details.sf>summary{display:flex;justify-content:space-between;align-items:center;font-size:14.5px}
+.cards details.sf>summary:before{content:none!important}.cards details.sf>summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 5px 0 10px;flex:none}
+.cards details.sf[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+.sfl{display:flex;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-weight:600;font-size:14.5px}
+.pc-crowd{cursor:pointer}.pc-crowd .fc7-h{align-items:center;flex-wrap:nowrap;font-size:16px}.pc-crowd .fc7-h b{color:var(--accent);font-size:13.5px}
+.showall{font:inherit;font-weight:700;font-size:14.5px;display:block;width:100%;padding:11px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--accent);cursor:pointer}[hidden]{display:none!important}
+/* inside the cards: no boxes within boxes */
+.cards .now{padding:0;border:0;background:none}.cards .now-head h3{font-size:14px}.cards .now-head{margin-bottom:10px}.cards .now input{width:100%}.cards .now-head>div{width:100%}
+.cards .mybar{margin:12px 0}.nowsort{margin-bottom:10px}
+.cards .now .rides{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}@media(max-width:640px){.cards .now .rides{grid-template-columns:1fr}}
+.rides.flat .area-h{display:none!important}.rides:not(.srch) .ride.cut{display:none!important}
+.cards .lbcard{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0 0}.cards .lbcard h3{margin:0 0 8px;font-size:15px}
+.cards .sf .tiles{margin-top:12px}.cards #avail-fc{padding:0;border:0;box-shadow:none;margin:10px 0 0}.cards #avail-fc>h2{display:none}
+.cards .dpl-box{margin:0}.cards .dpl-lite .dpl-box>h2{display:none}
+.dpl-lite:not(.full) .dpl-ax,.dpl-lite:not(.full) .dpl-tr,.dpl-lite:not(.full) .dpl-k,.dpl-lite:not(.full) .dpl-f{display:none}.dpl-lite:not(.full) .dpl-h{margin-bottom:0}
+.pc-go{font:inherit;font-size:14px;font-weight:600;width:100%;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+/* the month, opened from the crowd forecast */
+.mo h3{margin:0 36px 2px 0;font-size:18px}.mo-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
+.mo-h{font-size:11px;font-weight:700;color:var(--mute);text-align:center;text-transform:uppercase}
+.mo-d{font:inherit;border:0;border-radius:10px;padding:6px 2px;min-height:50px;text-align:center;color:#fff;cursor:pointer;line-height:1.2}.mo-d b{display:block;font-size:16px}.mo-d span{font-size:11px;font-weight:600;white-space:nowrap}
+.mo-d.lv-bg-none{color:var(--mute);border:1px dashed var(--line)}.mo-d.sel{box-shadow:0 0 0 3px var(--accent)}
+.mo-i{min-height:42px;margin:12px 0 0;font-size:14px}.mo .legend{margin:12px 0 0}
+.pc-fa{font-size:13px;color:var(--mute);margin-top:9px}.pc-fa b{color:var(--ink)}
+.wf{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}.wf>small{font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap}
+/* ride pages share the short header; the photo is a slim strip under it (22 Dec) */
+.rp .rd-ph{margin:0 0 12px;max-width:none}.rp .rd-ph img{height:150px;max-height:none;box-shadow:var(--shadow)}.rp .rd-ph figcaption,.rp .rd-ph figcaption a{color:var(--mute);opacity:1}.rp .rd-ph figcaption{font-size:11px;margin-top:4px}
+.rp #rd>.card:first-child{margin-top:0}@media(min-width:800px){.rp .rd-ph img{height:220px}}
+</style><div id="rd-photo"></div><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
+<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><a href="https://queue-times.com/" rel="noopener"><strong>Powered by Queue-Times.com</strong></a> · <a href="https://www.themeparks.wiki/" rel="noopener"><strong>Powered by ThemeParks.wiki</strong></a> · Weather: <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">data from MET Norway (The Norwegian Meteorological Institute), CC BY 4.0</a>.</p><p>Wait times are the posted times reported by each park, sampled every few minutes. Posted times are often padded, so treat them as a guide to how busy the park was, not exact waits.</p><p class="disclaim"><strong>Disclaimer.</strong> Independent site, not affiliated with any attraction. Data is collected automatically from third-party sources and may contain errors; forecasts are guidance only. Always check official sources before you travel.</p><p>Theme Park Clock · updated 22 Dec 2026, 10:01 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -459,7 +504,7 @@ function localNow(tz){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:tz||u
   return {day:`${p.year}-${p.month}-${p.day}`,t:+p.hour*60+ +p.minute};}
 function render(el,D,opt){
   if(!el||!D)return;opt=opt||{};
-  if(D.msg){el.innerHTML=`<h2>🗓️ Day plan</h2><p class="sub">${E(D.msg)}</p>`;return;}
+  if(D.msg){el.innerHTML=`<h2>🗓️ Best time to ride</h2><p class="sub">${E(D.msg)}</p>`;return;}
   const {L,t,live,mode,now,me,chosen,out}=context(D,opt,el.dataset.mode),left=chosen.filter(r=>!out.some(x=>x.r.n===r.n));
   const span=D.c-D.o,pc=x=>(100*(x-D.o)/span).toFixed(2)+'%',hrs=[];
   for(let h=Math.floor(D.o/60);h*60<D.c;h++)hrs.push(h);
@@ -482,7 +527,7 @@ function render(el,D,opt){
   const total=out.reduce((a,x)=>a+x.wait,0),n=out.length;
   const head=n?`${n===1?'The most popular ride':`The ${n} most popular rides`}${n<TOP&&now==null&&!left.length?' with recorded queues':''}, about <b>${total?dur(total):'no time'}</b> queuing in total.`:
     now!=null?'None of the most popular rides fits into the time left today.':'None of the most popular rides fits between opening and closing.';
-  el.innerHTML=`<h2>🗓️ Day plan: best times for the top ${n>1?n:''} rides</h2>
+  el.innerHTML=`<h2>🗓️ Best time to ride${n>1?`: top ${n} rides`:''}</h2>
 <div class="sub"><b>${E(D.L)}</b> · ${D.est?'expected to be open about':'open'} <b>${hm(D.o)}–${hm(D.c)}</b> (${dur(span)}). ${head}</div>
 ${live?`<div class="chips dpl-m"><button type="button" class="chipbtn${mode==='now'?' on':''}" data-m="now">⏱️ Rest of today</button><button type="button" class="chipbtn${mode==='day'?' on':''}" data-m="day">🗓️ Whole day</button></div>`:''}
 ${n?`<div class="dpl"><ol>${rows}</ol></div>
@@ -516,7 +561,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf()
     document.title=name+' · '+D.label;
     $('rd-title').textContent=name;
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
-    $('rd-back').href='parks/'+slug+'.html';
+    $('rd-back').href='parks/'+slug+'.html';$('rd-home').href='day.html?p='+encodeURIComponent(slug);
     if(R&&R.photo){const P=R.photo;$('rd-photo').innerHTML=`<figure class="rd-ph"><img src="photos/${P.f}" alt="${name}" loading="lazy">`+
       `<figcaption>Photo: ${(P.by&&!/^unknown/i.test(P.by))?P.by.replace(/</g,'&lt;'):'author named on the file page'} · <a href="${P.page}" target="_blank" rel="noopener">${P.lic}</a>, via Wikimedia Commons</figcaption></figure>`;}
     if(!R){$('rd').innerHTML='<div class="card"><p class="sub">We have no records for this ride yet.</p></div>';return;}
@@ -587,7 +632,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf()
     const bestCard=()=>{const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       if(!BD)return `<section class="card" id="rd-best"><h2>🕒 Best time to ride</h2><p class="sub">${R.afc==null?`${E(name)} hasn't run on the attraction's recent open days, so there's no best time until it reopens.`:'There isn\'t enough queue history, or no opening day has been announced yet, so we can\'t pick a best time.'}</p></section>`;
       const r=BD,Q=r.quiet,qv=v=>Math.round(v)?`about ${Math.round(v)} min`:'little or no queue',pc=t=>(100*(t-r.a)/(r.z-r.a)).toFixed(2)+'%',wid=m=>(100*m/(r.z-r.a)).toFixed(2)+'%';
-      const plan=`<a href="parks/${slug}.html#dayplan">day plan</a>`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
+      const plan=`<a href="parks/${slug}.html#dayplan">Best time to ride</a> list for the whole attraction`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
       let head,body;
       if(slot){const p=PR.all[slotI-1],n=PR.all[slotI+1],isTop=PR.top.some(x=>x.r.n===name);
         head=`<b>${hm(slot.at)}</b><span>${slot.wait?`expect to queue about ${slot.wait} min`:'expect to walk on'}, and be off by ${hm(slot.rideEnd)}</span>`;
@@ -866,4 +911,52 @@ function steps(){
 document.addEventListener('click',function(e){var b=e.target.closest('.instb');if(!b)return;e.preventDefault();
  if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;});return;}
  if(window.openSheet)openSheet(steps());});
-})();</script><script>(function(){var B='20261222094556';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script></body></html>
+})();</script><script>(function(){var B='20261222100114';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script><script>/* Pull down to refresh, for the site opened from an iPhone or iPad home screen. Every browser, and Android's installed
+   app, already has its own pull to refresh; only iOS drops it there, and navigator.standalone is true only there. */
+(function(){
+if(navigator.standalone!==true)return;
+var GO=70,MAX=110;                       /* px the badge travels: far enough to refresh, and the furthest it goes */
+var OWN='.mapbox,.msheet,.tilepop,.avpop,.fcpop,.maptip,input,select,textarea';  /* these keep their own touches */
+var st=document.createElement('style');
+st.textContent='.ptr{position:fixed;z-index:200;left:50%;top:env(safe-area-inset-top,0px);margin-left:-21px;width:42px;height:42px;border-radius:50%;background:#fff;color:#1166b3;box-shadow:0 4px 16px rgba(11,31,58,.35);display:grid;place-items:center;transform:translateY(-70px);visibility:hidden;pointer-events:none}'
+ +'.ptr.back{transition:transform .22s ease-out,visibility 0s .22s}.ptr.on{visibility:visible}.ptr.on.back{transition:transform .22s ease-out}'
+ +'.ptr svg{width:24px;height:24px;display:block;opacity:.45}.ptr.go svg{opacity:1}.ptr.spin svg{animation:ptrs .8s linear infinite}@keyframes ptrs{to{transform:rotate(360deg)}}'
+ +'.ptr-m{position:absolute;top:50px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0b1f3a;color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px}.ptr-m:empty{display:none}';
+document.head.appendChild(st);
+var el=document.createElement('div');el.className='ptr';el.setAttribute('role','status');
+el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 2.8v4.4h-4.4"/></svg><span class="ptr-m"></span>';
+document.body.appendChild(el);
+var icon=el.firstChild,msg=el.lastChild,x0=0,y0=0,d=0,track=false,pulling=false,busy=false;
+function cls(c){el.className='ptr'+(c?' '+c:'');}
+function put(y){el.style.transform='translateY('+y+'px)';}
+function hide(){busy=pulling=track=false;d=0;msg.textContent='';icon.style.transform='';cls('back');put(-70);}
+function atTop(t){                       /* the page, and any scrolling list under the finger, must already be at the top */
+ if((window.scrollY||0)>0)return false;
+ for(var n=t;n&&n!==document.body&&n.nodeType===1;n=n.parentElement)if(n.scrollTop>0)return false;
+ return true;}
+function refresh(){
+ busy=true;msg.textContent='Refreshing…';icon.style.transform='';cls('on back go spin');put(14);
+ /* check the connection first: a failed reload would leave a blank screen with no browser buttons */
+ var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},10000);
+ fetch('/version.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw 0;clearTimeout(tm);location.reload();})
+ .catch(function(){clearTimeout(tm);msg.textContent='No connection. Try again.';cls('on back go');setTimeout(hide,2200);});}
+document.addEventListener('touchstart',function(e){
+ if(busy)return;
+ if(e.touches.length!==1){if(pulling)hide();track=false;return;}
+ var t=e.target;track=!(t.closest&&t.closest(OWN))&&atTop(t);
+ x0=e.touches[0].clientX;y0=e.touches[0].clientY;d=0;},{passive:true});
+document.addEventListener('touchmove',function(e){
+ if(!track||busy)return;
+ var dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;
+ if(!pulling){
+  if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+  if(dy<=Math.abs(dx)||!e.cancelable){track=false;return;}   /* scrolling up the page or swiping sideways */
+  pulling=true;}
+ if(e.cancelable)e.preventDefault();
+ d=Math.min(MAX,Math.max(0,dy)*.5);
+ cls('on'+(d>=GO?' go':''));put(d-56);icon.style.transform='rotate('+Math.round(d/GO*270)+'deg)';},{passive:false});
+document.addEventListener('touchend',function(){if(!pulling){track=false;return;}pulling=track=false;if(d>=GO)refresh();else hide();},{passive:true});
+document.addEventListener('touchcancel',function(){if(!busy)hide();},{passive:true});
+addEventListener('pageshow',function(e){if(e.persisted)hide();});
+})();
+</script></body></html>
