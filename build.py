@@ -2655,7 +2655,7 @@ function monthCal(f,y,m){
   box.innerHTML=wk.map((x,i)=>{const dt=new Date(x.d+'T12:00:00');
     return `<div class="fc7-d lv-bg-${x.open===false?'none':x.lv}" data-d="${x.d}">`+
       `<div class="fc7-w">${i===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</div><div class="fc7-n">${dt.getDate()}</div>`+
-      `<div class="fc7-l">${x.open===false?(x.tbc?'TBC':'Closed'):LVN[x.lv]}</div>${x.wx?`<div class="fc7-s" role="img" aria-label="${WXN[x.wx[0]][1]}">${WXN[x.wx[0]][0]}</div>`:''}${x.av!=null?`<button type="button" class="fc7-a" data-av aria-label="Ride availability ${x.av}%, see each ride">${x.av}%</button>`:''}</div>`;}).join('');
+      `<div class="fc7-l">${x.open===false?(x.tbc?'TBC':'Closed'):LVN[x.lv]}</div>${x.wx?`<div class="fc7-s" role="img" aria-label="${WXN[x.wx[0]][1]}">${WXN[x.wx[0]][0]}</div>`:''}${x.av!=null?`<button type="button" class="fc7-a" data-av aria-label="Ride availability ${x.av}%, see each ride"><i aria-hidden="true">🛠️</i>${x.av}%</button>`:''}</div>`;}).join('');
   return;
   const pop=document.createElement('div');pop.className='fcpop';document.body.appendChild(pop);let t=null;
   function show(el){clearTimeout(t);const d=new Date((el.dataset.d||wk[0].d)+'T12:00:00');pop.innerHTML=monthCal(FC1,d.getFullYear(),d.getMonth());
