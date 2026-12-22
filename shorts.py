@@ -777,33 +777,134 @@ def header(fig, date_txt=None, alpha=1.0):
                  fontweight="bold", alpha=alpha, zorder=6)
 
 
-def end_card(fig, a, date_txt, follow="Follow for more ride stories"):
+def ease_back(t, k=1.7):
+    """Ease-out with a little overshoot, for things that pop into place."""
+    t = min(max(t, 0.0), 1.0) - 1
+    return 1 + (k + 1) * t ** 3 + k * t ** 2
+
+
+def _bez(p0, p1, p2, p3, n=60):
+    u = np.linspace(0, 1, n)[:, None]
+    return (1 - u) ** 3 * p0 + 3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u ** 2 * p2 + u ** 3 * p3
+
+
+# The channel logo's coaster track (assets/channel-logo.svg, 800 x 800, y down), as a polyline
+_TRACK = np.vstack([_bez(*map(np.array, seg)) for seg in (
+    ((110, 560), (190, 560), (210, 300), (320, 300)),
+    ((320, 300), (420, 300), (400, 500), (500, 500)),
+    ((500, 500), (580, 500), (600, 400), (700, 400)))])
+_TRACK_S = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(_TRACK, axis=0).T))])
+
+
+def _track_upto(f):
+    """Points of the logo's track from its start to fraction f of its length."""
+    L = _TRACK_S[-1] * min(max(f, 0), 1)
+    k = int(np.searchsorted(_TRACK_S, L))
+    pts = _TRACK[:max(k, 1)]
+    if 0 < k < len(_TRACK):
+        a = (L - _TRACK_S[k - 1]) / (_TRACK_S[k] - _TRACK_S[k - 1] + 1e-9)
+        pts = np.vstack([pts, _TRACK[k - 1] + a * (_TRACK[k] - _TRACK[k - 1])])
+    return pts
+
+
+def animated_logo(fig, rect, te):
+    """The channel logo drawn live from its SVG shapes so it can move: the tile pops in, the coaster track
+    draws itself, the clock hands spin round and settle on the logo's time, then a train rides the track."""
+    pop = ease_back(te / .55)
+    if pop <= 0:
+        return
+    x, y, w, h = rect
+    cx, cy = x + w / 2, y + h / 2
+    w2, h2 = w * pop, h * pop
+    ax = fig.add_axes([cx - w2 / 2, cy - h2 / 2, w2, h2], zorder=3)
+    ax.set_xlim(0, 800); ax.set_ylim(800, 0); ax.axis("off")
+    tile = FancyBboxPatch((0, 0), 800, 800, boxstyle="round,pad=0,rounding_size=144", lw=0, fc="none")
+    ax.add_patch(tile)
+    yy, xx = np.mgrid[0:1:64j, 0:1:64j]
+    g = (xx + yy) / 2
+    c0, c1, c2 = (np.array(matplotlib.colors.to_rgb(c)) for c in ("#0b1f3a", "#14467d", "#0e9aa7"))
+    grad = np.where((g < .55)[..., None], c0 + (c1 - c0) * (g / .55)[..., None],
+                    c1 + (c2 - c1) * ((g - .55) / .45)[..., None])
+    im = ax.imshow(grad, extent=(0, 800, 800, 0), interpolation="bilinear", zorder=0)
+    im.set_clip_path(tile)
+    for x0, y0 in ((190, 470), (290, 330), (390, 390), (490, 500), (590, 455)):  # support towers rise up
+        top = 640 - (640 - y0) * ease((te - .15) / .45)
+        ax.plot([x0, x0], [640, top], color="white", alpha=.5, lw=16 * w2 * 1080 / 800 / 1.0 * .72,
+                solid_capstyle="round", zorder=1)
+    lw = 46 * w2 * 1080 / 800 * .72  # svg units -> points at 1080 px wide, 72 pt per inch at dpi 100
+    pts = _track_upto(ease((te - .25) / .7))
+    if len(pts) > 1:
+        for k, al in ((2.2, .12), (1.6, .2)):  # glow
+            ax.plot(pts[:, 0], pts[:, 1], color="#5eead4", lw=lw * k, alpha=al, solid_capstyle="round", zorder=2)
+        ax.plot(pts[:, 0], pts[:, 1], color="#5eead4", lw=lw, solid_capstyle="round", zorder=3)
+    if te > 1.0:  # a little train rides the track, again and again
+        for j in range(3):
+            f = ((te - 1.0) / 1.7 - j * .035) % 1
+            L = _TRACK_S[-1] * f
+            k = min(int(np.searchsorted(_TRACK_S, L)), len(_TRACK) - 1)
+            px, py = _TRACK[k]
+            ax.add_patch(Circle((px, py - 4), 30, color=POP[j % len(POP)], zorder=4, lw=3, ec="white"))
+    ck = ease_back((te - .1) / .5)
+    if ck > 0:
+        ax.add_patch(Circle((560, 230), 118 * ck, color="white", zorder=5))
+        ax.add_patch(Circle((560, 230), 118 * ck, fill=False, ec="#5eead4", lw=10 * w2 * 1080 / 800 * .72, zorder=6))
+        for a0 in range(4):
+            v = np.array([np.sin(a0 * np.pi / 2), -np.cos(a0 * np.pi / 2)])
+            p0, p1 = np.array((560, 230)) + v * 84 * ck, np.array((560, 230)) + v * 102 * ck
+            ax.plot(*zip(p0, p1), color="#0b1f3a", alpha=.35, lw=8 * w2 * 1080 / 800 * .72, solid_capstyle="round", zorder=6)
+        spin = (1 - ease((te - .2) / 1.3)) * 4 * np.pi  # hands whizz round, then settle
+        hl = 22 * w2 * 1080 / 800 * .72
+        for ang0, ln in ((0.0, 68), (np.arctan2(50, -30) + np.pi / 2, 58)):  # minute hand up, hour hand to ~4 o'clock
+            ang = ang0 + spin * (1 if ln == 68 else 1 / 3)
+            ax.plot([560, 560 + ln * ck * np.sin(ang)], [230, 230 - ln * ck * np.cos(ang)], color="#0b1f3a", lw=hl,
+                    solid_capstyle="round", zorder=7)
+        ax.add_patch(Circle((560, 230), 12 * ck, color="#0b1f3a", zorder=8))
+
+
+def end_card(fig, a, date_txt, follow="Follow for more ride stories", te=None):
+    """The closing card. te = seconds since it began (defaults from a); everything lands one after another:
+    logo pops and comes alive, title rises, bullets slide in, the Like & follow button bounces and pulses."""
+    te = a * 1.2 if te is None else te
     backdrop(fig)
+    rise = ease((te - .3) / .9)
     hero = _img("hero-art.png")
     if hero is not None:
-        hx = fig.add_axes([0, .02, 1, .19], zorder=1)
-        hx.imshow(hero, alpha=a * .8)
+        hx = fig.add_axes([0, .02 - .08 * (1 - rise), 1, .19], zorder=1)
+        hx.imshow(hero, alpha=.8 * rise)
         hx.axis("off")
-    logo = _img("channel-logo.png")
-    if logo is not None:
-        lx = fig.add_axes([.39, .735, .22, .124], zorder=2)
-        lx.imshow(logo, alpha=a)
-        lx.axis("off")
-    fig.text(.5, .66, CHANNEL, ha="center", va="center", color=INK, fontsize=62, fontweight="bold", alpha=a)
+    rng = np.random.default_rng(3)
+    for i in range(26):  # twinkling sparkles in the brand pop colours
+        sx, sy, ph = rng.uniform(.05, .95), rng.uniform(.25, .95), rng.uniform(0, 6.3)
+        tw = max(0, np.sin(te * 3.2 + ph)) ** 3 * ease((te - .4) / .6)
+        if tw > .05:
+            fig.text(sx, sy, "✦", color=POP[i % len(POP)], fontsize=14 + 16 * tw, alpha=.85 * tw,
+                     ha="center", va="center", zorder=1)
+    animated_logo(fig, [.36, .715, .28, .158], te)
+    tt = ease((te - .35) / .5)
+    fig.text(.5, .66 - .03 * (1 - tt), CHANNEL, ha="center", va="center", color=INK, fontsize=62,
+             fontweight="bold", alpha=tt)
     for i, (line, col) in enumerate([("Plan your visit", QUIET), ("Track ride performance", MODERATE),
                                      ("Forecast ride availability", BUSY), ("Maximise your day", VBUSY)]):
-        b = ease((a - .2 - i * .15) / .5) if a < 1 else 1
-        fig.text(.2, .575 - i * .042, "●", ha="center", va="center", color=col, fontsize=30, alpha=b)
-        fig.text(.24, .575 - i * .042, line, ha="left", va="center", color=INK, fontsize=36, fontweight="bold",
-                 alpha=b)
-    fig.patches.append(FancyBboxPatch((.12, .355), .76, .06, boxstyle="round,pad=0,rounding_size=.025",
-                                      transform=fig.transFigure, color=ACCENT, alpha=a))
-    fig.text(.5, .385, SITE or "Like & follow", ha="center", va="center", color=NAVY, fontsize=38 if SITE else 44,
-             fontweight="bold", alpha=a)
+        b = ease((te - .6 - i * .14) / .4)
+        dx = -.25 * (1 - b)
+        fig.text(.2 + dx, .575 - i * .042, "●", ha="center", va="center", color=col, fontsize=30, alpha=b)
+        fig.text(.24 + dx, .575 - i * .042, line, ha="left", va="center", color=INK, fontsize=36,
+                 fontweight="bold", alpha=b)
+    bp = ease_back((te - 1.25) / .45, 2.6)
+    if bp > 0:
+        pulse = 1 + .035 * max(0, np.sin((te - 1.7) * 5.5)) * (te > 1.7)
+        sc = bp * pulse
+        bw, bh = .76 * sc, .06 * sc
+        fig.patches.append(FancyBboxPatch((.5 - bw / 2, .385 - bh / 2), bw, bh,
+                                          boxstyle=f"round,pad=0,rounding_size={.025 * sc}",
+                                          transform=fig.transFigure, color=ACCENT, alpha=min(1, bp)))
+        fig.text(.5, .385, SITE or "Like & follow", ha="center", va="center", color=NAVY,
+                 fontsize=(38 if SITE else 44) * max(sc, .01), fontweight="bold", alpha=min(1, bp))
+    fa = ease((te - 1.6) / .5)
     two = "\n" in follow
     fig.text(.5, .305 if two else .32, follow, ha="center", va="center", color=ACCENT, fontsize=30,
-             fontweight="bold", alpha=a, linespacing=1.25)
-    fig.text(.5, .252 if two else .285, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=24, alpha=a)
+             fontweight="bold", alpha=fa, linespacing=1.25)
+    fig.text(.5, .252 if two else .285, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=24, alpha=fa)
 
 
 class Globe:
@@ -1059,7 +1160,7 @@ def ride_video(args):
 
     def draw(fig, t):
         if t >= s_end:
-            end_card(fig, min((t - s_end) / 1.2, 1), date_txt)
+            end_card(fig, min((t - s_end) / 1.2, 1), date_txt, te=t - s_end)
             return
         backdrop(fig)
         if photo is not None:
@@ -1312,7 +1413,7 @@ def countdown_video(args):
 
     def draw(fig, t):
         if t >= s_end:
-            end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow=check_back)
+            end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow=check_back, te=t - s_end)
             return
         if t < s_count:  # fast colourful photo montage with the hook (the first seconds decide if people stay)
             if montage:
