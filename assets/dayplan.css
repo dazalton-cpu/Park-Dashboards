@@ -38,3 +38,10 @@
 .acw{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.act{grid-column:1/-1;font-size:12.5px;color:var(--mute)}.act b{color:var(--ink)}
 .acu{display:grid;grid-template-columns:1fr auto;gap:1px 6px;align-content:start;align-items:center;border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12.5px;font-weight:600;background:var(--card)}.acu small{grid-column:1/-1;font-size:11.5px;font-weight:500;color:var(--mute)}
 .acu b{border-radius:6px;padding:1px 6px;color:#0f1e33;font-size:13px;font-weight:800}.acu .ac-none{background:var(--soft);color:var(--mute)}
+/* The hour strip on a ride's own page ("Best time to ride today", in build.py): hours, forecast queues, then walk / queue / ride */
+.dpl-ax,.dpl-q,.dpl-l{position:relative}.dpl-ax{height:16px;margin-top:12px}.dpl-q{height:20px}.dpl-l{height:12px;margin-top:3px;background:var(--soft);border-radius:4px}
+.dpl-ax span,.dpl-q span{position:absolute;top:0;box-sizing:border-box}.dpl-ax span{font-size:11px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.dpl-ax em{font-style:normal}
+.dpl-q span{height:20px;line-height:20px;text-align:center;font-size:11px;font-weight:700;color:#0f1e33;border-right:2px solid var(--card);border-radius:4px;overflow:hidden}.dpl-q .bg-none{background:var(--soft)}
+.dpl-l i{position:absolute;top:0;height:12px;min-width:2px}.dpl-k i{border-radius:3px}
+.dpl .wk,.dpl-k .wk{background:var(--mute)}.dpl .qu,.dpl-k .qu{background:var(--accent2)}.dpl .ri,.dpl-k .ri{background:var(--accent)}
+@media(max-width:640px){.dpl-ax em{display:none}.dpl-q span{font-size:9.5px;border-right-width:1px;border-radius:3px}.dpl-ax span{font-size:10px}}
