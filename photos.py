@@ -307,14 +307,14 @@ def find_new(cfg, budget_s=40, most=6):
     looked, waiting = load(LOOKED, {}), load(WAITING, {})
     picks = load(PICKS, {})
     no = {(s, i) for s, imgs in picks.get("_rejected", {}).items() for i in imgs}
-    waiting = {s: {r: e for r, e in d.items() if r not in picks.get(s, {}) and (s, e["img"]) not in no}
+    waiting = {s: {r: e for r, e in d.items() if not picks.get(s, {}).get(r) and (s, e["img"]) not in no}
                for s, d in waiting.items()}
     today, stale = date.today().isoformat(), (date.today() - timedelta(days=LOOK_AGAIN_DAYS)).isoformat()
     todo = []
     for p in cfg.get("parks", []):
         slug = p["slug"]
         for ride, r in load(os.path.join(ROOT, "docs", "rides", slug + ".json"), {}).get("rides", {}).items():
-            if (r.get("photo") or r.get("kind") == "show" or NOT_A_RIDE.search(ride) or ride in picks.get(slug, {})
+            if (r.get("photo") or r.get("kind") == "show" or NOT_A_RIDE.search(ride) or picks.get(slug, {}).get(ride)
                     or ride in waiting.get(slug, {}) or looked.get(slug, {}).get(ride, "") > stale):
                 continue
             todo.append(((r.get("now") or {}).get("state") != "open", looked.get(slug, {}).get(ride, ""), slug, ride, p["label"]))

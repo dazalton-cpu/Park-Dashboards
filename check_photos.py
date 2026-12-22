@@ -31,7 +31,7 @@ def waiting():
     picks = load(PICKS)
     return [(slug, ride, e["img"], e["f"]) for slug, rides in sorted(load(os.path.join(PHOTOS, "waiting.json")).items())
             for ride, e in sorted(rides.items())
-            if ride not in picks.get(slug, {}) and e["img"] not in picks.get("_rejected", {}).get(slug, [])]
+            if not picks.get(slug, {}).get(ride) and e["img"] not in picks.get("_rejected", {}).get(slug, [])]
 
 
 def sheets(items):
