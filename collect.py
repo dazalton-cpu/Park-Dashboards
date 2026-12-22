@@ -505,6 +505,10 @@ def main():
         photos.update(cfg, budget_s=90)
     except Exception as e:
         print(f"photos: skipped: {e}", file=sys.stderr)
+    try:  # the hand-picked ones in ride_photos.json
+        photos.fetch_picked(budget_s=60)
+    except Exception as e:
+        print(f"photos: hand-picked: {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":

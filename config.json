@@ -26,7 +26,7 @@
     }
   },
   "parks": [
-    {"slug": "disneyland-park-paris", "tz": "Europe/Paris", "label": "Disneyland Park (Paris)", "entrance": [48.8707, 2.7792], "country": "France", "match": ["disneyland park"], "exclude": ["studios"], "tpw_id": "dae968d5-630d-4719-8b06-3d107e944401"},
+    {"slug": "disneyland-park-paris", "wikidata": "Q2313567", "tz": "Europe/Paris", "label": "Disneyland Park (Paris)", "entrance": [48.8707, 2.7792], "country": "France", "match": ["disneyland park"], "exclude": ["studios"], "tpw_id": "dae968d5-630d-4719-8b06-3d107e944401"},
     {"slug": "walt-disney-studios-paris", "tz": "Europe/Paris", "label": "Disney Adventure World (Paris)", "country": "France", "match_any": ["studios", "adventure world"], "tpw_id": "ca888437-ebb4-4d50-aed2-d227f7096968"},
     {"slug": "europa-park", "tz": "Europe/Berlin", "label": "Europa-Park", "country": "Germany", "match_any": ["europa park", "europa-park", "europapark"], "tpw_id": "639738d3-9574-4f60-ab5b-4c392901320b"},
     {"slug": "heide-park", "tz": "Europe/Berlin", "label": "Heide Park", "country": "Germany", "match_any": ["heide park", "heide-park", "heidepark"], "tpw_id": "66e12a41-3a09-40cd-8f55-8d335d9d7d93"},
@@ -67,7 +67,7 @@
     {"slug": "carowinds", "tz": "America/New_York", "label": "Carowinds", "country": "United States", "match": ["carowinds"], "tpw_id": "24cdcaa8-0500-4340-9725-992865eb18d6"},
     {"slug": "cedar-point", "tz": "America/New_York", "label": "Cedar Point", "country": "United States", "match": ["cedar point"], "tpw_id": "c8299e1a-0098-4677-8ead-dd0da204f8dc"},
     {"slug": "disney-california-adventure", "tz": "America/Los_Angeles", "label": "Disney California Adventure", "country": "United States", "match": ["disney california adventure"], "tpw_id": "832fcd51-ea19-4e77-85c7-75d5843b127c"},
-    {"slug": "disneyland-park-california", "tz": "America/Los_Angeles", "label": "Disneyland Park (California)", "country": "United States", "match": ["disneyland park"], "tpw_id": "7340550b-c14d-4def-80bb-acdb51d49a66"},
+    {"slug": "disneyland-park-california", "wikidata": "Q181185", "tz": "America/Los_Angeles", "label": "Disneyland Park (California)", "country": "United States", "match": ["disneyland park"], "tpw_id": "7340550b-c14d-4def-80bb-acdb51d49a66"},
     {"slug": "dollywood", "tz": "America/New_York", "label": "Dollywood", "country": "United States", "match": ["dollywood"], "tpw_id": "7502308a-de08-41a3-b997-961f8275ab3c"},
     {"slug": "dorney-park", "tz": "America/New_York", "label": "Dorney Park", "country": "United States", "match": ["dorney park"], "tpw_id": "19d7f29b-e2e7-4c95-bd12-2d4e37d14ccf"},
     {"slug": "californias-great-america", "tz": "America/Los_Angeles", "label": "California's Great America", "country": "United States", "match": ["california's great america"], "tpw_id": "bdf9b533-144c-4b78-aa2f-5173c5ce5e85"},
@@ -121,7 +121,7 @@
     {"slug": "parc-du-petit-prince", "tz": "Europe/Paris", "label": "Le Parc du Petit Prince", "country": "France", "match": ["petit prince"]},
     {"slug": "panoramagique", "tz": "Europe/Paris", "label": "PanoraMagique", "country": "France", "match": ["panoramagique"]},
     {"slug": "vulcania", "tz": "Europe/Paris", "label": "Vulcania", "country": "France", "match": ["vulcania"]},
-    {"slug": "parque-de-atracciones-madrid", "tz": "Europe/Madrid", "label": "Parque de Atracciones Madrid", "country": "Spain", "match": ["parque de atracciones"]},
+    {"slug": "parque-de-atracciones-madrid", "wikidata": "Q587612", "tz": "Europe/Madrid", "label": "Parque de Atracciones Madrid", "country": "Spain", "match": ["parque de atracciones"]},
     {"slug": "plopsaland-deutschland", "tz": "Europe/Berlin", "label": "Plopsaland Deutschland", "country": "Germany", "match": ["plopsaland deutschland"]},
     {"slug": "canadas-wonderland", "tz": "America/Toronto", "label": "Canada's Wonderland", "country": "Canada", "match": ["canada's wonderland"], "tpw_id": "66f5d97a-a530-40bf-a712-a6317c96b06d"},
     {"slug": "six-flags-qiddiya-city", "tz": "Asia/Riyadh", "label": "Six Flags Qiddiya City", "country": "Saudi Arabia", "match": ["qiddiya"], "tpw_id": "324a4b89-e6c6-47d8-aeb4-aa8aea1fd578"},
@@ -137,7 +137,7 @@
     {"slug": "hong-kong-disneyland", "tz": "Asia/Hong_Kong", "label": "Hong Kong Disneyland", "country": "Hong Kong", "match": ["disneyland hong kong"], "tpw_id": "bd0eb47b-2f02-4d4d-90fa-cb3a68988e3b"},
     {"slug": "ocean-park-hong-kong", "tz": "Asia/Hong_Kong", "label": "Ocean Park Hong Kong", "country": "Hong Kong", "match": ["ocean park"], "tpw_id": "1c6cf709-2157-443d-9c4b-d443dd53c0de"},
     {"slug": "everland", "tz": "Asia/Seoul", "label": "Everland", "country": "South Korea", "match": ["everland"], "tpw_id": "b4dd937f-a79d-4b82-922f-e8ab0fbf5b5b"},
-    {"slug": "lotte-world", "tz": "Asia/Seoul", "label": "Lotte World Adventure", "country": "South Korea", "match": ["lotte world"], "tpw_id": "d8a17554-14d9-44a1-915a-035bfeff884c"},
+    {"slug": "lotte-world", "wikidata": "Q494668", "tz": "Asia/Seoul", "label": "Lotte World Adventure", "country": "South Korea", "match": ["lotte world"], "tpw_id": "d8a17554-14d9-44a1-915a-035bfeff884c"},
     {"slug": "legoland-korea", "tz": "Asia/Seoul", "label": "LEGOLAND Korea", "country": "South Korea", "match": ["legoland korea"]}
   ],
 
