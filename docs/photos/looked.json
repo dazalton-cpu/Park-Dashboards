@@ -2486,6 +2486,7 @@
 "Prince Charming Regal Carrousel": "2026-12-22",
 "Swiss Family Treehouse": "2026-12-22",
 "Walt Disney World Railroad - Fantasyland": "2026-12-22",
+"Walt Disney World Railroad - Frontierland": "2026-12-23",
 "Walt Disney World Railroad - Main Street, U.S.A.": "2026-12-22",
 "Walt Disney's Enchanted Tiki Room": "2026-12-22"
 },
@@ -2576,6 +2577,13 @@
 "​SpongeBob Splash Bash": "2026-12-22",
 "​Stormy Cruise": "2026-12-22",
 "​Zuma's Zoomers": "2026-12-22"
+},
+"movieland": {
+"Antares Interstellar Space Lines": "2026-12-23",
+"Bandido The Magic Ride": "2026-12-23",
+"Casinò": "2026-12-23",
+"Cooter's Rodeo": "2026-12-23",
+"Fantasmik": "2026-12-23"
 },
 "nigloland": {
 "Africa Cruise": "2026-12-22",
