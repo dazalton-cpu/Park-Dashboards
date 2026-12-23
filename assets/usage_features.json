@@ -34,8 +34,9 @@
  ["dayopen",   "days",  "Opened an attraction's day",          "#dlist details.pc > summary"],
  ["dayrides",  "days",  "Opened the ride heat maps",           ".rl > summary"],
  ["dayorder",  "days",  "Changed the ride order",              ".rso button"],
- ["availtile", "avail", "Opened a performance tile",           "a.dtile"],
- ["availpark", "avail", "Opened an attraction's rides",        "details.avrow > summary"],
+ ["availpark", "avail", "Opened an attraction",                "#dlist details.pc > summary"],
+ ["availrides","avail", "Opened the ride heat maps",           ".rl > summary"],
+ ["availorder","avail", "Changed the ride order",              ".rso button"],
  ["youtube",   "any",   "YouTube link",                        "a[href*='youtube.com/@']"],
  ["install",   "any",   "Add to Home Screen",                  ".instb"]
 ]

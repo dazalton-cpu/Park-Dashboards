@@ -19,3 +19,7 @@
 .pc-t small .badge{font-size:11px;margin:2px 4px 2px 0}.nw{white-space:nowrap}
 .rnk small{display:block;font-size:11.5px;line-height:1.3}.rnk:has(small){text-align:right}.pc-no{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.pc-no small{color:var(--mute);font-size:13px;text-align:right}
 @media(max-width:360px){.fgs{gap:6px}.fg small{font-size:11.5px}.fg b{font-size:17px;padding:8px 2px}}
+/* availability pages: a week of days in boxes like the heat map's */
+.wk-h{margin:16px 0 0;font-size:14px}.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px;text-align:center}
+.wk a{color:inherit}.wk small{display:block;font-size:11px;line-height:1.25;color:var(--mute);margin-bottom:3px}
+.wk i{display:block;box-sizing:border-box;height:30px;line-height:30px;border-radius:6px;font-style:normal;font-weight:700;font-size:12.5px;color:#0f1e33}.wk i.no{background:var(--soft);color:var(--mute);font-weight:600}.wk i.fc-p{color:var(--ink);background:color-mix(in srgb,var(--fp) 16%,var(--card));border-bottom:3px solid var(--fp);font-weight:600;line-height:27px}

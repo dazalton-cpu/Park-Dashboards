@@ -44,7 +44,7 @@ function hit(t){if(!t||!t.closest)return;F.forEach(function(f){if(f[1]!==group&&
     if(el.tagName==='SUMMARY'&&el.parentNode.open)return;    /* closing it again */
     tally('feat',f[0]);
     if(f[0]==='dayopen')tally('park',el.parentNode.dataset.s+'|days');
-    if(f[0]==='availpark')tally('park',el.parentNode.id.replace(/^av-/,'')+'|avail');});}
+    if(f[0]==='availpark')tally('park',el.parentNode.dataset.s+'|avail');});}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');lastTap=a&&a.origin!==location.origin?0:Date.now();
   if(!/^(SELECT|INPUT|OPTION)$/.test(e.target.tagName))hit(e.target);},true);
 document.addEventListener('change',function(e){lastTap=Date.now();if(e.target.tagName==='SELECT'){hit(e.target);if(e.target.id==='fcpark')tally('park',e.target.value+'|forecast');}},true);
