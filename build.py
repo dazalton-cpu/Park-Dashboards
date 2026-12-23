@@ -2086,7 +2086,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             crowd += f'<div id="avail" hidden>{av_card}</div>'
         body.append(crowd)
         # order (Daz, 22 Dec): queue times with each ride's best time, plan my day, past days
-        body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + (sub_fold("Queues through the day", ride_maps(slug, lm, last)) if len(lm["timeline"]) > 1 and lm["rides"] and not early else "")
+        body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + (sub_fold("Queues through the day" + ("" if title == "Today" else f", {nice_date(last, False)}"), ride_maps(slug, lm, last)) if len(lm["timeline"]) > 1 and lm["rides"] and not early else "")
                          + sub_fold(f"Averages, weather and delays {when_l}",
                          f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
                          + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
