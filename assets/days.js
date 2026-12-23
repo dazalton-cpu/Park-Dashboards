@@ -60,15 +60,27 @@
     return `<div class="dhw"><div class="dpl-s dht rm" style="--n:${hs.length}"><div class="dpl-g ax"><u></u>${hs.map(h=>`<i>${h}</i>`).join('')}</div>`+
       (FCAST?'':row('⏳ Actual',aq,ql,' min','actual queue'))+row('⏳ Forecast',r5(fq),ql,' min','forecast queue',1,' fr')+
       (FCAST?'':row('🛠️ Actual',aa,RA,'%','actual availability',0,' gp'))+row('🛠️ Forecast',fa,RA,'%','forecast availability',1,FCAST?' gp':' fr')+'</div></div>';}
-  const files={};
+  const files={},get=u=>files[u]=files[u]||fetch(u+'?v='+BUILT).then(r=>{if(!r.ok)throw 0;return r.json();}).catch(e=>{delete files[u];throw e;});
+  /* the ride list's order: the visitor's choice, kept for every attraction and day (Daz, 23 Dec) */
+  const ORD={pop:'Popularity',az:'A to Z',area:'By area'};let ord='pop';try{const o=localStorage.getItem('qt_rideorder');if(ORD[o])ord=o;}catch(e){}
+  function rideRow(p,r,D){const x=D.r[r[0]]||[[],[],[],[],null,null,null,0],f=(v,u)=>v==null?'':`<small>forecast ${v}${u}</small>`;
+    return `<div class="rb"><a href="../ride.html?p=${encodeURIComponent(p.s)}&r=${encodeURIComponent(r[0])}">${E(r[0])}</a>`+
+      (FCAST?`<div class="ra"><span>⏳ Forecast queue<br>${x[4]==null?'Not known':`<b class="chip lv-${QL(x[7])(x[4])}">${x[4]} min</b>`}</span>${x[6]==null?'':`<span>🛠️ Forecast availability<br><b class="chip lv-${RA(x[6])}">${x[6]}%</b></span>`}</div>`:`<div class="ra"><span>⏳ Average queue<br><b class="chip lv-${QL(x[7])(r[1])}">${r[1]} min</b>${f(x[4],' min')}</span>`+
+      (x[5]==null?'':`<span>🛠️ Average availability<br><b class="chip lv-${RA(x[5])}">${x[5]}%</b>${f(x[6],'%')}</span>`)+'</div>')+`${x[1].length?rideMap(D.h,x,r[0]):''}</div>`;}
+  function drawRides(el){const {p,D,O}=el._r,o=n=>O[n]||[0,''],nm0=r=>r[0].replace(/^[^\p{L}\p{N}]+/u,''),az=(a,b)=>nm0(a).localeCompare(nm0(b),'en',{numeric:true}),pop=(a,b)=>(o(a[0])[0]||1e4)-(o(b[0])[0]||1e4)||(b[1]||0)-(a[1]||0)||az(a,b),
+      rs=[...p.r].sort(ord==='az'?az:pop),areas=[...new Set(rs.map(r=>o(r[0])[1]))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+    el.querySelectorAll('.rso button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===ord);if(b.dataset.o==='area')b.hidden=areas.length<2;});
+    const row=r=>rideRow(p,r,D),of=a=>rs.filter(r=>o(r[0])[1]===a);
+    if(ord==='area'&&areas.length>1)el.querySelector('.rlist').innerHTML=[...areas,''].map(a=>{const v=of(a);return v.length?`<h4 class="rar">${E(a||'Other rides')}<small>${n(v.length,'ride')}</small></h4>${v.map(row).join('')}`:'';}).join('');
+    else el.querySelector('.rlist').innerHTML=rs.map(row).join('');
+  }
   function rides(d,p){const el=d.querySelector('.rls');if(d._ok)return;
-    (files[p.d]=files[p.d]||fetch(p.d+'?v='+BUILT).then(r=>{if(!r.ok)throw 0;return r.json();})).then(j=>{d._ok=1;const D=j[p.s]||{h:[],r:{}};
-      el.innerHTML='<p class="sub">⏳ is the queue in minutes, 🛠️ is the share of the hour the ride was running, in %. '+(FCAST?'':'Striped means not running. ')+'A blank box means '+(FCAST?'':'nothing recorded, or ')+'not enough history for a forecast.</p>'+
-        p.r.map(r=>{const x=D.r[r[0]]||[[],[],[],[],null,null,null,0],f=(v,u)=>v==null?'':`<small>forecast ${v}${u}</small>`;
-          return `<div class="rb"><a href="../ride.html?p=${encodeURIComponent(p.s)}&r=${encodeURIComponent(r[0])}">${E(r[0])}</a>`+
-            (FCAST?`<div class="ra"><span>⏳ Forecast queue<br>${x[4]==null?'Not known':`<b class="chip lv-${QL(x[7])(x[4])}">${x[4]} min</b>`}</span>${x[6]==null?'':`<span>🛠️ Forecast availability<br><b class="chip lv-${RA(x[6])}">${x[6]}%</b></span>`}</div>`:`<div class="ra"><span>⏳ Average queue<br><b class="chip lv-${QL(x[7])(r[1])}">${r[1]} min</b>${f(x[4],' min')}</span>`+
-            (x[5]==null?'':`<span>🛠️ Average availability<br><b class="chip lv-${RA(x[5])}">${x[5]}%</b>${f(x[6],'%')}</span>`)+'</div>')+`${x[1].length?rideMap(D.h,x,r[0]):''}</div>`;}).join('');})
-      .catch(()=>{delete files[p.d];el.innerHTML='<p class="sub">The rides could not be loaded. Close this list and open it again to retry.</p>';});}
+    Promise.all([get(p.d),get('order/'+p.d.split('/')[1]).catch(()=>null)]).then(([j,O])=>{d._ok=1;el._r={p,D:j[p.s]||{h:[],r:{}},O:O&&O[p.s]||{}};
+      el.innerHTML=(p.r.length>1&&O?`<div class="rso" role="group" aria-label="Order of the rides">${Object.entries(ORD).map(([k,v])=>`<button type="button" data-o="${k}">${v}</button>`).join('')}</div>`:'')+
+        '<p class="sub">⏳ is the queue in minutes, 🛠️ is the share of the hour the ride was running, in %. '+(FCAST?'':'Striped means not running. ')+'A blank box means '+(FCAST?'':'nothing recorded, or ')+'not enough history for a forecast.</p><div class="rlist"></div>';drawRides(el);})
+      .catch(()=>{el.innerHTML='<p class="sub">The rides could not be loaded. Close this list and open it again to retry.</p>';});}
+  $('dlist').addEventListener('click',e=>{const b=e.target.closest('.rso button');if(!b)return;ord=b.dataset.o;try{localStorage.setItem('qt_rideorder',ord);}catch(x){}
+    document.querySelectorAll('.rls').forEach(el=>{if(el._r)drawRides(el);});});
   /* best first: each attraction's place for availability plus its place for average queue, counted equally; ties go to the shorter
      queue. With only one ride open there is too little to rank, so those go after the rest, then those with no availability figure (Daz, 22 Dec) */
   /* p.rk = "1 of 4", its place among the ranked ones, shown on its card */

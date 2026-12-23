@@ -405,6 +405,11 @@ def guess_kind(name, land):
     return "family"
 
 
+def ride_area(r):
+    """The part of the attraction a ride is in, or "" if it isn't known."""
+    return r.get("area") or (r["land"] if r["land"].strip().lower() not in GENERIC_AREAS else "")
+
+
 def auto_areas(rides):
     """Parks with no published areas: cluster rides by position and name each zone after its best-known ride."""
     pts = [r for r in rides if r.get("lat") is not None]
@@ -1318,7 +1323,7 @@ def now_html(park, m, is_latest, group=False):
     nd = new_day_status(park, m) if closed_now else None
     cells = []
     order = sorted(m["now"], key=lambda r: (STATE_ORDER.get(r["state"], 3), -r["wait"], r["ride"]))
-    area = lambda r: r.get("area") or (r["land"] if r["land"].strip().lower() not in GENERIC_AREAS else "")
+    area = ride_area
     real = {area(r) for r in m["now"]} - {""}
     group = group and len(real) >= 2
     last_area = None
@@ -1611,7 +1616,7 @@ def park_section(park, m, cid, is_latest):
     if hr and len(m["timeline"]) > 1:
         times = [p["t"] for p in m["timeline"]]
         hrow = []
-        amap = {x["ride"]: (x.get("area") or (x["land"] if x["land"].strip().lower() not in GENERIC_AREAS else "")) for x in m["now"]}
+        amap = {x["ride"]: ride_area(x) for x in m["now"]}
         grouped = len({amap.get(r["ride"], "") for r in hr} - {""}) >= 2
         last_a = None
         for r in sorted(hr, key=lambda r: ((amap.get(r["ride"], "") == "", amap.get(r["ride"], "").lower()) if grouped else (False, ""), -r["avg"], r["ride"])):
@@ -2932,6 +2937,28 @@ def write_ride_heat(day, metrics, days, all_metrics):
             by[country_of(info.get(slug, {})) or "Other"][slug] = {
                 "h": [x[0] for x in ht["h"]], "r": {n: rows + [worst.get(n) or 0] for n, rows in ht["r"].items()}}
     folder = os.path.join(OUT, "days", day)
+    os.makedirs(folder, exist_ok=True)
+    for c, d in by.items():
+        with open(os.path.join(folder, heat_file(c)), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def write_ride_order(days, all_metrics):
+    """docs/days/order/<country>.json: {park: {ride: [popularity rank or 0, area]}}, for the ride list's A to Z, popularity and area
+    choices (Daz, 23 Dec). One set for every day page, so days gone by needn't be rewritten when a rank moves."""
+    info, by = park_info(), defaultdict(dict)
+    for slug, p in info.items():
+        have = [d for d in days if slug in all_metrics[d]]
+        if not have:
+            continue
+        rank = {n: v[1] for n, v in popularity(slug, days, all_metrics).items() if v[0] > 0}
+        area = {r["ride"]: ride_area(r) for r in all_metrics[have[-1]][slug]["now"]}
+        known = set(area.values())
+        for d in reversed(have[-LOOKBACK_DAYS:-1]):  # rides that have since dropped out of the feeds
+            for r in all_metrics[d][slug]["now"]:
+                area.setdefault(r["ride"], ride_area(r) if ride_area(r) in known else "")
+        by[country_of(p) or "Other"][slug] = {n: [rank.get(n, 0), area.get(n, "")] for n in sorted(area.keys() | rank.keys())}
+    folder = os.path.join(OUT, "days", "order")
     os.makedirs(folder, exist_ok=True)
     for c, d in by.items():
         with open(os.path.join(folder, heat_file(c)), "w", encoding="utf-8") as f:
@@ -5195,6 +5222,7 @@ def main():
     for slug, p in info.items():
         with open(os.path.join(OUT, "parks", f"{slug}.html"), "w", encoding="utf-8") as f:
             f.write(park_page(slug, p["label"], days, all_metrics, info, labels, cfg, fcs.get(slug)))
+    write_ride_order(days, all_metrics)
     write_forecast_days(days, all_metrics, fcs, labels, cfg)  # after the attraction pages, which add weather and availability to fcs
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_page(days, all_metrics, labels, cfg))
