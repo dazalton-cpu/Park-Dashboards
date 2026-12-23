@@ -1,0 +1,17 @@
+/* The site's one heat map (Daz, 23 Dec: the ride list on "Today in full" is the standard everywhere): the hours across, then queue
+   actual and forecast, then availability actual and forecast. Solid is what happened, pale with a coloured edge is our forecast. */
+.hx-w{overflow-x:auto;padding-bottom:2px}.hx{margin-top:4px}
+.hx>div{display:grid;grid-template-columns:74px repeat(var(--n),minmax(19px,1fr));align-items:center}
+.hx u{text-decoration:none;font-size:12px;line-height:1;font-weight:600;color:var(--mute);white-space:nowrap}
+.hx i{font-style:normal;text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box;margin:0 1px;border-radius:4px;overflow:hidden;color:#0f1e33;font-weight:700;font-size:11px;height:22px;line-height:22px}
+.hx i.n3{font-size:9.5px;letter-spacing:-.4px}.hx i.no{background:var(--soft)}.hx .fr{margin-top:2px}.hx .gp{margin-top:6px}
+.hx .ax i{height:15px;font-size:10.5px;font-weight:600;color:var(--mute);line-height:15px}.hx .ax i.b,.hx-b{background:var(--accent);color:#fff}
+.hx-b{border-radius:4px;padding:0 5px;font-size:11px;font-weight:600}
+.fc-p.bd-quiet{--fp:var(--quiet)}.fc-p.bd-moderate{--fp:var(--moderate)}.fc-p.bd-busy{--fp:var(--busy)}.fc-p.bd-vbusy{--fp:var(--vbusy)}
+.hx i.fc-p,.fcw .fc-c.fc-p,.mfc.fc-p{color:var(--ink);font-weight:500;border-bottom:3px solid var(--fp);background:color-mix(in srgb,var(--fp) 16%,var(--card))}
+.hx i.fc-p{line-height:20px}.fcw .fc-c.fc-p{box-sizing:border-box;font-weight:600}
+/* one ride: its name, its averages next to our forecast, and its heat map */
+.rb{padding:14px 0;border-top:1px solid var(--line)}.rb>a,.rb>b{color:inherit;font-weight:700;font-size:15.5px;line-height:1.25}
+.ra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin-top:6px;font-size:12.5px;color:var(--mute)}.ra b,.ra small{margin-top:2px}.ra small{display:inline-block;font-size:12.5px;margin-left:5px;white-space:nowrap}.ra b{display:inline-block}.ra span{line-height:1.5}
+.rb-x{margin:4px 0 0;font-size:12.5px;color:var(--mute)}
+.rar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:15px}.rar small{color:var(--mute);font-weight:400;font-size:12.5px}.rar+.rb{border-top:0}

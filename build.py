@@ -831,7 +831,7 @@ html.touch .tilepop,html.touch .fcpop{pointer-events:auto}html.touch .tilepop.on
 @media (hover:none),(pointer:coarse),(max-width:640px){
  .tilepop,.avpop,.fcpop,.maptip{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;width:auto!important;max-width:none!important;max-height:72vh;overflow:auto;z-index:100}
 }
-@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);--hmc:2px;min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
+@media(max-width:640px){html,body{overflow-x:hidden;max-width:100%}.hm-wrap .hm{--hmn:minmax(0,108px);min-width:0;gap:2px}.hm-wrap .hm-n{font-size:11.5px}.hm-wrap .hm-t{font-size:9.5px}.fc7-d{min-width:0;overflow:hidden;padding:6px 2px}.fc7-w{font-size:9px!important;letter-spacing:0}.mini .olbl{display:none}}
 
 .mybar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
 .mybar .sub{margin:0;font-size:12.5px}.mybtns{display:flex;gap:6px}
@@ -844,13 +844,10 @@ a.ride.is-ridden{opacity:.55}a.ride.is-ridden .rn{text-decoration:line-through}
 .avpop{position:absolute;z-index:60;width:500px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(27,23,54,.25);padding:14px 16px;display:none}
 .avpop.on{display:block}.avpop h3{margin:0 0 2px;font-size:16px}.avpop td.n,.avpop th.n{white-space:nowrap}.avpop td{font-size:13.5px}
 
-.hm2{display:grid;grid-template-columns:minmax(140px,220px) minmax(160px,1fr) 64px 70px 58px 64px 58px;gap:4px 10px;align-items:center;min-width:700px;margin-top:8px}\n.hm-vh{text-align:right!important;white-space:nowrap}.hm .hm-v{font-size:12px}.hm-fc{color:var(--accent,#1166b3);font-weight:700;padding-right:6px}.hm-vh.f{padding-right:6px}\n.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f1e33;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n.fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}\n.afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}\n.fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}\n.fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}\n.fcw .hm-n,.fcw .hm-c0{position:sticky;left:0;z-index:5;background:var(--card);padding-right:6px;align-self:stretch;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;box-shadow:3px 0 0 var(--card)}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:26px}@media(max-width:640px){.fcw .hm-n{line-height:30px}.fcw-r .hm-n,.fcw.dph .hm-n{line-height:24px}}.fcw .hm-n.hl{color:var(--accent);font-weight:800}.fcw .fc-c.hl{outline:2px solid var(--ink);outline-offset:-2px}\n@media(max-width:700px){.msheet.wide{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:82vh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}.msheet .afc-dh{padding-right:36px}\n.fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
-.hm-cells{display:grid;gap:3px}.hm2 .hm-c{height:16px}.hm-v{font-size:13px;text-align:right;white-space:nowrap}
-.hm-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.hm-h.n{text-align:right}
-
+.trend{font-size:11px;font-weight:700;margin-left:4px;opacity:.85}.trend.up{color:var(--vbusy)}.trend.dn{color:var(--quiet)}\n.chip.ghost{background:transparent!important;border:1.5px dashed currentColor;padding:1px 7px}.chip.ghost.tx-none{color:var(--mute)}.chip.ghost.tx-quiet{color:var(--quiet)}.chip.ghost.tx-moderate{color:var(--moderate)}.chip.ghost.tx-busy{color:var(--busy)}.chip.ghost.tx-vbusy{color:var(--vbusy)}\n.fcw{display:grid;grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(7,minmax(40px,1fr));gap:4px;align-items:center;min-width:420px}\n.fcw .fc-c{height:34px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f1e33;line-height:1.1;cursor:default}\n.fcw .fc-c small{font-size:10px;font-weight:600;opacity:.75}.fcw .fc-c.bg-none{background:var(--line);color:var(--mute)}\n.fcw .hm-t{text-align:center;font-size:11.5px;font-weight:700;color:var(--mute)}\n.fcd.sel{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}.hm-t.fcd{text-decoration:underline dotted}\n.afc-day:not(:empty){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.afc-dh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.afc-dh button{margin-left:auto}\n.fcw.fch.fcw-r{max-height:none;overflow:visible}.afc-dh span{color:var(--mute)}\n.fcw.fch{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}\n.fcw .hm-n,.fcw .hm-c0{position:sticky;left:0;z-index:5;background:var(--card);padding-right:6px;align-self:stretch;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;box-shadow:3px 0 0 var(--card)}.fcw-r .hm-n{line-height:26px}@media(max-width:640px){.fcw .hm-n{line-height:30px}.fcw-r .hm-n{line-height:24px}}.fcw .hm-n.hl{color:var(--accent);font-weight:800}.fcw .fc-c.hl{outline:2px solid var(--ink);outline-offset:-2px}\n@media(max-width:700px){.msheet.wide{left:0;right:0;bottom:0;border-radius:18px 18px 0 0;max-height:82vh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}}.msheet .afc-dh{padding-right:36px}\n.fcw-r{margin-top:4px;max-height:420px;overflow:auto}.fcw-r .fc-c{height:24px;font-size:11.5px;font-weight:700}.fcw-r .hm-n{font-size:13px;color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n@media(max-width:640px){.fcw{grid-template-columns:84px repeat(7,minmax(0,1fr));min-width:0;gap:3px}.fcw .hm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcw .hm-t{font-size:9.5px}.fcw .fc-c{height:30px;font-size:11.5px}.fcw .fc-c small{display:none}.fcw-r .fc-c{height:22px;font-size:10px}.fcw.fch{grid-template-columns:96px repeat(var(--nh),40px);width:max-content}.fcw .hm-n{font-size:11.5px}}
 .hm-wrap{overflow-x:auto;margin-top:12px}.hm{display:grid;gap:3px;align-items:center;min-width:520px}
 .hm-n{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.hm-n:hover{color:var(--accent)}
-a.hm-c{display:block}.hm-c{height:20px;border-radius:4px}.hm-area{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:8px;padding-bottom:2px;border-bottom:1px solid var(--line)}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.hm-c.bg-none{background:var(--line)}.bg-none{background:var(--none)}
+.hm-tr>a{height:22px;line-height:22px;border-radius:4px;text-align:center;font-size:11px;font-weight:700;color:#0f1e33;font-variant-numeric:tabular-nums}.hm-tr>.hm-t{height:auto;text-align:center;line-height:1.2}.hm-tr>.hm-n{position:sticky;left:0;background:var(--card)}.hm-tr>.bg-none{background:var(--soft)}.hm-down{background:repeating-linear-gradient(45deg,#3a3656,#3a3656 4px,#5a5678 4px,#5a5678 8px)}.bg-none{background:var(--none)}
 .hm-t{font-size:11px;color:var(--mute);white-space:nowrap;overflow:visible;height:14px}
 
 .tiles.dash{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:0}.tiles.dash .tile{padding:10px 11px}.tiles.dash .k{font-size:11px;white-space:nowrap}.tiles.dash .k .ic{margin-right:4px}.tiles.dash .v{font-size:24px}.tiles.dash .v span{font-size:15px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tiles.dash .s{font-size:12px}
@@ -872,7 +869,7 @@ a.dtile .more{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px}
 .av-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .bg-quiet{background:var(--quiet)}.bg-vbusy{background:var(--vbusy)}.bg-busy{background:var(--busy)}.bg-moderate{background:var(--moderate)}
 details.card>summary{cursor:pointer}
-@media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}}
+@media(max-width:640px){.avrow>summary{grid-template-columns:1fr 54px 54px 54px;gap:8px}.av-bar{grid-column:1/-1;grid-row:2}.av-more{display:none}.av-body{padding:4px 0 16px}}
 
 :root{
   --bg:#f1f5f9;--card:#ffffff;--ink:#0f1e33;--mute:#5b6b80;--line:#dde6ef;--soft:#f5f8fb;--sea1:#e8f1f8;--sea2:#cfe0ee;--gland:#ffffff;--offdot:#a9a6b8;
@@ -1609,45 +1606,6 @@ def park_section(park, m, cid, is_latest):
                             "down": r["down_min"], "avg": r["avg"], "max": r["max"], **({"fc": r["fc_show"]} if r.get("fc_show") else {})} for r in m["rides"]}
     tiles_html += f'<script type="application/json" class="ridetips" data-park="{esc(park)}">{json.dumps(ridetips).replace("</", "<\\/")}</script>'
     tiles_html += f'<script type="application/json" class="tipdata" data-sec="{cid}">{json.dumps(tipdata).replace("</", "<\\/")}</script>'
-    # ride-by-ride queue heatmap (park pages): one row per ride, one square per reading
-    qheat = ""
-    ravg = {r["ride"]: r.get("ravg") for r in m["now"]}
-    hr = [r for r in m["rides"] if r.get("series") and any(v is not None for _, v in r["series"])]
-    if hr and len(m["timeline"]) > 1:
-        times = [p["t"] for p in m["timeline"]]
-        hrow = []
-        amap = {x["ride"]: ride_area(x) for x in m["now"]}
-        grouped = len({amap.get(r["ride"], "") for r in hr} - {""}) >= 2
-        last_a = None
-        for r in sorted(hr, key=lambda r: ((amap.get(r["ride"], "") == "", amap.get(r["ride"], "").lower()) if grouped else (False, ""), -r["avg"], r["ride"])):
-            if grouped and amap.get(r["ride"], "") != last_a:
-                last_a = amap.get(r["ride"], "")
-                hrow.append(f'<div class="hm-area">{esc(last_a or "Other rides")}</div>')
-            sv = dict(r["series"])
-            opened = [i for i, t in enumerate(times) if sv.get(t) is not None]
-            first, last = (opened[0], opened[-1]) if opened else (len(times), -1)
-            def cell(i, t):
-                v = sv.get(t)
-                if v is None:
-                    if r.get("closed_from") and t >= r["closed_from"]:
-                        return f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · closed for the day"></div>'
-                    gap = first < i  # closed after it had opened: a temporary delay
-                    return (f'<div class="hm-c {"hm-down" if gap else "bg-none"}" title="{esc(r["ride"])} · {t} · '
-                            f'{"temporary delay" if gap else "not open yet"}"></div>')
-                return (f'<div class="hm-c bg-{ride_level(v, ravg.get(r["ride"]))}" title="{esc(r["ride"])} · {t} · '
-                        f'{"walk on" if not v else str(v) + " min"}"></div>')
-            cells = "".join(cell(i, t) for i, t in enumerate(times))
-            href = esc("../ride.html?" + urllib.parse.urlencode({"p": park, "r": r["ride"]}))
-            fa = r.get("fc_avg")
-            hrow.append(f'<a class="hm-n" href="{href}">{esc(r["ride"])}</a>{cells}'
-                        f'<div class="hm-v" title="Actual average queue">{fmt(r["avg"], "", 0)}</div>'
-                        f'<div class="hm-v hm-fc" title="Forecast average queue, made from earlier days">{"–" if fa is None else r5(fa)}</div>')
-        step = max(1, -(-len(times) // 4))
-        head = "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times)) + \
-            '<div class="hm-t hm-vh">Avg</div><div class="hm-t hm-vh f">Fcst</div>'
-        qheat = (f'<div class="qheat"><div class="sub">Each square is a reading, coloured against that ride\'s own worst queue: green is short, red is near its worst. Striped squares are temporary delays, pale ones not open. Tap a ride for its own page.</div>'
-                 f'<div class="hm-wrap"><div class="hm" style="grid-template-columns:var(--hmn,minmax(140px,220px)) repeat({len(times)},minmax(var(--hmc,8px),1fr)) 32px 40px"><div></div>{head}{"".join(hrow)}</div></div>'
-                 f'<div class="sub" style="font-size:12px;margin-top:6px">Avg is the actual average queue in minutes. Fcst is what we forecast from earlier days, allowing for weekends and holidays. – means not enough history yet.</div></div>')
     rows = "".join(
         f'<tr><td>{esc(r["ride"])}</td><td>{esc(r["land"])}</td>'
         f'<td class="n"><span class="chip lv-{level(r["avg"])[0] if r["avg"] else "none"}">{fmt(r["avg"],"",0)}</span></td>'
@@ -1659,7 +1617,7 @@ def park_section(park, m, cid, is_latest):
     longest = f'<div class="lbcard"><h3>🎢 Longest average queues today</h3>{ride_list(m["rides"], "avg", " min")}</div>'
     delays = f'<div class="lbcard"><h3>🔧 Most time in temporary delay</h3>{ride_list(m["rides"], "down_min", " min")}</div>'
     now = now_html(park, m, is_latest, True)
-    return {"tiles": tiles_html, "now": now, "qheat": qheat, "longest": longest, "delays": delays, "every": every, "weather": temp, "fc": pf}
+    return {"tiles": tiles_html, "now": now, "longest": longest, "delays": delays, "every": every, "weather": temp, "fc": pf}
 
 
 HISTORY_JS = """
@@ -1888,6 +1846,7 @@ def _asset(name):
         return f.read()
 
 
+HEAT_CSS, HEAT_JS = _asset("heat.css"), _asset("heat.js")  # the site's one heat map (Daz, 23 Dec)
 CARDS_CSS = _asset("cards.css")
 CARDS_JS = _asset("cards.js")
 PULL_JS = "<script>" + _asset("pull.js") + "</script>"  # pull down to refresh, on every page
@@ -1939,6 +1898,28 @@ def now_badge(slug, m):
         return "lv-none", "No live data", False
     nd = new_day_status(slug, m) if m else None
     return "lv-none", "Not yet open today" if nd and nd["state"] == "before" else "Closed today" if nd else "Park closed", True
+
+
+def heat_list(slug, day, rides):
+    """A list of rides, each with its averages and the standard heat map (assets/heat.js), filled in when the fold around it is opened.
+    rides: {"n": name, "u": its page, ...} as HeatMap.ride takes them; the hours come from write_ride_heat's file for the day."""
+    data = json.dumps(rides, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    url = f"../days/{day}/{heat_file(country_of(park_info().get(slug, {})) or 'Other')}?v={BUILD_ID}"
+    return (f'<div class="hx-l" data-p="{esc(slug)}" data-u="{esc(url)}"><script type="application/json">{data}</script>'
+            '<div class="hx-b0"><p class="sub">Loading…</p></div></div>')
+
+
+def ride_url(slug, ride):
+    return "../ride.html?" + urllib.parse.urlencode({"p": slug, "r": ride})
+
+
+def ride_maps(slug, m, day):
+    """Queues through the day on the attraction page: every ride that ran, by area where we know them, longest average queue first."""
+    area = {x["ride"]: ride_area(x) for x in m["now"]}
+    grouped = len({area.get(r["ride"], "") for r in m["rides"]} - {""}) >= 2
+    key = lambda r: ((area.get(r["ride"], "") == "", area.get(r["ride"], "").lower()) if grouped else (False, ""), -(r["avg"] or 0), r["ride"])
+    return heat_list(slug, day, [{"n": r["ride"], "u": ride_url(slug, r["ride"]), "q": round(r["avg"] or 0), **({"g": area.get(r["ride"], "")} if grouped else {})}
+                                 for r in sorted(m["rides"], key=key)])
 
 
 def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
@@ -2105,7 +2086,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             crowd += f'<div id="avail" hidden>{av_card}</div>'
         body.append(crowd)
         # order (Daz, 22 Dec): queue times with each ride's best time, plan my day, past days
-        body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + (sub_fold("Queues through the day", sec["qheat"]) if sec["qheat"] and not early else "")
+        body.append(fold("queues", "⏱️", "Queue times", q_sub, sec["now"] + (sub_fold("Queues through the day", ride_maps(slug, lm, last)) if len(lm["timeline"]) > 1 and lm["rides"] and not early else "")
                          + sub_fold(f"Averages, weather and delays {when_l}",
                          f'<div class="tiles park-tiles">{sec["tiles"]}</div><div class="chart"><canvas id="c0"></canvas></div>{sec["longest"]}{sec["delays"]}'
                          + popularity_card(popularity(slug, days, all_metrics), bool(ride_capacities(slug, days, all_metrics)))) + sec["every"]))
@@ -2254,11 +2235,11 @@ const phone=()=>matchMedia('(max-width:700px)').matches&&typeof openSheet==='fun
 function clear(){box.innerHTML='';root.querySelectorAll('.fcd.sel').forEach(x=>x.classList.remove('sel'));}
 function show(i,ride){const d=F.days[i];if(!d||!d.h.length){clear();return;}
  root.querySelectorAll('.fcd').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i&&(!ride||x.dataset.r===ride||!x.dataset.r)));
- const head='<div class="hm-c0"></div>'+d.h.map(h=>`<div class="hm-t">${h}:00</div>`).join(''),tot={};
+ const head='<div class="hm-c0"></div>'+d.h.map(h=>`<div class="hm-t">${h}</div>`).join(''),tot={};
  const rows=F.rides.map(([n,base,href,hr])=>`<a class="hm-n${n===ride?' hl':''}" href="${e(href)}" title="${e(n)}">${e(n)}</a>`+d.h.map(h=>{const v=hr[h]!=null?hr[h]:base;(tot[h]=tot[h]||[]).push(v);
-   return `<div class="fc-c bg-${hc(v)}${n===ride?' hl':''}">${v}%</div>`;}).join('')).join('');
+   return `<div class="fc-c fc-p bd-${hc(v)}${n===ride?' hl':''}">${v}%</div>`;}).join('')).join('');
  const all='<div class="hm-n"><b>All rides</b></div>'+d.h.map(h=>{const a=tot[h]||[],v=a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
-   return v==null?'<div class="fc-c bg-none"></div>':`<div class="fc-c bg-${hc(v)}">${v}%</div>`;}).join('');
+   return v==null?'<div class="fc-c bg-none"></div>':`<div class="fc-c fc-p bd-${hc(v)}">${v}%</div>`;}).join('');
  const html=`<div class="afc-dh"><b>${e(d.l)}, hour by hour</b>${d.oc?`<span>open ${e(d.oc)}</span>`:''}</div>
  <div class="sub" style="margin:2px 0 8px">Expected % of each hour each ride is running, from the same hour on recent days.${ride?' <b>'+e(ride)+'</b> is highlighted.':''}</div>
  <div class="hm-wrap"><div class="fcw fch" style="--nh:${d.h.length}">${head}${all}</div><div class="fcw fch fcw-r" style="--nh:${d.h.length}">${rows}</div></div>`;
@@ -2295,7 +2276,7 @@ def avail_fc_card(slug, days, all_metrics, parts=False, link_prefix="../", shown
             tip = f'{d.strftime("%a %-d %b")} · forecast {x["pct"]:.0f}% of ride time running' + (
                 f' · about {x["lost_h"]:.1f} ride-hours lost' if x["lost_h"] is not None else "") + f' · most likely delays: {risk}. Tap for hour by hour.'
             lh = f'<small>{x["lost_h"]:.0f}h lost</small>' if x["lost_h"] is not None else ""
-            cells += f'<div class="fc-c fcd bg-{hc(x["pct"])}" data-i="{i}" title="{esc(tip)}">{x["pct"]:.0f}%{lh}</div>'
+            cells += f'<div class="fc-c fcd fc-p bd-{hc(x["pct"])}" data-i="{i}" title="{esc(tip)}">{x["pct"]:.0f}%{lh}</div>'
     live = {norm(k): v for k, v in tpw().get(slug, {}).get("live", {}).items()}
     rides = sorted((v, k) for k, v in fc["rides"].items() if k in fc["expect"] and live.get(norm(k)) != "REFURBISHMENT")
     rlink = lambda n: link_prefix + "ride.html?" + urllib.parse.urlencode({"p": slug, "r": n})
@@ -2308,7 +2289,7 @@ def avail_fc_card(slug, days, all_metrics, parts=False, link_prefix="../", shown
                 rows += f'<div class="fc-c bg-none" title="{"Closed" if x["state"] == "closed" else "Hours not announced yet"}"></div>'
                 continue
             eh = f' · about {x["hours"] * v / 100:.1f} of {x["hours"]:.1f} hours' if x["hours"] else ""
-            rows += f'<div class="fc-c fcd bg-{hc(v)}" data-i="{i}" data-r="{esc(k)}" title="{esc(k)} · {d.strftime("%a %-d %b")} · expected running {v:.0f}%{eh}. Tap for hour by hour.">{v:.0f}%</div>'
+            rows += f'<div class="fc-c fcd fc-p bd-{hc(v)}" data-i="{i}" data-r="{esc(k)}" title="{esc(k)} · {d.strftime("%a %-d %b")} · expected running {v:.0f}%{eh}. Tap for hour by hour.">{v:.0f}%</div>'
     # data for the hour-by-hour view
     seen_h = sorted({hh for byh in fc["hourly"].values() for hh in byh})
     def span(x):
@@ -2519,14 +2500,14 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day, l
                            + (f' · about {x["lost_h"]:.1f} ride-hours lost to delays' if x["lost_h"] is not None else "")
                            + f' · most likely to have delays: {risk}' + ("" if wk[p][1]["n"] >= 3 else " · still learning, few days recorded"))
                     lh = f'<small>{x["lost_h"]:.0f}h lost</small>' if x["lost_h"] is not None else ""
-                    cells += f'<div class="fc-c bg-{hc(x["pct"])}" title="{esc(tip)}">{x["pct"]:.0f}%{lh}</div>'
+                    cells += f'<div class="fc-c fc-p bd-{hc(x["pct"])}" title="{esc(tip)}">{x["pct"]:.0f}%{lh}</div>'
             nm = (f'<a class="hm-n" href="#av-{esc(p)}">{esc(labels.get(p, p))}</a>' if p in metrics
                   else f'<a class="hm-n" href="../parks/{esc(p)}.html">{esc(labels.get(p, p))}</a>')
             frows.append(nm + cells)
         head = "".join(f'<div class="hm-t">{date.fromisoformat(d).strftime("%a<br>%-d")}</div>' for d in dates)
         if frows:
             body.append(f"""<section class="card" id="sec-fc"><h2>Forecast availability, next 7 days</h2>
-<div class="sub">The share of ride time we expect each attraction's rides to be running, from how its rides have behaved on recent days (recent days count most). Planned closures excluded. Hover or tap a square for the hours likely to be lost and the rides most likely to have delays.</div>
+<div class="sub">The share of ride time we expect each attraction's rides to be running, from how its rides have behaved on recent days (recent days count most). Planned closures excluded. Pale boxes are forecasts. Hover or tap one for the hours likely to be lost and the rides most likely to have delays.</div>
 <div class="av-key"><span><i class="bg-quiet"></i>97%+</span><span><i class="bg-moderate"></i>92–96%</span><span><i class="bg-busy"></i>85–91%</span><span><i class="bg-vbusy"></i>Under 85%</span><span><i class="bg-none" style="opacity:.3"></i>Closed / hours not announced</span></div>
 <div class="hm-wrap"><div class="fcw"><div></div>{head}{''.join(frows)}</div></div></section>""")
 
@@ -2554,37 +2535,22 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day, l
             f'{fmt(100 * r["open_min"] / r["possible_min"] if r["possible_min"] else None, "%", 0)}</span></td>'
             f'<td class="n"><span class="chip lv-{avail_level(r7.get(r["ride"]))}">{fmt(r7.get(r["ride"]), "%", 0)}</span></td></tr>'
             for r in rides)
-        times = [t["t"] for t in m["timeline"]]
-        # one combined view: a row per ride with its through-the-day squares and its availability figures
-        step = max(1, len(times) // 6)
-        pc = lambda v: f'<span class="chip lv-{avail_level(v)}">{fmt(v, "%", 0)}</span>'
-        pcf = lambda v: f'<span class="chip ghost tx-{avail_level(v)}">{fmt(v, "%", 0)}</span>'
+        # each ride's averages and standard heat map, with its running time, delays and last 7 days
         rf = fcd[p]["rides"] if fcd[p]["n"] else {}
+        whole = lambda v: None if v is None else round(v)
         hrow = []
         for r in rides:
-            sv = dict(r.get("series") or [])
-            opened = [i for i, t in enumerate(times) if sv.get(t) is not None]
-            first = opened[0] if opened else len(times)
-            cells = "".join(
-                (f'<div class="hm-c bg-quiet" title="{esc(r["ride"])} · {t} · running"></div>' if sv.get(t) is not None else
-                 f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · closed for the day"></div>' if r.get("closed_from") and t >= r["closed_from"] else
-                 f'<div class="hm-c hm-down" title="{esc(r["ride"])} · {t} · temporary delay"></div>' if first < i else
-                 f'<div class="hm-c bg-none" title="{esc(r["ride"])} · {t} · not open yet"></div>') for i, t in enumerate(times))
+            on = [w is not None for _, w in r.get("series") or []]
+            down = "delayed now" if m.get("open_now") and any(on) and not on[-1] and not r.get("closed_from") else f'{r["down_min"]} min of delays' if r["down_min"] else "no delays"
             today = 100 * r["open_min"] / r["possible_min"] if r["possible_min"] else None
-            hrow.append(f'<a class="hm-n" href="{esc("../ride.html?" + urllib.parse.urlencode({"p": p, "r": r["ride"]}))}">{esc(r["ride"])}</a>'
-                        f'<div class="hm-cells" style="grid-template-columns:repeat({len(times)},1fr)">{cells}</div>'
-                        f'<div class="hm-v">{r["open_min"] / 60:.1f} h</div><div class="hm-v tx-vbusy">{"down now" if opened and sv.get(times[-1]) is None and not r.get("closed_from") else (str(r["down_min"]) + " min" if r["down_min"] else "")}</div>'
-                        f'<div class="hm-v">{pc(today)}</div><div class="hm-v">{pcf(rf.get(r["ride"]))}</div><div class="hm-v">{pc(r7.get(r["ride"]))}</div>')
+            week7 = r7.get(r["ride"])
+            hrow.append({"n": r["ride"], "u": ride_url(p, r["ride"]), "q": round(r["avg"] or 0), "av": whole(today), "fa": whole(rf.get(r["ride"])),
+                         "x": f'Ran for {r["open_min"] / 60:.1f} hours, {down}' + (f' · {week7:.0f}% over 7 days' if week7 is not None else "")})
         for x in a["unplanned"]:
-            hrow.append(f'<div class="hm-n">{esc(x["ride"])}</div><div class="hm-cells" style="grid-template-columns:repeat({len(times)},1fr)">' + "".join(
-                f'<div class="hm-c bg-busy" title="{esc(x["ride"])} · {t} · closed all day"></div>' for t in times) +
-                f'</div><div class="hm-v">0.0 h</div><div class="hm-v tx-busy">all day</div><div class="hm-v">{pc(0)}</div><div class="hm-v">{pcf(rf.get(x["ride"]))}</div><div class="hm-v">{pc(r7.get(x["ride"]))}</div>')
-        head = (f'<div class="hm-h">Ride</div><div class="hm-cells hm-th" style="grid-template-columns:repeat({len(times)},1fr)">'
-                + "".join(f'<div class="hm-t">{t if i % step == 0 else ""}</div>' for i, t in enumerate(times))
-                + '</div><div class="hm-h n">Running</div><div class="hm-h n">Delay</div><div class="hm-h n">Actual</div><div class="hm-h n">Forecast</div><div class="hm-h n">7 days</div>')
-        rheat = (f'<div class="av-key"><span><i class="bg-quiet"></i>Running</span><span><i class="hm-down"></i>Temporary delay</span>'
-                 f'<span><i class="bg-busy"></i>Closed all day</span><span><i class="bg-none" style="opacity:.3"></i>Not open yet / closed for the day</span></div>'
-                 f'<div class="hm-wrap"><div class="hm2">{head}{"".join(hrow)}</div></div>')
+            week7 = r7.get(x["ride"])
+            hrow.append({"n": x["ride"], "u": ride_url(p, x["ride"]), "av": 0, "fa": whole(rf.get(x["ride"])),
+                         "x": "Closed all day" + (f' · {week7:.0f}% over 7 days' if week7 is not None else "")})
+        rheat = heat_list(p, own[p], hrow)
         learning = ("" if a.get("history_days", 0) >= 3 else
                     ' <em>Still learning this attraction, so rides that have not opened yet count as seasonal closures.</em>')
         rows.append(f"""<details class="avrow" id="av-{esc(p)}"><summary>
@@ -2616,19 +2582,19 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day, l
                       for p in trend_parks]}
     if len(recent) > 1:
         hc = lambda v: "none" if v is None else "quiet" if v >= 99.5 else "moderate" if v >= 90 else "busy" if v >= 75 else "vbusy"
-        head = "".join(f'<div class="hm-t">{date.fromisoformat(d).strftime("%-d %b") if i % max(1, len(recent) // 8) == 0 else ""}</div>' for i, d in enumerate(recent))
+        head = "".join(f'<div class="hm-t">{date.fromisoformat(d).strftime("%-d<br>%b")}</div>' for d in recent)
         trows = []
         for p in sorted(trend_parks, key=lambda p: statistics.mean([all_metrics[d][p]["avail"]["pct"] for d in recent if p in all_metrics[d] and all_metrics[d][p]["avail"]["pct"] is not None] or [100])):
             cells = ""
             for d in recent:
                 v = all_metrics[d][p]["avail"]["pct"] if p in all_metrics[d] else None
-                cells += (f'<a class="hm-c bg-{hc(v)}" href="{d}.html#av-{esc(p)}" title="{esc(labels.get(p, p))} · {nice_date(d, False)} · '
-                          f'{"closed / no data" if v is None else str(round(v)) + "% available"}"></a>')
+                cells += (f'<a class="bg-{hc(v)}" href="{d}.html#av-{esc(p)}" title="{esc(labels.get(p, p))} · {nice_date(d, False)} · '
+                          f'{"closed / no data" if v is None else str(round(v)) + "% available"}">{"" if v is None else round(v)}</a>')
             trows.append(f'<div class="hm-n">{esc(labels.get(p, p))}</div>{cells}')
         body.append(f"""<section class="card" id="sec-trend"><h2>Availability over time</h2>
-<div class="sub">Each row is an attraction, each square a day (last 30 recorded), worst average first. Click a square to open that day.</div>
+<div class="sub">Each row is an attraction, each box a day (last 30 recorded) with the % of ride time available, worst average first. Tap a box to open that day.</div>
 <div class="av-key"><span><i class="bg-quiet"></i>Everything running</span><span><i class="bg-moderate"></i>90–99%</span><span><i class="bg-busy"></i>75–89%</span><span><i class="bg-vbusy"></i>Under 75%</span><span><i class="bg-none" style="opacity:.25"></i>Closed / no data</span></div>
-<div class="hm-wrap"><div class="hm" style="grid-template-columns:var(--hmn,minmax(150px,220px)) repeat({len(recent)},minmax(var(--hmc,10px),1fr))"><div></div>{head}{''.join(trows)}</div></div></section>""")
+<div class="hm-wrap"><div class="hm hm-tr" style="grid-template-columns:var(--hmn,minmax(150px,220px)) repeat({len(recent)},minmax(27px,1fr))"><div></div>{head}{''.join(trows)}</div></div></section>""")
 
     body.append('<details class="card"><summary><strong>How this is worked out</strong></summary><p class="sub">Queue-Times does not publish official opening hours, so a park counts as '
                 'open from its first to its last reading with at least one ride running. <strong>Scheduled closures</strong>: a ride that has not run on any of '
@@ -2638,8 +2604,8 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day, l
                 'time before a ride first opened or after it last closed. Readings are taken every 15 minutes, so short stoppages can be missed.</p></details>')
     script = (f'<script src="{CHART_JS}"></script><script>const CMP={json.dumps(cmp_data)};'
               f'const DAYLINES={json.dumps({"labels": labels_t, "sets": sets})};const TREND={json.dumps(trend)};'
-              + CHART_HELPERS + AVAIL_JS + '</script>')
-    return page("Ride availability today" if live else f"Ride availability {day}", hero, "".join(body), cfg, script)
+              + CHART_HELPERS + AVAIL_JS + HEAT_JS + '</script>')
+    return page("Ride availability today" if live else f"Ride availability {day}", hero, f"<style>{HEAT_CSS}</style>" + "".join(body), cfg, script)
 
 
 WEEKDAY_PRIOR = [0.85, 0.8, 0.8, 0.85, 0.95, 1.25, 1.15]  # Mon..Sun, typical theme park pattern
@@ -2843,7 +2809,7 @@ const h=location.hash.slice(1);show(FC[h]?h:sel.value);
 
 
 DAYS_CSS = _asset("days.css")
-DAYS_JS = _asset("days.js")
+DAYS_JS = HEAT_JS + _asset("days.js")
 
 
 _HEAT = {}  # each attraction's day is needed by its dated page, the today page and the ride files
@@ -4329,10 +4295,7 @@ RIDE_CSS = """
 .rd-tbl tr.on td{background:var(--soft);font-weight:700}
 .rd-tbl tr{cursor:pointer}
 .rb-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:10px 0 4px}.rb-v b{font-size:28px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}.rb-v span{font-size:15px;font-weight:600}
-#rd-best .dpl-q .rb-past{opacity:.35}.rb-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rb-h h2{margin-top:0}.rb-h h2.rb-low{font-size:17px;line-height:1.35}.rb-h .mk{flex:none}
-.rq{display:grid;gap:3px;margin-top:12px;align-items:center}.rq-t{font-size:11px;font-weight:600;color:var(--mute);text-align:center}.rq-n{font-size:12.5px;font-weight:700;white-space:nowrap;padding-right:6px}
-.rq-c{height:38px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#0f1e33;min-width:0;overflow:hidden}.rq-c.hm-down{color:#fff}.rq-f{font-weight:500;color:var(--mute)}.rq-fc{border:2px solid var(--line);color:var(--ink);font-weight:600}.bd-quiet{border-color:var(--quiet)}.bd-moderate{border-color:var(--moderate)}.bd-busy{border-color:var(--busy)}.bd-vbusy{border-color:var(--vbusy)}.rq-c.rq-x{background:var(--soft);border:1px dashed var(--line)}
-@media(max-width:640px){.rq{gap:2px}.rq-c{height:32px;font-size:10.5px;border-radius:4px}.rq-fc{border-width:1.5px}.rq-t{font-size:9.5px}.rq-n{font-size:11px;padding-right:3px}}
+.rb-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rb-h h2{margin-top:0}.rb-h h2.rb-low{font-size:17px;line-height:1.35}.rb-h .mk{flex:none}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 """
 
@@ -4389,7 +4352,7 @@ RIDE_JS = r"""
       let tot=0,run=0,openDays=0;
       D.week.forEach((w,i)=>{const dt=new Date(w.d+'T12:00:00'),lbl=dt.getDate()+(dt.getDate()===1||i===0?' '+dt.toLocaleDateString('en-GB',{month:'short'}):'');
         if(w.s==='open'){openDays++;const exp=w.h?w.h*R.afc/100:null;if(w.h){tot+=w.h;run+=exp;}
-          cells+=`<div class="mfc mfc-go bg-${hc(R.afc)}" data-i="${i}" role="button" tabindex="0" title="${dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}: expected running ${p}%${w.h?` · about ${hm(exp)} of ${hm(w.h)} open`:''}"><b>${lbl}</b><span>${p}%</span>${w.h?`<small>${hm(exp)}/${hm(w.h)}</small>`:''}</div>`;}
+          cells+=`<div class="mfc mfc-go fc-p bd-${hc(R.afc)}" data-i="${i}" role="button" tabindex="0" title="${dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}: expected running ${p}%${w.h?` · about ${hm(exp)} of ${hm(w.h)} open`:''}"><b>${lbl}</b><span>${p}%</span>${w.h?`<small>${hm(exp)}/${hm(w.h)}</small>`:''}</div>`;}
         else cells+=`<div class="mfc bg-none" title="${w.s==='closed'?'Attraction closed':'Hours not announced yet'}"><b>${lbl}</b><span>${w.s==='closed'?'Closed':'TBC'}</span></div>`;});
       const recent=t0&&t0.av!=null?` Its actual availability ${shown[0][1].toLowerCase()} was <b>${Math.round(t0.av)}%</b>.`:'';
       const sum=tot?` Over the ${openDays} open day${openDays>1?'s':''} with published hours that's about <b>${Math.round(run)} of ${Math.round(tot)} hours</b>.`:'';
@@ -4419,8 +4382,8 @@ RIDE_JS = r"""
     const best=!BD?null:!tToday?{later:slot?hm(slot.at):null,d:BD.w.d}:slot?{h:hm(slot.at),w:slot.wait}:{h:hm(BD.quiet.s),w:R5(BD.quiet.v),q:1};
     const wd=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
     const bestCard=()=>{const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-      if(!BD)return `<section class="card" id="rd-best"><h2>🕒 Best time to ride</h2><p class="sub">${R.afc==null?`${E(name)} hasn't run on the attraction's recent open days, so there's no best time until it reopens.`:'There isn\'t enough queue history, or no opening day has been announced yet, so we can\'t pick a best time.'}</p>${heat()}</section>`;
-      const r=BD,Q=r.quiet,qv=v=>R5(v)?`about ${R5(v)} min`:'little or no queue',pc=t=>(100*(t-r.a)/(r.z-r.a)).toFixed(2)+'%',wid=m=>(100*m/(r.z-r.a)).toFixed(2)+'%';
+      if(!BD)return `<section class="card" id="rd-best"><h2>🕒 Best time to ride</h2><p class="sub">${R.afc==null?`${E(name)} hasn't run on the attraction's recent open days, so there's no best time until it reopens.`:'There isn\'t enough queue history, or no opening day has been announced yet, so we can\'t pick a best time.'}</p>${heat()}<p class="rd-note">${HeatMap.key()}</p></section>`;
+      const r=BD,Q=r.quiet,qv=v=>R5(v)?`about ${R5(v)} min`:'little or no queue';
       const plan=`<a href="day.html?p=${slug}">daily plan</a> for the whole attraction`,late=r.td&&now&&!stale&&{down:'It has a temporary delay right now, so check it has reopened. ',allday:'It hasn\'t opened so far today, so check before you go. '}[now.state]||'';
       /* kept clean and simple (Daz, 22 Dec): one short line under the time, the rest in the fold at the bottom */
       let head,body,brief,low=0;const bz=m=>r.peak&&r.peak.v>=m+5?`Busiest around ${hm(r.peak.s)}, about ${R5(r.peak.v)} min`:'';
@@ -4434,22 +4397,19 @@ RIDE_JS = r"""
           `It isn't in the timed route, because there isn't room for every ride in one day and ${goFirst} go first. `;
         head=r.peak&&r.peak.v<5?'<b>Any time</b><span>little or no queue is expected</span>':`<b>${hm(Q.s)}–${hm(Math.min(Q.e,r.z-30))}</b><span>${R5(Q.v)?`expect to queue ${qv(Q.v)}`:'expect to walk on'}</span>`;low=!(r.peak&&r.peak.v<5);
         const own=/^You've/.test(why);body=own?'':why;brief=(own?why:'')+bz(Q.v);}
-      const key='Queue is in minutes, to the nearest 5, and availability is the share of each hour the ride is open. Green is a short queue for this ride and red is close to its longest.',fold=t=>`<details class="dpl-how"><summary>How this is worked out</summary><p class="sub dpl-f">${[body,t].filter(Boolean).join(' ')}</p></details>`,line=late+brief?`<p class="sub">${late}${brief}</p>`:'';
+      const key='Queues are to the nearest 5 minutes. Green is a short queue for this ride and red is close to its longest.',fold=t=>`<details class="dpl-how"><summary>How this is worked out</summary><p class="sub dpl-f">${[body,t].filter(Boolean).join(' ')}</p></details>`,line=late+brief?`<p class="sub">${late}${brief}</p>`:'';
       /* one heat map per day: what happened, the forecast, the best time, then the days before (Daz, 22 Dec). Once the attraction has
          closed, the next open day comes first with today under it. A ride with no hours in the plan keeps the plain bar further down. */
-      const one=r.td?TS:DR&&DP.day===r.w.d&&DR,past=one?heatRows().filter(x=>x.s.day<r.w.d).slice(0,r.td?1:2).map(x=>{const P={l:dayName(x.s.day),q:{},v:{}};
-        for(const h in x.H){const v=x.H[h].filter(y=>y!=null);P.v[h]=Math.round(100*v.length/x.H[h].length);if(v.length)P.q[h]=v.reduce((a,b)=>a+b,0)/v.length;}return P;}):[];
+      const one=r.td?TS:DR&&DP.day===r.w.d&&DR,past=one?heatRows().filter(x=>x.s.day<r.w.d).slice(0,r.td?1:2).map(dayRows):[];
       const dt=`<div class="sub">${wd(r.w.d)} · ${(one?DP.est:DP&&DP.est||!(r.w.oc&&r.w.oc[0]))?'usually running':'open'} ${hm(r.a)}–${hm(r.z)}</div>`; /* the date goes under the time when the heading leads into it */
+      const bestH=Q&&r.peak&&r.peak.v>=5?p2(Q.h%24):null;
       if(one)return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2${low?' class="rb-low"':''}>🕒 ${low?'Queue expected to be lower at:':(slot?'Best':'Quietest')+' time to ride'+(r.td?' today':'')}</h2>${Marks.row(slug,name)}</div>${low?'':dt}`+
         `<div class="rb-v">${head}</div>${low?dt:''}${line}${DayPlan.rideStrips(one,DP,nH*60+nM,slot?slot.at:Q&&!(r.peak&&r.peak.v<5)?Q.s:null,past,r.td?'Today':dayName(r.w.d))}`+
-        `<p class="rd-note">Solid is actual, pale is forecast, striped is a delay.</p>${fold(key)}</section>`;
+        `<p class="rd-note">${HeatMap.key({best:1})}</p>${fold(key)}</section>`;
       return `<section class="card" id="rd-best" data-route="${slot?1:0}"><div class="rb-h"><h2${low?' class="rb-low"':''}>🕒 ${low?'Queue expected to be lower at:':(slot?'Best':'Quietest')+' time to ride'+(r.td?' today':'')}</h2>${Marks.row(slug,name)}</div>${low?'':dt}`+
         `<div class="rb-v">${head}</div>${low?dt:''}${line}`+
-        `<div class="dpl"><div class="dpl-ax" aria-hidden="true">${r.H.map(x=>`<span style="left:${pc(x.s)};width:${wid(x.e-x.s)}">${x.e-x.s<25?'':p2(x.h%24)+'<em>'+hm(x.s).slice(2)+'</em>'}</span>`).join('')}</div>`+
-        `<div class="dpl-q">${r.H.map(x=>`<span class="${x.v==null?'bg-none':'bg-'+LV(R5(x.v))}${x.past?' rb-past':''}" style="left:${pc(x.s)};width:${wid(x.e-x.s)}" title="${hm(x.s)} · ${x.v==null?'no forecast':'about '+R5(x.v)+' min'}">${x.v==null?'':R5(x.v)}</span>`).join('')}</div>`+
-        (slot?`<div class="dpl-l"><i class="wk" style="left:${pc(slot.at-slot.walk)};width:${wid(slot.walk)}"></i><i class="qu" style="left:${pc(slot.at)};width:${wid(slot.wait)}"></i><i class="ri" style="left:${pc(slot.at+slot.wait)};width:${wid(slot.rideEnd-slot.at-slot.wait)}"></i></div></div>`+
-          `<div class="legend dpl-k"><span><i class="wk"></i>Walk</span><span><i class="qu"></i>Queue</span><span><i class="ri"></i>Ride, with getting on and off</span></div>`:'</div>')+
-        fold(`The top row is the hour of the day, and the coloured boxes are the forecast queue in minutes${r.td?', with hours already gone faded':''}.${slot?` Worked out at ${p2(nH)}:${p2(nM)} local time as one route: no two rides share a time, and each leaves room for the walk, queue and ride.`:''}`)+`${heat()}</section>`;};
+        `${heatRows().some(x=>x.s.day===r.w.d)?'':`<h3 class="hx-d">${r.td?'Today':dayName(r.w.d)}</h3>`+HeatMap.map({h:r.H.map(x=>p2(x.h%24)),name,ra:R.ravg,fq:r.H.map(x=>x.v),best:bestH,...(R.afh?{fa:r.H.map(x=>R.afh[p2(x.h%24)])}:{})})}`+
+        `${heat(r.w.d,bestH)}<p class="rd-note">${HeatMap.key({best:bestH})}</p>${fold(key)}</section>`;};
     /* this ride's actual queues, hour by hour: one row a day (Daz, 22 Dec: moved here from the attraction page) */
     const TS=DP&&DP.day===PT&&(DP.rides||[]).find(r=>r.n===name); /* today's hours for this ride, for the accuracy scores (Daz, 22 Dec) */
     const heatRows=()=>[R.s0,R.s1].filter(s=>s&&s.pts&&s.pts.some(p=>p[1]!=null)).map(s=>{
@@ -4458,20 +4418,13 @@ RIDE_JS = r"""
         const ran=Object.keys(H).map(Number).filter(h=>H[h].some(v=>v!=null));
         return {s,H,first:Math.min(...ran),last:Math.max(...ran)};});
     const dayName=d=>d===PT?'Today':d===add(-1)?'Yesterday':d===add(1)?'Tomorrow':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
-    const heat=()=>{const rows=heatRows();
-      if(!rows.length)return '';
-      const a=Math.min(...rows.map(r=>r.first)),z=Math.max(...rows.map(r=>Math.max(r.last,...Object.keys(r.s.fc||{}).map(k=>+k<5?+k+24:+k)))),oc=((D.week||[]).find(w=>w.d===rows[0].s.day)||{}).oc,o0=oc&&oc[0]?+oc[0].slice(0,2):a,o1=oc&&oc[1]?(e=>e<=o0?e+24:e)(+oc[1].slice(0,2)+(oc[1].slice(3)==='00'?0:1))-1:z,hs=[];for(let h=Math.max(a,o0);h<=Math.min(z,o1);h++)hs.push(h);
-      if(!hs.length)return '';
-      const nm=d=>d===PT?'Today':d===add(-1)&&last===PT?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
-      const cell=(r,h)=>{const v=(r.H[h]||[]).filter(x=>x!=null),t=p2(h%24)+':00';
-        if(v.length){const m=R5(v.reduce((x,y)=>x+y,0)/v.length);return `<div class="rq-c bg-${LV(m)}" title="${nm(r.s.day)} ${t} · ${m?'queue about '+m+' min':'walk on'}">${m}</div>`;}
-        const live=r.s.day===PT&&now&&now.day===PT&&now.state==='down';
-        if(r.H[h]&&h>r.first&&(h<r.last||live))return `<div class="rq-c hm-down" title="${nm(r.s.day)} ${t} · temporary delay"></div>`;
-        return `<div class="rq-c rq-x" title="${nm(r.s.day)} ${t} · no reading"></div>`;};
-      return `<div id="rd-heat"><h3>🌡️ Queues through the day</h3><div class="sub">Average queue in each hour, to the nearest 5 minutes: solid squares are the actual queue, outlined ones our forecast.${R.s0&&R.s0.fm?' The hours still to come are adjusted to today\'s queues so far.':''}</div>`+
-        `<div class="rq" style="grid-template-columns:auto repeat(${hs.length},minmax(0,1fr))"><div></div>${hs.map(h=>`<div class="rq-t">${p2(h%24)}</div>`).join('')}`+
-        rows.map((r,i)=>`<div class="rq-n">${nm(r.s.day)}</div>${hs.map(h=>cell(r,h)).join('')}`+(r.s.fc&&!i?`<div class="rq-n rq-f">Forecast</div>${hs.map(h=>{const v=r.s.fc[p2(h%24)];return v==null?'<div class="rq-c rq-x"></div>':`<div class="rq-c rq-fc bd-${LV(R5(v))}" title="${nm(r.s.day)} ${p2(h%24)}:00 · forecast ${R5(v)} min">${R5(v)}</div>`;}).join('')}`:'')).join('')+`</div>${TS?DayPlan.scores(TS,nH*60+nM):''}`+
-        `<p class="rd-note">Green is a short queue for this ride and red is close to its longest. Striped squares are temporary delays.</p></div>`;};
+    /* one recorded day in the standard heat map: average queue and % running in each hour, with what we had forecast that morning */
+    const dayRows=x=>{const P={l:dayName(x.s.day),q:{},v:{}},on=F=>{if(!F)return null;const o={};for(const k in F)o[+k<5?+k+24:+k]=F[k];return o;};
+      for(const h in x.H){const v=x.H[h].filter(y=>y!=null);P.v[h]=Math.round(100*v.length/x.H[h].length);if(v.length)P.q[h]=v.reduce((a,b)=>a+b,0)/v.length;}
+      P.fq=on(x.s.fm||x.s.fc);P.fv=on(x.s.afh);return P;};
+    const heat=(bd,best)=>heatRows().map(x=>{const P=dayRows(x),oc=((D.week||[]).find(w=>w.d===x.s.day)||{}).oc,ks=[...Object.keys(P.v),...Object.keys(P.fq||{})].map(Number),
+        a=oc&&oc[0]?+oc[0].slice(0,2):x.first,z=oc&&oc[1]?(e=>e<=a?e+24:e)(+oc[1].slice(0,2)+(oc[1].slice(3)==='00'?0:1))-1:Math.max(x.last,...Object.keys(P.fq||{}).map(Number)),H=[...new Set(ks)].filter(h=>h>=a&&h<=z).sort((p,q)=>p-q),L=F=>H.map(h=>F[h]);
+      return H.length?`<h3 class="hx-d">${P.l}</h3>`+HeatMap.map({h:H.map(h=>p2(h%24)),name,day:P.l,ra:R.ravg,best:x.s.day===bd?best:null,q:L(P.q),a:L(P.v),...(P.fq?{fq:L(P.fq)}:{}),...(P.fv?{fa:L(P.fv)}:{})}):'';}).join('')+(TS?DayPlan.scores(TS,nH*60+nM):'');
     $('rd').innerHTML=`<section class="card"><div class="tiles rd-grid">
       ${tile('⏱️','Right now',nowTxt,(wait?'open now, waiting for the first queue report':stale?(wT&&wT.s==='open'?'advertised open today, but the feeds show nothing running yet. ':'')+'Last reading '+new Date(now.day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' at '+now.at:now?'as of '+now.at+' local time':'')+'<span class="acc2">🎯 Queue forecast accuracy '+(R.qacc?`<b class="tx-${R.qacc[0]>=80?'quiet':R.qacc[0]>=65?'moderate':R.qacc[0]>=50?'busy':'vbusy'}">${R.qacc[0]}%</b> over ${R.qacc[1]} day${R.qacc[1]>1?'s':''}`:'needs a few days of history')+'</span>',now&&now.state==='open'&&!stale?'tx-'+LV(now.wait):'','rd-nowtile')}
       ${tile('🕒',best&&best.q?'Quietest time left today':'Best time to ride today',best?best.h||'Not today':'–',!best?'needs a few days of history, or no open day is announced':best.h?(best.q?'usual':'expected')+` queue about <b>${best.w} min</b>`:`next: ${new Date(best.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}${best.later?' at <b>'+best.later+'</b>':''}`,best&&best.h?'tx-quiet':'')}
@@ -4781,8 +4734,8 @@ def day_plan(slug, p, days, all_metrics, cfg, after=None):
     return out
 
 
-DPL_CSS = _asset("dayplan.css")
-DPL_JS = _asset("dayplan.js") + """
+DPL_CSS = HEAT_CSS + _asset("dayplan.css")
+DPL_JS = HEAT_JS + _asset("dayplan.js") + """
 window.dpSkip=(p,n)=>Prof.has(p,'ridden',n)||Prof.has(p,'no',n);window.dpFav=(p,n)=>Prof.has(p,'fav',n);window.dpHas=(p,k,n)=>Prof.has(p,k,n);window.dpList=(p,k)=>Prof.list(p,k);window.dpMarks=Marks;window.dpHead=p=>Prof.one(p,'go');window.dpAt=p=>(Prof.one(p,'at')||{}).n;
 /* Worked out in the browser on every visit from the latest data (Daz, 22 Dec): the page may be a cached copy, so the newest
    readings are fetched on opening, on coming back to the page and every 5 minutes. If that fails, the page's own data is used. */
@@ -4942,20 +4895,16 @@ DAYP_CSS = """
 .dp-opts{margin-top:8px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
 .dp-o{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .dp-o span{color:var(--mute);font-size:13px;flex:none}.dp-o.on{background:color-mix(in srgb,var(--accent) 12%,var(--card))}.dp-o:last-child{border-bottom:0}.dp-opts:not(.q) .dp-o.dp-far{display:none!important}.dp-pick select{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
-.dp-status{font-size:15px}.dp-hh .fc-c.now{outline:2.5px solid var(--accent,#1166b3);outline-offset:1px}
+.dp-status{font-size:15px}
 .dp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dp-tabs button[disabled]{opacity:.45}
-.fcw.dph{grid-template-columns:var(--hmn,minmax(150px,220px)) repeat(var(--nh),minmax(44px,1fr));min-width:0}
-.fcw.dph .fc-c{height:26px;font-size:12px;font-weight:700}.fcw.dph .hm-n{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;text-decoration:none}
-.fcw.dph .hm-t.now{color:var(--accent,#1166b3)}
 .dp-k{display:inline-block;font-size:10px;font-weight:700;color:var(--mute);margin-left:4px}
-@media(max-width:640px){.fcw.dph{grid-template-columns:104px repeat(var(--nh),40px);width:max-content}.fcw.dph .fc-c{height:24px;font-size:10.5px}.fcw.dph .hm-n{font-size:11.5px}.fcw.dph .hm-t{font-size:9.5px}}
 """
 
 
 DAYP_JS = r"""
 const $=id=>document.getElementById(id),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AVC=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy';
-const QLV=(w,ra)=>!w?'quiet':!ra||ra<10?(w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy'):w/ra<=0.25?'quiet':w/ra<=0.5?'moderate':w/ra<=0.75?'busy':'vbusy';
+
 function metres(a,b){const R0=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h));}
 /* the country picked on the main page's map, as on the today page (Daz, 22 Dec); null = none picked */
 const MAPC=(()=>{let c='';try{c=localStorage.getItem('qt_country')||'';}catch(e){}return PARKS.some(p=>p.k===c)?c:null;})();
@@ -5003,8 +4952,6 @@ function locate(manual){QTGeo.get(p=>{
     {ask:!!manual},()=>{const m=$('dp-locmsg');if(manual&&m)m.textContent='Location was not allowed. Pick your attraction from the list.';});}
 const DAY=s=>new URLSearchParams(location.search).get('d')||'',later=d=>d>new Date().toLocaleDateString('sv-SE'); /* planning another day doesn't change where they are today */
 function choose(slug,auto,d){const p=PARKS.find(x=>x.s===slug);if(!p)return;if(window.closeSheet)closeSheet();if(!later(d||''))QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug)+(d?'&d='+d:''));render(slug);}
-function heat(hours,rows,cell,nowH){const head='<div></div>'+hours.map(h=>`<div class="hm-t${h===nowH?' now':''}">${h}:00</div>`).join('');
-  return `<div class="hm-wrap"><div class="fcw dph" style="--nh:${hours.length}">${head}${rows.map(r=>r.name+hours.map(h=>cell(r,h)).join('')).join('')}</div></div>`;}
 function render(slug){
   const top=$('dp-top');pills(!!slug);days(null);
   if(!slug){$('dp-title').textContent='Your day';$('dp-sub').textContent='Pick the attraction you are visiting, then plan today or your next day there.';
@@ -5015,8 +4962,8 @@ function render(slug){
 function fail(e){$('dp-body').innerHTML='<div class="card"><p class="sub">Sorry, this attraction could not be shown. Please send a screenshot of this message.</p><p class="sub" style="font-size:12px">'+E((e&&(e.message||e))||'unknown error')+'</p></div>';}
 window.addEventListener('error',ev=>{try{if(/^Loading/.test($('dp-body').textContent))fail(ev.error||ev.message);}catch(x){}});
 function show(D){
-  const P=PARKS.find(x=>x.s===D.slug)||{};const tnow=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:D.tz||undefined});
-  const nowH=tnow.slice(0,2),dp=D.pick,ahead=dp===D.dp2,isToday=D.q.day===D.today&&!ahead;days(D);
+  const P=PARKS.find(x=>x.s===D.slug)||{};
+  const dp=D.pick,ahead=dp===D.dp2;days(D);
   document.title='Your day · '+D.label;$('dp-title').textContent='Your day at '+D.label;
   if(D.plan.oh&&/^Opens/.test(D.status)&&Date.now()>=D.plan.oh[0]&&Date.now()<D.plan.oh[1])D.status='Open now · today '+(D.q.oc||'')+' · no queue data yet';
   /* header: the day being planned and its hours, then the attraction's status (Daz, 22 Dec) */
@@ -5029,19 +4976,16 @@ function show(D){
   /* a day they'd planned that is no longer listed as open: say so, with what they had */
   let html=D.miss?`<section class="card"><h2>📌 Your plan for ${E(D.miss.L)}</h2><p class="sub">${E(D.label)} no longer shows as open that day, so check with them before you travel. You had planned: ${D.miss.r.map(r=>E(r[0])).join(', ')}.</p></section>`:'';
   html+=`<section class="card" id="dayplan"></section>`;
-  /* queue forecast, hour by hour */
-  let q=D.q;
-  if(ahead&&dp.rides){const pad=h=>String(h%24).padStart(2,'0'),HM=m=>pad(Math.floor(m/60))+':'+String(m%60).padStart(2,'0'),hs=[];for(let h=Math.floor(dp.o/60);h*60<dp.c;h++)hs.push(h);const n=dayName(dp.day,0,D.tz),av=v=>v.reduce((a,b)=>a+b,0)/v.length;
-    q={day:dp.day,lab:n==='Tomorrow'?'tomorrow':'on '+dp.L.replace(/ \d{4}$/,''),oc:(dp.est?'about ':'')+HM(dp.o)+'–'+HM(dp.c),hours:hs.map(pad),rows:dp.rides.map(r=>[r.n,r.k,r.ra,Object.fromEntries(Object.entries(r.h).map(([h,v])=>[pad(+h),v]))]).sort((a,b)=>av(Object.values(b[3]))-av(Object.values(a[3])))};}
-  else if(ahead)q={day:null,rows:[]};
-  if(q.day&&q.rows.length){
-    const rows=q.rows.map(([n,k,ra,v])=>({name:`<a class="hm-n" href="ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}" title="${E(n)}">${E(n)}</a>`,v,ra,n}));
-    html+=`<section class="card"><h2>⏱️ Forecast queue times, hour by hour</h2><div class="sub">Expected average posted queue (minutes) for each ride ${E(q.lab)}${q.oc?`, open ${E(q.oc)}`:''}, from the same hours on recent days, adjusted for the day of the week and holidays${isToday?' and, for the hours still to come, for today\'s queues so far':''}. Colours compare each ride with its own worst queue.${learn}</div>`+
-      heat(q.hours,rows,(r,h)=>r.v[h]==null?'<div class="fc-c bg-none"></div>':`<div class="fc-c bg-${QLV(R5(r.v[h]),r.ra)}${isToday&&h===nowH?' now':''}" title="${E(r.n)} · ${h}:00 · about ${R5(r.v[h])} min">${R5(r.v[h])}</div>`,isToday?nowH:'')+`</section>`;
-  } else html+=`<section class="card"><h2>⏱️ Forecast queue times, hour by hour</h2><p class="sub">${q.day?'Not enough queue history yet for a forecast.':'No opening hours are announced for the next 7 days, so there is no queue forecast yet.'}</p></section>`;
+  /* every ride in the standard heat map, longest forecast queue first; the first 5, then the rest (Daz, 23 Dec) */
+  const mean=h=>{const v=Object.values(h);return v.reduce((a,b)=>a+b,0)/(v.length||1);},live=dp&&dp.day===D.today&&!ahead,
+    rs=dp&&dp.rides?dp.rides.slice().sort((a,b)=>mean(b.h)-mean(a.h)).map(r=>[r.n,DayPlan.strip(r,dp)]):!ahead&&D.q.day?D.q.rows.map(([n,k,ra,v])=>[n,HeatMap.map({h:D.q.hours,name:n,ra,fq:D.q.hours.map(h=>v[h])})]):[];
+  html+=`<section class="card" id="dp-maps"><h2>⏱️ Queues and availability, hour by hour</h2>`+(rs.length?`<p class="sub">${live?'':`Forecast for ${E(dp&&dp.L?dp.L.replace(/ \d{4}$/,''):D.q.lab)}. `}${HeatMap.key({fc:!live})}${learn}</p>`+
+    rs.map(([n,m],i)=>`<div class="rb"${i<5?'':' hidden'}><a href="ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}">${E(n)}</a>${m}</div>`).join('')+(rs.length>5?`<button type="button" class="tl-m" id="dp-all">Show all ${rs.length} rides</button>`:''):
+    `<p class="sub">${D.q.day?'Not enough queue history yet for a forecast.':'No opening hours are announced for the next 7 days, so there is no queue forecast yet.'}</p>`)+'</section>';
   /* availability: the same ride-by-day heatmap as the attraction page; tap a cell for that day hour by hour */
   html+=D.afc&&D.afc[0]?D.afc[0]:'';
   $('dp-body').innerHTML=html;
+  if($('dp-all'))$('dp-all').onclick=e=>{document.querySelectorAll('#dp-maps .rb[hidden]').forEach(x=>x.hidden=false);e.target.remove();};
   if(D.afc&&D.afc[1])initAfc($('avail-fc'),D.afc[1]);
   $('dayplan').addEventListener('dpl',e=>hd(e.currentTarget._D));
   dayPlan(dp,'',D.slug,dp.day);

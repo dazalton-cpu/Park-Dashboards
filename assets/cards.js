@@ -27,7 +27,7 @@
     /* the queue and its buttons share the right-hand column, so they never wrap under a short name */
     cells.forEach(e=>{const w=e.querySelector(':scope>.wf,:scope>.w'),k=e.querySelector('.rk');if(!w||!k)return;const c=document.createElement('span');c.className='rr';w.before(c);c.append(w,k);});
     /* a queue and availability heat map under each ride, the same as in Your daily plan (Daz, 22 Dec). Only the rides on show are drawn */
-    const key=document.createElement('div');key.className='dpl-k hk';key.hidden=true;rides.before(key);let D0=null;
+    const key=document.createElement('div');key.className='sub hx-k hk';key.hidden=true;rides.before(key);let D0=null;
     const heat=()=>{const D=dp&&dp._D;if(!D||!D.rides||!window.DayPlan)return;const T=dp._times||{},srch=rides.classList.contains('srch');let any=0;
       if(D!==D0){D0=D;cells.forEach(e=>e._h=0);}
       cells.forEach(e=>{if(e._h||e.classList.contains('cut')&&!srch){any|=!!e._h;return;}
@@ -35,7 +35,7 @@
         if(!el){el=document.createElement('div');el.className='rh';e.appendChild(el);}
         const t=T[r.n];el.innerHTML=DayPlan.strip(r,D,t&&!t.any?t.at:null,t&&t.go);e._h=1;any=1;});
       key.hidden=!any;const td=new Date().toLocaleDateString('sv-SE',{timeZone:D.tz||undefined});
-      key.innerHTML=`<span>⏳ queue in minutes</span><span>🛠️ availability %</span>${D.day===td?'':`<b>Forecast for ${E(D.L.replace(/ \d{4}$/,''))}</b>`}`;};
+      const fc=D.day!==td;key.innerHTML=(fc?`<b>Forecast for ${E(D.L.replace(/ \d{4}$/,''))}.</b> `:'')+HeatMap.key({fc,best:Object.values(T).some(t=>!t.any)});};
     bar.querySelector('[data-s=short]').insertAdjacentHTML('afterend','<button type="button" class="chipbtn" data-s="best">Best time</button>');
     const num=(a,k)=>+a.dataset[k];
     const draw=()=>{let list=orig;rides.classList.toggle('flat',mode!=='area');

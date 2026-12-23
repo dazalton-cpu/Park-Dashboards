@@ -15,6 +15,8 @@ Free, automatic, day-stamped dashboards of theme park queue times and weather.
 - `docs/availability/`: ride availability per day: park hours against the hours rides were actually running, split into breakdowns, unplanned all-day closures and late opening / early closing. Scheduled closures (winter, refurbishment) are left out. Add known closures by hand in `config.json` under `scheduled_closures`, for example `{"alton-towers": ["Nemesis Reborn"]}`.
 - `docs/data/daily_summary.csv`: one row per park per day. Open it in a spreadsheet when writing a video script.
 
+Every hour-by-hour heat map on the site is drawn by `assets/heat.js` and `assets/heat.css`: hours across, then queue actual and forecast, then availability actual and forecast, solid for actual and pale for forecast. Change the look there and it changes everywhere.
+
 ## One-time setup (about 15 minutes)
 
 1. Create a free GitHub account if you don't have one, then create a **new public repository** (for example `park-dashboards`).

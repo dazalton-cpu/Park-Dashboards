@@ -55,6 +55,6 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 .pc-day{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}.pc-day:hover{text-decoration:none}.pc-day .pc-a{transform:rotate(-45deg);margin:0 4px 0 auto}
 /* Queue times: the queue and buttons on the right, the heat map across the full width underneath */
 #queues .ride{flex-wrap:wrap}#queues .ride .rn{flex:1;min-width:0}.rr{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none}.rr .rk{margin:0;gap:6px}
-.rh{flex:0 0 100%}.rh .dpl-s{margin-top:2px}.hk{margin:0 0 8px}.hk b{color:var(--ink)}
+.rh{flex:0 0 100%}.hk{margin:0 0 8px}.hk b:not(.hx-b){color:var(--ink)}
 /* a shut ride is dimmed, its heat map isn't */
 #queues .ride.shut{opacity:1}#queues .ride.shut>:not(.rh){opacity:.6}
