@@ -18,6 +18,8 @@
 /* every ride's heat maps */
 .rb{padding:14px 0;border-top:1px solid var(--line)}.rb>a{color:inherit;font-weight:700;font-size:15.5px;line-height:1.25}
 .ra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin-top:6px;font-size:12.5px;color:var(--mute)}.ra b,.ra small{margin-top:2px}.ra small{display:inline-block;font-size:12.5px;margin-left:6px}.ra b{display:inline-block}.ra span{line-height:1.5}
+.rso{display:flex;gap:6px;margin:10px 0 2px}.rso button{flex:1;font:inherit;font-size:13px;font-weight:600;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}.rso button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.rar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:15px}.rar small{color:var(--mute);font-weight:400;font-size:12.5px}.rar+.rb{border-top:0}
 .dht.rm{--l:74px;margin-top:4px}.dht.rm .dpl-g.q i{height:22px;line-height:22px}.dht.rm .dpl-g.q .fc-p{line-height:20px}.dht.rm .fr{margin-top:2px}.dht.rm .gp{margin-top:6px}
 .dopen{display:block;text-align:center;font-weight:700;font-size:14.5px;padding:11px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .dav{text-align:center;font-size:14px;font-weight:600;margin:18px 0 0}
