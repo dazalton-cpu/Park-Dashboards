@@ -455,7 +455,7 @@ class Reel:
         fig, made = self.end, datetime.now(ZoneInfo(self.P["D"]["tz"]))
         fig.clf()
         shorts.end_card(fig, min(te / 1.2, 1), f"forecast made {made:%A %-d %B %Y}",
-                        follow="Follow for tomorrow's\nbest ride times", te=te)
+                        follow="Follow for tomorrow's best ride times", te=te)
         fig.canvas.draw()
         return Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3].copy())
 
