@@ -2495,7 +2495,8 @@
    "Big Thunder Mountain Railroad (29420440523).jpg",
    "Big Thunder Mountain Railroad (29963904051).jpg",
    "Big Thunder Mountain Railroad (29420442173).jpg",
-   "Walt Disney's Enchanted Tiki Room at Magic Kingdom.jpg"
+   "Walt Disney's Enchanted Tiki Room at Magic Kingdom.jpg",
+   "Walt Disney World Railroad OpenStreetMap.png"
   ],
   "shanghai-disneyland": [
    "Buzz Lightyear Planet Rescue (28998292243).jpg",
@@ -2517,7 +2518,8 @@
   ],
   "legoland-japan": [
    "Lego Potato 20170621.jpg",
-   "LEGO Coin locker (32666344504).jpg"
+   "LEGO Coin locker (32666344504).jpg",
+   "BIG LEGO - flickr 33353787302 3773a55714 o.jpg"
   ],
   "universal-studios-beijing": [
    "Ollivanders, Universal Studios Beijing (53686363775).jpg"
@@ -2555,7 +2557,8 @@
   ],
   "everland": [
    "EverlandBallHouse.jpg",
-   "Everland lost valley.jpg"
+   "Everland lost valley.jpg",
+   "Everland Panda World 20240115 01.jpg"
   ]
  },
  "silver-dollar-city": {
@@ -3289,6 +3292,14 @@
   "Toy Story Mania!": {
    "img": "Toy Story Mania (Tokyo DisneySea) 1.jpg",
    "ok": true
+  },
+  "DisneySea Electric Railway (Port Discovery)": {
+   "img": "Tokyo DisneySea Electric Railway.jpg",
+   "ok": true
+  },
+  "DisneySea Transit Steamer Line (Mediterranean Harbor)": {
+   "img": "TDS DisneySea Transit Steamer Line.jpg",
+   "ok": true
   }
  },
  "tokyo-disneyland": {
@@ -3360,6 +3371,10 @@
   },
   "Swiss Family Treehouse": {
    "img": "Swiss Family Treehouse.jpg",
+   "ok": true
+  },
+  "The Happy Ride with Baymax": {
+   "img": "Tokyo Disneyland The Happy Ride with Baymax (53440871047).jpg",
    "ok": true
   }
  },
@@ -3535,6 +3550,10 @@
   },
   "Hyperspace Mountain": {
    "img": "Hyperspace Mountain (Hong Kong Disneyland) 2.jpg",
+   "ok": true
+  },
+  "Tarzan's Treehouse": {
+   "img": "HKDL TARZAN'S TREEHOUSE.jpg",
    "ok": true
   }
  },
@@ -4311,6 +4330,14 @@
   "Tornado": {
    "img": "Tornado PdA Corkscrew.JPG",
    "ok": true
+  },
+  "Los Fiordos": {
+   "img": "Los Fiordos - Parque de Atracciones de Madrid.jpg",
+   "ok": true
+  },
+  "Tiovivo": {
+   "img": "Tiovivo - Parque de Atracciones de Madrid.jpg",
+   "ok": true
   }
  },
  "canadas-wonderland": {
@@ -4537,6 +4564,14 @@
   "The Rapids": {
    "img": "The Rapids (7987472448).jpg",
    "ok": true
+  },
+  "Gator Marsh": {
+   "img": "Gator Marsh (7987471307).jpg",
+   "ok": true
+  },
+  "Wild Twister": {
+   "img": "Wild Twister Ocean Park Hong Kong.jpg",
+   "ok": true
   }
  },
  "everland": {
@@ -4580,6 +4615,20 @@
   },
   "Gyro Drop": {
    "img": "Lotte gyro drop.jpg",
+   "ok": true
+  }
+ },
+ "plopsaland-deutschland": {
+  "100% Wolf – The family roller coaster": {
+   "img": "100% Wolf Plopsaland Deutschland.jpg",
+   "ok": true
+  },
+  "Greenville Bus": {
+   "img": "Greenville Bus Plopsaland Deutschland.jpg",
+   "ok": true
+  },
+  "Splash Battle": {
+   "img": "Plopsaland Deutschland Splash Battle.jpg",
    "ok": true
   }
  }
