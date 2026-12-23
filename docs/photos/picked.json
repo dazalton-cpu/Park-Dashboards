@@ -1894,6 +1894,12 @@
 "lic": "CC BY 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:HKDL_Mickey%27s_PhilharMagic_2005.jpg"
 },
+"HKDL TARZAN'S TREEHOUSE.jpg": {
+"by": "Thwong terry",
+"f": "hong-kong-disneyland/caec41096a.jpg",
+"lic": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:HKDL_TARZAN%27S_TREEHOUSE.jpg"
+},
 "Hong Kong Disneyland Main Street Vehicles Taxi.jpg": {
 "by": "Jeremy Thompson",
 "f": "hong-kong-disneyland/df9645e041.jpg",
@@ -3234,6 +3240,12 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Emerald_Trail_(7987406701).jpg"
 },
+"Gator Marsh (7987471307).jpg": {
+"by": "shankar s. from Dubai, united arab emirates",
+"f": "ocean-park-hong-kong/0f204dd473.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Gator_Marsh_(7987471307).jpg"
+},
 "Giant panda (Ailuropoda melanoleuca), Giant Panda Habitat, Ocean Park Hong Kong - 20130808-01.jpg": {
 "by": "Jacklee",
 "f": "ocean-park-hong-kong/244ae979d3.jpg",
@@ -3287,6 +3299,12 @@
 "f": "ocean-park-hong-kong/60c03a251a.jpg",
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:The_Rapids_(7987472448).jpg"
+},
+"Wild Twister Ocean Park Hong Kong.jpg": {
+"by": "Nv7801",
+"f": "ocean-park-hong-kong/a283037038.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Wild_Twister_Ocean_Park_Hong_Kong.jpg"
 }
 },
 "parc-asterix": {
@@ -3388,6 +3406,12 @@
 "lic": "CC BY-SA 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Jungla_Parque_de_Atracciones_de_Madrid.jpg"
 },
+"Los Fiordos - Parque de Atracciones de Madrid.jpg": {
+"by": "Freddo",
+"f": "parque-de-atracciones-madrid/8c72003424.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Los_Fiordos_-_Parque_de_Atracciones_de_Madrid.jpg"
+},
 "Padrinos Voladores - Parque de Atracciones de Madrid.jpg": {
 "by": "Freddo",
 "f": "parque-de-atracciones-madrid/09e971daa9.jpg",
@@ -3411,6 +3435,12 @@
 "f": "parque-de-atracciones-madrid/9e32023f4a.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:TNT_Tren_de_la_Mina_-_Parque_de_Atracciones_de_Madrid.jpg"
+},
+"Tiovivo - Parque de Atracciones de Madrid.jpg": {
+"by": "Freddo",
+"f": "parque-de-atracciones-madrid/597de59d33.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tiovivo_-_Parque_de_Atracciones_de_Madrid.jpg"
 },
 "Top Spin - Parque de Atracciones de Madrid.jpg": {
 "by": "Freddo",
@@ -3675,6 +3705,26 @@
 "f": "phantasialand/b3b9ac8af8.jpg",
 "lic": "CC BY-SA 4.0",
 "page": "https://commons.wikimedia.org/wiki/File:Wolke%27s_Luftpost.jpg"
+}
+},
+"plopsaland-deutschland": {
+"100% Wolf Plopsaland Deutschland.jpg": {
+"by": "Freddo",
+"f": "plopsaland-deutschland/1cc81521f3.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:100%25_Wolf_Plopsaland_Deutschland.jpg"
+},
+"Greenville Bus Plopsaland Deutschland.jpg": {
+"by": "Freddo",
+"f": "plopsaland-deutschland/fbcb8322fc.jpg",
+"lic": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:Greenville_Bus_Plopsaland_Deutschland.jpg"
+},
+"Plopsaland Deutschland Splash Battle.jpg": {
+"by": "Freak-Line-Community",
+"f": "plopsaland-deutschland/f1c4917b57.jpg",
+"lic": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Plopsaland_Deutschland_Splash_Battle.jpg"
 }
 },
 "portaventura-park": {
@@ -5253,6 +5303,12 @@
 "f": "tokyo-disneyland/71dd93667e.jpg",
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_Mickey%27s_PhilharMagic_(53441962758).jpg"
+},
+"Tokyo Disneyland The Happy Ride with Baymax (53440871047).jpg": {
+"by": "Dick Thomas Johnson from Tokyo, Japan",
+"f": "tokyo-disneyland/1a55fd889e.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_The_Happy_Ride_with_Baymax_(53440871047).jpg"
 }
 },
 "tokyo-disneysea": {
@@ -5323,11 +5379,23 @@
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Soaring_-_Fantastic_Flight,_Tokyo_DisneySea_(53427552464).jpg"
 },
+"TDS DisneySea Transit Steamer Line.jpg": {
+"by": "ARICAD",
+"f": "tokyo-disneysea/eb3a3a4ade.jpg",
+"lic": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:TDS_DisneySea_Transit_Steamer_Line.jpg"
+},
 "Tokyo DisneySea Big City Vehicles Touring Car.jpg": {
 "by": "Jeremy Thompson",
 "f": "tokyo-disneysea/a4b5188ea3.jpg",
 "lic": "CC BY 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Big_City_Vehicles_Touring_Car.jpg"
+},
+"Tokyo DisneySea Electric Railway.jpg": {
+"by": "Hotel Kaesong",
+"f": "tokyo-disneysea/145c820ac6.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Tokyo_DisneySea_Electric_Railway.jpg"
 },
 "Tokyo DisneySea Tower of Terror.jpg": {
 "by": "Mike Liao",
