@@ -46,6 +46,9 @@ stays private until it's made public there. It needs the repository secrets
 `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and `YOUTUBE_REFRESH_TOKEN`; without them it does nothing.
 See `youtube_upload.py` for the details.
 
+## Usage dashboard
+`usage/` counts visits anonymously and shows Daz the totals at `/usage`, behind a password. See `usage/README.md`.
+
 ## Notes
 
 - Nothing is recorded while a park is closed, so winter days for UK parks will show "closed / no data".

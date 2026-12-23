@@ -1231,9 +1231,9 @@ def write_search_files(info, days, all_metrics):
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     with open(os.path.join(OUT, "404.html"), "w", encoding="utf-8") as f:  # shown at any address, so its links are absolute
-        f.write('<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f.write('<!DOCTYPE html><html lang="en-GB" data-404><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 + head_meta("Page not found · Theme Park Clock", index=False) + ICON_LINKS + FONTS + f'<style>{CSS}</style></head><body><main class="wrap" style="padding-top:40px">'
-                f'<div class="card"><h1>Page not found</h1><p>That page has moved or no longer exists.</p><p><a href="{BASE}">See live queue times for every attraction →</a></p></div></main></body></html>')
+                f'<div class="card"><h1>Page not found</h1><p>That page has moved or no longer exists.</p><p><a href="{BASE}">See live queue times for every attraction →</a></p></div></main>' + USAGE_JS + '</body></html>')
 
 
 def page(title, hero, body, cfg, script="", body_class="", desc="", path=None, index=True, ld=None):
@@ -1244,7 +1244,7 @@ def page(title, hero, body, cfg, script="", body_class="", desc="", path=None, i
 <body class="{body_class}"><header class="hero"><div class="hero-art" aria-hidden="true">{HERO_ART}</div><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
-{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}</body></html>"""
+{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}{USAGE_JS}</body></html>"""
 
 
 # Shared chart helpers (plain JS, no Python formatting)
@@ -1900,6 +1900,8 @@ HEAT_CSS, HEAT_JS = _asset("heat.css"), _asset("heat.js")  # the site's one heat
 CARDS_CSS = _asset("cards.css")
 CARDS_JS = _asset("cards.js")
 PULL_JS = "<script>" + _asset("pull.js") + "</script>"  # pull down to refresh, on every page
+# anonymous usage counts for Daz's private dashboard (Daz, 23 Dec), on every page: see usage/README.md
+USAGE_JS = "<script>" + _asset("usage.js").replace("FEATURES;", json.dumps([[f[0], f[1], f[3]] for f in json.loads(_asset("usage_features.json"))], separators=(",", ":")) + ";", 1) + "</script>"
 
 
 _WEEK_WEATHER = None
@@ -4151,7 +4153,7 @@ def index_page(days, all_metrics, labels, cfg):
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">{DAY_REDIRECT_JS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 {head_meta(f"{title}: live theme park queue times and forecasts", f"Live queue times for {len(parks)} theme parks in the UK, Europe, North America and Asia, with crowd forecasts, ride availability and a free plan for your day.", "", ld=home_ld)}{ICON_LINKS}{FONTS}
-<style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}</body></html>"""
+<style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}{USAGE_JS}</body></html>"""
 
 
 # ---------- ride drill-down ----------
@@ -4973,6 +4975,7 @@ DAY_REDIRECT_JS = ("<script>(function(){try{var h=JSON.parse(localStorage.getIte
                    "for(var k in o)if(o[k].d===t&&o[k].x>Date.now()&&!o[k].q&&(!h||o[k].made>h.made))h={slug:o[k].s,made:o[k].made};}"
                    "if(!h||location.hash)return;"
                    "var r=document.referrer;if(r&&r.indexOf(location.origin)===0)return;"
+                   "window._going=1;try{sessionStorage.setItem('qt_in',r||'');}catch(e){}"  # Your day then counts this as the start of the visit (usage.js)
                    "location.replace('day.html?p='+encodeURIComponent(h.slug));}catch(e){}})();</script>")
 
 
@@ -5050,6 +5053,7 @@ function render(slug){
   const top=$('dp-top');pills(!!slug);days(null);
   if(!slug){$('dp-title').textContent='Your day';$('dp-sub').textContent='Pick the attraction you are visiting, then plan today or your next day there.';
     top.innerHTML=`<section class="card"><h2>🏠 Where are you going?</h2>${picker('')}<p class="sub" style="margin-top:8px">If you're at an attraction, we set it for you automatically.</p></section>`;$('dp-body').innerHTML='';wirePicker();return;}
+  (window._tq=window._tq||[]).push(['park',slug+'|day']); /* anonymous count, usage.js */
   $('dp-body').innerHTML='<div class="card"><p class="sub">Loading…</p></div>';
   fetch('day/'+encodeURIComponent(slug)+'.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(D=>{try{const d=DAY(),P=[D.dp,D.dp2].find(x=>x&&x.day===d);D.pick=P||(d==='next'&&D.dp2)||D.dp;if(d&&!P&&d!=='next')D.miss=dpPlans.get(D.slug,d);show(D);}catch(e){fail(e);}}).catch(fail);
 }
@@ -5121,8 +5125,14 @@ def privacy_page(cfg):
     hero = ('<h1>Privacy</h1>'
             '<div class="pills"><a class="pill" href="index.html">← All attractions</a></div>')
     body = f"""<section class="card"><h2>The short version</h2>
-<p>Theme Park Clock has no accounts, no adverts and no tracking or analytics. We don't collect your name, email address or
-location, and we don't sell or share personal data.</p>
+<p>Theme Park Clock has no accounts for visitors, no adverts and no tracking cookies. We count how the site is used, but only as anonymous
+totals. We don't collect your name, email address or exact location, and we don't sell or share personal data.</p>
+<h2 id="counts">What we count</h2>
+<p>To see what's useful and what's missing, we add up daily totals: visits, pages and attractions opened, buttons used, the hour, the
+country, the type of device (phone, tablet or computer) and the site a visit came from. We also count page errors, and searches here that
+find nothing (the words only, so please don't type personal details). There is no cookie or ID, we can't tell one visitor from another, and
+we never store your IP address. The totals are kept with Cloudflare and only we can see them.</p>
+<p><span></span> <button type="button" class="chipbtn" data-nocount>Don't count my visits</button></p>
 <h2>What stays on your device</h2>
 <p>Your browser remembers your choices, such as your country, favourite rides, saved plans, the attraction you picked for the day and, if you
 allow it, your last location and drive times. It keeps these on your own device and we can't see them. Clearing this site's data in your
@@ -5142,7 +5152,7 @@ Like any website, these services see your IP address when your browser asks them
 information about visitors or viewers. YouTube's use of data is covered by the
 <a href="https://policies.google.com/privacy" rel="noopener">Google Privacy Policy</a>.</p>
 <h2>Questions</h2>
-<p>Leave a comment on our <a href="{YOUTUBE_URL}" rel="noopener">YouTube channel</a>. Last changed 22 December 2026.</p></section>"""
+<p>Leave a comment on our <a href="{YOUTUBE_URL}" rel="noopener">YouTube channel</a>. Last changed 23 December 2026.</p></section>"""
     return page("Privacy · " + cfg.get("site_title", ""), hero, body, cfg, path="privacy.html")
 
 
@@ -5296,6 +5306,8 @@ def main():
                             m["rides_with_downtime"], m["total_downtime_min"], m["temp_min"], m["temp_max"],
                             m["rain_mm"], m["wind_max"]])
     write_search_files(info, days, all_metrics)
+    with open(os.path.join(OUT, "parks.json"), "w", encoding="utf-8") as f:  # names for the usage dashboard
+        json.dump({s: p["label"] for s, p in sorted(info.items())}, f, ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     with open(os.path.join(OUT, "version.json"), "w", encoding="utf-8") as f:
         json.dump({"build": BUILD_ID}, f)

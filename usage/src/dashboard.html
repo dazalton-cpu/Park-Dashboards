@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Site usage · Theme Park Clock</title>
+<link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#f1f5f9;--card:#fff;--ink:#0f1e33;--mute:#5b6b80;--line:#dde6ef;--soft:#eef4fa;--bar:#1166b3;--link:#1166b3}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1424;--card:#111f35;--ink:#e8f0f8;--mute:#9aaabf;--line:#1f3250;--soft:#182b48;--bar:#3d95e0;--link:#7dbcf5}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(120deg,#0b1f3a,#0e7f93);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 18px}header>div{max-width:1080px;margin:0 auto}main{max-width:1112px;margin:0 auto}
+header>div{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{margin:0;font-size:26px;line-height:1.15}header p{margin:2px 0 0;opacity:.9;font-size:14px}header a{color:#fff;font-size:14px;white-space:nowrap}
+main{padding:14px 16px 40px}.f{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.f button,.f input{font:inherit;font-size:14px;font-weight:600;padding:8px 13px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.f button[aria-pressed=true]{background:var(--bar);border-color:var(--bar);color:#fff}
+.when{margin:12px 0 0;color:var(--mute)}#out.wait{opacity:.5}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}.t,.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.t span{color:var(--mute);font-size:14px}.t b{display:block;font-size:30px;line-height:1.2;font-weight:700}.t small{color:var(--mute);font-size:13px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.c{min-width:0}.c.w{grid-column:1/-1}h2{margin:0;font-size:18px}h2+p{margin:2px 0 10px}p{margin:8px 0 0}.s{color:var(--mute);font-size:14px}.c .g{column-gap:36px}h3{margin:18px 0 0;font-size:15px}h3+.s{margin:0 0 6px}
+.plot{position:relative;display:flex;align-items:flex-end;height:150px;border-bottom:1px solid var(--line);margin-top:18px}.plot .top{position:absolute;left:0;right:0;top:0;border-top:1px solid var(--line);font-size:12px;color:var(--mute);pointer-events:none}.plot .top i{position:absolute;right:0;top:-18px;font-style:normal}
+.plot button{flex:1 1 0;min-width:0;height:100%;padding:0 1px;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}.plot button i{display:block;width:100%;max-width:24px;background:var(--bar);border-radius:4px 4px 0 0}.plot button:hover,.plot button.on{background:var(--soft)}.plot button:focus-visible{outline:2px solid var(--link)}
+.ax{display:flex;font-size:12px;color:var(--mute);margin-top:4px;height:18px}.ax span{flex:1 1 0;min-width:0;display:flex;justify-content:center;white-space:nowrap}.ax span:first-child:not(:only-child){justify-content:flex-start}.ax span:last-child:not(:only-child){justify-content:flex-end}
+.read{min-height:24px;margin-top:6px}.lnk{font:inherit;background:none;border:0;padding:0;color:var(--link);font-weight:600;cursor:pointer;text-decoration:underline}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:7px 0}.r>span{overflow-wrap:anywhere}.r>b{font-variant-numeric:tabular-nums}.r>small{grid-column:1/-1;color:var(--mute);font-size:13px}.r>i{grid-column:1/-1;height:6px;margin-top:3px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--link);font-weight:600;padding:6px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}th:not(:first-child),td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}.g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div><div><h1>Site usage</h1><p>Theme Park Clock · days and hours in UK time</p></div><a href="/usage/logout">Sign out</a></div></header>
+<main><div class="f" id="f" role="group" aria-label="Days to show"></div><p class="when" id="when" role="status">Loading…</p><div id="out"></div></main>
+<script nonce="NONCE">
+(()=>{'use strict';
+const FEATS=FEATURE_LIST,$=i=>document.getElementById(i);
+/* names can come from outside, so everything is written as text, never as HTML */
+const h=(tag,o,...kids)=>{const e=document.createElement(tag);for(const k in o||{})k==='on'?e.addEventListener('click',o.on):k==='css'?Object.assign(e.style,o.css):e.setAttribute(k,o[k]);e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e;};
+const N=n=>(n||0).toLocaleString('en-GB'),sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),pc=(a,b)=>b?Math.round(100*a/b)+'%':'–',top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+const add=(d,n)=>new Date(Date.parse(d+'T12:00Z')+n*864e5).toISOString().slice(0,10),D=(d,o)=>new Date(d+'T12:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...(o||{weekday:'short',day:'numeric',month:'short'})}),plural=(n,w)=>`${N(n)} ${w}${n===1?'':'s'}`;
+const PAGE={home:'Main page',park:'Attraction pages',ride:'Ride pages',day:'Your day',today:'Today in full',past:'Past days',ahead:'Forecast for a day to come',avail:'Ride performance',forecast:'Crowd forecast',other:'Privacy and terms',notfound:'Page not found'};
+const WHERE={park:'its page',ride:'ride pages',day:'Your day',days:'Today and past days',avail:'Ride performance',forecast:'Crowd forecast'};
+const SRC={direct:'Direct, or not known',app:'Home Screen app',youtube:'YouTube',google:'Google',bing:'Bing',duckduckgo:'DuckDuckGo',yahoo:'Yahoo',facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',reddit:'Reddit',x:'X'},DEV={phone:'Phone',tablet:'Tablet',computer:'Computer'};
+const GROUP={home:'Main page',park:'Attraction page',day:'Your day',rides:'Ride lists and plans',ride:'Ride page',days:'Today and past days',avail:'Ride performance',any:'Every page'};
+const land=c=>{if(c==='XX')return 'Not known';try{return new Intl.DisplayNames(['en-GB'],{type:'region'}).of(c)||c;}catch(e){return c;}};
+let PARKS=null,mode='7',today=null,seq=0;
+/* a ranked list: rows are [name, count, small note]. The first few show, the rest open */
+function ranked(rows,show,empty,bars=true){if(!rows.length)return h('p',{class:'s'},empty||'Nothing yet.');const max=Math.max(...rows.map(r=>r[1])),row=r=>h('div',{class:'r'},h('span',null,r[0]),h('b',null,r[3]||N(r[1])),r[2]&&h('small',null,r[2]),bars&&h('i',{css:{width:Math.max(1,100*r[1]/max)+'%'}}));
+  return h('div',null,rows.slice(0,show).map(row),rows.length>show&&h('details',null,h('summary',null,`Show the other ${rows.length-show}`),rows.slice(show).map(row)));}
+const names=(title,list,note)=>h('details',null,h('summary',null,`${title} (${list.length})`),note&&h('p',{class:'s'},note),h('p',{class:'s'},list.join(', ')+'.'));
+/* columns over time: point, focus or tap one to read it */
+function columns(items,label,tick,read,go){const raw=Math.max(1,...items.map(x=>x.n)),st=10**Math.floor(Math.log10(raw)),max=[1,2,3,4,6,8,10].map(k=>k*st).find(k=>k>=raw),out=h('p',{class:'read s'});
+  const bs=items.map(x=>{const b=h('button',{type:'button','aria-label':read(x)},h('i',{css:{height:100*x.n/max+'%'}}));const f=()=>{bs.forEach(y=>y.classList.toggle('on',y===b));out.replaceChildren(read(x),go?' ':'',go?h('button',{type:'button',class:'lnk',on:()=>go(x)},'See this day'):'');};['mouseenter','focus','click'].forEach(e=>b.addEventListener(e,f));return b;});
+  out.textContent=label;return [h('div',{class:'plot'},h('div',{class:'top'},h('i',null,N(max))),bs),h('div',{class:'ax','aria-hidden':'true'},items.map((x,i)=>h('span',null,tick(x,i)))),out];}
+const card=(wide,title,sub,...body)=>h('section',{class:'c'+(wide?' w':'')},h('h2',null,title),h('p',{class:'s'},sub),...body);
+function draw(R){const n=R.now,v=sum(n.visit),pages=sum(n.page),b=R.before,label=s=>PARKS&&PARKS[s]||s,known=s=>!PARKS||PARKS[s],one=R.from===R.to;
+  const len=Math.round((Date.parse(R.to)-Date.parse(R.from))/864e5)+1,ch=(a,p)=>!b||R.to===R.today&&one||!p?'':a===p?`same as the ${one?'day':len+' days'} before`:`${a>p?'▲ up':'▼ down'} ${Math.abs(Math.round(100*(a-p)/p))}% on the ${one?'day':len+' days'} before`;
+  const P={},parkNo=Object.entries(n.park||{}).reduce((t,[k,c])=>{const [s,w]=k.split('|');if(!known(s))return t;const o=P[s]=P[s]||{n:0,w:{}};o.n+=c;o.w[w]=(o.w[w]||0)+c;return t+c;},0);
+  const parks=Object.entries(P).sort((a,b)=>b[1].n-a[1].n||label(a[0]).localeCompare(label(b[0]))).map(([s,o])=>[label(s),o.n,top(o.w).map(([w,c])=>`${WHERE[w]||w} ${N(c)}`).join(' · ')]);
+  const f=n.feat||{},used=FEATS.filter(x=>f[x[0]]).sort((a,b)=>f[b[0]]-f[a[0]]).map(x=>[x[2],f[x[0]],GROUP[x[1]]]),idle=FEATS.filter(x=>!f[x[0]]);
+  const tile=(l,val,s)=>h('div',{class:'t'},h('span',null,l),h('b',null,val),h('small',null,s||' '));
+  const list=[];for(let d=R.from;d<=R.to;d=add(d,1))if(!R.since||d>=R.since)list.push({d,n:(R.days[d]||{}).visit||0,p:(R.days[d]||{}).page||0});
+  const every=Math.ceil(list.length/(innerWidth<720?5:10)),hr=n.hour||{},hours=Array.from({length:24},(_,i)=>({i,n:hr[String(i).padStart(2,'0')]||0})),peak=hours.reduce((a,x)=>x.n>a.n?x:a),H=i=>`${String(i).padStart(2,'0')}:00`;
+  const out=$('out');out.replaceChildren(
+    h('div',{class:'tiles'},tile('Visits',N(v),ch(v,b&&b.visit)),tile('Attractions checked',N(parkNo),parks.length?`${plural(parks.length,'different attraction')}`:''),tile('Pages per visit',v?(pages/v).toFixed(1):'–',plural(pages,'page')+' opened'),tile('Left after one page',v?pc(Math.max(0,v-sum(n.von)),v):'–','of visits. Lower is better')),
+    h('div',{class:'g'},
+      list.length>1&&card(1,'Visits each day','A visit starts when someone arrives from outside the site.',...columns(list,'Tap a day for its figures.',(x,i)=>i%every?'':D(x.d,{day:'numeric',month:'short'}),x=>`${D(x.d)}: ${plural(x.n,'visit')}, ${plural(x.p,'page')} opened.`,x=>pick(x.d)),
+        h('details',null,h('summary',null,'Show as a table'),h('table',null,h('tr',null,['Day','Visits','Pages'].map(x=>h('th',null,x))),list.slice().reverse().map(x=>h('tr',null,h('td',null,D(x.d)),h('td',null,N(x.n)),h('td',null,N(x.p))))))),
+      card(0,'Attractions checked','Each time one was opened, and where.',ranked(parks,10)),
+      card(0,'Features used','Each counts once per page opened.',ranked(used,10),idle.length?names('Not used at all',idle.map(x=>`${x[2]} (${GROUP[x[1]]})`)):null),
+      card(1,'Busiest times',v?`When visits start, UK time. Busiest from ${H(peak.i)} to ${H((peak.i+1)%24)}.`:'When visits start, UK time.',...columns(hours,'Tap an hour for its figure.',x=>x.i%6&&x.i!==23?'':x.i===23?'':H(x.i),x=>`${H(x.i)} to ${H((x.i+1)%24)}: ${plural(x.n,'visit')}.`)),
+      card(0,'Where visits come from','The site or app they arrived from.',ranked(top(n.src).map(([k,c])=>[SRC[k]||k,c]),8),h('h3',null,'Country'),h('p',{class:'s'},'Totals only, from Cloudflare.'),ranked(top(n.country).map(([k,c])=>[land(k),c]),6)),
+      card(0,'Pages and devices','How many times each kind of page was opened.',ranked(top(n.page).map(([k,c])=>[PAGE[k]||k,c]),11),h('h3',null,'Device'),h('p',{class:'s'},'Share of visits.'),ranked(top(n.dev).map(([k,c])=>[DEV[k]||k,c,'',pc(c,sum(n.dev))]),3)),
+      gaps(n,label,known,P)),
+    h('p',{class:'s'},'Kept anonymous on purpose: we can\'t show how many different people visit, who comes back, or one person\'s route through the site, because each of those needs a tracker on their device. Figures are close rather than exact, as some browsers block counting. ',h('a',{href:'/privacy.html#counts',css:{color:'var(--link)'}},'Stop counting this device'),'.'));}
+function gaps(n,label,known,P){const miss=top(n.miss).map(([k,c])=>[k,c]),ride=Object.entries(n.missride||{}).filter(([k])=>known(k.split('|')[0])).sort((a,b)=>b[1]-a[1]).map(([k,c])=>{const [s,w]=k.split('|');return [w,c,label(s)];});
+  const nod=top(n.nodata).filter(([k])=>known(k)).map(([k,c])=>[label(k),c]),stop=Object.entries(n.page||{}).filter(([k])=>k!=='other').map(([k,c])=>{const s=Math.max(0,c-((n.on||{})[k]||0));return [PAGE[k]||k,s,`${N(s)} of ${N(c)} times`,pc(s,c)];}).sort((a,b)=>b[1]-a[1]);
+  const lost=top(n.lost),err=top(n.err).map(([k,c])=>{const i=k.indexOf('|');return [k.slice(i+1),c,PAGE[k.slice(0,i)]||''];}),never=PARKS?Object.keys(PARKS).filter(s=>!P[s]).map(label).sort((a,b)=>a.localeCompare(b)):[];
+  const part=(t,s,rows,empty,k)=>h('div',null,h('h3',null,t),h('p',{class:'s'},s),ranked(rows,k||5,empty,false));
+  return h('section',{class:'c w'},h('h2',null,'Gaps to look at'),h('p',{class:'s'},'Where the site may be letting visitors down.'),h('div',{class:'g'},
+    part('Attractions searched for, not found','What people typed on Your day.',miss,'None.'),part('Rides searched for, not found','On an attraction\'s page.',ride,'None.'),
+    part('Checked while we had no live data','People came, and we had nothing to show.',nod,'None.'),part('Where people stop','Page types where they left without opening another.',stop,'Nothing yet.'),
+    part('Pages that don\'t exist','Broken or old links people followed.',lost,'None.'),part('Errors on our pages','Faults a visitor\'s browser reported.',err,'None.')),
+    never.length?names('Attractions nobody checked',never):null);}
+async function load(){const id=++seq,T=today||new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'}),[from,to]=mode==='t'?[T,T]:mode==='y'?[add(T,-1),add(T,-1)]:/^\d+$/.test(mode)?[add(T,1-mode),T]:[mode,mode];
+  document.querySelectorAll('#f button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));$('day').value=/-/.test(mode)?mode:'';$('out').classList.add('wait');
+  try{if(!PARKS)PARKS=await fetch('/parks.json').then(r=>r.ok?r.json():null).catch(()=>null);
+    const r=await fetch(`/usage/data?from=${from}&to=${to}`);if(r.status===401){location.reload();return;}if(!r.ok)throw 0;const R=await r.json();if(id!==seq)return;
+    if(today&&R.today!==today&&!/-/.test(mode)){today=R.today;return load();}today=R.today;
+    $('when').textContent=(from===to?D(from,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):`${D(from)} to ${D(to,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}`)+(to===R.today?', including today so far':'')+(R.since?R.since>from?`. Counting began on ${D(R.since)}.`:'.':'. No visits counted yet.');draw(R);
+  }catch(e){if(id===seq)$('when').textContent='The figures could not be loaded. Please try again in a moment.';}
+  if(id===seq)$('out').classList.remove('wait');}
+function pick(m){mode=m;load();scrollTo({top:0});}
+[['t','Today'],['y','Yesterday'],['7','7 days'],['28','28 days'],['90','90 days']].forEach(([m,t])=>$('f').append(h('button',{type:'button','data-m':m,on:()=>pick(m)},t)));
+{const i=h('input',{type:'date',id:'day','aria-label':'Choose one day'});i.addEventListener('change',()=>{if(i.value)pick(i.value);});$('f').append(i);}
+load();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load();});
+})();
+</script></body></html>
