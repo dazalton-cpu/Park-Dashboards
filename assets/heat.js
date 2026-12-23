@@ -9,13 +9,14 @@ const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
   LA=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy';
 /* m.h = the hours, and one list per row in the same order: q actual queue, fq forecast queue, a actual availability, fa forecast.
    A row that isn't given isn't drawn; a missing value is a blank box, or striped when the ride wasn't running (a = 0).
-   m.ra = the ride's worst queue, for the colours. An attraction's averages pass their own colours (m.lq, m.la) and m.exact.
+   m.ra = the ride's worst queue, for the colours. An attraction's averages pass their own colours (m.lq, m.la) and m.exact,
+   where a forecast queue of 1 stands for under 5 (avg_step in build.py).
    m.best = the hour to mark, m.name and m.day go in the pop-up text. */
 function map(m){
   const lq=m.lq||(w=>LQ(w,m.ra)),la=m.la||LA,q=l=>l&&l.map(v=>v==null?null:m.exact?v:R5(v)),pre=[m.name,m.day].filter(Boolean).map(x=>E(x)+' · ').join('');
-  const row=(l,vs,lv,u,what,c)=>!vs?'':`<div class="${c}"><u>${l}</u>${m.h.map((h,i)=>{const v=vs[i],t=`${pre}${h}:00 · ${what} `;
+  const row=(l,vs,lv,u,what,c)=>!vs?'':`<div class="${c}"><u>${l}</u>${m.h.map((h,i)=>{const v=vs[i],w=m.exact&&v===1&&what==='forecast queue'?'&lt;5':v,t=`${pre}${h}:00 · ${what} `;
     return v==null?(what==='actual queue'&&m.a&&m.a[i]===0?`<i class="hm-down" title="${t}not running"></i>`:`<i class="no" title="${t}not known"></i>`)
-      :`<i class="${/fr/.test(c)?'fc-p bd':'bg'}-${lv(v)}${v>99?' n3':''}" title="${t}${v}${u}">${v}</i>`;}).join('')}</div>`;
+      :`<i class="${/fr/.test(c)?'fc-p bd':'bg'}-${lv(v)}${v>99?' n3':''}" title="${t}${w}${u}">${w}</i>`;}).join('')}</div>`;
   const Q=m.q||m.fq;
   return `<div class="hx-w"><div class="hx" style="--n:${m.h.length}"><div class="ax"><u></u>${m.h.map(h=>`<i${m.best!=null&&h===m.best?' class="b" title="Best hour to join the queue"':''}>${h}</i>`).join('')}</div>`+
     row('⏳ Actual',q(m.q),lq,' min','actual queue','q')+row('⏳ Forecast',q(m.fq),lq,' min','forecast queue','fr')+

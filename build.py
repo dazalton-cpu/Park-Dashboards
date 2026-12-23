@@ -2812,6 +2812,12 @@ DAYS_CSS = _asset("days.css")
 DAYS_JS = HEAT_JS + _asset("days.js")
 
 
+def avg_step(v):
+    """A forecast averaged over a park's rides, in 5-minute steps, with 1 standing for "under 5": at a quiet park (Paultons, 22 Dec)
+    averages of 1 or 2 minutes would otherwise read as no queue at all. assets/heat.js shows it as <5."""
+    return None if v is None else r5(v) or (1 if v >= 0.5 else 0)
+
+
 _HEAT = {}  # each attraction's day is needed by its dated page, the today page and the ride files
 
 
@@ -2870,7 +2876,7 @@ def day_heat(slug, m, day, days, all_metrics):
         exp = both if ran else fc_q.get(h, [])
         enough = exp and 2 * len(exp) >= (len(ran) or len(rides))
         fa = fc_a.get(h, [])
-        out.append([h, round(statistics.mean(v for v, _ in ran)) if ran else None, r5(statistics.mean(exp)) if enough else None,
+        out.append([h, round(statistics.mean(v for v, _ in ran)) if ran else None, avg_step(statistics.mean(exp)) if enough else None,
                     round(statistics.mean(act_a[h])) if act_a.get(h) else None,
                     round(statistics.mean(fa)) if fa and 2 * len(fa) >= len(expect) else None])
     whole = lambda d, h: None if d.get(h) is None else round(d[h])
@@ -2951,11 +2957,11 @@ def card_hours(slug, day, live):
     return "Hours not published"
 
 
-def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, own=None):
+def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, own=None, ahead=()):
     """A day at a glance (Daz, 22 Dec): only the attractions in the country picked on the main page's map, one folded card each.
     #<country> or #<attraction> in the address says what to show; with neither, the last pick on this device, else a list of countries.
     Live queues, best times and the ride heat maps are on the attraction pages, so they aren't repeated here.
-    own: for the "today" page (today_page), {park: its own local day}."""
+    own: for the "today" page (today_page), {park: its own local day}; ahead: its forecast cards, for attractions yet to open."""
     info = park_info()
     today = day >= datetime.now(ZoneInfo("Europe/London")).date().isoformat()  # the UK's today, even once Asia has started tomorrow
     parks = []
@@ -2971,19 +2977,19 @@ def day_page(day, metrics, labels, cfg, prev_day, next_day, days, all_metrics, o
             "av": round(m["avail"]["pct"]) if m["avail"]["pct"] is not None else None, "avl": avail_level(m["avail"]["pct"]),
             "ht": {k: v for k, v in (day_heat(slug, m, own[slug] if own else day, days, all_metrics) or {}).items() if k != "r"} or None,
             "d": f'{own[slug] if own else day}/{heat_file(country_of(info.get(slug, {})) or "Other")}',  # its rides' heat maps
-            # on the today page: 1 = not open yet on its own local day, so these are yesterday's; a date = its day isn't the UK's
-            "y": 0 if not own else 1 if own[slug] < park_now(slug, PARK_TZ.get(slug)).date().isoformat() else 0 if own[slug] == day else nice_date(own[slug], False),
+            "y": nice_date(own[slug], False) if own and own[slug] != day else 0,  # on the today page: its day, where it isn't the UK's
             "r": [[r["ride"], round(r["avg"])] for r in rides]})
+    parks += ahead
     return day_shell(day, parks, prev_day, next_day, cfg, today,
-                     f'<a href="../availability/{"index" if own else day}.html">🛠️ Ride availability for this day →</a>')
+                     f'<a href="../availability/{"index" if own else day}.html">🛠️ Ride availability for this day →</a>', title=f"Today, {nice_date(day).rsplit(' ', 1)[0]}" if own is not None else None)
 
 
-def day_shell(day, parks, prev_day, next_day, cfg, today, foot, forecast=False):
+def day_shell(day, parks, prev_day, next_day, cfg, today, foot, forecast=False, title=None):
     """The page around the cards, the same for days gone, today and forecasts. assets/days.js draws the cards from `parks`."""
     nav = (step_link(prev_day, True, "today", "pill dnav") if prev_day else "") + \
           (step_link(next_day, False, "today", "pill dnav") if next_day else "")
     hero = (f'<div class="ch"><a class="ch-b" href="../index.html" aria-label="Main page" title="Main page">←</a>'
-            f'<div><h1>{esc(nice_date(day))}</h1><p class="lead" id="dlead">{len(parks)} attractions with queue times</p></div></div>'
+            f'<div><h1>{esc(title or nice_date(day))}</h1><p class="lead" id="dlead">{len(parks)} attractions with queue times</p></div></div>'
             f'<div class="pills">{nav}</div>')
     body = (f'<style>{CARDS_CSS}{DPL_CSS}{DAYS_CSS}</style>'
             '<a class="card dsel" href="../index.html#mapcard"><span class="pc-i">🗺️</span><span class="pc-t"><b id="dname">All countries</b>'
@@ -3036,14 +3042,14 @@ def forecast_day(slug, p, day, fc, days, all_metrics, cfg):
     for h in hours:  # averaged over the rides, blank where fewer than half have a forecast
         q = [qf[n][h] for n in expect if h in qf.get(n, {})]
         a = [af["hourly"][n][h] for n in expect if h in af["hourly"].get(n, {})]
-        row.append([h, None, step(mean(q)) if 2 * len(q) >= len(expect) else None, None, whole(mean(a)) if 2 * len(a) >= len(expect) else None])
+        row.append([h, None, avg_step(mean(q)) if 2 * len(q) >= len(expect) else None, None, whole(mean(a)) if 2 * len(a) >= len(expect) else None])
     peak = max((v for v in row if v[2] is not None), key=lambda v: v[2], default=None)
     av = x.get("av")
     nxt = sorted(d for (s, d), v in advertised_hours().items() if s == slug and v[4].tzinfo and v[4] > park_now(slug, p.get("tz")))[:2]
     if day in nxt:
         card["pl"] = 1  # Your daily plan covers the next two open days, so this one can be planned (Daz, 22 Dec)
     card.update({"avg": x["show"], "lv": x["lv"], "lvn": level(x["wait"])[1], "o": f"{adv[0]} to {adv[1]}" if adv else "Hours not published, check it's open",
-                 "av": av, "avl": avail_level(av), "peak": [peak[2], f"{peak[0]}:00"] if peak and peak[2] else None, "why": x["why"], "wx": x.get("wx"),
+                 "av": av, "avl": avail_level(av), "peak": [peak[2], f"{peak[0]}:00"] if peak and peak[2] >= 5 else None, "why": x["why"], "wx": x.get("wx"),
                  "ht": {"h": row} if any(v[2] is not None or v[4] is not None for v in row) else None,
                  "d": f"forecast-{day}/{heat_file(card['c'])}",
                  "r": [[n, step(avgs[n])] for n in sorted(expect, key=lambda n: (-(avgs[n] or 0), n))]})
@@ -3083,20 +3089,36 @@ def write_forecast_days(days, all_metrics, fcs, labels, cfg):
                               cfg, False, '<a href="../forecast/index.html">📅 Crowd forecast for later days →</a>', forecast=True))
 
 
-def today_page(days, all_metrics, labels, cfg):
+def today_page(days, all_metrics, labels, cfg, fcs):
     """days/today.html, "Today in full": every attraction on its own local day (Daz, 22 Dec). Those that haven't opened yet
-    show yesterday's figures, listed last and marked as yesterday's; ones closed today are left out."""
+    are listed last with today's forecast and no actual figures (Daz, 23 Dec: at 2am LEGOLAND showed yesterday's queues under
+    today's date, "which can't exist"); ones closed today are left out. Their rides' files are in docs/days/today/."""
     on, waiting = local_days(days, all_metrics)
-    own = {}
+    own, ahead, by, info = {}, [], defaultdict(dict), park_info()
+    uk = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+    for park in sorted(waiting):
+        day, p = park_now(park, PARK_TZ.get(park)).date().isoformat(), info.get(park)
+        if not p:
+            continue
+        card, heat_ = forecast_day(park, {**p, "label": labels.get(park, p["label"])}, day, fcs[park], days, all_metrics, cfg)
+        if heat_:
+            card.update(fc=1, now=card_now(park, days, all_metrics), y=nice_date(day, False) if day != uk else 0, d=f"today/{heat_file(card['c'])}")
+            ahead.append(card)
+            by[card["c"]][park] = heat_
+    folder = os.path.join(OUT, "days", "today")
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    for c, v in by.items():
+        with open(os.path.join(folder, heat_file(c)), "w", encoding="utf-8") as f:
+            json.dump(v, f, ensure_ascii=False, separators=(",", ":"))
     for park in {p for d in days[-3:] for p in all_metrics[d]}:
         now = park_now(park, PARK_TZ.get(park)).date().isoformat()
-        d = on.get(park) or waiting.get(park) or (now if park in all_metrics.get(now, {}) else None)
+        d = on.get(park) or (now if park in all_metrics.get(now, {}) and park not in waiting else None)
         if d:
             own[park] = d
-    uk = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
     return day_page(uk, {p: all_metrics[d][p] for p, d in own.items()}, labels, cfg,
                     next((d for d in reversed(days) if d < uk), None),
-                    f"forecast-{(date.fromisoformat(uk) + timedelta(days=1)).isoformat()}", days, all_metrics, own)
+                    f"forecast-{(date.fromisoformat(uk) + timedelta(days=1)).isoformat()}", days, all_metrics, own, ahead)
 
 
 UK_NATIONS = {"England", "Scotland", "Wales", "Northern Ireland", "United Kingdom"}
@@ -5137,9 +5159,6 @@ def main():
         with open(os.path.join(OUT, "days", f"{d}.html"), "w", encoding="utf-8") as f:
             f.write(day_page(d, all_metrics[d], labels, cfg, prev_day, next_day, days, all_metrics))
         write_ride_heat(d, all_metrics[d], days, all_metrics)
-    if days:
-        with open(os.path.join(OUT, "days", "today.html"), "w", encoding="utf-8") as f:
-            f.write(today_page(days, all_metrics, labels, cfg))
     os.makedirs(os.path.join(OUT, "availability"), exist_ok=True)
     for d in days:
         prev_day, next_day = day_steps(d, days)
@@ -5166,6 +5185,9 @@ def main():
     for slug, p in info.items():
         with open(os.path.join(OUT, "parks", f"{slug}.html"), "w", encoding="utf-8") as f:
             f.write(park_page(slug, p["label"], days, all_metrics, info, labels, cfg, fcs.get(slug)))
+    if days:
+        with open(os.path.join(OUT, "days", "today.html"), "w", encoding="utf-8") as f:
+            f.write(today_page(days, all_metrics, labels, cfg, fcs))
     write_ride_order(days, all_metrics)
     write_forecast_days(days, all_metrics, fcs, labels, cfg)  # after the attraction pages, which add weather and availability to fcs
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
