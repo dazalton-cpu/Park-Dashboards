@@ -1,0 +1,58 @@
+name: Publish the usage counter
+
+# Puts usage/ (the anonymous visit counter and Daz's private dashboard) on Cloudflare, on the free plan. See usage/README.md.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" template) and ANALYST_PASSWORD (12+ characters).
+on:
+  push:
+    branches: [main]
+    paths: ["usage/**", "assets/usage_features.json", ".github/workflows/usage.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: usage
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ANALYST_PASSWORD: ${{ secrets.ANALYST_PASSWORD }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check the two secrets
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$ANALYST_PASSWORD" ]; then
+            echo "::notice::Not published: CLOUDFLARE_API_TOKEN set: $([ -n "$CLOUDFLARE_API_TOKEN" ] && echo yes || echo no), ANALYST_PASSWORD set: $([ -n "$ANALYST_PASSWORD" ] && echo yes || echo no)"
+            exit 0
+          fi
+          if [ "${#ANALYST_PASSWORD}" -lt 12 ]; then echo "::error::ANALYST_PASSWORD must be at least 12 characters"; exit 1; fi
+          echo "ok=1" >> "$GITHUB_OUTPUT"
+      - name: Get the code
+        if: steps.ready.outputs.ok
+        run: git clone --depth 1 --branch main "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+      - name: Find the Cloudflare account
+        if: steps.ready.outputs.ok
+        run: |
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          id=$(api https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id // empty')
+          if [ -z "$id" ]; then echo "::error::The Cloudflare key was refused, or it doesn't cover the account"; exit 1; fi
+          echo "::add-mask::$id"
+          echo "CLOUDFLARE_ACCOUNT_ID=$id" >> "$GITHUB_ENV"
+          # Cloudflare wants every account to have a workers.dev name before its first Worker, even though ours doesn't use it
+          sub="https://api.cloudflare.com/client/v4/accounts/$id/workers/subdomain"
+          if [ -z "$(api "$sub" | jq -r '.result.subdomain // empty')" ]; then
+            api -X PUT "$sub" --data "{\"subdomain\":\"tpc-$(openssl rand -hex 4)\"}" | jq -r '"Name set: \(.success)"'
+          fi
+      - name: Publish
+        if: steps.ready.outputs.ok
+        working-directory: usage
+        run: |
+          umask 077
+          jq -n '{ANALYST_PASSWORD: env.ANALYST_PASSWORD}' > "$RUNNER_TEMP/secrets.json"
+          npx --yes wrangler@4.177.0 deploy --secrets-file "$RUNNER_TEMP/secrets.json"
+          rm -f "$RUNNER_TEMP/secrets.json"

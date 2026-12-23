@@ -1,0 +1,14 @@
+{
+  // Anonymous usage counter and Daz's private dashboard, on Cloudflare's free plan. See README.md.
+  "name": "theme-park-clock-usage",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  // only on our own domain, never on a workers.dev address
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "themeparkclock.co.uk/usage*", "zone_name": "themeparkclock.co.uk" }],
+  "durable_objects": { "bindings": [{ "name": "COUNTS", "class_name": "Counts" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counts"] }],
+  // no request logs: they could hold details about visitors
+  "observability": { "enabled": false }
+}
