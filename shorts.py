@@ -974,25 +974,62 @@ def _icon_axes(fig, x, y, size, rot):
     return ax, tr
 
 
-def _thumb_icon(fig, x, y, size, rot=0):
+def _thumb_icon(fig, x, y, size, rot=0, col=NAVY, line=ACCENT):
     """A thumbs-up drawn from shapes (no emoji font needed)."""
     ax, tr = _icon_axes(fig, x, y, size, rot)
     for patch in (FancyBboxPatch((.08, .1), .2, .48, boxstyle="round,pad=0,rounding_size=.05"),  # cuff
                   FancyBboxPatch((.34, .1), .56, .5, boxstyle="round,pad=0,rounding_size=.12"),  # fist
                   Polygon([(.36, .55), (.5, .93), (.62, .95), (.66, .84), (.6, .58)])):  # thumb
-        patch.set(color=NAVY, transform=tr)
+        patch.set(color=col, transform=tr)
         ax.add_patch(patch)
     for yy in (.24, .36, .48):  # finger lines
-        ax.plot([.62, .9], [yy, yy], color=ACCENT, lw=size * 60, transform=tr, solid_capstyle="round")
+        ax.plot([.62, .9], [yy, yy], color=line, lw=size * 60, transform=tr, solid_capstyle="round")
 
 
-def _share_icon(fig, x, y, size, rot=0):
+def _share_icon(fig, x, y, size, rot=0, col=NAVY, line=None):
     """A curved 'share' arrow drawn from shapes."""
     ax, tr = _icon_axes(fig, x, y, size, rot)
     u = np.linspace(0, 1, 30)
-    ax.plot(.12 + .4 * (1 - np.cos(u * np.pi / 2)), .1 + .5 * np.sin(u * np.pi / 2), color=NAVY, lw=size * 170,
+    ax.plot(.12 + .4 * (1 - np.cos(u * np.pi / 2)), .1 + .5 * np.sin(u * np.pi / 2), color=col, lw=size * 170,
             solid_capstyle="round", transform=tr)  # rises, then bends to the right...
-    ax.add_patch(Polygon([(.5, .36), (.95, .6), (.5, .84)], color=NAVY, transform=tr))  # ...into the arrow head
+    ax.add_patch(Polygon([(.5, .36), (.95, .6), (.5, .84)], color=col, transform=tr))  # ...into the arrow head
+
+
+def _stamp(fig, x, y, size, te, t0, word, icon, col, rot):
+    """A rubber stamp that slams onto the card at t0 (Daz, 23 Dec: like and share "stamped on the page"):
+    it drops in big, thuds down with a little bounce, throws out an ink ring and a few splats, then sits tilted."""
+    p = (te - t0) / .22
+    if p <= 0:
+        return
+    hit = min(1, p)
+    sc = 1 + 1.4 * (1 - ease(hit)) ** 2  # falls from 2.4x down onto the page
+    if p > 1:  # small bounce after the thud
+        sc *= 1 + .06 * np.sin((p - 1) * 2.2) * np.exp(-(p - 1) * 1.6)
+    al = min(1, hit * 1.6)
+    w = size * sc
+    ax = fig.add_axes([x - w / 2, y - w * W / H / 2, w, w * W / H], zorder=8)
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    tr = matplotlib.transforms.Affine2D().rotate_deg_around(.5, .5, rot) + ax.transData
+    ax.add_patch(Circle((.5, .5), .48, color=col, alpha=.22 * al, lw=0, transform=tr))
+    ax.add_patch(Circle((.5, .5), .47, fill=False, ec=col, lw=9 * w / .3, alpha=al, transform=tr))
+    ax.add_patch(Circle((.5, .5), .40, fill=False, ec=col, lw=3.5 * w / .3, alpha=al, transform=tr))
+    fx = .5 + .14 * np.sin(np.radians(rot))
+    ax.text(fx, .5 - .22 * np.cos(np.radians(rot)), word, ha="center", va="center", color=col, fontsize=44 * w / .3,
+            fontweight="bold", rotation=rot, alpha=al, transform=ax.transData)
+    icon(fig, x - .045 * w * np.sin(np.radians(rot)), y + .018 * w / .21, w * .36, rot, col=col, line=NAVY)
+    if p > 1:  # ink ring and splats spreading from the impact
+        q = min(1, (p - 1) / 2.2)
+        if q < 1:
+            ring = w * (1 + .7 * ease(q))
+            rx = fig.add_axes([x - ring / 2, y - ring * W / H / 2, ring, ring * W / H], zorder=7)
+            rx.set_xlim(0, 1); rx.set_ylim(0, 1); rx.axis("off")
+            rx.add_patch(Circle((.5, .5), .48, fill=False, ec=col, lw=6 * (1 - q), alpha=.7 * (1 - q)))
+        rng = np.random.default_rng(len(word))
+        for k in range(7):
+            ang = rng.uniform(0, 6.28)
+            d = size * (.62 + .1 * ease(min(1, (p - 1) / .8)) + rng.uniform(0, .08))
+            fig.text(x + d * np.cos(ang), y + d * np.sin(ang) * W / H, "●", ha="center", va="center",
+                     color=col, fontsize=rng.uniform(7, 15), alpha=.8 * min(1, (p - 1) * 3), zorder=7)
 
 
 def end_card(fig, a, date_txt, follow="Follow for more ride stories", te=None):
@@ -1024,27 +1061,14 @@ def end_card(fig, a, date_txt, follow="Follow for more ride stories", te=None):
         fig.text(.2 + dx, .575 - i * .04, "●", ha="center", va="center", color=col, fontsize=30, alpha=b)
         fig.text(.24 + dx, .575 - i * .04, line, ha="left", va="center", color=INK, fontsize=34,
                  fontweight="bold", alpha=b)
-    bp = ease_back((te - 1.25) / .45, 2.6)
-    if bp > 0:
-        pulse = 1 + .035 * max(0, np.sin((te - 1.7) * 5.5)) * (te > 1.7)
-        sc = bp * pulse
-        # kept inside x .19-.81 and above y .24 so YouTube's buttons and channel name don't cover it
-        bw, bh = .62 * sc, .055 * sc
-        fig.patches.append(FancyBboxPatch((.5 - bw / 2, .4 - bh / 2), bw, bh,
-                                          boxstyle=f"round,pad=0,rounding_size={.025 * sc}",
-                                          transform=fig.transFigure, color=ACCENT, alpha=min(1, bp)))
-        fig.text(.5, .4, SITE or "Like, share & follow", ha="center", va="center", color=NAVY,
-                 fontsize=(30 if SITE else 32) * max(sc, .01), fontweight="bold", alpha=min(1, bp))
-        for k, (x, icon) in enumerate(((.24, _thumb_icon), (.76, _share_icon))):  # pop in, then a little wiggle
-            ip = ease_back((te - 1.5 - k * .18) / .4, 3)
-            if ip > 0:
-                wig = 14 * np.sin((te - 1.9 - k * .3) * 9) * np.exp(-max(0, te - 1.9 - k * .3) * 2.5) * (te > 1.9 + k * .3)
-                icon(fig, x, .4, .045 * ip * sc, wig)
-    fa = ease((te - 1.6) / .5)
+    # Like and share stamped onto the card one after the other (kept inside x .19-.81, above y .24)
+    _stamp(fig, .32, .365, .21, te, 1.25, "LIKE", _thumb_icon, POP[1], -12)
+    _stamp(fig, .68, .365, .21, te, 1.6, "SHARE", _share_icon, POP[2], 9)
+    fa = ease((te - 2.0) / .5)
     two = "\n" in follow
-    fig.text(.5, .335 if two else .345, follow, ha="center", va="center", color=ACCENT, fontsize=27,
+    fig.text(.5, .28 if two else .285, follow, ha="center", va="center", color=ACCENT, fontsize=27,
              fontweight="bold", alpha=fa, linespacing=1.25)
-    fig.text(.5, .285 if two else .305, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=21, alpha=fa)
+    fig.text(.5, .245 if two else .255, f"Data: {date_txt}", ha="center", va="center", color=MUTE, fontsize=21, alpha=fa)
 
 
 class Globe:
