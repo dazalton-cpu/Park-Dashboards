@@ -22,18 +22,20 @@ function map(m){
   return `<div class="hx-w"><div class="hx${fc?' fo':''}" style="--n:${m.h.length}"><div class="ax"><u>${fc?'Forecast':''}</u>${m.h.map(h=>`<i${m.best!=null&&h===m.best?' class="b" title="Best hour to join the queue"':''}>${h}</i>`).join('')}</div>`+
     row('⏳ Actual',q(m.q),lq,' min','actual queue','q')+row(fc?'⏳ Queue':'⏳ Forecast',q(m.fq),lq,' min','forecast queue','fr')+
     row('🛠️ Actual',m.a,la,'%','actual availability',Q?'gp':'q')+row(fc?'🛠️ <span>Ride<br>availability</span>':'🛠️ Forecast',m.fa,la,'%','forecast availability',m.a?'fr':Q?'fr gp':'fr')+'</div></div>';}
-/* the line that explains it, the same words everywhere */
-const key=o=>{o=o||{};return `⏳ is the queue in minutes, 🛠️ is the share of the hour the ride ${o.fc?'should run':'ran'}, in %. ${o.fc?'':'Solid is actual, pale is forecast, striped is not running. '}Blank means no data yet.${o.best?' <b class="hx-b">12</b> is the best hour to join.':''}`;};
+/* the line that explains it, the same words everywhere (o.av: a page about availability only, with no queue rows) */
+const key=o=>{o=o||{};return `${o.av?'':'⏳ is the queue in minutes, '}🛠️ is the share of the hour the ride ${o.fc?'should run':'ran'}, in %. ${o.fc?'':'Solid is actual, pale is forecast'+(o.av?'. ':', striped is not running. ')}Blank means no data yet.${o.best?' <b class="hx-b">12</b> is the best hour to join.':''}`;};
 /* has a day plan's attraction (dayplan.js) sent any readings yet today? Until then its maps are forecast only */
 const begun=D=>!!(D&&D.rides&&D.rides.some(r=>Object.keys(r.ar||{}).length));
-/* one ride in a list. r: n name, u its page, q and fq average queue, av and fa availability, x extra line, ra worst queue, m its map */
+/* one ride in a list. r: n name, u its page, q and fq average queue, av and fa availability, x extra line, ra worst queue, m its map,
+   av1 on a page about availability only */
 function ride(r,fc){const f=(v,u)=>v==null?'':`<small>forecast ${v}${u}</small>`,chip=(c,v,u)=>`<b class="chip lv-${c}">${v}${u}</b>`,a=r.ac||LA;
   return `<div class="rb">${r.u?`<a href="${E(r.u)}">${E(r.n)}</a>`:`<b>${E(r.n)}</b>`}`+(fc?
-    `<div class="ra"><span>⏳ Forecast queue<br>${r.fq==null?'Not known':chip(LQ(r.fq,r.ra),r.fq,' min')}</span>${r.fa==null?'':`<span>🛠️ Forecast availability<br>${chip(a(r.fa),r.fa,'%')}</span>`}</div>`:
+    `<div class="ra">${r.av1?'':`<span>⏳ Forecast queue<br>${r.fq==null?'Not known':chip(LQ(r.fq,r.ra),r.fq,' min')}</span>`}${r.fa==null?'':`<span>🛠️ Forecast availability<br>${chip(a(r.fa),r.fa,'%')}</span>`}</div>`:
     `<div class="ra">${r.q==null?'':`<span>⏳ Average queue<br>${chip(LQ(r.q,r.ra),r.q,' min')}${f(r.fq,' min')}</span>`}${r.av==null?'':`<span>🛠️ Average availability<br>${chip(a(r.av),r.av,'%')}${f(r.fa,'%')}</span>`}</div>`)+
     (r.x?`<p class="rb-x">${r.x}</p>`:'')+(r.m||'')+'</div>';}
-/* a ride's rows as day_heat and forecast_day in build.py save them: [queue, forecast queue, availability, forecast, then the day's averages] */
-const saved=(h,x,name,fc)=>x&&x[1].length?map({h,name,fq:x[1],fa:x[3],ra:x[7],...(fc?{}:{q:x[0],a:x[2]})}):'';
+/* a ride's rows as day_heat and forecast_day in build.py save them: [queue, forecast queue, availability, forecast, then the day's averages];
+   av leaves the queue rows out */
+const saved=(h,x,name,fc,av)=>x&&x[1].length?map({h,name,fa:x[3],...(av?{}:{fq:x[1],ra:x[7]}),...(fc?{}:{a:x[2],...(av?{}:{q:x[0]})})}):'';
 const files={},get=u=>files[u]=files[u]||fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();}).catch(e=>{delete files[u];throw e;});
 /* lists written into a page by heat_list() in build.py, filled in when the fold around them is opened */
 function fill(el){if(el._on)return;el._on=1;const L=JSON.parse(el.querySelector('script').textContent),box=el.querySelector('.hx-b0');
