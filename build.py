@@ -1186,11 +1186,61 @@ setInterval(()=>document.querySelectorAll('[data-tz]').forEach(el=>{el.textConte
 HERO_ART = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "hero-art.svg"), encoding="utf-8").read()
 
 
-def page(title, hero, body, cfg, script="", body_class=""):
+def head_meta(title, desc="", path=None, index=True, ld=None):
+    """What search engines and link previews read (Daz, 23 Dec). path: the page's one preferred address, "" for the home page;
+    None where there isn't one (ride.html sets its own once it knows the ride). index=False keeps a page out of search results."""
+    out = [f'<title>{esc(title)}</title>']
+    if desc:
+        out.append(f'<meta name="description" content="{esc(desc)}"><meta property="og:description" content="{esc(desc)}">')
+    if not index:
+        out.append('<meta name="robots" content="noindex,follow">')
+    elif path is not None:
+        out.append(f'<link rel="canonical" href="{SITE_URL}/{esc(path)}"><meta property="og:url" content="{SITE_URL}/{esc(path)}">')
+    out.append(f'<meta property="og:title" content="{esc(title)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Theme Park Clock">'
+               f'<meta property="og:locale" content="en_GB"><meta property="og:image" content="{SITE_URL}/og-image.png">'
+               '<meta name="theme-color" content="#0b1f3a"><meta name="twitter:card" content="summary_large_image">')
+    if ld:
+        out.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>')
+    return "".join(out)
+
+
+def crumbs(name, path):
+    """Structured data: Theme Park Clock > this page."""
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Theme Park Clock", "item": SITE_URL + "/"},
+        {"@type": "ListItem", "position": 2, "name": name, "item": f"{SITE_URL}/{path}"}]}
+
+
+def write_search_files(info, days, all_metrics):
+    """sitemap.xml, robots.txt and the "page not found" page. The sitemap lists only lasting pages, at their preferred addresses.
+    lastmod is when a page's readings last changed, and is left out where we can't say."""
+    last = {}
+    for d in days:
+        for slug, m in all_metrics[d].items():
+            last[slug] = max(last.get(slug, ""), datetime.fromisoformat(m["last_ts"]).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    newest = max(last.values(), default="")
+    urls = [("", newest), ("days/today.html", newest), ("availability/index.html", newest), ("forecast/index.html", newest), ("day.html", "")]
+    urls += [(f"parks/{s}.html", last.get(s, "")) for s in sorted(info)]
+    uk = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
+    for d in days:
+        if d < uk:
+            urls += [(f"days/{d}.html", ""), (f"availability/{d}.html", "")]
+    with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + "".join(f"<url><loc>{SITE_URL}/{esc(u)}</loc>{f'<lastmod>{m}</lastmod>' if m else ''}</url>\n" for u, m in urls) + "</urlset>\n")
+    with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+    with open(os.path.join(OUT, "404.html"), "w", encoding="utf-8") as f:  # shown at any address, so its links are absolute
+        f.write('<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                + head_meta("Page not found · Theme Park Clock", index=False) + ICON_LINKS + FONTS + f'<style>{CSS}</style></head><body><main class="wrap" style="padding-top:40px">'
+                f'<div class="card"><h1>Page not found</h1><p>That page has moved or no longer exists.</p><p><a href="{BASE}">See live queue times for every attraction →</a></p></div></main></body></html>')
+
+
+def page(title, hero, body, cfg, script="", body_class="", desc="", path=None, index=True, ld=None):
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}<style>{CSS}{HOME_CSS}</style></head>
+{head_meta(title, desc, path, index, ld)}{ICON_LINKS}{FONTS}<style>{CSS}{HOME_CSS}</style></head>
 <body class="{body_class}"><header class="hero"><div class="hero-art" aria-hidden="true">{HERO_ART}</div><div class="wrap">{hero}</div></header>
 <main class="wrap">{body}
 <footer>{YT_LINE}{INSTALL_LINE}{ATTRIBUTION}<p>{esc(cfg.get('site_title',''))} · updated {built}</p></footer></main>
@@ -2126,7 +2176,11 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
               + CHART_HELPERS + DAY_CHART_JS + HISTORY_JS + NOW_JS + TIP_JS + RIDE_TIP_JS + DRIVE_JS + PROFILE_JS + MYRIDES_JS + FORECAST_JS +
               DPL_JS + "dayPlan(" + json.dumps(day_plan(slug, p, days, all_metrics, cfg), ensure_ascii=False).replace("</", "<\\/") + ",'../',SLUG);" +
               CARDS_JS + '</script>')
-    return page(f"{label} queue times", hero, f"<style>{MINI_CSS}{FORECAST_CSS}{DPL_CSS}{CARDS_CSS}</style>" + "".join(body), cfg, script, body_class="cards")
+    n = len(all_metrics[have[-1]][slug]["rides"]) if have else 0
+    desc = (f"Live {label} queue times{f' for {n} rides' if n > 4 else ''}, checked about every 15 minutes, with opening hours, "
+            "the best time for each ride and a crowd forecast for the week ahead.")
+    return page(f"{label} queue times today: live waits and forecast", hero, f"<style>{MINI_CSS}{FORECAST_CSS}{DPL_CSS}{CARDS_CSS}</style>" + "".join(body), cfg, script,
+                body_class="cards", desc=desc, path=f"parks/{slug}.html", ld=crumbs(f"{label} queue times", f"parks/{slug}.html"))
 
 
 PARK_COLOURS = ["#6d3cf5", "#ff4d8d", "#18b07b", "#f2762e", "#3ba7f0", "#e7b416", "#9b59b6", "#14b8a6", "#e5384f", "#64748b"]
@@ -2605,7 +2659,10 @@ def availability_page(day, days, all_metrics, labels, cfg, prev_day, next_day, l
     script = (f'<script src="{CHART_JS}"></script><script>const CMP={json.dumps(cmp_data)};'
               f'const DAYLINES={json.dumps({"labels": labels_t, "sets": sets})};const TREND={json.dumps(trend)};'
               + CHART_HELPERS + AVAIL_JS + HEAT_JS + '</script>')
-    return page("Ride availability today" if live else f"Ride availability {day}", hero, f"<style>{HEAT_CSS}</style>" + "".join(body), cfg, script)
+    when = "today" if live else f"on {nice_date(day)}"
+    return page("Theme park ride availability and closures " + ("today" if live else nice_date(day).split(" ", 1)[1]), hero, f"<style>{HEAT_CSS}</style>" + "".join(body), cfg, script,
+                desc=f"Which theme park rides were running {when}: ride availability, temporary delays and closures at each attraction, with planned closures left out.",
+                path=f"availability/{'index' if live else day}.html")
 
 
 WEEKDAY_PRIOR = [0.85, 0.8, 0.8, 0.85, 0.95, 1.25, 1.15]  # Mon..Sun, typical theme park pattern
@@ -2805,7 +2862,9 @@ document.getElementById('fcall').innerHTML=Object.entries(FC).sort((a,b)=>a[1].l
 const h=location.hash.slice(1);show(FC[h]?h:sel.value);
 """
     script = f'<script>const FC={json.dumps(fcs)};' + js + '</script>'
-    return page("Crowd forecast", hero, f"<style>{FORECAST_CSS}{MINI_CSS}</style>" + body, cfg, script)
+    return page("Theme park crowd forecast: the best days to visit", hero, f"<style>{FORECAST_CSS}{MINI_CSS}</style>" + body, cfg, script,
+                desc=f"Crowd forecasts for {len(fcs)} theme parks in the UK, Europe, North America and Asia. Pick a park to see its quietest and busiest days before you book.",
+                path="forecast/index.html")
 
 
 DAYS_CSS = _asset("days.css")
@@ -3000,7 +3059,12 @@ def day_shell(day, parks, prev_day, next_day, cfg, today, foot, forecast=False, 
     data = json.dumps(parks, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     script = (f'<script>const PARKS={data},LATEST={int(today)},FCAST={int(forecast)},'
               f'BUILT={json.dumps(BUILD_ID)},CNAME={json.dumps(CHIP_NAME)},FAR={json.dumps(sorted(FAR_COUNTRIES))};{DAYS_JS}</script>') if parks else ""
-    return page(f"{'Forecast' if forecast else 'Queue times'} {day}", hero, body, cfg, script, "cards days")
+    if forecast:  # these addresses last a week, so they stay out of search results
+        return page(f"Theme park queue forecast, {nice_date(day)}", hero, body, cfg, script, "cards days", index=False)
+    return page("Theme park queue times today: every attraction in full" if title else f"Theme park queue times, {nice_date(day)}", hero, body, cfg, script, "cards days",
+                desc=("Today's average and peak queues, opening hours and ride availability at every theme park we follow, against our forecast." if title else
+                      f"Average and peak queue times, weather and ride availability at {len(parks)} theme parks on {nice_date(day)}, ride by ride."),
+                path=f"days/{'today' if title else day}.html")
 
 
 FORECAST_DAYS = 7  # days after today with a forecast page: what the crowd forecast on the attraction pages covers
@@ -3070,7 +3134,7 @@ def write_forecast_days(days, all_metrics, fcs, labels, cfg):
                 os.remove(f)
             else:
                 with open(f, "w", encoding="utf-8") as out:
-                    out.write('<!doctype html><meta charset="utf-8"><title>Today in full</title><script>location.replace("today.html"+location.hash)</script>'
+                    out.write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Today in full</title><script>location.replace("today.html"+location.hash)</script>'
                               '<meta http-equiv="refresh" content="1;url=today.html"><a href="today.html">Today in full</a>')
     info = park_info()
     for i, d in enumerate(dates):
@@ -4080,9 +4144,13 @@ def index_page(days, all_metrics, labels, cfg):
                        "t": _pack(now.date().isoformat()), "m": _pack((now.date() + timedelta(days=1)).isoformat())}
     script = (f'<script>const PARKS={json.dumps(parks)};const HIST={json.dumps(hist)};const BESTIN={json.dumps(best_in)};'
               f'const MAPVIEW={json.dumps(view)};const REPLINE="";const COUNTRYBOX={json.dumps(boxes)};const GLOBE={globe_data};' + globe_js + ';' + PROFILE_JS + DASH_JS + '</script>')
+    home_ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "@id": SITE_URL + "/#website", "name": "Theme Park Clock", "alternateName": "themeparkclock.co.uk", "url": SITE_URL + "/",
+         "inLanguage": "en-GB", "publisher": {"@id": SITE_URL + "/#org"}},
+        {"@type": "Organization", "@id": SITE_URL + "/#org", "name": "Theme Park Clock", "url": SITE_URL + "/", "logo": SITE_URL + "/icon-512.png", "sameAs": [YOUTUBE_URL]}]}
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">{DAY_REDIRECT_JS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{esc(title)}: UK, Europe, North America and Asia theme park queue times</title><meta name="theme-color" content="#0b1f3a"><meta property="og:image" content="{SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image">{ICON_LINKS}{FONTS}
+{head_meta(f"{title}: live theme park queue times and forecasts", f"Live queue times for {len(parks)} theme parks in the UK, Europe, North America and Asia, with crowd forecasts, ride availability and a free plan for your day.", "", ld=home_ld)}{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}</body></html>"""
 
 
@@ -4331,7 +4399,11 @@ RIDE_JS = r"""
     .catch(()=>{$('rd').innerHTML='<div class="card"><p class="sub">Could not load this ride\'s history. Try again in a minute.</p></div>';});
   function show([D,DP]){
     const R=D.rides[name],QF=w=>w.d===D.week[0].d?R.qfh:R.qfn||R.qfh; /* the hourly queue forecast behind day w */
-    document.title=name+' · '+D.label;
+    document.title=name+' queue times today · '+D.label;
+    {const add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);document.head.append(e);}; /* for search engines */
+     if(R){add('link',{rel:'canonical',href:'SITE_ADDRESS/ride.html?'+new URLSearchParams({p:slug,r:name})});
+       add('meta',{name:'description',content:`${name} at ${D.label}: queue time now, the best time to ride today, and how often the ride is running.`});}
+     else add('meta',{name:'robots',content:'noindex'});}
     $('rd-title').textContent=name;
     $('rd-sub').innerHTML=`<a href="parks/${slug}.html" style="color:#fff;text-decoration:underline">${D.label}</a>`+(R&&R.land?' · '+R.land:'')+(R?' · '+R.kind[0].toUpperCase()+R.kind.slice(1):'');
     $('rd-back').href='parks/'+slug+'.html';$('rd-home').href='day.html?p='+encodeURIComponent(slug);
@@ -5028,7 +5100,9 @@ def day_planner_page(cfg):
     body = f'<style>{MINI_CSS}{CARDS_CSS}{DAYS_CSS}{DAYP_CSS}{DPL_CSS}</style><div id="dp-top"></div><div id="dp-body"></div>'
     script = ('<script>const PARKS=' + json.dumps(parks, ensure_ascii=False) + ';const NEAR_M=2000;'
               + PROFILE_JS + AFC_JS + DPL_JS + DAYP_JS + '</script>')
-    return page("Your day", hero, body, cfg, script, body_class="wide")
+    return page("Plan your theme park day: which rides to do first", hero, body, cfg, script, body_class="wide",
+                desc="Pick a theme park and get a free plan for the day: which rides to head to first and the best time to join each queue, from live queues and our forecast.",
+                path="day.html")
 
 
 def ride_page(cfg):
@@ -5036,8 +5110,9 @@ def ride_page(cfg):
             '<div><h1 id="rd-title">Ride</h1><p class="lead" id="rd-sub"></p></div>'
             '<a class="ch-b" id="rd-home" href="day.html" aria-label="Plan my day here" title="Plan my day here">🏠</a></div>')
     body = f'<style>{RIDE_CSS}{DAYP_CSS}{DPL_CSS}{CARDS_CSS}</style><div id="rd-photo"></div><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>'
-    script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + PROFILE_JS + DPL_JS + RIDE_JS + '</script>'
-    return page("Ride details", hero, body, cfg, script, body_class="wide rp")
+    script = f'<script src="{CHART_JS}"></script><script>' + CHART_HELPERS + PROFILE_JS + DPL_JS + RIDE_JS.replace("SITE_ADDRESS", SITE_URL) + '</script>'
+    # one address serves every ride, so RIDE_JS sets the title, description and preferred address for the ride being shown
+    return page("Ride queue times and availability", hero, body, cfg, script, body_class="wide rp")
 
 
 def privacy_page(cfg):
@@ -5068,7 +5143,7 @@ information about visitors or viewers. YouTube's use of data is covered by the
 <a href="https://policies.google.com/privacy" rel="noopener">Google Privacy Policy</a>.</p>
 <h2>Questions</h2>
 <p>Leave a comment on our <a href="{YOUTUBE_URL}" rel="noopener">YouTube channel</a>. Last changed 22 December 2026.</p></section>"""
-    return page("Privacy · " + cfg.get("site_title", ""), hero, body, cfg)
+    return page("Privacy · " + cfg.get("site_title", ""), hero, body, cfg, path="privacy.html")
 
 
 def terms_page(cfg):
@@ -5088,7 +5163,7 @@ keep every ride running, and our availability figures are there to help you plan
 <p>These come from the sources listed at the bottom of every page and remain covered by those sources' own terms and licences.</p>
 <h2>Privacy</h2>
 <p>See our <a href="privacy.html">privacy page</a>. Last changed 22 December 2026.</p></section>"""
-    return page("Terms of use · " + cfg.get("site_title", ""), hero, body, cfg)
+    return page("Terms of use · " + cfg.get("site_title", ""), hero, body, cfg, path="terms.html")
 
 
 def main():
@@ -5220,6 +5295,7 @@ def main():
                             m["peak_wait"], m["peak_time"], m["quiet_hour"], m["busy_hour"], m["busiest_ride"],
                             m["rides_with_downtime"], m["total_downtime_min"], m["temp_min"], m["temp_max"],
                             m["rain_mm"], m["wind_max"]])
+    write_search_files(info, days, all_metrics)
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     with open(os.path.join(OUT, "version.json"), "w", encoding="utf-8") as f:
         json.dump({"build": BUILD_ID}, f)
