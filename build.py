@@ -5077,7 +5077,7 @@ function show(D){
   /* every ride in the standard heat map, longest forecast queue first; the first 5, then the rest (Daz, 23 Dec) */
   const mean=h=>{const v=Object.values(h);return v.reduce((a,b)=>a+b,0)/(v.length||1);},live=dp&&dp.day===D.today&&!ahead,
     rs=dp&&dp.rides?dp.rides.slice().sort((a,b)=>mean(b.h)-mean(a.h)).map(r=>[r.n,DayPlan.strip(r,dp)]):!ahead&&D.q.day?D.q.rows.map(([n,k,ra,v])=>[n,HeatMap.map({h:D.q.hours,name:n,ra,fq:D.q.hours.map(h=>v[h])})]):[];
-  html+=`<section class="card" id="dp-maps"><h2>⏱️ Queues and availability, hour by hour</h2>`+(rs.length?`<p class="sub">${live?'':`Forecast for ${E(dp&&dp.L?dp.L.replace(/ \d{4}$/,''):D.q.lab)}. `}${HeatMap.key({fc:!live})}${learn}</p>`+
+  html+=`<section class="card" id="dp-maps"><h2>⏱️ Queues and availability, hour by hour</h2>`+(rs.length?`<p class="sub">${live?'':`Forecast for ${E(dp&&dp.L?dp.L.replace(/ \d{4}$/,''):D.q.lab)}. `}${HeatMap.key({fc:!HeatMap.begun(dp)})}${learn}</p>`+
     rs.map(([n,m],i)=>`<div class="rb"${i<5?'':' hidden'}><a href="ride.html?p=${encodeURIComponent(D.slug)}&r=${encodeURIComponent(n)}">${E(n)}</a>${m}</div>`).join('')+(rs.length>5?`<button type="button" class="tl-m" id="dp-all">Show all ${rs.length} rides</button>`:''):
     `<p class="sub">${D.q.day?'Not enough queue history yet for a forecast.':'No opening hours are announced for the next 7 days, so there is no queue forecast yet.'}</p>`)+'</section>';
   /* availability: the same ride-by-day heatmap as the attraction page; tap a cell for that day hour by hour */

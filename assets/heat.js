@@ -11,18 +11,21 @@ const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
    A row that isn't given isn't drawn; a missing value is a blank box, or striped when the ride wasn't running (a = 0).
    m.ra = the ride's worst queue, for the colours. An attraction's averages pass their own colours (m.lq, m.la) and m.exact,
    where a forecast queue of 1 stands for under 5 (avg_step in build.py).
+   With no actual rows, "Forecast" is the heading and the rows are Queue and Ride availability (Daz, 23 Dec).
    m.best = the hour to mark, m.name and m.day go in the pop-up text. */
 function map(m){
   const lq=m.lq||(w=>LQ(w,m.ra)),la=m.la||LA,q=l=>l&&l.map(v=>v==null?null:m.exact?v:R5(v)),pre=[m.name,m.day].filter(Boolean).map(x=>E(x)+' · ').join('');
   const row=(l,vs,lv,u,what,c)=>!vs?'':`<div class="${c}"><u>${l}</u>${m.h.map((h,i)=>{const v=vs[i],w=m.exact&&v===1&&what==='forecast queue'?'&lt;5':v,t=`${pre}${h}:00 · ${what} `;
     return v==null?(what==='actual queue'&&m.a&&m.a[i]===0?`<i class="hm-down" title="${t}not running"></i>`:`<i class="no" title="${t}not known"></i>`)
       :`<i class="${/fr/.test(c)?'fc-p bd':'bg'}-${lv(v)}${v>99?' n3':''}" title="${t}${w}${u}">${w}</i>`;}).join('')}</div>`;
-  const Q=m.q||m.fq;
-  return `<div class="hx-w"><div class="hx" style="--n:${m.h.length}"><div class="ax"><u></u>${m.h.map(h=>`<i${m.best!=null&&h===m.best?' class="b" title="Best hour to join the queue"':''}>${h}</i>`).join('')}</div>`+
-    row('⏳ Actual',q(m.q),lq,' min','actual queue','q')+row('⏳ Forecast',q(m.fq),lq,' min','forecast queue','fr')+
-    row('🛠️ Actual',m.a,la,'%','actual availability',Q?'gp':'q')+row('🛠️ Forecast',m.fa,la,'%','forecast availability',m.a?'fr':Q?'fr gp':'fr')+'</div></div>';}
+  const Q=m.q||m.fq,fc=!m.q&&!m.a;
+  return `<div class="hx-w"><div class="hx${fc?' fo':''}" style="--n:${m.h.length}"><div class="ax"><u>${fc?'Forecast':''}</u>${m.h.map(h=>`<i${m.best!=null&&h===m.best?' class="b" title="Best hour to join the queue"':''}>${h}</i>`).join('')}</div>`+
+    row('⏳ Actual',q(m.q),lq,' min','actual queue','q')+row(fc?'⏳ Queue':'⏳ Forecast',q(m.fq),lq,' min','forecast queue','fr')+
+    row('🛠️ Actual',m.a,la,'%','actual availability',Q?'gp':'q')+row(fc?'🛠️ <span>Ride<br>availability</span>':'🛠️ Forecast',m.fa,la,'%','forecast availability',m.a?'fr':Q?'fr gp':'fr')+'</div></div>';}
 /* the line that explains it, the same words everywhere */
 const key=o=>{o=o||{};return `⏳ is the queue in minutes, 🛠️ is the share of the hour the ride ${o.fc?'should run':'ran'}, in %. ${o.fc?'':'Solid is actual, pale is forecast, striped is not running. '}Blank means no data yet.${o.best?' <b class="hx-b">12</b> is the best hour to join.':''}`;};
+/* has a day plan's attraction (dayplan.js) sent any readings yet today? Until then its maps are forecast only */
+const begun=D=>!!(D&&D.rides&&D.rides.some(r=>Object.keys(r.ar||{}).length));
 /* one ride in a list. r: n name, u its page, q and fq average queue, av and fa availability, x extra line, ra worst queue, m its map */
 function ride(r,fc){const f=(v,u)=>v==null?'':`<small>forecast ${v}${u}</small>`,chip=(c,v,u)=>`<b class="chip lv-${c}">${v}${u}</b>`,a=r.ac||LA;
   return `<div class="rb">${r.u?`<a href="${E(r.u)}">${E(r.n)}</a>`:`<b>${E(r.n)}</b>`}`+(fc?
@@ -41,5 +44,5 @@ function fill(el){if(el._on)return;el._on=1;const L=JSON.parse(el.querySelector(
 if(root.document){const go=()=>document.querySelectorAll('.hx-l').forEach(el=>{const d=el.closest('details');if(!d){fill(el);return;}
     const t=()=>{if(d.open)fill(el);};d.addEventListener('toggle',t);t();});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}
-root.HeatMap={map,key,ride,saved,get,R5,LQ,LA,LV};
+root.HeatMap={map,key,begun,ride,saved,get,R5,LQ,LA,LV};
 })(typeof window!=='undefined'?window:globalThis);

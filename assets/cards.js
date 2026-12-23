@@ -35,7 +35,7 @@
         if(!el){el=document.createElement('div');el.className='rh';e.appendChild(el);}
         const t=T[r.n];el.innerHTML=DayPlan.strip(r,D,t&&!t.any?t.at:null,t&&t.go);e._h=1;any=1;});
       key.hidden=!any;const td=new Date().toLocaleDateString('sv-SE',{timeZone:D.tz||undefined});
-      const fc=D.day!==td;key.innerHTML=(fc?`<b>Forecast for ${E(D.L.replace(/ \d{4}$/,''))}.</b> `:'')+HeatMap.key({fc,best:Object.values(T).some(t=>!t.any)});};
+      const fc=!HeatMap.begun(D);key.innerHTML=(D.day!==td?`<b>Forecast for ${E(D.L.replace(/ \d{4}$/,''))}.</b> `:'')+HeatMap.key({fc,best:Object.values(T).some(t=>!t.any)});};
     bar.querySelector('[data-s=short]').insertAdjacentHTML('afterend','<button type="button" class="chipbtn" data-s="best">Best time</button>');
     const num=(a,k)=>+a.dataset[k];
     const draw=()=>{let list=orig;rides.classList.toggle('flat',mode!=='area');

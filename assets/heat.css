@@ -6,6 +6,8 @@
 .hx i{font-style:normal;text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box;margin:0 1px;border-radius:4px;overflow:hidden;color:#0f1e33;font-weight:700;font-size:11px;height:22px;line-height:22px}
 .hx i.n3{font-size:9.5px;letter-spacing:-.4px}.hx i.no{background:var(--soft)}.hx .fr{margin-top:2px}.hx .gp{margin-top:6px}
 .hx .ax i{height:15px;font-size:10.5px;font-weight:600;color:var(--mute);line-height:15px}.hx .ax i.b,.hx-b{background:var(--accent);color:#fff}
+.hx.fo>div{grid-template-columns:80px repeat(var(--n),minmax(18px,1fr))}.hx.fo .ax u{font-size:12.5px;font-weight:700;color:var(--ink)}
+.hx.fo u span{display:inline-block;vertical-align:middle;font-size:11px;line-height:11px}
 .hx-b{border-radius:4px;padding:0 5px;font-size:11px;font-weight:600}
 .fc-p.bd-quiet{--fp:var(--quiet)}.fc-p.bd-moderate{--fp:var(--moderate)}.fc-p.bd-busy{--fp:var(--busy)}.fc-p.bd-vbusy{--fp:var(--vbusy)}
 .hx i.fc-p,.fcw .fc-c.fc-p,.mfc.fc-p{color:var(--ink);font-weight:500;border-bottom:3px solid var(--fp);background:color-mix(in srgb,var(--fp) 16%,var(--card))}
