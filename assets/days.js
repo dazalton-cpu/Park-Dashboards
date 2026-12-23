@@ -26,20 +26,14 @@
     return `<details class="card pc" id="p-${p.s}" data-s="${p.s}"><summary><span class="pc-t"><b>${E(p.l)}</b></span><span class="rnk">${p.rk&&p.y!==1?`Rank <b>${p.rk}</b>`:''}</span><span class="pc-a"></span><span class="pc-t pc-s"><small>${sub}</small></span>`+
       `<span class="fgs">${fig('⏳ Average<br>queue',p.avg,' min',p.lv)}${fig('🛠️ Average<br>availability',p.av,'%',p.avl)}${fig('🎢 Rides<br>opened',p.r.length,'','n')}</span>`+
       '</summary><div class="pc-b"></div></details>';}
-  /* one heat map: hours across, what happened in solid colour, our forecast in pale boxes underneath (as on the ride heat maps) */
+  /* the attraction's averages, in the standard heat map (heat.js), coloured as on its card */
   const AV=v=>v>=95?'quiet':v>=85?'moderate':v>=70?'busy':'vbusy'; /* same bands as avail_level in build.py */
-  function heat(H,ia,ic,lv,unit,what){
-    const cell=(x,i,pale)=>{const v=x[i],t=`${x[0]}:00 · ${what} ${pale?'forecast':'actual'} `;
-      return v==null?`<i class="no" title="${t}not known"></i>`:`<i class="${pale?'fc-p bd':'bg'}-${lv(v)}${v>99?' n3':''}" title="${t}${v}${unit}">${v}</i>`;};
-    const row=(l,c,f)=>`<div class="dpl-g ${c}"><u>${l}</u>${H.map(f).join('')}</div>`;
-    return `<div class="dhw"><div class="dpl-s dht" style="--n:${H.length}">`+row('','ax',x=>`<i>${x[0]}</i>`)+(FCAST?'':row('Actual','q',x=>cell(x,ia)))+row('Forecast','q fr',x=>cell(x,ic,1))+'</div></div>';}
   function maps(p){const T=p.ht;if(!T)return FCAST?'<p class="sub">There is no hour-by-hour forecast, because the attraction doesn\'t publish its opening hours.</p>':'<p class="sub">No readings during opening hours yet, so there are no heat maps to show.</p>';
     const H=T.h,gap=H.some(x=>x[2]==null||x[4]==null);
-    if(FCAST)return `<h3>⏳ Forecast queue, in minutes</h3>${heat(H,1,2,LV,' min','average queue')}<h3>🛠️ Forecast ride availability, %</h3>${heat(H,3,4,AV,'%','ride availability')}`+
-      `<p class="sub">Averages across the rides we expect to open, by hour. Availability is learned from recent days, so it looks much the same from one day to the next until we have more history.${gap?' A blank box means not enough history for a forecast.':''}</p>`;
-    return `<h3>⏳ Average queue, in minutes</h3>${heat(H,1,2,LV,' min','average queue')}`+
-      `<h3>🛠️ Ride availability, %</h3>${heat(H,3,4,AV,'%','ride availability')}`+
-      `<p class="sub">Averages across the attraction's rides, by hour. The day's average availability also counts rides that closed early.${gap?' A blank box means no readings, or not enough history for a forecast.':''}</p>`;}
+    const c=i=>H.map(x=>x[i]),M=HeatMap.map({h:c(0),fq:c(2),fa:c(4),lq:LV,la:AV,exact:1,name:p.l,...(FCAST?{}:{q:c(1),a:c(3)})});
+    return M+`<p class="sub">⏳ is the average queue in minutes and 🛠️ is ride availability in %, across ${FCAST?'the rides we expect to open':"the attraction's rides"}, by hour. `+
+      (FCAST?'Availability is learned from recent days, so it looks much the same from one day to the next until we have more history.':"Solid is actual and pale is our forecast. The day's average availability also counts rides that closed early.")+
+      `${gap?` Blank means no data yet.`:''}</p>`;}
   const WX={sun:'☀️ Sunny',fair:'🌤️ Mostly sunny',partly:'⛅ Sunny spells',cloudy:'☁️ Cloudy',rain:'🌧️ Rain',sleet:'🌨️ Sleet',snow:'❄️ Snow',storm:'⛈️ Thunderstorms',fog:'🌫️ Fog'}; /* as in FORECAST_JS */
   function fill(d,p){const el=d.querySelector('.pc-b'),row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;if(el.firstChild)return;
     el.innerHTML=maps(p)+'<dl class="pc-dl">'+(FCAST?
@@ -51,22 +45,12 @@
       `<details class="sf rl"><summary>${p.r.length===1?'Heat maps for its 1 ride':`All ${p.r.length} rides: heat maps for each`}</summary><div class="rls"><p class="sub">Loading…</p></div></details>`+
       (p.pl?`<a class="dopen" href="../day.html?p=${encodeURIComponent(p.s)}&d=${p.d.slice(9,19)}">🗓️ Plan this day →</a>`:'')+
       `<a class="dopen" href="../parks/${encodeURIComponent(p.s)}.html">${LATEST?'Queue times now and best times to ride':'Open the attraction page'} →</a>`;}
-  /* every ride's heat maps, fetched when the list is first opened. Colours, bands and 5-minute queues match the ride heat maps elsewhere */
-  const R5=v=>Math.round(v/5+1e-7)*5,QL=ra=>w=>!w?'quiet':!ra||ra<10?LV(w):w/ra<=.25?'quiet':w/ra<=.5?'moderate':w/ra<=.75?'busy':'vbusy',
-    RA=v=>v>=97?'quiet':v>=92?'moderate':v>=85?'busy':'vbusy';
-  function rideMap(hs,x,name){const [q0,fq,aa,fa,,,,ra]=x,ql=QL(ra),r5=l=>l.map(v=>v==null?null:R5(v)),aq=r5(q0);
-    const row=(l,vs,lv,u,what,pale,c)=>`<div class="dpl-g q${c||''}"><u>${l}</u>${hs.map((h,i)=>{const v=vs[i],t=`${E(name)} · ${h}:00 · ${what} `;
-      return v==null?(vs===aq&&aa[i]===0?`<i class="hm-down" title="${t}not running"></i>`:`<i class="no" title="${t}not known"></i>`):`<i class="${pale?'fc-p bd':'bg'}-${lv(v)}${v>99?' n3':''}" title="${t}${v}${u}">${v}</i>`;}).join('')}</div>`;
-    return `<div class="dhw"><div class="dpl-s dht rm" style="--n:${hs.length}"><div class="dpl-g ax"><u></u>${hs.map(h=>`<i>${h}</i>`).join('')}</div>`+
-      (FCAST?'':row('⏳ Actual',aq,ql,' min','actual queue'))+row('⏳ Forecast',r5(fq),ql,' min','forecast queue',1,' fr')+
-      (FCAST?'':row('🛠️ Actual',aa,RA,'%','actual availability',0,' gp'))+row('🛠️ Forecast',fa,RA,'%','forecast availability',1,FCAST?' gp':' fr')+'</div></div>';}
-  const files={},get=u=>files[u]=files[u]||fetch(u+'?v='+BUILT).then(r=>{if(!r.ok)throw 0;return r.json();}).catch(e=>{delete files[u];throw e;});
+  /* every ride's heat maps, fetched when the list is first opened */
+  const get=u=>HeatMap.get(u+'?v='+BUILT);
   /* the ride list's order: the visitor's choice, kept for every attraction and day (Daz, 23 Dec) */
   const ORD={pop:'Popularity',az:'A to Z',area:'By area'};let ord='pop';try{const o=localStorage.getItem('qt_rideorder');if(ORD[o])ord=o;}catch(e){}
-  function rideRow(p,r,D){const x=D.r[r[0]]||[[],[],[],[],null,null,null,0],f=(v,u)=>v==null?'':`<small>forecast ${v}${u}</small>`;
-    return `<div class="rb"><a href="../ride.html?p=${encodeURIComponent(p.s)}&r=${encodeURIComponent(r[0])}">${E(r[0])}</a>`+
-      (FCAST?`<div class="ra"><span>⏳ Forecast queue<br>${x[4]==null?'Not known':`<b class="chip lv-${QL(x[7])(x[4])}">${x[4]} min</b>`}</span>${x[6]==null?'':`<span>🛠️ Forecast availability<br><b class="chip lv-${RA(x[6])}">${x[6]}%</b></span>`}</div>`:`<div class="ra"><span>⏳ Average queue<br><b class="chip lv-${QL(x[7])(r[1])}">${r[1]} min</b>${f(x[4],' min')}</span>`+
-      (x[5]==null?'':`<span>🛠️ Average availability<br><b class="chip lv-${RA(x[5])}">${x[5]}%</b>${f(x[6],'%')}</span>`)+'</div>')+`${x[1].length?rideMap(D.h,x,r[0]):''}</div>`;}
+  function rideRow(p,r,D){const x=D.r[r[0]]||[[],[],[],[],null,null,null,0];
+    return HeatMap.ride({n:r[0],u:`../ride.html?p=${encodeURIComponent(p.s)}&r=${encodeURIComponent(r[0])}`,q:r[1],fq:x[4],av:x[5],fa:x[6],ra:x[7],m:HeatMap.saved(D.h,x,r[0],FCAST)},FCAST);}
   function drawRides(el){const {p,D,O}=el._r,o=n=>O[n]||[0,''],nm0=r=>r[0].replace(/^[^\p{L}\p{N}]+/u,''),az=(a,b)=>nm0(a).localeCompare(nm0(b),'en',{numeric:true}),pop=(a,b)=>(o(a[0])[0]||1e4)-(o(b[0])[0]||1e4)||(b[1]||0)-(a[1]||0)||az(a,b),
       rs=[...p.r].sort(ord==='az'?az:pop),areas=[...new Set(rs.map(r=>o(r[0])[1]))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
     el.querySelectorAll('.rso button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.o===ord);if(b.dataset.o==='area')b.hidden=areas.length<2;});
@@ -77,7 +61,7 @@
   function rides(d,p){const el=d.querySelector('.rls');if(d._ok)return;
     Promise.all([get(p.d),get('order/'+p.d.split('/')[1]).catch(()=>null)]).then(([j,O])=>{d._ok=1;el._r={p,D:j[p.s]||{h:[],r:{}},O:O&&O[p.s]||{}};
       el.innerHTML=(p.r.length>1&&O?`<div class="rso" role="group" aria-label="Order of the rides">${Object.entries(ORD).map(([k,v])=>`<button type="button" data-o="${k}">${v}</button>`).join('')}</div>`:'')+
-        '<p class="sub">⏳ is the queue in minutes, 🛠️ is the share of the hour the ride was running, in %. '+(FCAST?'':'Striped means not running. ')+'A blank box means '+(FCAST?'':'nothing recorded, or ')+'not enough history for a forecast.</p><div class="rlist"></div>';drawRides(el);})
+        `<p class="sub">${HeatMap.key({fc:FCAST})}</p>`+'<div class="rlist"></div>';drawRides(el);})
       .catch(()=>{el.innerHTML='<p class="sub">The rides could not be loaded. Close this list and open it again to retry.</p>';});}
   $('dlist').addEventListener('click',e=>{const b=e.target.closest('.rso button');if(!b)return;ord=b.dataset.o;try{localStorage.setItem('qt_rideorder',ord);}catch(x){}
     document.querySelectorAll('.rls').forEach(el=>{if(el._r)drawRides(el);});});
