@@ -461,7 +461,7 @@ def due_parks(parks, now):
 
     - A park with published hours today is checked from an hour before opening to half an hour after
       closing. Outside that, and on days it's closed, it isn't checked at all.
-    - A park that publishes no hours is checked every run while open, otherwise every 2 hours.
+    - A park that publishes no hours, or not today's though its feed is known to miss some, is checked every run while open, otherwise every 2 hours.
     """
     try:
         with open(TPW_CACHE, encoding="utf-8") as f:
@@ -474,15 +474,17 @@ def due_parks(parks, now):
     except (OSError, ValueError):
         state = {}
     due = []
+    patchy = set(load_config().get("patchy_hours") or [])  # their feed leaves out days they open, so a missing day isn't a closed one
     for park in parks:
         st = state.get(park["slug"], {})
         last = datetime.fromisoformat(st["checked"]) if st.get("checked") else None
         sched = (tpw.get(park["slug"]) or {}).get("schedule") or []
-        if not sched:
+        today = now.astimezone(ZoneInfo(park["tz"])).date().isoformat()
+        listed = any(x.get("date") == today and x.get("type") == "OPERATING" for x in sched)
+        if not sched or park["slug"] in patchy and not listed:
             if st.get("open") or last is None or (now - last).total_seconds() >= NO_HOURS_CHECK_MIN * 60:
                 due.append(park)
             continue
-        today = now.astimezone(ZoneInfo(park["tz"])).date().isoformat()
         t = now.timestamp()
         for x in sched:
             if x.get("date") != today or x.get("type") != "OPERATING":
