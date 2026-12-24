@@ -4831,7 +4831,11 @@ DAYP_CSS = """
 .cal .c-quiet{border-bottom-color:var(--quiet)}.cal .c-moderate{border-bottom-color:var(--moderate)}.cal .c-busy{border-bottom-color:var(--busy)}.cal .c-vbusy{border-bottom-color:var(--vbusy)}.cal .c-shut{color:var(--mute);background:var(--soft);font-weight:400;text-decoration:line-through}
 .cal-h{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.cal-h b{font-size:16px}.cal-h button{width:44px;height:40px}.cal-k{font-size:12.5px;color:var(--mute);margin:10px 0 0}.cal-k i{display:inline-block;width:14px;height:4px;border-radius:2px;margin:0 4px 3px 10px}.cal-k i:first-child{margin-left:0}
 .bv{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;font:inherit;text-align:left;color:inherit;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}.bv:first-of-type{border-top:0}.bv .rk{font-weight:800;color:var(--accent);font-size:17px}.bv>span b{display:block;font-size:15.5px;line-height:1.3}.bv .bq b.chip{display:inline-block;font-size:13px;min-width:46px;text-align:center}.bv small{color:var(--mute);font-size:13px}.bv .bq{text-align:right;font-size:13px;line-height:1.6;white-space:nowrap}
-#dp-days{margin-top:12px}#dp-days:empty{display:none}#dp-days+.pills{margin-top:10px}.dp-pick+#dp-list{margin-top:10px}
+#dp-days{margin-top:12px}#dp-days:empty{display:none}#dp-sub{margin:12px 0 0;font-size:14.5px}#dp-sub b{color:var(--ink)}#dp-sub:empty{display:none}.yd #dp-days .pill{padding:8px 13px}
+.yd .hero{padding:14px 0 40px;min-height:128px;box-sizing:border-box}.yd .hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}.yd .hero:after{height:70px;bottom:-46px}.yd .hero-art{opacity:.6;right:0;bottom:12px;width:min(300px,72vw)}
+.yd .pill{background:var(--card);color:var(--ink);border:1px solid var(--line)}.yd .pill.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dp-go{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:12px;align-items:center;width:100%;font:inherit;text-align:left;color:inherit;background:var(--card);border:1.5px solid var(--accent);border-radius:14px;padding:13px 16px;margin-top:12px;cursor:pointer}.dp-go .pc-a{transform:rotate(-45deg);margin:0}.dp-go small{color:var(--accent)!important;font-weight:600}
+.dp-lk{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 0;font-size:14px}.dp-lk button{font:inherit;background:none;border:0;color:var(--mute);padding:6px 0;cursor:pointer}.dp-pick+#dp-list{margin-top:10px}
 .dp-sv{margin:0 0 12px}.dp-sv>div{display:flex;align-items:stretch;gap:6px;margin-top:6px}.dp-sv .dp-o{border:1px solid var(--line);border-radius:12px}.dp-x{font:inherit;width:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--mute);cursor:pointer}
 .dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-cur{font-size:16px;margin-right:4px}
 .dp-sh .dp-opts{max-height:40vh}#dp-list{margin-top:10px}#dp-q{width:100%;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -4894,16 +4898,22 @@ function bestDay(d){ahead().then(A=>{const el=$('dp-best');if(!el)return;const i
     (on.length>5?`<button type="button" class="tl-m" data-more>Show all ${on.length}</button>`:'')+(tbc?`<p class="sub">${tbc} more ${tbc===1?"hasn't":"haven't"} announced hours for this date.</p>`:'');
   el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.more!=null){el.querySelectorAll('.bv[hidden]').forEach(x=>x.hidden=false);b.remove();}else choose(b.dataset.s,false,d);};});}
 function pickSheet(){openSheet(`<h4>🏠 Choose your attraction</h4>${picker(CUR)}`,'wide dp-sh');wirePicker();}
-function days(D){const w=$('dp-days');w.innerHTML='';const V=QTVisit.get(),date=()=>{const far=D&&D.pick&&D.pick!==D.dp&&D.pick!==D.dp2?D.pick.day:'',d=far||(V&&V.d),on=far||d&&(!D||D.pick.day===d);b(d?'📅 '+noon(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'📅 Choose date',!!(far||d&&!D),d&&!on?()=>setDate(d):calSheet);if(V){b('✕ Clear date',false,()=>setDate(''));w.lastChild.classList.add('dt-x');}},b=(t,on,f)=>{const x=document.createElement('button');x.type='button';x.className='pill'+(on?' solid':'');x.textContent=t;x.setAttribute('aria-pressed',on);x.onclick=f;w.appendChild(x);};
+function days(D){const w=$('dp-days');w.innerHTML='';const V=QTVisit.get(),date=()=>{const far=D&&D.pick&&D.pick!==D.dp&&D.pick!==D.dp2?D.pick.day:'',d=far||(V&&(!D||V.d!==D.dp.day&&V.d!==(D.dp2||{}).day)&&V.d),on=far||d&&(!D||D.pick.day===d);b(d?noon(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'Choose date',!!(far||d&&!D),d&&!on?()=>setDate(d):calSheet);if(V){b('✕ Clear date',false,()=>setDate(''));w.lastChild.classList.add('dt-x');}},b=(t,on,f)=>{const x=document.createElement('button');x.type='button';x.className='pill'+(on?' solid':'');x.textContent=t;x.setAttribute('aria-pressed',on);x.onclick=f;w.appendChild(x);};
+  if(!D&&!CUR){const t=n=>iso(new Date(Date.now()+n*864e5)),q=V&&(V.d===t(0)||V.d===t(1));[['Today',t(0)],['Tomorrow',t(1)]].forEach(([l,d])=>b(l,!!V&&V.d===d,()=>setDate(d))); /* no attraction yet: the day decides which are best */
+    b(V&&!q?noon(V.d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'Choose date',!!V&&!q,calSheet);if(V)b('✕ Clear date',false,()=>setDate(''));return;}
   if(!D||!D.dp||D.dp.msg||!D.dp2){date();return;}
   const go=d=>()=>{history.replaceState(null,'','day.html?p='+encodeURIComponent(D.slug)+(d?'&d='+d:V?'&d='+D.dp.day:''));D.pick=d?D.dp2:D.dp;D.miss=null;show(D);},n=dayName(D.dp2.day||'',0,D.tz),m=dayName(D.dp.day,0,D.tz);
   b(m,D.pick===D.dp,go(''));b(D.dp2.msg?(m==='Today'?'Tomorrow':'Next day'):m==='Today'&&n!=='Tomorrow'?'Next open: '+n:n,D.pick===D.dp2,go(D.dp2.day||'next'));date();}
-function pills(on){const w=$('dp-pills');w.querySelectorAll('button').forEach(b=>b.remove());if(!on)return;
-  [['Clear',()=>{const o=dpPlans.all();for(const k in o)o[k].q=1;dpPlans.save(o);QTHome.clear();{const V=QTVisit.get();if(V)QTVisit.set({d:V.d});} /* saved plans stay in the list, but no longer open by themselves; a visit date stays set */history.replaceState(null,'','day.html');render(null);}],['📍 Use my location',()=>{pickSheet();$('dp-loc').click();}],['Change',pickSheet]].forEach(([t,f])=>{
-    const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=t;b.onclick=e=>{e.stopPropagation();f();};w.prepend(b);});}
+/* where: one button that opens the park list, so "when" is always in reach underneath (Daz, 24 Dec) */
+function where(slug){const p=PARKS.find(x=>x.s===slug),w=$('dp-where');
+  w.innerHTML=`<button type="button" class="dp-go" id="dp-pick"><span class="pc-t"><b>${p?E(p.l):'Choose an attraction'}</b><small>${p?'Click here to change':MAPC?E(PARKS.find(x=>x.k===MAPC).c):'All countries'}</small></span><span class="pc-a"></span></button>`+
+    (p?`<p class="dp-lk"><a href="parks/${E(slug)}.html">Attraction dashboard →</a><button type="button" id="dp-clr">✕ Clear</button></p>`:'');
+  $('dp-pick').onclick=e=>{e.stopPropagation();pickSheet();};
+  if(p)$('dp-clr').onclick=()=>{const o=dpPlans.all();for(const k in o)o[k].q=1;dpPlans.save(o);QTHome.clear();{const V=QTVisit.get();if(V)QTVisit.set({d:V.d});} /* saved plans stay in the list, but no longer open by themselves; a visit date stays set */history.replaceState(null,'','day.html');render(null);};}
+function wireSaved(V){if(V)V.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.x){dpPlans.drop(b.dataset.x);b.parentNode.remove();if(!V.querySelector('div'))V.remove();}else choose(b.dataset.s,false,b.dataset.d);});}
 function wirePicker(){const L=$('dp-list');
   L.addEventListener('click',ev=>{const b=ev.target.closest('.dp-o');if(b){ev.preventDefault();choose(b.dataset.s,false);}});
-  const V=L.parentNode.querySelector('.dp-sv');if(V)V.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.x){dpPlans.drop(b.dataset.x);b.parentNode.remove();if(!V.querySelector('div'))V.remove();}else choose(b.dataset.s,false,b.dataset.d);});
+  wireSaved(L.parentNode.querySelector('.dp-sv'));
   if(MAPC)countries(()=>PARKS.find(p=>p.k===MAPC).c);
   $('dp-q').addEventListener('input',()=>{const q=$('dp-q').value.trim().toLowerCase();L.querySelector('.dp-opts').classList.toggle('q',!!q);L.querySelectorAll('.dp-o').forEach(b=>{b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none';});});
   $('dp-loc').onclick=()=>{$('dp-locmsg').textContent='Finding you…';locate(true);};
@@ -4929,9 +4939,9 @@ const DAY=s=>new URLSearchParams(location.search).get('d')||'',later=d=>d>new Da
 function choose(slug,auto,d){const p=PARKS.find(x=>x.s===slug);if(!p)return;const V=QTVisit.get();if(V&&!auto&&(!d||d===V.d)&&(!V.s||!CUR||DAY()===V.d)){d=V.d;QTVisit.set({d,s:p.s,l:p.l});} /* the visit date goes with the attraction they pick */
   if(window.closeSheet)closeSheet();scrollTo(0,0);if(!later(d||''))QTHome.set(slug,p.l,auto);history.replaceState(null,'','day.html?p='+encodeURIComponent(slug)+(d?'&d='+d:''));render(slug);}
 function render(slug){
-  const top=$('dp-top'),V=QTVisit.get();CUR=slug||null;pills(!!slug);days(null);
-  if(!slug){$('dp-title').textContent='Your day';$('dp-sub').innerHTML=V?`<b>${nice(V.d)}</b><br>Pick the attraction you are visiting that day.`:'Pick the attraction you are visiting, or choose a date to see the best ones to visit.';
-    top.innerHTML=(V?'<section class="card" id="dp-best"><p class="sub">Loading…</p></section>':'')+`<section class="card"><h2>🏠 Where are you going?</h2>${picker('')}<p class="sub" style="margin-top:8px">If you're at an attraction, we set it for you automatically.</p></section>`;$('dp-body').innerHTML='';wirePicker();if(V)bestDay(V.d);return;}
+  const top=$('dp-top'),V=QTVisit.get();CUR=slug||null;where(slug);days(null);
+  if(!slug){$('dp-title').textContent='Your day';$('dp-sub').innerHTML=V?'':'Pick a day to see the best attractions to visit.';
+    top.innerHTML=(V?'<section class="card" id="dp-best"><p class="sub">Loading…</p></section>':'')+(savedList()?`<section class="card">${savedList()}</section>`:'');$('dp-body').innerHTML='';wireSaved(top.querySelector('.dp-sv'));if(V)bestDay(V.d);return;}
   (window._tq=window._tq||[]).push(['park',slug+'|day']); /* anonymous count, usage.js */
   $('dp-body').innerHTML='<div class="card"><p class="sub">Loading…</p></div>';
   fetch('day/'+encodeURIComponent(slug)+'.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(D=>{try{const d=DAY(),P=d&&dpFor(D,d);D.pick=P||(d==='next'&&D.dp2)||(d>D.today?noPlan(D,d):D.dp);if(d&&!P&&d!=='next')D.miss=dpPlans.get(D.slug,d);{const V=QTVisit.get();if(V&&V.s===D.slug&&D.tz&&V.tz!==D.tz)QTVisit.set({...V,tz:D.tz});}show(D);}catch(e){fail(e);}}).catch(fail);
@@ -4949,7 +4959,7 @@ function show(D){
   /* header: the day being planned and its hours, then the attraction's status (Daz, 22 Dec) */
   const hd=dp=>{const f=o=>new Date().toLocaleString(o.l||'en-GB',{timeZone:D.tz||undefined,...o.o}),day=f({l:'sv-SE',o:{year:'numeric',month:'2-digit',day:'2-digit'}}),HM=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
     const over=D.plan.oh&&/^Open now/.test(D.status)&&Date.now()>=D.plan.oh[1],st=dp&&dp.day>day&&ahead?'Planning ahead':over?'Closed for the day':dp&&dp.L?D.status.split(' · ')[0]:D.status;
-    $('dp-sub').innerHTML=(dp&&dp.L?`<b>${dp.day===day?'Today, ':dayName(dp.day,0,D.tz)==='Tomorrow'?'Tomorrow, ':''}${E(dp.L.replace(/ \d{4}$/,''))}${dp.none?'':` · ${dp.est?'about ':''}${HM(dp.o)}–${HM(dp.c)}`}</b><br>`:'')+`${E(st)} · local time <b>${f({o:{hour:'2-digit',minute:'2-digit'}})}</b> · <a href="parks/${E(D.slug)}.html" style="color:#fff;text-decoration:underline">attraction dashboard →</a>`;};
+    $('dp-sub').innerHTML=(dp&&dp.L?`<b>${dp.day===day?'Today, ':dayName(dp.day,0,D.tz)==='Tomorrow'?'Tomorrow, ':''}${E(dp.L.replace(/ \d{4}$/,''))}${dp.none?'':` · <span style="white-space:nowrap">${dp.est?'about ':''}${HM(dp.o)}–${HM(dp.c)}</span>`}</b><br>`:'')+`${E(st)} · local time <b>${f({o:{hour:'2-digit',minute:'2-digit'}})}</b>`;};
   hd(dp);
   $('dp-top').innerHTML='';
   const learn=D.learn<3?' Still learning: only a few days recorded so far.':'';
@@ -4984,12 +4994,12 @@ else{render(null);locate(false);}
 def day_planner_page(cfg):
     parks = [{"s": s, "l": p["label"], "c": CHIP_NAME.get(country_of(p), country_of(p)), "k": country_of(p), "lat": p.get("lat"), "lon": p.get("lon")}
              for s, p in sorted(park_info().items(), key=lambda kv: kv[1]["label"].lower())]
-    hero = ('<span class="eyebrow">🏠 Your day</span><h1 id="dp-title">Your day</h1><p class="lead" id="dp-sub"></p><div class="pills" id="dp-days"></div>'
-            '<div class="pills" id="dp-pills"><a class="pill" href="index.html">← All attractions</a></div>')
-    body = f'<style>{MINI_CSS}{CARDS_CSS}{DAYS_CSS}{DAYP_CSS}{DPL_CSS}</style><div id="dp-top"></div><div id="dp-body"></div>'
+    # a small picture with a back button, then where, then when (Daz, 24 Dec)
+    hero = '<a class="ch-b" href="index.html" aria-label="Main page" title="Main page">←</a><h1 id="dp-title">Your day</h1>'
+    body = f'<style>{MINI_CSS}{CARDS_CSS}{DAYS_CSS}{DAYP_CSS}{DPL_CSS}</style><section class="card"><h2>📍 Where are you going?</h2><div id="dp-where"></div></section><section class="card"><h2>📅 When are you going?</h2><div class="pills" id="dp-days"></div><p class="sub" id="dp-sub"></p></section><div id="dp-top"></div><div id="dp-body"></div>'
     script = ('<script>const PARKS=' + json.dumps(parks, ensure_ascii=False) + ';const NEAR_M=2000;'
               + PROFILE_JS + AFC_JS + DPL_JS + DAYP_JS + '</script>')
-    return page("Plan your theme park day: which rides to do first", hero, body, cfg, script, body_class="wide",
+    return page("Plan your theme park day: which rides to do first", hero, body, cfg, script, body_class="wide yd",
                 desc="Pick a theme park and get a free plan for the day: which rides to head to first and the best time to join each queue, from live queues and our forecast.",
                 path="day.html")
 
