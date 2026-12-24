@@ -107,7 +107,29 @@ def tpw():
                 _TPW = json.load(f)
         except (OSError, ValueError):
             _TPW = {}
+        add_hand_hours(_TPW, load_config())
     return _TPW
+
+
+HAND_HOURS = {}  # slug -> last date entered by hand
+
+
+def add_hand_hours(cache, cfg):
+    """Opening days from config "opening_hours", for attractions whose feed publishes none (Daz, 24 Dec: Flamingo Land showed as
+    open on Christmas Day). Dates left out are closed up to the last one entered, and not announced after it."""
+    tz = {p["slug"]: p.get("tz") or "Europe/London" for p in cfg.get("parks", [])}
+    for slug, by_day in (cfg.get("opening_hours") or {}).items():
+        e = cache.setdefault(slug, {})
+        if not by_day or any(x.get("type") == "OPERATING" for x in e.get("schedule", [])):
+            continue  # the feed has started publishing hours: those win
+        at = lambda d, t: datetime.fromisoformat(f"{d}T{t}").replace(tzinfo=ZoneInfo(tz[slug])).isoformat()
+        e["schedule"] = [{"date": d, "type": "OPERATING", "open": at(d, o), "close": at(d, c)} for d, (o, c) in sorted(by_day.items())]
+        HAND_HOURS[slug] = max(by_day)
+
+
+def likely_shut(d):
+    """Christmas Day: an attraction that publishes no opening hours can't be assumed open, however recently its rides ran."""
+    return d.isoformat()[5:] == "12-25"
 
 
 _HOURS = None
@@ -155,6 +177,8 @@ def park_schedule_status(slug, tz):
         return {"known": False}
     now = park_now(slug, tz)
     today = now.date().isoformat()
+    if today > HAND_HOURS.get(slug, today):
+        return {"known": False}  # the days entered by hand have run out: go by the live feed again
     todays = [x for x in sched if x["date"] == today]
     nxt = next((x for x in sorted(sched, key=lambda x: x["open"]) if datetime.fromisoformat(x["open"]) > now), None)
     out = {"known": True, "next": None}
@@ -2255,7 +2279,7 @@ def week_ahead(slug, days, all_metrics, n=7, start=None):
             st, h = "open", adv[2]
         elif sched and d <= last:
             st, h = "closed", None
-        elif sched:
+        elif sched or likely_shut(start + timedelta(days=i)):
             st, h = "tbc", None
         else:
             st, h = "open", fc["hours"]
@@ -2506,7 +2530,7 @@ def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
         f, why = day_factor(d, country, cfg, wf)
         x = sched.get(d.isoformat())
                 # past the last published date: not announced yet, so no forecast (seasonal parks are usually shut then)
-        tbc = has_sched and d.isoformat() > last_sched
+        tbc = d.isoformat() > last_sched if has_sched else likely_shut(d)
         is_open = (x is not None) if has_sched and not tbc else (False if tbc else None)
         hours = None
         if x:
@@ -2531,7 +2555,7 @@ function cal(f,link){
     h+=`<div class="cal-d lv-bg-${x.open===false?'none':x.lv}" title="${x.why.join(', ')||'Normal day'}${x.hours?' · open '+x.hours:''}${x.tbc?' · opening hours not announced yet':''}"><div class="cal-n"><span>${lbl}</span>${x.hours?`<span class="cal-o">${x.hours}</span>`:''}</div>${st}</div>`;}
   h+='</div><ul class="cal-list">';
   for(const x of f.days){const dt=new Date(x.d+'T12:00:00');
-    if(x.tbc){h+=`<li class="cl-tbc"><div class="cl-d"><b>From ${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b></div><div class="cl-k"></div><span class="chip lv-none">Hours not announced yet</span></li>`;break;}
+    if(x.tbc){const more=f.days.some(y=>y.d>x.d&&!y.tbc);h+=`<li class="cl-tbc"><div class="cl-d"><b>${more?'':'From '}${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b></div><div class="cl-k"></div><span class="chip lv-none">Hours not announced yet</span></li>`;if(more)continue;break;}
     const st=x.open===false?'Closed':LVN[x.lv];
     const kk=x.open===false?'':[x.fam!=null?`👨‍👩‍👧 ~${x.fam} min`:'',x.thr!=null?`⚡ ~${x.thr} min`:''].filter(Boolean).join(' · ');
     h+=`<li><div class="cl-d"><b>${dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b>${x.hours?`<span>${x.hours}</span>`:''}</div>`+
@@ -4557,6 +4581,8 @@ def day_plan(slug, p, days, all_metrics, cfg, after=None):
         if c - o > 16 * 60:  # a feed that never stops says nothing about when the attraction is open
             return {"msg": "This attraction doesn't publish its opening hours, and its feed runs around the clock, so there is no plan yet."}
         day = (date.fromisoformat(after["day"]) + timedelta(days=1)).isoformat() if after else today if now.hour * 60 + now.minute < c else (now.date() + timedelta(days=1)).isoformat()
+        if likely_shut(date.fromisoformat(day)):
+            day = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
     qf = qfc_for(slug, day, days, all_metrics, cfg)
     fc = avail_forecast(slug, (now.date() + timedelta(days=1)).isoformat(), days, all_metrics)
     status = {norm(k): v for k, v in tpw().get(slug, {}).get("live", {}).items()}
@@ -4666,7 +4692,7 @@ def plan_ahead(slug, p, dp, days, all_metrics, cfg, n=45):
             o, end = adv[3].hour * 60 + adv[3].minute, int(adv[4].timestamp())
             cl = o + round((adv[4] - adv[3]).total_seconds() / 60)
             last = d.isoformat()
-        elif dp["est"]:
+        elif dp["est"] and not likely_shut(d):
             o, cl = dp["o"], dp["c"]
             end, last = int((datetime.combine(d, datetime.min.time(), now.tzinfo) + timedelta(minutes=cl)).timestamp()), d.isoformat()
         else:
