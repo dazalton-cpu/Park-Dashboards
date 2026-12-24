@@ -4958,7 +4958,7 @@ function show(D){
   if(D.plan.oh&&/^Opens/.test(D.status)&&Date.now()>=D.plan.oh[0]&&Date.now()<D.plan.oh[1])D.status='Open now · today '+(D.q.oc||'')+' · no queue data yet';
   /* header: the day being planned and its hours, then the attraction's status (Daz, 22 Dec) */
   const hd=dp=>{const f=o=>new Date().toLocaleString(o.l||'en-GB',{timeZone:D.tz||undefined,...o.o}),day=f({l:'sv-SE',o:{year:'numeric',month:'2-digit',day:'2-digit'}}),HM=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-    const over=D.plan.oh&&/^Open now/.test(D.status)&&Date.now()>=D.plan.oh[1],st=dp&&dp.day>day&&ahead?'Planning ahead':over?'Closed for the day':dp&&dp.L?D.status.split(' · ')[0]:D.status;
+    const over=D.plan.oh&&/^Open now/.test(D.status)&&Date.now()>=D.plan.oh[1],st=dp&&dp.day>day&&ahead?'Planning ahead':over||dp&&dp.day>day&&/^Open now/.test(D.status)?'Closed for the day':dp&&dp.L?D.status.split(' · ')[0]:D.status;
     $('dp-sub').innerHTML=(dp&&dp.L?`<b>${dp.day===day?'Today, ':dayName(dp.day,0,D.tz)==='Tomorrow'?'Tomorrow, ':''}${E(dp.L.replace(/ \d{4}$/,''))}${dp.none?'':` · <span style="white-space:nowrap">${dp.est?'about ':''}${HM(dp.o)}–${HM(dp.c)}</span>`}</b><br>`:'')+`${E(st)} · local time <b>${f({o:{hour:'2-digit',minute:'2-digit'}})}</b>`;};
   hd(dp);
   $('dp-top').innerHTML='';
