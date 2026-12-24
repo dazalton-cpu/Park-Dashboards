@@ -272,6 +272,11 @@ button.pill{font-family:inherit;cursor:pointer}
 .rb-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rb-h h2{margin-top:0}.rb-h h2.rb-low{font-size:17px;line-height:1.35}.rb-h .mk{flex:none}
 .rd-note{font-size:12.5px;color:var(--mute);margin-top:8px}
 
+#dp-days .dt-x{padding-left:11px;padding-right:11px}.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.cal u{text-decoration:none;text-align:center;font-size:12px;font-weight:600;color:var(--mute)}
+.cal button{font:inherit;font-size:15px;font-weight:700;height:44px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;border-bottom-width:4px}.cal button:disabled{opacity:.35;cursor:default}.cal button.on{background:var(--accent);color:#fff}
+.cal .c-quiet{border-bottom-color:var(--quiet)}.cal .c-moderate{border-bottom-color:var(--moderate)}.cal .c-busy{border-bottom-color:var(--busy)}.cal .c-vbusy{border-bottom-color:var(--vbusy)}.cal .c-shut{color:var(--mute);background:var(--soft);font-weight:400;text-decoration:line-through}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.cal-h b{font-size:16px}.cal-h button{width:44px;height:40px}.cal-k{font-size:12.5px;color:var(--mute);margin:10px 0 0}.cal-k i{display:inline-block;width:14px;height:4px;border-radius:2px;margin:0 4px 3px 10px}.cal-k i:first-child{margin-left:0}
+.bv{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;font:inherit;text-align:left;color:inherit;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}.bv:first-of-type{border-top:0}.bv .rk{font-weight:800;color:var(--accent);font-size:17px}.bv>span b{display:block;font-size:15.5px;line-height:1.3}.bv .bq b.chip{display:inline-block;font-size:13px;min-width:46px;text-align:center}.bv small{color:var(--mute);font-size:13px}.bv .bq{text-align:right;font-size:13px;line-height:1.6;white-space:nowrap}
 #dp-days{margin-top:12px}#dp-days:empty{display:none}#dp-days+.pills{margin-top:10px}.dp-pick+#dp-list{margin-top:10px}
 .dp-sv{margin:0 0 12px}.dp-sv>div{display:flex;align-items:stretch;gap:6px;margin-top:6px}.dp-sv .dp-o{border:1px solid var(--line);border-radius:12px}.dp-x{font:inherit;width:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--mute);cursor:pointer}
 .dp-pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dp-cur{font-size:16px;margin-right:4px}
@@ -408,7 +413,7 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 /* a shut ride is dimmed, its heat map isn't */
 #queues .ride.shut{opacity:1}#queues .ride.shut>:not(.rh){opacity:.6}
 </style><div id="rd-photo"></div><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and <a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p><ul class="srcs" aria-label="Our other sources"><li><b>Weather:</b> <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> (The Norwegian Meteorological Institute), CC BY 4.0</li><li><b>Ride capacities:</b> <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a></li><li><b>Ride photos:</b> <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page</li><li><b>Visitor numbers:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index</li><li><b>Official website links:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a></li><li><b>Drive times:</b> <a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></li><li><b>Maps:</b> <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a></li></ul><p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts are guidance only. Always check official sources before you travel.</p><p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p><p>Theme Park Clock · updated 24 Dec 2026, 09:03 UTC</p></footer></main>
+<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and <a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p><ul class="srcs" aria-label="Our other sources"><li><b>Weather:</b> <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> (The Norwegian Meteorological Institute), CC BY 4.0</li><li><b>Ride capacities:</b> <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a></li><li><b>Ride photos:</b> <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page</li><li><b>Visitor numbers:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index</li><li><b>Official website links:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a></li><li><b>Drive times:</b> <a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></li><li><b>Maps:</b> <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a></li></ul><p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts are guidance only. Always check official sources before you travel.</p><p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p><p>Theme Park Clock · updated 24 Dec 2026, 09:16 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -430,18 +435,22 @@ const base=/\/(parks|days|availability|forecast|rides)\/[^/]*$/.test(location.pa
 let h=null;try{h=JSON.parse(localStorage.getItem('qt_home')||'null');}catch(e){}
 if(h&&!(h.exp>Date.now()))h=null;
 /* a plan saved for today makes that attraction today's, so it's there in the morning (Daz, 22 Dec) */
-if(!h)try{const o=JSON.parse(localStorage.getItem('qt_plan')||'{}'),t=new Date().toLocaleDateString('sv-SE'),S=Object.values(o).filter(v=>v.d===t&&v.x>Date.now()&&!v.q).sort((a,b)=>b.made-a.made)[0];if(S)h={slug:S.s,label:S.l,exp:S.x,auto:true};}catch(e){}
+if(!h)try{const o=JSON.parse(localStorage.getItem('qt_plan')||'{}'),t=new Date().toLocaleDateString('sv-SE'),S=Object.values(o).filter(v=>v.d===t&&v.x>Date.now()&&!v.q).sort((a,b)=>b.made-a.made)[0];if(S)h={slug:S.s,label:S.l,exp:S.x,auto:true,plan:true};}catch(e){}
 window.QTHome={get:()=>h,set(slug,label,auto){const e=new Date();e.setHours(24,0,0,0);h={slug,label,exp:e.getTime(),auto:!!auto};
   try{localStorage.setItem('qt_home',JSON.stringify(h));}catch(x){}paint();},clear(){h=null;try{localStorage.removeItem('qt_home');}catch(x){}paint();}};
-function paint(){let c=document.getElementById('homechip');
+/* the visit date they've set, with the attraction once picked (Daz, 24 Dec): kept until that date has passed there */
+window.QTVisit={get(){let v=null;try{v=JSON.parse(localStorage.getItem('qt_visit')||'null');}catch(e){}if(!v||!v.d)return null;let t;try{t=new Date().toLocaleDateString('sv-SE',{timeZone:v.tz||undefined});}catch(e){t=new Date().toLocaleDateString('sv-SE');}if(v.d<t){this.set(null);return null;}return v;},
+  set(v){try{if(v)localStorage.setItem('qt_visit',JSON.stringify(v));else localStorage.removeItem('qt_visit');}catch(e){}}};
+const today=()=>h;
+function paint(){let c=document.getElementById('homechip');const v=QTVisit.get(),h=today()||(v&&v.s?{slug:v.s,label:v.l,d:v.d}:null);
   if(/day\.html$/.test(location.pathname))return;
   if(!h){if(c)c.remove();return;}
   if(!c){c=document.createElement('a');c.id='homechip';c.className='homechip';
     const t=document.querySelector('.topbar .pills')||document.querySelector('.hero .wrap');if(!t)return;t.prepend(c);}
-  c.href=base+'day.html?p='+encodeURIComponent(h.slug);c.innerHTML='<span class="ni">🏠</span> <span class="nl"><b></b></span><span class="hx"> · Your day →</span>';c.querySelector('b').textContent=h.label;}
+  c.href=base+'day.html?p='+encodeURIComponent(h.slug)+(h.d?'&d='+h.d:'');c.innerHTML='<span class="ni">🏠</span> <span class="nl"><b></b></span><span class="hx"> · Your day →</span>';c.querySelector('b').textContent=h.label;}
 paint();
 /* the plain "Your day" link (not "Today in full", days/today.html) isn't needed once the chip shows; nor the chip on the Your day page itself */
-if(h)document.querySelectorAll('a.pill[href="day.html"],a.pill[href$="/day.html"]').forEach(a=>a.style.display='none');
+if(document.getElementById('homechip'))document.querySelectorAll('a.pill[href="day.html"],a.pill[href$="/day.html"]').forEach(a=>a.style.display='none');
 })();</script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
 /* if the chart library can't load, only the charts go missing: without this the rest of the page's script stopped too */
 if(!window.Chart){window.Chart=class{destroy(){}update(){}resize(){}};Chart.defaults={font:{}};}
@@ -460,6 +469,7 @@ window.dpEnds=window.dpEnds||{}; /* attraction -> closing time of the day being 
 window.dpFrom=window.dpFrom||{}; /* choices for a later day are kept as "attraction@date" until this time, when the day before it closes; then they become the attraction's own (Daz, 22 Dec: plan tomorrow) */
 const Prof={load(){let o;try{o=JSON.parse(localStorage.getItem('qt_profile')||'{}')||{};}catch(e){return {};}
     let old=0;for(const p in o){if(!o[p].x){o[p].x=this.end(p);old=1;}else if(Date.now()>=o[p].x)delete o[p];}
+    for(const p in o){const e=window.dpEnds[p];if(e>Date.now()&&o[p].x!==e&&Math.abs(o[p].x-e)<216e5){o[p].x=e;old=1;}} /* the closing time of a day planned ahead can still change */
     for(const k of Object.keys(o)){const v=o[k],i=k.indexOf('@');if(i<0||Date.now()<(v.p||0))continue;const s=k.slice(0,i),m=o[s]||{},all=c=>[...new Set((v[c]||[]).concat(m[c]||[]))]; /* its day is next now */
       o[s]={x:v.x,fav:all('fav'),no:all('no').filter(n=>!(v.fav||[]).includes(n))};delete o[k];old=1;}
     if(old)this.save(o);return o;},
@@ -782,6 +792,13 @@ window.dpSkip=(p,n)=>Prof.has(p,'ridden',n)||Prof.has(p,'no',n);window.dpFav=(p,
 window.dpPlans={all(){let o={};try{o=JSON.parse(localStorage.getItem('qt_plan')||'{}')||{};}catch(e){}for(const k in o)if(!(o[k].x>Date.now()))delete o[k];return o;},
   save(o){try{localStorage.setItem('qt_plan',JSON.stringify(o));}catch(e){}},get(s,d){return this.all()[s+'@'+d]||null;},put(S){const o=this.all();o[S.s+'@'+S.d]=S;this.save(o);return S;},
   drop(k){const o=this.all();delete o[k];this.save(o);}};
+/* the plan data for one date (Daz, 24 Dec: choose your visit date): the next two open days come ready made, later ones are worked out from
+   each ride's forecast and that day's crowd factor (plan_ahead() in build.py). null = no hours for it */
+window.dpFor=(j,d)=>{const A=[j.dp,j.dp2].find(x=>x&&x.day===d);if(A)return A;const F=j.fw,i=F?F.d.findIndex(x=>x[0]===d):-1;if(i<0||j.dp.msg||d<=j.dp.day)return null;
+  const [,o,c,f,end]=F.d[i],M={},T=j.dp;[j.dp2,j.dp].forEach(x=>x&&(x.rides||[]).forEach(r=>M[r.n]=r));const hs=[];for(let h=Math.floor(o/60);h<=Math.floor((c-1)/60);h++)hs.push([h,String(h%24).padStart(2,'0')]);
+  const rides=F.r.map(([n,q,v])=>{const m=M[n],h={},af={};if(!m)return null;hs.forEach(([k,p])=>{if(q[p]!=null)h[k]=Math.round(q[p]*f*100)/100;if(v[p]!=null)af[k]=v[p];});
+    return {n,...(m.rk?{rk:m.rk}:{u:1}),k:m.k,ra:m.ra,pos:m.pos,m:m.m,h,af,x:Object.keys(h).map(Number).filter(k=>af[k]!=null&&af[k]<50)};}).filter(r=>r&&Object.keys(r.h).length);
+  return {slug:T.slug,label:T.label,tz:T.tz,day:d,L:new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(',',''),o,c,est:T.est,n:T.n,end:end*1000,start:T.start,rides,e1:i?F.d[i-1][4]*1000:T.end};};
 /* day: the date being planned, when it isn't the next one */
 function dayPlan(D,base,slug,day){const el=document.getElementById('dayplan');if(!el||!D)return;const o={base,nohours:base==='../',inhead:!base,save:!base}; /* attraction pages have the hours on the Park information card, Your day has the date and hours in its header (Daz, 22 Dec) */
   try{o.kind=localStorage.getItem('qt_dpk')||'';}catch(e){}
@@ -789,7 +806,7 @@ function dayPlan(D,base,slug,day){const el=document.getElementById('dayplan');if
   let sf=0;el.addEventListener('focusin',e=>{if(e.target.matches('select'))sf=Date.now();});
   const auto=()=>{const a=document.activeElement;if(a&&a.matches('select')&&el.contains(a)&&Date.now()-sf<60000)return;go();}; /* never close a menu the visitor has open */
   const fresh=()=>fetch(base+'day/'+encodeURIComponent(slug)+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)
-    .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=day&&[j.dp,j.dp2].find(x=>x&&x.day===day)||(day&&D.day===day?D:j.dp);auto();}).catch(()=>{if(el.isConnected)auto();});
+    .then(j=>{if(!el.isConnected)return;if(j&&j.dp)D=day&&dpFor(j,day)||(day&&D.day===day?D:j.dp);auto();}).catch(()=>{if(el.isConnected)auto();});
   clearInterval(window._dpt);window._dpt=setInterval(fresh,300000);window.dayPlanAgain=go;window._dpf=fresh;go();fresh();
   /* inside the attraction: start from where the visitor is, and make it their attraction for today */
   if(window.QTGeo&&D.start)QTGeo.get(p=>{o.here=p;auto();if(DayPlan.metres(p,D.start)<1200&&window.QTHome&&!QTHome.get()&&D.label)QTHome.set(slug,D.label,true);},{fresh:true});}
@@ -1166,7 +1183,7 @@ function steps(){
 document.addEventListener('click',function(e){var b=e.target.closest('.instb');if(!b)return;e.preventDefault();
  if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;});return;}
  if(window.openSheet)openSheet(steps());});
-})();</script><script>(function(){var B='20261224090304';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script><script>/* Pull down to refresh, for the site opened from an iPhone or iPad home screen. Every browser, and Android's installed
+})();</script><script>(function(){var B='20261224091556';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script><script>/* Pull down to refresh, for the site opened from an iPhone or iPad home screen. Every browser, and Android's installed
    app, already has its own pull to refresh; only iOS drops it there, and navigator.standalone is true only there. */
 (function(){
 if(navigator.standalone!==true)return;
