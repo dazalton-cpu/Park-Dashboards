@@ -112,19 +112,56 @@ def tpw():
 
 
 HAND_HOURS = {}  # slug -> last date entered by hand
+SHUT_TO = {}  # slug -> last day of the closed season entered by hand
+REOPENS = {}  # slug -> announced first day of the next season, for those
+PATCHY = set()  # attractions whose feed lists only some of their opening days
 
 
 def add_hand_hours(cache, cfg):
-    """Opening days from config "opening_hours", for attractions whose feed publishes none (Daz, 24 Dec: Flamingo Land showed as
-    open on Christmas Day). Dates left out are closed up to the last one entered, and not announced after it."""
+    """Opening days and closed seasons from config "opening_hours", "closed_season" and "patchy_hours" (Daz, 24 Dec: Flamingo Land
+    showed as open on Christmas Day; check them all). Used only while the feed publishes no hours, except that for "patchy_hours"
+    attractions they fill in the days the feed leaves out. See opening_hours_note in config.json for what days left out mean."""
     tz = {p["slug"]: p.get("tz") or "Europe/London" for p in cfg.get("parks", [])}
+    PATCHY.update(cfg.get("patchy_hours") or [])
+    fed = {slug: {x["date"] for x in e.get("schedule", []) if x.get("type") == "OPERATING"} for slug, e in cache.items()}
     for slug, by_day in (cfg.get("opening_hours") or {}).items():
-        e = cache.setdefault(slug, {})
-        if not by_day or any(x.get("type") == "OPERATING" for x in e.get("schedule", [])):
+        have = fed.get(slug) or set()
+        if not by_day or (have and slug not in PATCHY):
             continue  # the feed has started publishing hours: those win
-        at = lambda d, t: datetime.fromisoformat(f"{d}T{t}").replace(tzinfo=ZoneInfo(tz[slug])).isoformat()
-        e["schedule"] = [{"date": d, "type": "OPERATING", "open": at(d, o), "close": at(d, c)} for d, (o, c) in sorted(by_day.items())]
-        HAND_HOURS[slug] = max(by_day)
+
+        def at(d, t, after=""):  # a closing time at or before the opening time is after midnight
+            day = date.fromisoformat(d) + timedelta(days=int(bool(after) and t <= after))
+            return datetime.fromisoformat(f"{day}T{t}").replace(tzinfo=ZoneInfo(tz[slug])).isoformat()
+        e = cache.setdefault(slug, {})
+        e["schedule"] = e.get("schedule", []) + [{"date": d, "type": "OPERATING", "open": at(d, o), "close": at(d, c, o)}
+                                                 for d, (o, c) in sorted(by_day.items()) if d not in have]
+        if not have:
+            HAND_HOURS[slug] = max(by_day)
+    for slug, x in (cfg.get("closed_season") or {}).items():
+        if fed.get(slug):
+            continue
+        if x.get("reopens"):
+            REOPENS[slug] = x["reopens"]
+            SHUT_TO[slug] = (date.fromisoformat(x["reopens"]) - timedelta(days=1)).isoformat()
+        else:
+            SHUT_TO[slug] = x["closed_to"]
+
+
+def published(slug):
+    """What is known about an attraction's opening days: ({date: its hours}, the last date known about, "" if nothing is)."""
+    sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
+    return sched, max([*sched, SHUT_TO.get(slug, "")])
+
+
+def day_known(slug, d):
+    """"open", "closed" or "tbc" (not announced) for a date, or None if the attraction publishes nothing about its days."""
+    d = d if isinstance(d, str) else d.isoformat()
+    sched, last = published(slug)
+    if d in sched:
+        return "open"
+    if last:
+        return "closed" if d <= last and slug not in PATCHY else "tbc"
+    return "tbc" if likely_shut(date.fromisoformat(d)) else None
 
 
 def likely_shut(d):
@@ -171,14 +208,17 @@ def park_now(slug, tz=None):
 def park_schedule_status(slug, tz):
     """What the park advertises for today, in the park's own time zone."""
     from zoneinfo import ZoneInfo
-    e = tpw().get(slug, {})
-    sched = [x for x in e.get("schedule", []) if x.get("type") == "OPERATING"]
-    if not sched:
+    by_day, last = published(slug)
+    sched = list(by_day.values())
+    if not last:
         return {"known": False}
     now = park_now(slug, tz)
     today = now.date().isoformat()
-    if today > HAND_HOURS.get(slug, today):
+    by_hand = max(HAND_HOURS.get(slug, ""), SHUT_TO.get(slug, ""))
+    if by_hand and today > by_hand:
         return {"known": False}  # the days entered by hand have run out: go by the live feed again
+    if slug in PATCHY and today not in by_day:
+        return {"known": False}  # its feed leaves days out, so a missing day doesn't mean it's shut
     todays = [x for x in sched if x["date"] == today]
     nxt = next((x for x in sorted(sched, key=lambda x: x["open"]) if datetime.fromisoformat(x["open"]) > now), None)
     out = {"known": True, "next": None}
@@ -186,6 +226,8 @@ def park_schedule_status(slug, tz):
         nd = date.fromisoformat(nxt["date"])
         out["next"] = (("today" if nxt["date"] == today else "tomorrow" if (nd - now.date()).days == 1 else nd.strftime("%a %-d %b"))
                        + " at " + datetime.fromisoformat(nxt["open"]).strftime("%H:%M"))
+    elif REOPENS.get(slug, "") > today:
+        out["next"] = date.fromisoformat(REOPENS[slug]).strftime("%a %-d %b %Y")
     if not todays:
         out["state"], out["hours"] = "closed_today", None
         return out
@@ -2052,8 +2094,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         facts.insert(0, ("📅 Today's hours", esc(ss["hours"]) if ss.get("hours") else "Closed today"))
         if ss.get("state") != "open" and ss.get("next"):
             facts.insert(1, ("Next opening", esc(ss["next"])))
-        sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
-        last_pub = max(sched) if sched else ""
+        sched = published(slug)[0]
         try:
             from zoneinfo import ZoneInfo
             d0 = park_now(slug, p.get("tz")).date()
@@ -2066,7 +2107,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             if x:
                 v = f'{datetime.fromisoformat(x["open"]).strftime("%H:%M")}–{datetime.fromisoformat(x["close"]).strftime("%H:%M")}'
             else:
-                v = '<span class="sub">Closed</span>' if d.isoformat() <= last_pub else '<span class="sub">Not announced</span>'
+                v = '<span class="sub">Closed</span>' if day_known(slug, d) == "closed" else '<span class="sub">Not announced</span>'
             rows_h.append(f'<dt>{"Today" if i == 0 else d.strftime("%a %-d %b")}</dt><dd>{v}</dd>')
         hours_html = ('<details class="sf"><summary>Opening hours this week</summary><dl class="pc-dl">' + "".join(rows_h) + '</dl>'
                       '<p class="sub" style="margin:4px 0 0;font-size:12px">Advertised hours, local time.</p></details>')
@@ -2266,8 +2307,6 @@ def week_ahead(slug, days, all_metrics, n=7, start=None):
     start = start or park_now(slug, PARK_TZ.get(slug)).date()
     fc = avail_forecast(slug, (start + timedelta(days=1)).isoformat(), days, all_metrics)  # today so far counts too
     e = tpw().get(slug, {})
-    sched = {x["date"] for x in e.get("schedule", []) if x.get("type") == "OPERATING"}
-    last = max(sched) if sched else ""
     live = {norm(k): v for k, v in e.get("live", {}).items()}
     rides = {k: v for k, v in fc["rides"].items() if k in fc["expect"] and live.get(norm(k)) != "REFURBISHMENT"}
     out = []
@@ -2277,10 +2316,8 @@ def week_ahead(slug, days, all_metrics, n=7, start=None):
         oc = (adv[0], adv[1]) if adv else None
         if adv:
             st, h = "open", adv[2]
-        elif sched and d <= last:
-            st, h = "closed", None
-        elif sched or likely_shut(start + timedelta(days=i)):
-            st, h = "tbc", None
+        elif (known := day_known(slug, d)) in ("closed", "tbc"):
+            st, h = known, None
         else:
             st, h = "open", fc["hours"]
         pct = statistics.mean(rides.values()) if rides else fc["pct"]
@@ -2520,18 +2557,17 @@ def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
     kr = {"family": statistics.mean(ratio["family"]) if ratio["family"] else 0.8,
           "thrill": statistics.mean(ratio["thrill"]) if ratio["thrill"] else 1.4}
     has_kind = {k: bool(v) or not known for k, v in ratio.items()}
-    sched = {x["date"]: x for x in tpw().get(slug, {}).get("schedule", []) if x.get("type") == "OPERATING"}
-    has_sched = bool(sched)
-    last_sched = max(sched) if sched else ""
+    sched, last = published(slug)
+    has_sched = bool(last)
     out = []
     start = date.today()
     for i in range(horizon):
         d = start + timedelta(days=i)
         f, why = day_factor(d, country, cfg, wf)
         x = sched.get(d.isoformat())
-                # past the last published date: not announced yet, so no forecast (seasonal parks are usually shut then)
-        tbc = d.isoformat() > last_sched if has_sched else likely_shut(d)
-        is_open = (x is not None) if has_sched and not tbc else (False if tbc else None)
+        # past the last published date: not announced yet, so no forecast (seasonal parks are usually shut then)
+        known = day_known(slug, d)
+        tbc, is_open = known == "tbc", {"open": True, "closed": False, "tbc": False}.get(known)
         hours = None
         if x:
             hours = f'{datetime.fromisoformat(x["open"]).strftime("%H:%M")}–{datetime.fromisoformat(x["close"]).strftime("%H:%M")}'
@@ -4593,7 +4629,9 @@ def day_plan(slug, p, days, all_metrics, cfg, after=None):
         day, (_, _, _, o_dt, c_dt) = sched[0]
         o = o_dt.hour * 60 + o_dt.minute
         c = o + round((c_dt - o_dt).total_seconds() / 60)
-    elif any(x.get("type") == "OPERATING" for x in tpw().get(slug, {}).get("schedule", [])):
+    elif REOPENS.get(slug, "") > today:
+        return {"msg": f"Closed for the season. It reopens on {date.fromisoformat(REOPENS[slug]).strftime('%A %-d %B %Y')}."}
+    elif published(slug)[1]:
         return {"msg": "The next opening day hasn't been announced yet. The plan appears as soon as it is."}
     else:  # no published hours at all: go by when its rides ran on recent days
         mins = lambda t: int(t[:2]) * 60 + int(t[3:5])
