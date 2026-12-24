@@ -192,5 +192,13 @@
     "lotte-world": "https://adventure.lotteworld.com/eng/main/index.do"
   },
 
+  "opening_hours_note": "Opening days entered by hand from the attraction's own website, only for attractions whose feed publishes none. Dates left out are shown as closed up to the last one entered, and as not announced after it. Flamingo Land: https://www.flamingoland.co.uk/christmas (closed 25 to 28 December), checked 24 Dec 2026.",
+  "opening_hours": {
+    "flamingo-land": {
+      "2026-12-24": ["10:00", "16:00"], "2026-12-29": ["10:00", "16:00"], "2026-12-30": ["10:00", "16:00"], "2026-12-31": ["10:00", "16:00"],
+      "2027-01-01": ["10:00", "16:00"], "2027-01-02": ["10:00", "16:00"], "2027-01-03": ["10:00", "16:00"]
+    }
+  },
+
   "weather_min_refresh_minutes": 30
 }
