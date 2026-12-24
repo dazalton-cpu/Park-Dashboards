@@ -2047,8 +2047,9 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
             lead = "No live data right now"
             note = ("This attraction's feed has been sending the same readings for hours, "
                     "so we can't tell whether it's open. Check the official website before you go.")
-    else:
-        lead = "Closed right now"
+    else:  # nothing recorded yet
+        lead = ("Closed today" if adv_today.get("state") == "closed_today" else "Closed right now") + (
+            f" · next opening {adv_today['next']}" if adv_today.get("next") else "")
     p = info.get(slug, {})
     _ss = park_schedule_status(slug, info.get(slug, {}).get("tz"))
     _today = park_now(slug, info.get(slug, {}).get("tz")).date().isoformat()
@@ -3130,12 +3131,14 @@ _ROWS_CACHE = {}
 
 def frozen_feed(slug, day, now):
     """True when the last 2 hours of readings for this park are all identical (same rides, states and waits)."""
-    if day not in _ROWS_CACHE:
-        by = defaultdict(lambda: defaultdict(list))
-        for r in db.queue_rows(day):
-            by[r["park"]][r["ts_utc"]].append((r["ride"], r["is_open"], r["wait_minutes"]))
-        _ROWS_CACHE[day] = by
-    snaps = _ROWS_CACHE[day].get(slug) or {}
+    snaps = {}
+    for d in ((date.fromisoformat(day) - timedelta(days=1)).isoformat(), day):  # the last 2 hours can start before midnight
+        if d not in _ROWS_CACHE:
+            by = defaultdict(lambda: defaultdict(list))
+            for r in db.queue_rows(d):
+                by[r["park"]][r["ts_utc"]].append((r["ride"], r["is_open"], r["wait_minutes"]))
+            _ROWS_CACHE[d] = by
+        snaps.update(_ROWS_CACHE[d].get(slug) or {})
     recent = [t for t in snaps if (now - datetime.fromisoformat(t)).total_seconds() <= 2 * 3600]
     if len(recent) < 7:
         return False
