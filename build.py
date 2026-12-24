@@ -3240,6 +3240,7 @@ body.dash{min-height:100vh}
 .homelink{color:inherit;text-decoration:none}.homelink:hover{text-decoration:none;opacity:.9}
 @media(max-width:640px){.prow{grid-template-columns:minmax(0,1fr) minmax(56px,auto);padding:10px 12px}.prow svg{display:none}
   .prow .pn{white-space:normal}.kpi .v{white-space:normal;font-size:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .kpi .v:has(.allv){display:block;overflow:visible} /* a whole sentence is never cut short (Daz, 24 Dec) */
   .kpi .s{white-space:normal}}
 .sortbar{display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
 .sortbtns{display:flex;gap:6px;flex-wrap:nowrap;min-width:0}.sortbtns .chipbtn{white-space:nowrap}
@@ -3866,7 +3867,7 @@ def index_page(days, all_metrics, labels, cfg):
             'opening hours come before ones that haven\'t published hours. <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 7, 6, 5, 2, 3, 4, 1]  # Daz 21 Dec: open, best, availability, delays, busiest, quietest, longest queue, average wait
         if shut:
-            kpis[7] = ("", f"No attractions are open {shut}", "")
+            kpis[7] = ("", f'<span class="allv">No attractions are open {shut}</span>', "")
             if not tmr and all(closed_all_day(r, 1) for r in parks):
                 pops[7] = pop(f"No attractions are open {shut}", [], "None are open tomorrow either." if shut == "today" else "Every attraction here is closed.")
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
