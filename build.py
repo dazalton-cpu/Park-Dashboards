@@ -3658,6 +3658,20 @@ def index_page(days, all_metrics, labels, cfg):
             return None
         return x if now.strftime("%H:%M") < x["hours"][:5] else None
 
+    def closed_all_day(r, ahead):
+        """True if the attraction doesn't open at all today (ahead=0) or tomorrow (1), by its own local date. One that
+        publishes no hours counts as closed today only once it's afternoon there with no readings, and never for tomorrow."""
+        sl = r["slug"]
+        tomorrow_fc(r)  # fills the cache
+        now = park_now(sl, r.get("tz"))
+        d = (now.date() + timedelta(days=ahead)).isoformat()
+        if not ahead and own_day.get(sl) == d:
+            return False
+        x = next((y for y in _fcache[sl]["days"] if y["d"] == d), None)
+        if not x or x["open"] is None:
+            return not ahead and now.hour >= 12
+        return x["open"] is False
+
     WAIT_FLOOR = 10  # waits under this count as equal, so among quiet attractions the rating decides (Daz: small parks shouldn't win on tiny queues)
     def rec_weight(sl):
         return 1.6 - 1.2 * reputation(sl, days, all_metrics, cfg)[0] / 100  # A ~x0.4 ... G x1.6
@@ -3731,6 +3745,10 @@ def index_page(days, all_metrics, labels, cfg):
             when = "tomorrow"
             cands = [(x["wait"], r["slug"], x) for r in parks for x in [tomorrow_fc(r)] if x]
         tmr = sorted(cands, key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1], t[2]), 1), t[0]))  # a tie goes to the shorter forecast wait
+        # nothing open here all day: the card says only that, with no title (Daz, 24 Dec). Tonight, with nothing left to
+        # visit today and everything closed tomorrow, it says so for tomorrow. Its pop-up still lists the next day's best.
+        shut = "today" if not open_ms and all(closed_all_day(r, 0) for r in parks) else \
+               "tomorrow" if not tmr and all(closed_all_day(r, 1) for r in parks) else None
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
         busiest = max(open_ms, key=lambda x: x[1]["timeline"][-1]["avg"], default=None)
@@ -3847,8 +3865,12 @@ def index_page(days, all_metrics, labels, cfg):
             'are expected to run (opening hours × rides × forecast availability) and each attraction\'s track record. Attractions with advertised '
             'opening hours come before ones that haven\'t published hours. <a href="forecast/index.html">All forecasts →</a></p>'))
         order = [0, 7, 6, 5, 2, 3, 4, 1]  # Daz 21 Dec: open, best, availability, delays, busiest, quietest, longest queue, average wait
+        if shut:
+            kpis[7] = ("", f"No attractions are open {shut}", "")
+            if not tmr and all(closed_all_day(r, 1) for r in parks):
+                pops[7] = pop(f"No attractions are open {shut}", [], "None are open tomorrow either." if shut == "today" else "Every attraction here is closed.")
         kpis, pops = [kpis[i] for i in order], [pops[i] for i in order]
-        kpi_html = "".join(f'<div class="kpi" tabindex="0"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{s}</div>{pp}</div>'
+        kpi_html = "".join(f'<div class="kpi" tabindex="0">{f'<div class="k">{k}</div>' if k else ""}<div class="v">{v}</div>{f'<div class="s">{s}</div>' if s else ""}{pp}</div>'
                            for (k, v, s), pp in zip(kpis, pops))
         return kpi_html
 
