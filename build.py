@@ -3362,6 +3362,7 @@ function spark(v,col){if(!v||v.length<2)return '<svg></svg>';const mx=Math.max(.
   return `<svg viewBox="0 0 92 30"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;}
 function dist(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+const later=p=>!p.open&&p.oh&&Date.now()<p.oh[0]; /* due to open later today (Daz, 25 Dec: Efteling said "Park closed" just before opening) */
 const waiting=p=>!p.open&&p.oh&&Date.now()>=p.oh[0]&&Date.now()<p.oh[1]; /* open, first queue report still to come */
 function visible(){return PARKS.filter(p=>country==='All'||p.country===country);}
 function renderList(){
@@ -3382,7 +3383,7 @@ function renderList(){
     const LVQ=w=>w<15?'quiet':w<25?'moderate':w<40?'busy':'vbusy';
     const kv=(k,ic)=>{const a=(p.ka||{})[k]!==undefined?p.ka[k]:kindAvg(p,k);return `<div class="pv-1" title="Average ${k} ride queue so far today"><small class="pv-k">${ic} ${k==='thrill'?'Thrill':'Family'}</small>`+
       (a==null?'<span class="pv-n sub">–</span>':`<span class="pv-n tx-${LVQ(a)}">${a}</span><small>mins</small>`)+'</div>';};
-    const val=p.open?`<small class="pv-k pv-t">Average queues today</small><div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div>`:waiting(p)?'<span class="badge lv-quiet" style="font-size:11px">Open now</span><small class="sub" style="display:block;margin-top:4px;font-size:12px">No data yet</small>':(p.nolive?`<span class="badge lv-none" style="font-size:11px" title="Advertised open now, but the live feeds show no rides running today">No live data</span>`:`<span class="badge lv-none" style="font-size:11px">Park closed</span>`);
+    const val=p.open?`<small class="pv-k pv-t">Average queues today</small><div class="pv-2">${kv('thrill','⚡')}${kv('family','👨‍👩‍👧')}</div>`:waiting(p)?'<span class="badge lv-quiet" style="font-size:11px">Open now</span><small class="sub" style="display:block;margin-top:4px;font-size:12px">No data yet</small>':(p.nolive?`<span class="badge lv-none" style="font-size:11px" title="Advertised open now, but the live feeds show no rides running today">No live data</span>`:`<span class="badge lv-none" style="font-size:11px">${later(p)?'Not yet open today':'Park closed'}</span>`);
     return `<a class="prow${p.open?'':' off'}" data-slug="${p.slug}" href="parks/${p.slug}.html"${p.open?` title="Today so far: average ${Math.round(p.avg)} min, peak ${Math.round(p.peak)} min"`:''}><div><div class="pn">${p.label}</div><div class="pm">${meta}</div></div>`+
       `${p.open?spark(p.spark,col):'<svg></svg>'}<div class="pv">${val}</div>${false&&p.rl?`<div class="prate"><span class="rec-h">Rating:</span> <span class="repm rep-${p.rl}" title="Rating ${p.rl}: ${REPLINE}">${p.rl}</span> <span class="sub">${{A:'excellent',B:'very good',C:'good',D:'fair',E:'average',F:'below average',G:'low'}[p.rl]||''}</span></div>`:''}${p.open?bestBoth(p):''}</a>`;}).join('')||'<p class="sub" style="padding:16px">No visitor attractions tracked here yet.</p>';
   const days=HIST.days, ps2=visible().filter(p=>HIST.rows[p.slug]);
@@ -3498,7 +3499,7 @@ function showTip(el){
   const lvl={quiet:'Quiet',moderate:'Moderate',busy:'Busy',vbusy:'Very busy',none:'No data'}[p.lv];
   const head=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:6px"><div><h4>${p.label}</h4>`+
     `<div class="sub">${p.country}${p.open?` · as of ${p.asof}`:''}</div></div>`+
-    (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:waiting(p)?'<span class="badge lv-quiet" style="font-size:11px">Open now</span>':p.nolive?'<span class="badge lv-none" style="font-size:11px">No live data</span>':'<span class="badge lv-none" style="font-size:11px">Park closed</span>')+'</div>'+
+    (p.open?`<span class="badge lv-${p.lv}" style="font-size:11px">${lvl}</span>`:waiting(p)?'<span class="badge lv-quiet" style="font-size:11px">Open now</span>':p.nolive?'<span class="badge lv-none" style="font-size:11px">No live data</span>':`<span class="badge lv-none" style="font-size:11px">${later(p)?'Not yet open today':'Park closed'}</span>`)+'</div>'+
     `<div style="margin:-2px 0 6px">${p.tz?`<div class="sub">🕘 Local time <b data-tz="${p.tz}">${tzNow(p.tz)}</b></div>`:''}`+
     `<div class="sub">📅 ${(p.open||waiting(p)?(p.hrs?`Open ${p.hrs}${p.open?'':' · no queue data yet'}`:'Hours not published'):p.nxt?`Opens ${p.nxt}`:p.hrs?`Today ${p.hrs}`:'No opening date announced').replace(/([0-9]{1,2}:[0-9]{2}(?:–[0-9]{1,2}:[0-9]{2})?)/g,'<b>$1</b>')}</div></div>`;
   let body;
@@ -3846,12 +3847,13 @@ def index_page(days, all_metrics, labels, cfg):
         def chip(v, lv, unit=""):
             return f'<span class="chip lv-{lv}">{fmt(v, unit, 0)}</span>'
 
+        _nowms = datetime.now(timezone.utc).timestamp() * 1000
         by_now = sorted(open_ms, key=lambda x: -x[1]["timeline"][-1]["avg"])
         pops = []
         pops.append(pop("All tracked visitor attractions", [
             li(f'<a href="parks/{esc(r["slug"])}.html">{esc(r["label"])}</a>',
                '<span class="badge lv-quiet" style="font-size:11px">Open</span>' if r["open"] else
-               '<span class="badge lv-none" style="font-size:11px">Park closed</span>',
+               f'<span class="badge lv-none" style="font-size:11px">{"Not yet open today" if r.get("oh") and _nowms < r["oh"][0] else "Park closed"}</span>',
                esc(r["country"]) + (f' · last open {r["when"]}' if not r["open"] and r["day"] else ""))
             for r in sorted(parks, key=lambda r: (-r["open"], r["label"].lower()))], "No visitor attractions tracked yet."))
         pops.append(pop("Average posted wait right now", [
