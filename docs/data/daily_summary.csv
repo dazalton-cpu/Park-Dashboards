@@ -390,7 +390,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-24,Thursday,Chessington World of Adventures,6.5,11.6,11:30,10,11,Chase's Mountain Mission,6,187,7.7,12.7,0.0,6.1
 2026-12-24,Thursday,Chimelong Ocean Kingdom,8.6,12.0,13:30,09,13,企鹅过山车,6,328,18.1,23.5,0.0,7.4
 2026-12-24,Thursday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,4.2,11.7,0.0,7.2
-2026-12-24,Thursday,Disney California Adventure,26.0,34.8,13:45,08,13,Radiator Springs Racers,16,1440,7.3,19.4,0.0,3.4
+2026-12-24,Thursday,Disney California Adventure,25.8,34.8,13:45,08,13,Radiator Springs Racers,16,1440,7.3,19.4,0.0,3.4
 2026-12-24,Thursday,Disneyland Park (California),14.7,21.2,11:45,08,11,Space Mountain,26,2955,7.3,19.4,0.0,3.4
 2026-12-24,Thursday,Disneyland Park (Paris),17.9,25.9,15:30,08,15,Peter Pan's Flight,9,707,5.5,9.7,0.0,5.0
 2026-12-24,Thursday,Disney's Animal Kingdom,10.0,17.5,07:30,19,08,Avatar Flight of Passage,7,465,12.7,27.8,19.2,8.3
@@ -445,22 +445,22 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-24,Thursday,Walibi Belgium,46.6,222,10:00,17,10,PALAIS DU GÉNIE,2,105,9.7,12.1,0.6,6.3
 2026-12-24,Thursday,Walibi Rhône-Alpes,3.2,4.5,15:45,11,12,Mystic,2,90,5.7,9.1,0.0,2.3
 2026-12-24,Thursday,Disney Adventure World (Paris),18.9,32.8,12:00,08,12,Frozen Ever After,10,794,5.5,9.7,0.0,5.0
-2026-12-25,Friday,Chimelong Ocean Kingdom,7.8,12.1,13:00,09,12,梦幻海洋,1,15,15.6,15.9,0.2,13.9
-2026-12-25,Friday,Chimelong Paradise,8.1,9.0,11:00,12,11,碰碰车,0,0,12.5,12.7,0.0,5.7
+2026-12-25,Friday,Chimelong Ocean Kingdom,8.0,12.1,13:00,09,13,梦幻海洋,1,15,15.6,15.9,0.2,13.9
+2026-12-25,Friday,Chimelong Paradise,8.2,9.0,11:00,12,13,碰碰车,0,0,12.5,12.7,0.0,5.7
 2026-12-25,Friday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,6.4,7.2,0.0,4.8
-2026-12-25,Friday,Everland,15.6,23.7,13:15,10,13,Lost Valley,3,150,-1.6,0.9,0.0,8.4
-2026-12-25,Friday,Fuji-Q Highland,10.0,11.7,11:45,10,12,Attack on Titan THE RIDE,1,195,3.9,5.1,15.8,2.8
-2026-12-25,Friday,Hong Kong Disneyland,19.4,25,12:15,10,12,Meet LinaBell at Duffy and Friends Play House,0,0,14.8,15.2,0.0,10.3
-2026-12-25,Friday,LEGOLAND Japan,4.2,6.2,14:00,10,13,LEGO ® Factory Tour,0,0,6.0,7.8,13.5,7.4
-2026-12-25,Friday,LEGOLAND Korea,14.2,18.6,13:45,11,13,LEGO® Factory Adventure Ride,1,30,1.0,2.0,0.0,7.1
-2026-12-25,Friday,Lotte World Adventure,0,0,10:00,,,,4,615,-0.7,0.9,0.0,7.2
+2026-12-25,Friday,Everland,16.1,25.6,14:15,10,14,Lost Valley,3,180,-1.6,0.9,0.0,8.4
+2026-12-25,Friday,Fuji-Q Highland,10.1,11.7,11:45,10,12,Attack on Titan THE RIDE,1,210,3.9,5.1,15.8,2.8
+2026-12-25,Friday,Hong Kong Disneyland,19.8,25,12:15,10,13,The Royal Reception Hall,1,15,14.8,15.2,0.0,10.3
+2026-12-25,Friday,LEGOLAND Japan,4.3,6.7,14:15,10,14,LEGO ® Factory Tour,0,0,6.0,7.8,13.5,7.4
+2026-12-25,Friday,LEGOLAND Korea,14.6,19.1,14:15,11,14,LEGO® Factory Adventure Ride,1,45,1.0,2.0,0.0,7.1
+2026-12-25,Friday,Lotte World Adventure,0,0,10:00,,,,4,660,-0.7,0.9,0.0,7.2
 2026-12-25,Friday,Michigan's Adventure,0,0,00:00,,,,0,0,-3.0,-3.0,0.0,12.1
 2026-12-25,Friday,Movieland,0,0,00:00,,,,0,0,4.6,5.9,0.0,2.2
-2026-12-25,Friday,Ocean Park Hong Kong,0,0,10:15,,,,2,75,13.9,14.9,0.0,13.0
+2026-12-25,Friday,Ocean Park Hong Kong,0,0,10:15,,,,2,90,13.9,14.9,0.0,13.0
 2026-12-25,Friday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,6.4,7.6,0.6,5.4
-2026-12-25,Friday,Shanghai Disneyland,17.6,26.4,13:00,08,11,Zootopia: Hot Pursuit,1,15,6.3,8.6,0.0,7.5
+2026-12-25,Friday,Shanghai Disneyland,18.0,27,13:15,08,13,Zootopia: Hot Pursuit,1,15,6.3,8.6,0.0,7.5
 2026-12-25,Friday,Six Flags Qiddiya City,0,0,02:00,,,,0,0,9.3,9.7,0.0,2.0
-2026-12-25,Friday,Tokyo Disneyland,25.2,31.1,13:30,09,13,Enchanted Tale of Beauty and the Beast,5,285,5.8,7.6,11.0,5.1
-2026-12-25,Friday,Tokyo DisneySea,44.5,54.2,14:00,09,13,Indiana Jones Adventure®: Temple of the Crystal Skull,5,615,5.8,7.6,11.0,5.1
-2026-12-25,Friday,Universal Studios Beijing,27.1,45.4,12:30,08,12,Jurassic World Adventure,5,1020,-7.2,-5.7,0.0,8.5
-2026-12-25,Friday,Universal Studios Japan,32.1,43.8,13:15,08,13,Mine Cart Madness™,0,0,7.7,9.0,16.1,8.6
+2026-12-25,Friday,Tokyo Disneyland,25.4,31.1,13:30,09,13,Enchanted Tale of Beauty and the Beast,5,285,5.8,7.6,11.0,5.1
+2026-12-25,Friday,Tokyo DisneySea,45.0,55.4,14:15,09,14,Indiana Jones Adventure®: Temple of the Crystal Skull,5,675,5.8,7.6,11.0,5.1
+2026-12-25,Friday,Universal Studios Beijing,27.8,45.4,12:30,08,13,Jurassic World Adventure,5,1095,-7.2,-5.7,0.0,8.5
+2026-12-25,Friday,Universal Studios Japan,32.5,43.8,13:15,08,13,Mine Cart Madness™,0,0,7.7,9.0,16.1,8.6
