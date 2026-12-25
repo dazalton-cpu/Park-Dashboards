@@ -445,29 +445,29 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-24,Thursday,Walibi Belgium,46.6,222,10:00,17,10,PALAIS DU GÉNIE,2,105,9.7,12.1,0.6,6.3
 2026-12-24,Thursday,Walibi Rhône-Alpes,3.2,4.5,15:45,11,12,Mystic,2,90,5.7,9.1,0.0,2.3
 2026-12-24,Thursday,Disney Adventure World (Paris),18.9,32.8,12:00,08,12,Frozen Ever After,10,794,5.5,9.7,0.0,5.0
-2026-12-25,Friday,Chimelong Ocean Kingdom,8.6,12.1,13:00,09,13,企鹅过山车,3,120,15.0,15.9,0.2,13.9
-2026-12-25,Friday,Chimelong Paradise,9.6,11.6,14:15,12,14,碰碰车,3,165,12.5,13.3,0.0,5.8
+2026-12-25,Friday,Chimelong Ocean Kingdom,8.6,12.1,13:00,09,13,企鹅过山车,3,150,15.0,15.9,0.2,13.9
+2026-12-25,Friday,Chimelong Paradise,9.5,11.6,14:15,12,14,碰碰车,3,180,12.5,13.3,0.0,5.8
 2026-12-25,Friday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,5.9,9.0,0.0,5.1
-2026-12-25,Friday,Disneyland Park (Paris),8.5,10.8,10:00,08,09,Peter Pan's Flight,0,0,9.6,9.9,0.0,3.2
-2026-12-25,Friday,Efteling,2,5,09:45,09,09,Baron 1898,0,0,11.8,12.2,0.0,4.6
-2026-12-25,Friday,Everland,22.3,34.7,15:30,10,15,Lost Valley,8,1080,-5.9,0.9,0.0,8.4
+2026-12-25,Friday,Disneyland Park (Paris),9.1,13.3,10:15,08,10,Disneyland Railroad Main Street Station,1,15,9.6,9.9,0.0,3.2
+2026-12-25,Friday,Efteling,3.5,11.2,10:15,09,10,Symbolica,0,0,11.8,12.2,0.0,4.6
+2026-12-25,Friday,Everland,22.5,34.7,15:30,10,15,Lost Valley,9,1200,-5.9,0.9,0.0,8.4
 2026-12-25,Friday,Fuji-Q Highland,10.7,12.7,17:00,10,15,Fujiyama - King of Coasters,4,420,3.9,6.0,15.8,4.5
 2026-12-25,Friday,Futuroscope,0,0,09:00,,,,0,0,9.0,9.4,0.0,2.5
-2026-12-25,Friday,Hong Kong Disneyland,30.6,47.9,15:45,10,16,Meet LinaBell at Duffy and Friends Play House,2,255,14.1,15.2,0.4,10.3
+2026-12-25,Friday,Hong Kong Disneyland,30.7,47.9,15:45,10,16,Meet LinaBell at Duffy and Friends Play House,2,270,14.1,15.2,0.4,10.3
 2026-12-25,Friday,LEGOLAND Japan,5.9,12.4,15:45,10,15,The Dragon,1,15,6.0,8.5,13.5,7.4
 2026-12-25,Friday,LEGOLAND Korea,14.2,22.5,15:15,17,15,Driving School,2,240,-4.7,2.0,0.0,7.4
-2026-12-25,Friday,Lotte World Adventure,0,0,10:00,,,,11,2010,-5.1,0.9,0.0,7.2
+2026-12-25,Friday,Lotte World Adventure,0,0,10:00,,,,12,2145,-5.1,0.9,0.0,7.2
 2026-12-25,Friday,Michigan's Adventure,0,0,00:00,,,,0,0,-3.2,-3.0,0.3,12.1
 2026-12-25,Friday,Movieland,0,0,00:00,,,,0,0,4.6,8.3,0.0,2.8
-2026-12-25,Friday,Ocean Park Hong Kong,0,0,10:15,,,,3,240,13.3,14.9,0.0,13.0
+2026-12-25,Friday,Ocean Park Hong Kong,0,0,10:15,,,,3,255,13.3,14.9,0.0,13.0
 2026-12-25,Friday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,6.4,8.3,0.6,5.4
 2026-12-25,Friday,PortAventura Park,0,0,09:30,,,,0,0,15.3,15.3,0.0,4.9
-2026-12-25,Friday,Shanghai Disneyland,22.5,35,15:15,08,15,Zootopia: Hot Pursuit,2,60,5.6,8.6,0.0,8.2
+2026-12-25,Friday,Shanghai Disneyland,22.8,35,15:15,08,15,Zootopia: Hot Pursuit,2,60,5.6,8.6,0.0,8.2
 2026-12-25,Friday,Six Flags Qiddiya City,0,0,02:00,,,,0,0,9.3,9.7,0.0,2.0
-2026-12-25,Friday,Tokyo Disneyland,27.4,32.8,15:00,09,16,Enchanted Tale of Beauty and the Beast,7,705,5.8,7.6,14.7,8.0
-2026-12-25,Friday,Tokyo DisneySea,47.1,59,14:45,09,14,Tower of Terror,6,1035,5.8,7.6,14.7,8.0
-2026-12-25,Friday,Toverland,5.4,5.4,10:00,,,Troy,0,0,11.4,11.4,0.0,3.8
-2026-12-25,Friday,Universal Studios Beijing,34.9,52.1,16:45,08,16,Jurassic World Adventure,7,2265,-7.3,-5.5,0.0,8.5
+2026-12-25,Friday,Tokyo Disneyland,27.4,32.8,15:00,09,16,Enchanted Tale of Beauty and the Beast,7,750,5.8,7.6,14.7,8.0
+2026-12-25,Friday,Tokyo DisneySea,47.1,59,14:45,09,14,Tower of Terror,6,1110,5.8,7.6,14.7,8.0
+2026-12-25,Friday,Toverland,5.4,5.4,10:00,10,10,Troy,0,0,11.4,11.4,0.0,3.8
+2026-12-25,Friday,Universal Studios Beijing,35.1,52.1,16:45,08,16,Jurassic World Adventure,7,2340,-7.3,-5.5,0.0,8.5
 2026-12-25,Friday,Universal Studios Japan,37.2,49.6,16:30,08,16,Mine Cart Madness™,0,0,7.7,10.2,16.1,8.6
 2026-12-25,Friday,Valleyfair,0,0,00:00,,,,0,0,-13.0,-12.6,0.0,4.2
-2026-12-25,Friday,Disney Adventure World (Paris),9.8,18.2,10:00,08,09,Frozen Ever After,2,30,9.6,9.9,0.0,3.2
+2026-12-25,Friday,Disney Adventure World (Paris),11.3,21.9,10:15,08,10,Frozen Ever After,2,30,9.6,9.9,0.0,3.2
