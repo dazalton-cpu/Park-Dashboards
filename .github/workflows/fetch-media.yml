@@ -5,6 +5,11 @@ on:
       files:
         description: "Commons file names, separated by |"
         required: true
+      full:
+        description: "Keep videos at 1080p instead of small review copies"
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: write
 jobs:
@@ -15,13 +20,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Get the code
-        run: git clone --depth 1 "https://github.com/${{ github.repository }}.git" .
+        run: git clone --depth 1 --branch "${{ github.ref_name }}" "https://github.com/${{ github.repository }}.git" .
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Download and make review copies
         env:
           FILES: ${{ inputs.files }}
-        run: python3 tools/fetch_media.py "$FILES" media_out
+        run: python3 tools/fetch_media.py "$FILES" media_out ${{ inputs.full && 'full' || '' }}
       - name: Save them to the "media-candidates" release
         run: |
           gh release view media-candidates -R "${{ github.repository }}" >/dev/null 2>&1 || \
