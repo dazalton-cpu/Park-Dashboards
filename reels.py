@@ -10,7 +10,7 @@ a timeline of one of those parks' day (timeline_reel.py), public at 7am that day
 The home page only ranks tomorrow once every park in a country has opened, so the reels rebuild the site's pages
 locally (never committed) with the clock moved to late evening, then read those. Countries come from the
 COUNTRIES environment variable (comma separated, default "United Kingdom"). The day is DAY (YYYY-MM-DD) or
-tomorrow in UK time. No videos on the evenings of 25 and 26 December, or when a country's parks are all closed the
+tomorrow in UK time. No videos on the evening of 25 December, or when a country's parks are all closed the
 next day (Daz, 22 Dec): see open_parks(). youtube_upload.py keeps to the same two dates.
 
 Handover to youtube.yml (agreed 22 Dec): release tag "reels", assets "<id>.mp4" then "<id>.json" (uploaded last;
@@ -32,7 +32,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 TAG = "reels"
 KEEP_DAYS = 7
 SHORT = {"United Kingdom": "uk", "United States": "usa"}
-NO_VIDEO_EVENINGS = {(12, 25), (12, 26)}  # (month, day)
+NO_VIDEO_EVENINGS = {(12, 25)}  # (month, day)
 
 
 def reel_id(country, day):
@@ -62,7 +62,7 @@ def build_pages_for(day):
 
 
 def open_parks(country, day):
-    """The country's parks that may have a video about `day`, which is made the evening before. None on 25 and 26 December.
+    """The country's parks that may have a video about `day`, which is made the evening before. None on 25 December.
     Only published opening hours count: the site estimates hours for parks that publish none, even on Christmas Day."""
     evening = day - timedelta(days=1)
     if (evening.month, evening.day) in NO_VIDEO_EVENINGS:
@@ -85,7 +85,7 @@ def make(out):
     countries = [c.strip() for c in os.environ.get("COUNTRIES", "United Kingdom").split(",") if c.strip()]
     os.makedirs(out, exist_ok=True)
     for c in [c for c in countries if not open_parks(c, day)]:
-        print(f"::notice::No videos for {c} about {day}: 25 or 26 December, or no park says it's open that day")
+        print(f"::notice::No videos for {c} about {day}: 25 December, or no park says it's open that day")
         countries.remove(c)
     if not countries:
         return
@@ -109,7 +109,7 @@ def make_timeline(out):
     day = reel_day()
     parks = open_parks("United Kingdom", day)
     if not parks:
-        print(f"::notice::No timeline reel about {day}: 25 or 26 December, or no park says it's open that day")
+        print(f"::notice::No timeline reel about {day}: 25 December, or no park says it's open that day")
         return
     os.makedirs(out, exist_ok=True)
     build_pages_for(day)
