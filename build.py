@@ -3349,6 +3349,8 @@ body.dash{min-height:100vh}
 .poplist li>span:first-child{min-width:0;overflow-wrap:anywhere}.poplist li>.chip,.poplist li>span:last-child{flex:none;white-space:nowrap}
 .poplist .pl{font-weight:600;line-height:1.25}.poplist .pr{flex:none}
 .poplist .sub{font-size:12px}
+.poplist li.fqh{justify-content:flex-end;padding:0 0 4px;font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.kpi .s .fqh{display:block;padding:5px 0 0;font-size:11px;font-weight:700;line-height:1.25;color:var(--mute)}.kpi .s .fqh+.kl{border-top:0;padding-top:2px}
 .kpi .k{font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;line-height:1.3}
 .kpi .v{font-size:20px;font-weight:800;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
 .kpi .s .estl{display:inline-block;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#0f766e;background:rgba(20,184,166,.13);border-radius:999px;padding:2px 8px;margin:5px 0 0}.kpi .s .estl.lv2{color:#1166b3;background:rgba(17,102,179,.11)}.kpi .s .klbox{display:block;width:100%;box-sizing:border-box;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:2px 8px;margin-top:6px}.kpi .s .kl{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:5px 0;border-top:1px solid var(--line)}.kpi .s .kl:first-child{border-top:0}.kpi .s .kn{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;min-width:0;overflow:hidden}.kpi .s .kn .kt{overflow:hidden}.kpi .s .kn i{flex:none}.kpi .s .kn i{font-style:normal;font-size:13px;width:16px;text-align:center}.kpi .s .kl b{color:var(--ink);font-size:12.5px;font-weight:700;text-align:right;flex:none;white-space:nowrap}.kpi .s .kl b.kw{flex:1 1 auto;white-space:normal;min-width:0;overflow-wrap:break-word;line-height:1.25}@media(min-width:1000px){.kpi .s .kn .kt{display:none}.kpi .s .klbox{padding:2px 8px}}.kpi .s .ko{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-top:1px dashed var(--line)}.kpi .s .ko:first-child{border-top:0;margin-top:2px}.kpi .s .ko>span:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi .s .ko b{color:var(--ink);white-space:nowrap}.kpi .s .knx1{color:var(--ink);text-overflow:ellipsis}.kpi .s .knx{min-width:0;font-size:12px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:normal;word-break:normal;hyphens:auto}.kpi .s .estl+.klbox{margin-top:5px}.kpi .s .kmore{display:block;white-space:nowrap;margin-top:7px;font-size:12.5px}
@@ -3591,12 +3593,12 @@ function bestLocal(){
   tile.querySelector('.v').innerHTML=`<a href="parks/${E(top.s)}.html" style="color:inherit">${E(top.b.l)}</a>`;
   const R=(ic,l,v,c,t)=>`<span class="kl" title="${t||l}"><span class="kn"><i>${ic}</i><span class="kt">${l}</span></span><b class="${c||''}">${v}</b></span>`;
   tile.querySelector('.s').innerHTML=`<span class="estl">Estimated</span><span class="klbox">`+
-    R('⏳','Avg queue',`${top.x.s} min`,`tx-${top.x.lv}`,'Expected average queue time')+
+    '<span class="fqh">Forecasted average queues</span>'+R('⏳','',`${top.x.s} min`,`tx-${top.x.lv}`,'Expected average queue time')+
     R('🚗','Drive',dtxt(top.s),'','Drive from where you are')+
     R('🎢','Rides',`~${Math.round(top.rides)}`,'','Rides you could do in the time you have')+`</span>`+
     (top.b.u?`<a class="kmore" href="${E(top.b.u)}" target="_blank" rel="noopener" title="Official website">🎟️ Buy tickets →</a>`:'');
   const pop=tile.querySelector('.pop');
-  if(pop)pop.innerHTML=`<h4>Best attractions to visit ${day}, from where you are</h4><ul class="poplist">`+L.slice(0,10).map((r,i)=>
+  if(pop)pop.innerHTML=`<h4>Best attractions to visit ${day}, from where you are</h4><ul class="poplist"><li class="fqh">Forecasted average queues</li>`+L.slice(0,10).map((r,i)=>
     `<li><div><div class="pl">${i+1}. <a href="parks/${E(r.s)}.html">${E(r.b.l)}</a></div><div class="sub">${dtxt(r.s)} drive · in the park ${hm(r.start)}–${hm(r.c)} (${r.inH.toFixed(1)} h) · about ${Math.round(r.rides)} rides</div></div>`+
     `<div class="pr"><span class="chip lv-${r.x.lv}" title="Expected average queue time">${r.x.s} min avg</span></div></li>`).join('')+'</ul>'+
     `<p class="sub" style="margin:10px 0 0"><b>How the order works:</b> from your location we take the drive time (OpenStreetMap, typical traffic), the time you'd have in the park before it closes, and roughly how many rides that buys at the expected average queue time. A long drive, a short visit or busy queues all count against an attraction, and a drive that eats more than 1½ hours into the park's day counts much more heavily (setting off early enough to arrive near opening time avoids that), along with how many rides are expected to run. More than 5 hours' drive, or under 2 hours in the park, isn't counted. <a href="forecast/index.html">All forecasts →</a></p>`;
@@ -3960,7 +3962,7 @@ def index_page(days, all_metrics, labels, cfg):
               + (f'<span class="ko"><span>Vs forecast</span><b>{avail_pct - avail_fc:+.0f} pts</b></span>' if avail_pct is not None and avail_fc is not None else "")
               + '<a href="availability/index.html" style="display:block;margin-top:6px">all attractions →</a>') if latest else "no data yet"),
             (f"Best attraction to visit {when}", f'<a href="parks/{esc(tmr[0][1])}.html" style="color:inherit">{esc(labels.get(tmr[0][1], tmr[0][1]))}</a>' if tmr else "–",
-             kinfo("Estimated", [krow("⏳", "Avg queue", fmt(tmr[0][2]["show"], " min", 0), f'tx-{tmr[0][2]["lv"]}', "Expected average queue time")]
+             kinfo("Estimated", ['<span class="fqh">Forecasted average queues</span>' + krow("⏳", "", fmt(tmr[0][2]["show"], " min", 0), f'tx-{tmr[0][2]["lv"]}', "Expected average queue time")]
                    + ([krow("🕘", "", tmr[0][2]["hours"], "", "Opening hours")] if tmr[0][2]["hours"] else []),
                    more=tk(official_site(tmr[0][1], cfg)) if official_site(tmr[0][1], cfg) else "") if tmr else kinfo("Estimated", [krow("⏳", "Avg queue", "–")])),
         ]
@@ -4027,7 +4029,9 @@ def index_page(days, all_metrics, labels, cfg):
                    else ' × 1.00 ride-hours (not known yet)')
             return (f'<br><span class="scoreln">Score <b>{rec_score(w, sl, x):.1f}</b> = {wt} × {k:.2f} rating weight (rating score {sc:.0f}/100){rht}'
                     + ('' if x["open"] is True else ', hours not published') + '</span>')
-        pops.append(pop(f"Best attractions to visit {when}", [
+        # the header row has a class, so shorts.py (which reads only plain <li> rows from this list) skips it
+        fq_head = ['<li class="fqh">Forecasted average queues</li>'] if tmr else []
+        pops.append(pop(f"Best attractions to visit {when}", fq_head + [
             li(f'{i}. <a href="parks/{esc(sl)}.html">{esc(labels.get(sl, sl))}</a>', chip(x["show"], x["lv"], " min"),
                " · ".join(t for t in [rep_txt(sl), f'open {x["hours"]}' if x["hours"] else "hours not published"] if t) + (f' · {", ".join(x["why"])}' if x.get("why") else "")
                )
