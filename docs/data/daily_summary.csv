@@ -497,7 +497,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-25,Friday,Disney Adventure World (Paris),25.5,45.6,11:45,08,12,Frozen Ever After,9,285,9.6,11.9,0.0,3.3
 2026-12-26,Saturday,Bellewaerde,6.8,8.7,17:30,18,17,Dawson Duel,2,30,9.2,11.1,0.4,7.8
 2026-12-26,Saturday,Bobbejaanland,11.8,21.7,12:00,18,12,Fury,1,90,8.7,10.9,0.0,6.0
-2026-12-26,Saturday,Busch Gardens Tampa Bay,25.7,58.8,15:15,09,15,Cheetah Hunt,5,1275,4.8,18.4,0.0,3.7
+2026-12-26,Saturday,Busch Gardens Tampa Bay,26.5,58.8,15:15,09,15,Cheetah Hunt,5,1320,4.8,18.4,0.0,3.7
 2026-12-26,Saturday,Busch Gardens Williamsburg,10.8,32.5,14:00,12,14,DarKoaster®,0,0,6.6,9.7,0.0,3.2
 2026-12-26,Saturday,Canada's Wonderland,0,0,12:15,,,,0,0,3.7,4.7,0.0,5.5
 2026-12-26,Saturday,Carowinds,5.6,17.2,14:45,12,14,Carolina Goldrusher,2,60,7.1,9.2,0.0,2.0
@@ -505,10 +505,10 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-26,Saturday,Chimelong Paradise,9.8,13.1,16:30,10,16,碰碰车,4,180,9.1,13.7,0.0,6.0
 2026-12-26,Saturday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,7.4,13.7,0.0,9.1
 2026-12-26,Saturday,Disney California Adventure,19.3,37.6,11:45,08,11,Radiator Springs Racers,6,210,10.3,21.4,0.0,4.7
-2026-12-26,Saturday,Disneyland Park (California),14.5,28.3,12:15,08,12,Star Wars: Rise of the Resistance,10,375,10.3,21.7,0.0,4.7
+2026-12-26,Saturday,Disneyland Park (California),15.1,28.3,12:15,08,12,Star Wars: Rise of the Resistance,10,375,10.3,21.7,0.0,4.7
 2026-12-26,Saturday,Disneyland Park (Paris),22.7,33.2,16:45,08,15,Peter Pan's Flight,7,450,7.4,10.6,0.0,6.1
-2026-12-26,Saturday,Disney's Animal Kingdom,23.3,33,12:30,07,12,Avatar Flight of Passage,3,180,6.3,19.9,0.0,3.4
-2026-12-26,Saturday,Disney's Hollywood Studios,37.1,54.2,13:15,08,13,Slinky Dog Dash,2,90,7.2,19.9,0.0,3.4
+2026-12-26,Saturday,Disney's Animal Kingdom,23.5,33,12:30,07,12,Avatar Flight of Passage,3,195,6.3,19.9,0.0,3.4
+2026-12-26,Saturday,Disney's Hollywood Studios,37.5,54.2,13:15,08,13,Slinky Dog Dash,2,105,7.2,19.9,0.0,3.4
 2026-12-26,Saturday,Dollywood,23.9,37.1,13:15,09,13,Lightning Rod ®,3,90,2.3,8.5,0.0,1.6
 2026-12-26,Saturday,Efteling,16.1,23.3,14:45,09,14,Stoomtrein Marerijk,14,1395,8.8,11.0,0.0,7.4
 2026-12-26,Saturday,Energylandia,22.2,28,10:30,14,10,Jungle Adventure (96),0,0,1.7,5.3,0.0,1.8
@@ -523,7 +523,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-26,Saturday,Hersheypark,77.4,105,13:45,14,14,Reese's Cupfusion,0,0,6.9,7.0,0.0,4.6
 2026-12-26,Saturday,Hong Kong Disneyland,25.6,41.5,16:00,20,16,Meet LinaBell at Duffy and Friends Play House,9,1095,10.2,12.6,0.0,9.9
 2026-12-26,Saturday,Kennywood,5,5,14:00,14,14,Aero 360,0,0,6.4,6.8,0.0,4.4
-2026-12-26,Saturday,Kentucky Kingdom,5,15,15:15,15,15,Himalaya,0,0,9.6,9.6,0.0,4.3
+2026-12-26,Saturday,Kentucky Kingdom,5,15,15:15,15,15,Himalaya,1,15,9.1,9.6,0.0,4.3
 2026-12-26,Saturday,Kings Island,9.6,15,13:00,14,13,Kings Mills Antique Autos,1,15,6.0,8.8,0.0,4.9
 2026-12-26,Saturday,Knott's Berry Farm,21.3,40.6,11:45,09,11,GhostRider,4,60,14.7,21.1,0.0,4.7
 2026-12-26,Saturday,LEGOLAND California,21.8,32.4,11:45,10,11,DUPLO® Little Dino Trail,0,0,16.7,18.4,0.0,2.6
@@ -536,7 +536,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-26,Saturday,Lotte World Adventure,0,0,00:00,,,,10,1965,-11.6,-6.8,0.0,5.2
 2026-12-26,Saturday,Magic Kingdom,23.1,36.2,14:15,08,14,TRON Lightcycle / Run,7,675,7.2,19.9,0.0,3.4
 2026-12-26,Saturday,Michigan's Adventure,0,0,00:00,,,,0,0,3.6,5.2,0.0,11.6
-2026-12-26,Saturday,Movieland,0,0,00:00,,,,0,0,5.1,9.4,0.0,2.7
+2026-12-26,Saturday,Movieland,0,0,00:00,,,,0,0,5.0,9.4,0.0,2.7
 2026-12-26,Saturday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,1,150,5.5,9.0,0.0,5.0
 2026-12-26,Saturday,Ocean Park Hong Kong,0,0,10:15,,,,5,360,9.4,12.0,0.0,11.9
 2026-12-26,Saturday,Parc Astérix,17.0,22.3,16:15,19,12,Fulliautomatix,13,765,7.6,10.6,0.0,5.8
@@ -551,7 +551,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-26,Saturday,SeaWorld Orlando,26.7,64.3,14:15,08,14,Penguin Trek,4,390,6.0,20.3,0.0,3.4
 2026-12-26,Saturday,SeaWorld San Antonio,1.7,5,12:30,12,12,Great White,0,0,18.6,18.6,0.0,3.5
 2026-12-26,Saturday,SeaWorld San Diego,5.8,30,11:45,09,11,Arctic Rescue,2,135,13.0,18.5,0.0,2.6
-2026-12-26,Saturday,Sesame Place Philadelphia,4.7,5,11:30,11,12,123 Playground,0,0,4.7,7.6,0.0,5.0
+2026-12-26,Saturday,Sesame Place Philadelphia,4.8,5.6,15:30,11,15,Elmo's Cloud Chaser,0,0,4.7,7.6,0.0,5.0
 2026-12-26,Saturday,Sesame Place San Diego,0,0,12:15,,,,0,0,20.2,20.2,0.0,2.8
 2026-12-26,Saturday,Shanghai Disneyland,22.1,33.2,15:15,07,15,Seven Dwarfs Mine Train,11,489,-2.4,2.3,0.0,6.8
 2026-12-26,Saturday,Silver Dollar City,25.4,34.1,13:30,11,13,Time Traveler,4,105,9.6,11.6,0.0,4.1
@@ -564,10 +564,10 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-26,Saturday,Tokyo Disneyland,16.0,22.6,09:45,19,09,Enchanted Tale of Beauty and the Beast,9,1335,2.2,5.7,1.0,7.3
 2026-12-26,Saturday,Tokyo DisneySea,39.5,53.8,10:30,20,10,Soaring: Fantastic Flight,8,2475,2.2,5.7,1.0,7.3
 2026-12-26,Saturday,Toverland,6.4,8.5,16:15,11,15,Dwervelwind,8,810,8.1,10.4,0.0,6.5
-2026-12-26,Saturday,Universal Epic Universe,60.0,83.3,13:00,09,13,Mine-Cart Madness™,7,405,8.7,20.8,0.0,4.3
-2026-12-26,Saturday,Universal Islands of Adventure,34.4,50.9,13:45,08,13,Hagrid's Magical Creatures Motorbike Adventure™,7,180,7.1,20.3,0.0,4.0
+2026-12-26,Saturday,Universal Epic Universe,60.3,83.3,13:00,09,13,Mine-Cart Madness™,7,405,8.7,20.8,0.0,4.3
+2026-12-26,Saturday,Universal Islands of Adventure,34.9,50.9,13:45,08,13,Hagrid's Magical Creatures Motorbike Adventure™,7,180,7.1,20.3,0.0,4.0
 2026-12-26,Saturday,Universal Studios Beijing,33.9,50,16:00,08,16,Flight of the Hippogriff™,7,1628,-10.5,-3.5,0.0,6.4
-2026-12-26,Saturday,Universal Studios Florida,34.9,53.1,15:15,09,15,Harry Potter and the Escape from Gringotts™,1,15,8.6,20.3,0.0,4.0
+2026-12-26,Saturday,Universal Studios Florida,35.6,53.8,15:30,09,15,Harry Potter and the Escape from Gringotts™,1,15,8.6,20.3,0.0,4.0
 2026-12-26,Saturday,Universal Studios Hollywood,25.4,50,11:45,08,11,Fast & Furious: Hollywood Drift,0,0,5.7,18.0,0.0,2.7
 2026-12-26,Saturday,Universal Studios Japan,39.9,55,13:15,07,13,Mine Cart Madness™,0,0,1.3,6.1,0.8,10.5
 2026-12-26,Saturday,Valleyfair,0,0,00:00,,,,0,0,-8.1,0.8,0.0,4.8
