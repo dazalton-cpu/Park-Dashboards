@@ -3,6 +3,7 @@
 Free, automatic, day-stamped dashboards of theme park queue times and weather.
 
 - **Queue data:** Queue-Times.com (free, needs the "Powered by Queue-Times.com" credit, which is already on every page)
+- **Forecasts:** each ride's recent queues, adjusted for weekday, school and public holidays, peak dates (`config.json`) and the weather forecast (`expected_factor` in `build.py`). How much rain, cold, wind and heat matter is learned from our own readings.
 - **Weather:** MET Norway (free including commercial use, CC BY 4.0, credited on every page)
 - **Runs on:** GitHub Actions (collects every 15 minutes) and GitHub Pages (hosts the site), both free
 
