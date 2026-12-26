@@ -1694,19 +1694,20 @@ def countdown_video(args):
         # card: the most popular rides and their average queues, plus opening hours
         b = ease((tt - .7) / .35)
         top = it.get("top_rides") or []
-        h_card = .08 + .05 * max(len(top), 1)
+        h_card = .095 + .05 * max(len(top), 1)
         y0 = .29  # clear of YouTube's channel name/caption (bottom) and buttons (right), Daz 22 Dec
         fig.patches.append(FancyBboxPatch((.17, y0), .66, h_card, boxstyle="round,pad=0,rounding_size=.03",
                                           transform=fig.transFigure, color="white", alpha=.96 * b, zorder=7))
-        fig.patches.append(FancyBboxPatch((.17, y0 + h_card - .045), .66, .045, boxstyle="round,pad=0,rounding_size=.02",
+        fig.patches.append(FancyBboxPatch((.17, y0 + h_card - .06), .66, .06, boxstyle="round,pad=0,rounding_size=.02",
                                           transform=fig.transFigure, color=col, alpha=b, zorder=7))
-        ytop = y0 + h_card - .0225
-        fig.text(.2, ytop, "MOST POPULAR RIDES", ha="left", va="center", color="#0a0a23", fontsize=17,
-                 fontweight="bold", alpha=b, zorder=8)
-        fig.text(.80, ytop, "AVERAGE QUEUE", ha="right", va="center", color="#0a0a23", fontsize=17,
-                 fontweight="bold", alpha=b, zorder=8)
+        ytop = y0 + h_card - .03
+        fig.text(.2, ytop, "MOST POPULAR\nRIDES", ha="left", va="center", color="#0a0a23", fontsize=16,
+                 fontweight="bold", alpha=b, zorder=8, linespacing=1.1)
+        # Daz, 26 Dec: the queues must be labelled as forecasted average queues
+        fig.text(.80, ytop, "FORECASTED\nAVERAGE QUEUE", ha="right", va="center", color="#0a0a23", fontsize=16,
+                 fontweight="bold", alpha=b, zorder=8, linespacing=1.1, multialignment="right")
         for i, (ride, avg) in enumerate(top):
-            yy = ytop - .05 * (i + 1) - .006
+            yy = ytop - .05 * (i + 1) - .012
             a2 = ease((tt - .9 - i * .18) / .3)
             nm = ride if len(ride) <= 19 else ride[:18].rstrip() + "…"  # leaves room for "NN min avg"
             fig.text(.2, yy, nm, ha="left", va="center", color="#0a0a23", fontsize=23, fontweight="bold",
