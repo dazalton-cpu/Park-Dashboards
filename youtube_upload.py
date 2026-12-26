@@ -12,7 +12,7 @@ The nightly reel job leaves each reel on this repository's "reels" release as tw
   <id>.mp4    the video
   <id>.json   {"title": ..., "description": ..., "tags": [...], "date": "YYYY-MM-DD"}
 The date is the day the reel is about. Reels whose date has passed are never uploaded.
-On 25 and 26 December only the reels that fill the gap are uploaded: "availability-..." (Daz, 22 Dec).
+On 25 December only the reels that fill the gap are uploaded: "availability-..." (Daz, 22 Dec; the 26th is allowed since 26 Dec).
 At most MAX_A_DAY new reels go up on one day, UK time (Daz, 22 Dec). A reel sent again with --again replaces an earlier
 one, so it doesn't count towards that.
 YouTube itself takes only so many uploads per channel in any 24 hours, replacements included: about 6 to 8 by Daz's
@@ -66,8 +66,8 @@ RELEASE_TAG = "reels"
 MARKER = ".youtube.json"
 NOTES_TITLE = "YouTube uploads"  # the issue whose comments GitHub emails to Daz
 CATEGORY = "19"  # Travel & Events
-NO_UPLOAD_DAYS = {(12, 25), (12, 26)}  # (month, day); the same as NO_VIDEO_EVENINGS in reels.py
-GAP_REELS = "availability-"  # these may go up on those days; see availability_reel.py
+NO_UPLOAD_DAYS = {(12, 25)}  # (month, day); the same as NO_VIDEO_EVENINGS in reels.py
+GAP_REELS = "availability-"  # these may go up then too; see availability_reel.py
 MAX_A_DAY = 3
 MAX_IN_24H = 6
 AGAIN = ".again.json"  # a request to send a reel again that is still waiting

@@ -113,7 +113,7 @@ def park_photo(slug, aspect):
     return img, f"Photo: {c['author']}, {c['licence']} (Wikimedia Commons)"
 
 
-NO_REEL_EVENINGS = {(12, 25), (12, 26)}  # Daz, 22 Dec: no videos on the evenings of 25 and 26 December
+NO_REEL_EVENINGS = {(12, 25)}  # Daz: no videos on the evening of 25 December (26 December is fine when a park is open the next day)
 
 
 def open_days(country, cfg):
@@ -143,7 +143,7 @@ def park_closed_on(slug, day):
 
 def reel_day_ok(country, day, cfg):
     """(True, "") if there should be a reel about `day` (made the evening before), else (False, why).
-    Daz, 22 Dec: no videos on 25 and 26 December, nor when the parks are closed the following day."""
+    Daz, 22 and 26 Dec: no videos on 25 December, nor when the parks are closed the following day."""
     eve = day - timedelta(days=1)
     if (eve.month, eve.day) in NO_REEL_EVENINGS:
         return False, f"no reels on the evening of {eve:%-d %B}"
@@ -154,7 +154,7 @@ def reel_day_ok(country, day, cfg):
 
 def next_forecast_day(country, day, cfg):
     """The next date after `day` that gets a reel: a park in the country is advertised open and its eve isn't one of
-    the no-video evenings (so Christmas and Boxing Day are skipped). Falls back to the day after `day`."""
+    the no-video evenings (so 26 December is skipped). Falls back to the day after `day`."""
     later = sorted(d for d in open_days(country, cfg) if d > day.isoformat()
                    and reel_day_ok(country, date.fromisoformat(d), cfg)[0])
     return date.fromisoformat(later[0]) if later else day + timedelta(days=1)
