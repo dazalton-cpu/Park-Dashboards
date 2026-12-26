@@ -3915,7 +3915,9 @@ def index_page(days, all_metrics, labels, cfg):
         tmr = sorted(cands, key=lambda t: (t[2]["open"] is not True, round(rec_score(t[0], t[1], t[2]), 1), t[0]))  # a tie goes to the shorter forecast wait
         # nothing open here all day: the card says only that, with no title (Daz, 24 Dec). Tonight, with nothing left to
         # visit today and everything closed tomorrow, it says so for tomorrow. Its pop-up still lists the next day's best.
-        shut = "today" if not open_ms and all(closed_all_day(r, 0) for r in parks) else \
+        # From 5pm there, a day with everything closed shows tomorrow's best as usual, if there is one (Daz, 26 Dec).
+        evening = tmr and all(park_now(r["slug"], r.get("tz")).hour >= 17 for r in parks)
+        shut = "today" if not evening and not open_ms and all(closed_all_day(r, 0) for r in parks) else \
                "tomorrow" if not tmr and all(closed_all_day(r, 1) for r in parks) else None
         n_open = len(open_ms)
         now_avgs = [m["timeline"][-1]["avg"] for _, m in open_ms if m["timeline"][-1]["avg"] > 0]
