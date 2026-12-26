@@ -316,6 +316,41 @@ def daily_weather(ts, tz):
     return out
 
 
+def crowd_weather(ts, tz):
+    """{date: [mm of rain between 09:00 and 18:00, highest temperature, strongest wind in m/s]} from a MET Norway forecast,
+    for the crowd forecast (weather_factor in build.py). Only days with at least six of those hours are given."""
+    zone, days = ZoneInfo(tz), {}
+    for t in ts:
+        start, data = datetime.fromisoformat(t["time"].replace("Z", "+00:00")), t["data"]
+        n = 1 if "next_1_hours" in data else 6 if "next_6_hours" in data else 0
+        mm = data.get(f"next_{n}_hours", {}).get("details", {}).get("precipitation_amount")
+        for i in range(n):
+            loc = (start + timedelta(hours=i)).astimezone(zone)
+            if mm is not None and 9 <= loc.hour < 18:
+                days.setdefault(loc.date().isoformat(), ({}, [], []))[0][loc.hour] = mm / n
+        loc, now = start.astimezone(zone), data.get("instant", {}).get("details", {})
+        if 9 <= loc.hour <= 18:
+            _, temps, winds = days.setdefault(loc.date().isoformat(), ({}, [], []))
+            if now.get("air_temperature") is not None:
+                temps.append(now["air_temperature"])
+            if now.get("wind_speed") is not None:
+                winds.append(now["wind_speed"])
+    return {d: [round(sum(r.values()), 1), max(t, default=None), max(w, default=None)] for d, (r, t, w) in days.items() if len(r) >= 6}
+
+
+def keep_crowd_weather(old, new, now_local):
+    """Bring the saved crowd weather up to date. Days to come take the newest forecast. Today's is fixed from 09:00, and days gone
+    keep theirs, so the accuracy figures judge forecasts by what was known that morning."""
+    today, out = now_local.date().isoformat(), dict(old or {})
+    for d, w in new.items():
+        if d > today or d == today and (now_local.hour < 9 or d not in out):
+            out[d] = w
+    # ordinary weather is left out once the day has gone (build.py treats a missing day as ordinary), to keep the file small
+    marked = lambda w: w[0] > 1 or w[1] is not None and not 3 <= w[1] < 32 or w[2] is not None and w[2] > 12  # as weather_kinds in build.py
+    cut = (now_local.date() - timedelta(days=400)).isoformat()
+    return {d: w for d, w in out.items() if d >= today or d >= cut and marked(w)}
+
+
 def refresh_closed_weather(parks, cfg, cache, now, done):
     """Keep the week's weather for parks that weren't checked this run, a few at a time and every 6 hours each."""
     old = lambda p: cache.get(f"{p['lat']:.4f},{p['lon']:.4f}", {})
@@ -340,7 +375,7 @@ def fetch_weather(park, cfg, cache, now):
 
     ua = f"{cfg.get('user_agent_app', 'park-dashboards/1.0')} {cfg.get('contact_for_met_norway', '')}".strip()
     headers = {"User-Agent": ua}
-    if entry and entry.get("last_modified") and "days" in entry:
+    if entry and entry.get("last_modified") and "crowd" in entry:
         headers["If-Modified-Since"] = entry["last_modified"]
     req = urllib.request.Request(MET_URL.format(lat=park["lat"], lon=park["lon"]), headers=headers)
     polite_pause(req.full_url)
@@ -375,12 +410,19 @@ def fetch_weather(park, cfg, cache, now):
     except Exception as e:  # the current weather still counts if the days ahead can't be read
         print(f"{park['label']}: weather for the week failed: {e}", file=sys.stderr)
         week = {}
-    today = now.astimezone(ZoneInfo(park["tz"])).date().isoformat()
+    now_local = now.astimezone(ZoneInfo(park["tz"]))
+    try:
+        crowd = keep_crowd_weather((entry or {}).get("crowd"), crowd_weather(ts, park["tz"]), now_local)
+    except Exception as e:
+        print(f"{park['label']}: weather for the crowd forecast failed: {e}", file=sys.stderr)
+        crowd = (entry or {}).get("crowd") or {}
+    today = now_local.date().isoformat()
     kept = {d: w for d, w in ((entry or {}).get("days") or {}).items() if d == today}  # after 18:00 today has left the forecast
     exp = hdrs.get("Expires")
     cache[key] = {
         "data": summary,
         "days": {**kept, **week},
+        "crowd": crowd,
         "fetched": now.timestamp(),
         "expires": parsedate_to_datetime(exp).timestamp() if exp else 0,
         "last_modified": hdrs.get("Last-Modified", ""),

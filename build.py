@@ -516,17 +516,19 @@ def ride_queue_forecast(park, target, days, all_metrics, cfg, lookback=30, info=
     """The morning forecast: {ride: {hour: minutes}} for one date, using only the days before it.
 
     Each earlier day's hourly queues are scaled by how busy that day was expected to be compared with this one
-    (weekday, school and public holidays), recent days counting most.
+    (weekday, school and public holidays, weather), recent days counting most.
     """
     prev = [p for p in days if p < target and park in all_metrics[p]][-lookback:]
     if not prev:
         return {}
-    c = country_of((info or park_info()).get(park, {}))  # not config.json: some attractions have no country there
-    f_d = day_factor(date.fromisoformat(target), c, cfg)[0]
+    p_info = (info or park_info()).get(park, {})
+    c = country_of(p_info)  # not config.json: some attractions have no country there
+    f_d = expected_factor(date.fromisoformat(target), park, p_info, all_metrics, cfg)[0]
+    effects = weather_effects(min(target, park_now(park, p_info.get("tz")).date().isoformat()), all_metrics, cfg)
     acc, names = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0])), {}
     for j, p in enumerate(prev):
         w = FC_DECAY ** (len(prev) - 1 - j)
-        k = f_d / (day_factor(date.fromisoformat(p), c, cfg)[0] or 1)
+        k = f_d / ((day_factor(date.fromisoformat(p), c, cfg)[0] or 1) * weather_factor(day_weather(all_metrics[p][park]), effects)[0])
         for r in all_metrics[p][park]["rides"]:
             names[norm(r["ride"])] = r["ride"]
             for h, v in r.get("hourly", {}).items():
@@ -2499,49 +2501,174 @@ def avail_ahead(card, slug, days, all_metrics):
 
 
 WEEKDAY_PRIOR = [0.85, 0.8, 0.8, 0.85, 0.95, 1.25, 1.15]  # Mon..Sun, typical theme park pattern
+# Crowd multipliers for holidays, checked by replaying 19-25 Dec 2026. The peak-day one is a cautious guess until a peak has been recorded.
+HOLIDAY_LEVEL, HOLIDAY_FLAT = 1.15, 0.75  # with schools off, weekdays are nearly as busy as weekends
+PUBLIC_HOLIDAY, PEAK_DAY, CHRISTMAS_EVE, CHRISTMAS_DAY = 1.25, 1.1, 0.78, 0.95
+
+
+def schools_off(iso, country, cfg):
+    """The share (0 to 1) of the country's children on school holiday that day, from config.json."""
+    return max((x[2] if len(x) > 2 else 1 for x in cfg.get("school_holidays", {}).get(country, []) if x[0] <= iso <= x[1]), default=0)
 
 
 def day_factor(d, country, cfg, weekday_f=None):
-    """Crowd multiplier for one date, with the reasons behind it."""
+    """Crowd multiplier for one date from the calendar alone, with the reasons behind it. expected_factor() adds the weather."""
     wf = weekday_f or WEEKDAY_PRIOR
     f, why = wf[d.weekday()], []
     if d.weekday() >= 5:
         why.append(d.strftime("%A"))
     iso = d.isoformat()
-    in_school = any(a <= iso <= b for a, b in cfg.get("school_holidays", {}).get(country, []))
+    off = schools_off(iso, country, cfg)
+    if off:
+        school = HOLIDAY_FLAT * HOLIDAY_LEVEL + (1 - HOLIDAY_FLAT) * f * (1.25 if d.weekday() < 5 else 1.1)
+        f = (1 - off) * f + off * school
+    if d.month == 12 and d.day == 25:
+        return f * CHRISTMAS_DAY, why + ["Christmas Day"]
     if iso in cfg.get("public_holidays", {}).get(country, []):
-        f *= 1.35
+        f = max(f, PUBLIC_HOLIDAY)  # busy like a Saturday, not busier than one
         why.append("Public holiday")
-    elif in_school:
-        f *= 1.25 if d.weekday() < 5 else 1.1
-        why.append("School holidays")
+    peak = next((x[2] for x in cfg.get("peak_days", {}).get(country, []) if x[0] <= iso <= x[1]), None)
+    if peak:
+        f *= PEAK_DAY
+        why.append(peak)
+    elif off:
+        why.append("School holidays" if off >= 0.75 else "School holidays in some areas")
     if d.month == 12 and d.day == 24:
-        f *= 0.85
+        f *= CHRISTMAS_EVE
         why.append("Christmas Eve, usually quieter")
-    if d.month == 12 and d.day == 31:
-        f *= 0.9
     return f, why
+
+
+# How weather moves queues (Daz, 26 Dec). These starting values came from comparing wet, cold and windy days with ordinary ones at the
+# same attractions, 19-25 Dec 2026 ("hot" is a guess: no hot day has been recorded). weather_effects() moves them towards what our own readings show.
+WEATHER_PRIOR = {"light": 0.97, "wet": 0.85, "soaked": 0.75, "cold": 0.85, "windy": 0.9, "hot": 0.95}
+WEATHER_TRUST = 8  # days of evidence (one per country and date) the starting values count for
+WEATHER_WHY = {"wet": "Rain, usually quieter", "soaked": "Heavy rain, usually quieter", "cold": "Very cold, usually quieter", "windy": "Strong winds, usually quieter",
+               "hot": "Very hot, usually quieter"}
+RAIN_AT = [(1, None), (2.5, "light"), (7, "wet"), (14, "soaked")]  # mm between 09:00 and 18:00; in between, the effect slides from one to the next
+DRY, COLD, HOT, WINDY = (0.0, None, None), 3, 32, 12  # mm, highest °C, strongest wind in m/s
+
+
+def day_weather(m):
+    """(mm of rain between 09:00 and 18:00, highest temperature, strongest wind) as recorded on one of an attraction's days."""
+    if "wx_day" not in m:
+        rain = {p["t"][:2]: p["rain"] for p in m["timeline"] if p["rain"] is not None and 9 <= int(p["t"][:2]) < 18}
+        m["wx_day"] = (sum(rain.values()), m["temp_max"], m["wind_max"])
+    return m["wx_day"]
+
+
+def weather_kinds(w):
+    """What stands out about a day's weather, as keys of WEATHER_PRIOR."""
+    mm, temp, wind = w
+    out = [k for lo, hi, k in ((1, 4, "light"), (4, 10, "wet"), (10, 9e9, "soaked")) if lo < (mm or 0) <= hi]
+    if temp is not None and temp < COLD:
+        out.append("cold")
+    if temp is not None and temp >= HOT:
+        out.append("hot")
+    if wind is not None and wind > WINDY:
+        out.append("windy")
+    return out
+
+
+def weather_factor(w, effects):
+    """Crowd multiplier for a day's weather, with the reasons worth showing."""
+    mm, kinds, f = w[0] or 0, weather_kinds(w), 1.0
+    lo_mm, lo = 1, 1.0
+    for at, k in RAIN_AT[1:]:
+        hi = effects[k]
+        if mm <= lo_mm:
+            break
+        f = lo + (hi - lo) * min(1, (mm - lo_mm) / (at - lo_mm))
+        lo_mm, lo = at, hi
+    for k in kinds:
+        if k in ("cold", "hot", "windy"):
+            f *= effects[k]
+    return f, [WEATHER_WHY[k] for k in kinds if k in WEATHER_WHY]
+
+
+_WX_EFFECTS = {}
+
+
+def weather_effects(before, all_metrics, cfg):
+    """{kind of weather: crowd multiplier}, learned only from days before `before`, so a forecast never knows its own day.
+
+    Each day with one notable kind of weather is compared with the same attraction's ordinary days in the 45 days before or
+    after it, calendar effects taken out, and with attractions in the country that had ordinary weather that same day, where there are
+    at least three. Attractions in one country share a storm, so together they count as one day of evidence."""
+    if (id(all_metrics), before) in _WX_EFFECTS:
+        return _WX_EFFECTS[id(all_metrics), before]
+    info, by = park_info(), defaultdict(list)
+    for d in sorted(all_metrics):
+        if d < before:
+            for slug, m in all_metrics[d].items():
+                if m["avg_wait"] and m["avg_wait"] >= 2 and len(m["timeline"]) >= 8:
+                    dt, c = date.fromisoformat(d), country_of(info.get(slug, {}))
+                    by[slug].append((dt, c, math.log(m["avg_wait"] / day_factor(dt, c, cfg)[0]), weather_kinds(day_weather(m))))
+    found, calm_day = defaultdict(lambda: defaultdict(list)), defaultdict(list)
+    for rows in by.values():
+        if len({round(math.exp(v), 1) for _, _, v, _ in rows}) < 3:
+            continue  # a feed stuck on one number
+        for dt, c, v, kinds in rows:
+            if len(kinds) <= 1:
+                calm = [x for d2, _, x, k2 in rows if not k2 and abs((d2 - dt).days) <= 45]
+                if len(calm) >= 3:
+                    (found[kinds[0]][c, dt] if kinds else calm_day[c, dt]).append(max(-1.2, min(1.2, v - statistics.median(calm))))
+    out = {}
+    for k, prior in WEATHER_PRIOR.items():
+        ev = [statistics.mean(v) - (statistics.median(calm_day[key]) if len(calm_day[key]) >= 3 else 0) for key, v in found[k].items()]
+        out[k] = math.exp((WEATHER_TRUST * math.log(prior) + sum(ev)) / (WEATHER_TRUST + len(ev)))
+    out["wet"] = min(out["wet"], out["light"])  # more rain never means longer queues than less rain
+    out["soaked"] = min(out["soaked"], out["wet"])
+    _WX_EFFECTS[id(all_metrics), before] = out
+    return out
+
+
+def expected_weather(slug, d, info):
+    """((mm, highest temperature, strongest wind) forecast for a date, how far to trust it from 0 to 1). A day that has begun keeps
+    the forecast it started with (collect.py saves it), so forecasts are checked against what we could have known that morning."""
+    weather_days(info)
+    if (info or {}).get("lat") is None or info.get("lon") is None:
+        return DRY, 0
+    w = ((_WEEK_WEATHER or {}).get(f"{info['lat']:.4f},{info['lon']:.4f}", {}).get("crowd") or {}).get(d.isoformat())
+    ahead = (d - park_now(slug, info.get("tz")).date()).days
+    return (tuple(w), 1 if ahead <= 2 else max(0.4, 1 - 0.1 * (ahead - 2))) if w else (DRY, 0)
+
+
+def expected_factor(d, slug, info, all_metrics, cfg, weekday_f=None):
+    """Crowd multiplier for a date at one attraction, with the reasons: weekday, holidays and the weather forecast."""
+    f, why = day_factor(d, country_of(info or {}), cfg, weekday_f)
+    w, trust = expected_weather(slug, d, info)
+    if not trust:
+        return f, why
+    today = park_now(slug, (info or {}).get("tz")).date()
+    wf, more = weather_factor(w, weather_effects(min(d, today).isoformat(), all_metrics, cfg))
+    return f * wf ** trust, why + more
 
 
 def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
     """Predicted crowd level for the next `horizon` days.
 
-    Starts from the park's own recorded average wait with holiday and weekday effects taken out, then applies
-    each future day's weekday, school-holiday and public-holiday effects. Once 14+ days are recorded, the
-    weekday pattern is learned from the park's own data. Closed days come from the advertised schedule.
+    Starts from the park's own recorded average wait with holiday, weekday and weather effects taken out, then applies
+    each future day's weekday, holiday and (as far as it's forecast) weather effects. Once 14+ ordinary days are recorded,
+    the weekday pattern is learned from the park's own data. Closed days come from the advertised schedule.
     "wait" is exact, for rankings and the crowd level; "show", "fam" and "thr" are in 5-minute steps, for display.
     """
     hist = [(date.fromisoformat(d), all_metrics[d][slug]["avg_wait"]) for d in days if slug in all_metrics[d]]
     wf = list(WEEKDAY_PRIOR)
-    if len(hist) >= 14:
+    plain = [(d, w) for d, w in hist if not schools_off(d.isoformat(), country, cfg)
+             and d.isoformat() not in cfg.get("public_holidays", {}).get(country, [])]  # holidays would hide the weekday pattern
+    if len(plain) >= 14:
         by = defaultdict(list)
-        for d, w in hist:
+        for d, w in plain:
             by[d.weekday()].append(w)
-        mean_all = statistics.mean(w for _, w in hist) or 1
+        mean_all = statistics.mean(w for _, w in plain) or 1
         for wd, v in by.items():
             if len(v) >= 2:
                 wf[wd] = 0.5 * WEEKDAY_PRIOR[wd] + 0.5 * statistics.mean(v) / mean_all * statistics.mean(WEEKDAY_PRIOR)
-    base = statistics.mean(w / day_factor(d, country, cfg, wf)[0] for d, w in hist) if hist else None
+    p_info = park_info().get(slug, {})
+    effects = weather_effects(park_now(slug, p_info.get("tz")).date().isoformat(), all_metrics, cfg)
+    base = statistics.mean(w / (day_factor(d, country, cfg, wf)[0] * weather_factor(day_weather(all_metrics[d.isoformat()][slug]), effects)[0])
+                           for d, w in hist) if hist else None
     known = base is not None
     base = base or 18.0
     # family / thrill split: how each type's average compares with the whole park on recorded days
@@ -2564,7 +2691,7 @@ def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
     start = date.today()
     for i in range(horizon):
         d = start + timedelta(days=i)
-        f, why = day_factor(d, country, cfg, wf)
+        f, why = expected_factor(d, slug, p_info, all_metrics, cfg, wf)
         x = sched.get(d.isoformat())
         # past the last published date: not announced yet, so no forecast (seasonal parks are usually shut then)
         known = day_known(slug, d)
@@ -2673,7 +2800,7 @@ def forecast_page(fcs, info, labels, cfg):
             '<th class="n">Predicted wait</th><th>Next weekend</th></tr></thead><tbody id="fcall"></tbody></table></div></section>'
             '<div class="card"><h2>How the forecast works</h2><p class="sub">We don\'t have gate numbers, so the forecast predicts how busy each park feels, '
             'measured as the average posted queue across its rides. It starts from the waits we have recorded at that park, then adjusts for the day of the week, '
-            'school holidays and public holidays in that country (editable in config.json). Closed days come from the park\'s published calendar. '
+            'school holidays, public holidays and peak dates in that country (editable in config.json), and the weather forecast for about the next nine days. Closed days come from the park\'s published calendar. '
             'With only a few days recorded the weekday pattern is a typical one; after two weeks it is learned from the park itself, and it keeps improving '
             'as more days are recorded.</p></div>')
     js = FORECAST_JS + """
@@ -4170,18 +4297,18 @@ def ride_history(slug, days, all_metrics, cfg):
     # Queue forecast for any day in the next 30: each ride's hourly forecast for the first day, and each day's crowd
     # factor relative to it, both unrounded, so rounding after multiplying gives the same numbers as qfc_for.
     if week:
-        ctry = country_of(park_info().get(slug, {}))
-        f0 = day_factor(date.fromisoformat(week[0]["d"]), ctry, cfg)[0] or 1
+        factor = lambda d: expected_factor(date.fromisoformat(d), slug, park_info().get(slug, {}), all_metrics, cfg)[0] or 1
+        f0 = factor(week[0]["d"])
         for name, hh in shown_forecast(slug, week[0]["d"], days, all_metrics, cfg).items():
             if name in rides and hh:
                 rides[name]["qfh"] = {h: round(v, 2) for h, v in hh.items()}
         if len(week) > 1 and week[0]["d"] in have:  # later days also learn from today's readings so far, as in qfc_for
-            f1 = day_factor(date.fromisoformat(week[1]["d"]), ctry, cfg)[0] or 1
+            f1 = factor(week[1]["d"])
             for name, hh in ride_queue_forecast(slug, week[1]["d"], days, all_metrics, cfg).items():
                 if name in rides and hh:
                     rides[name]["qfn"] = {h: round(round(v, 2) * f0 / f1, 6) for h, v in hh.items()}
         for w in week:
-            w["f"] = round(day_factor(date.fromisoformat(w["d"]), ctry, cfg)[0] / f0, 6)
+            w["f"] = round(factor(w["d"]) / f0, 6)
     # How good the forecasts have been. Each day's forecast only used the days before it, so this is a fair check.
     # Queue: 100% minus the total gap between forecast and actual hourly queues as a share of the actual queues.
     # Availability: 100% minus the gap (in percentage points) between the forecast and the actual share of the day it ran.
@@ -4743,9 +4870,9 @@ def plan_ahead(slug, p, dp, days, all_metrics, cfg, n=45):
     each ride's forecast by hour with the day's crowd factor taken out, and [date, opens, closes, factor, closing time] for every day
     whose hours we know. A day's queue is the ride's figure times the factor, just as ride_queue_forecast() works it out. `last` is the
     last day with published hours: an earlier day that isn't listed is a closed one, a later one isn't announced yet."""
-    now, c = park_now(slug, p.get("tz")), country_of(p)
+    now = park_now(slug, p.get("tz"))
     first = (now.date() + timedelta(days=1)).isoformat()
-    f0 = day_factor(date.fromisoformat(first), c, cfg)[0]
+    f0 = expected_factor(date.fromisoformat(first), slug, p, all_metrics, cfg)[0]
     hourly = avail_forecast(slug, first, days, all_metrics)["hourly"]
     q = qfc_for(slug, first, days, all_metrics, cfg)
     names = [r["n"] for r in dp["rides"]]
@@ -4763,7 +4890,7 @@ def plan_ahead(slug, p, dp, days, all_metrics, cfg, n=45):
             end, last = int((datetime.combine(d, datetime.min.time(), now.tzinfo) + timedelta(minutes=cl)).timestamp()), d.isoformat()
         else:
             continue
-        out.append([d.isoformat(), o, cl, round(day_factor(d, c, cfg)[0], 4), end])
+        out.append([d.isoformat(), o, cl, round(expected_factor(d, slug, p, all_metrics, cfg)[0], 4), end])
     return {"r": rides, "d": out, "last": last}
 
 
