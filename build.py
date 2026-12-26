@@ -2543,8 +2543,8 @@ def day_factor(d, country, cfg, weekday_f=None):
 # same attractions, 19-25 Dec 2026 ("hot" is a guess: no hot day has been recorded). weather_effects() moves them towards what our own readings show.
 WEATHER_PRIOR = {"light": 0.97, "wet": 0.85, "soaked": 0.75, "cold": 0.85, "windy": 0.9, "hot": 0.95}
 WEATHER_TRUST = 8  # days of evidence (one per country and date) the starting values count for
-WEATHER_WHY = {"wet": "Rain, usually quieter", "soaked": "Heavy rain, usually quieter", "cold": "Very cold, usually quieter", "windy": "Strong winds, usually quieter",
-               "hot": "Very hot, usually quieter"}
+WEATHER_WHY = {"wet": "quieter because of rain", "soaked": "much quieter because of heavy rain", "cold": "quieter because of the cold",
+               "windy": "quieter because of strong winds", "hot": "quieter because of the heat"}
 RAIN_AT = [(1, None), (2.5, "light"), (7, "wet"), (14, "soaked")]  # mm between 09:00 and 18:00; in between, the effect slides from one to the next
 DRY, COLD, HOT, WINDY = (0.0, None, None), 3, 32, 12  # mm, highest °C, strongest wind in m/s
 
