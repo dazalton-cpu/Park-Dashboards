@@ -440,7 +440,7 @@ class Reel:
         self.s_list = self.s_stops[-1] + (T_STOP if n > 1 else T_FIRST)
         self.s_end = self.s_list + T_LIST
         self.total = self.s_end + T_END
-        self.strips = [self.strip(p) for p in self.plan]
+        self.strips = [(self.strip(p), self.strip(p, True)) for p in self.plan]
         logo = Image.open(os.path.join(ROOT, "assets", "channel-logo-192.png")).convert("RGBA").resize((64, 64), Image.LANCZOS)
         self.head = pill("        " + shorts.CHANNEL, 32, WHITE, INK).copy()
         m = Image.new("L", (256, 256), 0)
@@ -463,8 +463,10 @@ class Reel:
     CW, LEFT, VIEW, HEAD_X = 174, 192, 696, 450  # width of an hour, left edge and width of the window, where "now" sits
     TOP, HQ, HA = 990, 156, 100  # top of the heat map card, heights of the queue and the availability cells
 
-    def strip(self, p):
-        """The ride's whole day, drawn once: hours, forecast queue and chance of running, in the site's colours."""
+    def strip(self, p, lit=False):
+        """The ride's whole day, drawn once: hours, forecast queue and chance of running, in the site's colours.
+        lit = once the best time is showing: that hour's box then gives the queue at that time, like the ticket, not the hour's
+        average (Daz, 27 Dec, asked why the two differed)."""
         o, c = self.P["o"], self.P["c"]
         yq, ya = 104, 104 + self.HQ + 54
         im = Image.new("RGBA", (math.ceil((c - o) / 60 * self.CW), ya + self.HA), "#ffffff00")
@@ -478,7 +480,7 @@ class Reel:
                 self.cell(im, x, yq, w, self.HQ, "#dcd8ee", "not open", "", 36, "#6f6894")
                 self.cell(im, x, ya, w, self.HA, "#dcd8ee", "–", "", 44, "#6f6894")
                 continue
-            q = r5(v)
+            q = p["wait"] if lit and h == p["at"] // 60 else r5(v)
             self.cell(im, x, yq, w, self.HQ, shorts.band(q, p["ra"] if p["ra"] >= 10 else 60), str(q), "min", 88)
             if av is None:
                 self.cell(im, x, ya, w, self.HA, "#dcd8ee", "–", "", 44, "#6f6894")
@@ -539,7 +541,7 @@ class Reel:
         card = self.cards[i].at(t / long, i % 2).rotate((-1.5, 1.5)[i % 2], Image.BICUBIC, expand=True)
         put(fr, card, W / 2 + (1 - k) * 1100, 702)
         # the heat map
-        st, y0 = self.strips[i], self.TOP
+        st, y0 = self.strips[i][t >= hit - .02], self.TOP
         px = (now - o) / 60 * self.CW
         off = round(min(max(px - (self.HEAD_X - self.LEFT), 0), max(0, st.width - self.VIEW)))
         slide = round((1 - k) * 1100)
