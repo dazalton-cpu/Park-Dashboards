@@ -153,6 +153,11 @@ def days():
         "SELECT DISTINCT s.day FROM samples s WHERE EXISTS (SELECT 1 FROM queues q WHERE q.sample = s.id) ORDER BY s.day")]
 
 
+def sample_times():
+    """The UTC time of every collection that recorded any attraction, oldest first."""
+    return [t for (t,) in conn().execute("SELECT DISTINCT ts_utc FROM samples ORDER BY ts_utc")]
+
+
 def queue_rows(day):
     """One dict per reading for a local date, in the shape and order of the old data/queues/<day>.csv."""
     cur = conn().execute(
