@@ -417,7 +417,7 @@ details.pc[open]>summary .pc-a{transform:rotate(225deg);margin-top:4px}
 /* a shut ride is dimmed, its heat map isn't */
 #queues .ride.shut{opacity:1}#queues .ride.shut>:not(.rh){opacity:.6}
 </style><div id="rd-photo"></div><div id="rd"><div class="card"><p class="sub">Loading…</p></div></div>
-<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and <a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p><ul class="srcs" aria-label="Our other sources"><li><b>Weather:</b> <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> (The Norwegian Meteorological Institute), CC BY 4.0</li><li><b>Ride capacities:</b> <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a></li><li><b>Ride photos:</b> <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page</li><li><b>Visitor numbers:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index</li><li><b>Official website links:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a></li><li><b>Drive times:</b> <a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></li><li><b>Maps:</b> <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a></li></ul><p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts are guidance only. Always check official sources before you travel.</p><p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p><p>Theme Park Clock · updated 27 Dec 2026, 17:17 UTC</p></footer></main>
+<footer><p class="ytline"><span class="yti" aria-hidden="true">▶</span> See our latest analysis on YouTube. <a href="https://www.youtube.com/@themeparkclock" target="_blank" rel="noopener">Click here</a>.</p><p class="instline"><button type="button" class="instb linkb"><span aria-hidden="true">📲</span> Add Theme Park Clock to your Home Screen</button></p><p><strong><a href="https://queue-times.com/" rel="noopener">Powered by Queue-Times.com</a> and <a href="https://www.themeparks.wiki/" rel="noopener">ThemeParks.wiki</a></strong></p><ul class="srcs" aria-label="Our other sources"><li><b>Weather:</b> <a href="https://www.met.no/en/free-meteorological-data/Licensing-and-crediting" rel="noopener">MET Norway</a> (The Norwegian Meteorological Institute), CC BY 4.0</li><li><b>Ride capacities:</b> <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a></li><li><b>Ride photos:</b> <a href="https://commons.wikimedia.org/" rel="noopener">Wikimedia Commons</a>, photographers credited on each ride page</li><li><b>Visitor numbers:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a>, <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> and the TEA Theme Index</li><li><b>Official website links:</b> <a href="https://www.wikidata.org/" rel="noopener">Wikidata</a></li><li><b>Drive times:</b> <a href="https://project-osrm.org/" rel="noopener">OSRM</a>, using data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></li><li><b>Maps:</b> <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a></li></ul><p class="disclaim">Independent site, not affiliated with any attraction. Queues are the times each attraction posts, and forecasts are guidance only. Always check official sources before you travel.</p><p><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p><p>Theme Park Clock · updated 27 Dec 2026, 17:32 UTC</p></footer></main>
 <script>(function(){
 /* The visitor's home attraction for today ("Your day"): kept on this device until midnight, shown at the top of every page. */
 /* One place for the visitor's location, so the iPhone only asks once: a fix is kept for 3 hours and shared by every page;
@@ -456,6 +456,11 @@ paint();
 /* the plain "Your day" link (not "Today in full", days/today.html) isn't needed once the chip shows; nor the chip on the Your day page itself */
 if(document.getElementById('homechip'))document.querySelectorAll('a.pill[href="day.html"],a.pill[href$="/day.html"]').forEach(a=>a.style.display='none');
 })();</script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script><script>
+/* readings more than 40 minutes apart: nobody was collecting, so leave a hole in the lines: a point every 15 minutes holding
+   undefined (null means a ride was closed) */
+const holes=P=>{const M=t=>+t.slice(0,2)*60+ +t.slice(3,5),out=[];P.forEach((p,i)=>{
+  if(i&&M(p[0])-M(P[i-1][0])>40)for(let t=M(P[i-1][0])+15;t<M(p[0])-7;t+=15)out.push([String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),undefined]);
+  out.push(p);});return out;};
 /* if the chart library can't load, only the charts go missing: without this the rest of the page's script stopped too */
 if(!window.Chart){window.Chart=class{destroy(){}update(){}resize(){}};Chart.defaults={font:{}};}
 const css=getComputedStyle(document.documentElement);
@@ -973,23 +978,23 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&window._dpf)window._dpf()
       document.querySelectorAll('#rd-daychips button').forEach((b,j)=>b.classList.toggle('on',j===i));
       if(dchart)dchart.destroy();
       /* forecast for the day (made from earlier days): one value per hour, drawn as a dashed line, carried on past the latest reading */
-      const fc=o[1].fc||null,labs=o[1].pts.map(p=>p[0]);
+      const fc=o[1].fc||null,pts=holes(o[1].pts),labs=pts.map(p=>p[0]);
       if(!labs.length&&fc)Object.keys(fc).sort().forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));
       if(fc&&labs.length){const lastH=+labs[labs.length-1].slice(0,2);Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));}
-      const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
+      const act=labs.map((t,i)=>i<pts.length&&pts[i][1]!==undefined?pts[i][1]:null);
       const sets=[{label:'Queue (actual)',data:act,
         borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}];
       const nf=(F,t,r5=R5)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return r5(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return r5(F[b]);};
       if(fc)sets.push({label:'Queue (forecast)',data:labs.map(t=>nf(fc,t)),borderColor:acc,borderDash:[6,4],borderWidth:2.5,
         fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
       /* availability through the day: actual (share of readings it was running, hour by hour) while there is data, then the forecast */
-      const ah={};o[1].pts.forEach(p=>{const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
-      const n=o[1].pts.length,AF=o[1].afh||R.afh||{},base=R.afc;
+      const ah={};pts.forEach(p=>{if(p[1]===undefined)return;const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
+      const n=pts.length,AF=o[1].afh||R.afh||{},base=R.afc;
       const avA=labs.map((t,i)=>i<n&&ah[t.slice(0,2)]?Math.round(100*ah[t.slice(0,2)][1]/ah[t.slice(0,2)][0]):null);
       const isToday=o[1].day===pToday;
       const hasF=o[1].afh||(isToday&&base!=null);const avF=hasF?labs.map(t=>AF[t.slice(0,2)]!=null?Math.round(AF[t.slice(0,2)]):(isToday&&base!=null?Math.round(base):null)):null;
       const avc=c('--accent2');
-      sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
+      sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:false,stepped:'middle'});
       if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(o[1].nodata)$('rd-daysub').textContent+=' No readings yet today: the attraction hasn\'t opened yet, or the feeds show nothing running so far.';
       $('rd-daysub').textContent+=fc?' Dashed lines are our forecast for the whole day, so you can see how close it was.'+(o[1].fm?' The hours still to come are adjusted to today\'s queues so far.':''):' Forecast lines appear once there are earlier days to learn from.';
@@ -1187,7 +1192,7 @@ function steps(){
 document.addEventListener('click',function(e){var b=e.target.closest('.instb');if(!b)return;e.preventDefault();
  if(dp){dp.prompt();dp.userChoice.finally(function(){dp=null;});return;}
  if(window.openSheet)openSheet(steps());});
-})();</script><script>(function(){var B='20261227171621';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script><script>/* Pull down to refresh, for the site opened from an iPhone or iPad home screen. Every browser, and Android's installed
+})();</script><script>(function(){var B='20261227173136';function chk(){fetch('/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(v){if(!v||!v.build||v.build<=B)return;var k='qt_reload_'+v.build;if(sessionStorage.getItem(k))return;if(busy){pend=1;return;}sessionStorage.setItem(k,1);location.reload();}).catch(function(){});}var busy=0,pend=0;addEventListener('pointerdown',function(){busy=1;},true);chk();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){busy=0;chk();}});addEventListener('pageshow',function(e){if(e.persisted){busy=0;chk();}});})();</script><script>/* Pull down to refresh, for the site opened from an iPhone or iPad home screen. Every browser, and Android's installed
    app, already has its own pull to refresh; only iOS drops it there, and navigator.standalone is true only there. */
 (function(){
 if(navigator.standalone!==true)return;
