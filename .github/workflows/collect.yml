@@ -125,18 +125,20 @@ jobs:
               gh api -X POST "repos/${{ github.repository }}/actions/workflows/youtube.yml/dispatches" -f ref=main && echo "Started the upload of $waiting waiting reel(s)."
             fi
           fi
-      # GitHub's cron often doesn't fire for this repo, so each manual run queues the next one
-      # at the following quarter hour. Only one run can wait in the queue, so chains can't pile up.
+      # GitHub's cron often doesn't fire for this repo, so each run queues the next one
+      # at the following quarter hour.
       # To stop it, disable this workflow in the Actions tab.
+      # Every run queues the next one, whoever started it, without checking for others first. The concurrency group keeps at
+      # most one run waiting, so runs can't pile up. (27 Dec: a run saw one of GitHub's own scheduled runs in the queue and
+      # left it to that, but it never took over, and the site stood still for hours.)
       - name: Queue the next run
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sleep $(( 900 - $(date +%s) % 900 ))
-          waiting=$(gh api "repos/${{ github.repository }}/actions/workflows/collect.yml/runs?status=queued" --jq '.total_count')
-          if [ "$waiting" = "0" ]; then
-            gh api -X POST "repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches" -f ref=main
-          else
-            echo "A run is already queued."
-          fi
+          for i in 1 2 3 4 5; do
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches" -f ref=main && exit 0
+            sleep 20
+          done
+          exit 1
