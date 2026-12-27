@@ -330,6 +330,26 @@ def local_days(days, all_metrics):
     return on, waiting
 
 
+GAP_AFTER, READING_MIN = 22, 15  # minutes: collections run every 15, so a longer wait than GAP_AFTER means one was missed
+THIN_SHARE = 0.5  # with less than this share of its open hours watched, an attraction's day gets no availability figure
+_GAPS = None
+
+
+def missed_minutes(start, end):
+    """Minutes between two times when the collector itself wasn't running (27 Dec: 9:15am to 5:10pm, bar one reading). Nobody was
+    looking, so that time says nothing about rides and must never count as closed."""
+    global _GAPS
+    if _GAPS is None:
+        ts = [datetime.fromisoformat(t) for t in db.sample_times()]
+        _GAPS = [(a + timedelta(minutes=READING_MIN), b) for a, b in zip(ts, ts[1:]) if (b - a).total_seconds() > GAP_AFTER * 60]
+    return sum(max(0.0, (min(b, end) - max(a, start)).total_seconds() / 60) for a, b in _GAPS)
+
+
+def no_figure(avail):
+    """True when a day can't have an availability figure, so nothing may learn from it: a stuck feed, or too few readings."""
+    return bool(avail.get("stale") or avail.get("thin"))
+
+
 def classify_closures(days, all_metrics, cfg):
     """Split rides that never opened on a day into scheduled closures and unplanned all-day closures.
 
@@ -383,9 +403,11 @@ def classify_closures(days, all_metrics, cfg):
             a["scheduled"], a["unplanned"] = sched, unpl
             a["history_days"] = len(prev)
             adv = advertised_hours().get((park, d))
+            whole = (datetime.fromisoformat(m["last_ts"]) - datetime.fromisoformat(m["first_ts"])).total_seconds() / 60 + a["step"]
+            missed = missed_minutes(datetime.fromisoformat(m["first_ts"]), datetime.fromisoformat(m["last_ts"]))
             if adv:
                 # compare with advertised hours, up to the latest reading on a day still in progress
-                step = a["park_hours"] * 60 / max(1, len(m["timeline"]))
+                step = a["step"]
                 first_ts = datetime.fromisoformat(m["first_ts"])
                 last_ts = datetime.fromisoformat(m["last_ts"])
                 # if the collector itself only started after opening time, don't count that gap as lost
@@ -396,7 +418,9 @@ def classify_closures(days, all_metrics, cfg):
                 a["advertised"] = f"{adv[0]}–{adv[1]}"
                 a["advertised_h"] = adv[2]
                 # before the advertised opening nothing is owed yet (readings then are rides testing), so nothing is counted
-                a["park_hours"] = round(max(step / 60, (end - start).total_seconds() / 3600), 2) if last_ts >= adv[3] else 0.0
+                whole = (end - start).total_seconds() / 60
+                missed = missed_minutes(start, end) if last_ts >= adv[3] else 0
+                a["park_hours"] = round(max(step, whole - missed) / 60, 2) if last_ts >= adv[3] else 0.0
                 a["possible_h"] = round(a["rides"] * a["park_hours"], 1)
             a["allday_h"] = round(len(unpl) * a["park_hours"], 1)
             a["possible_h"] = round(a["possible_h"] + a["allday_h"], 1)
@@ -405,6 +429,11 @@ def classify_closures(days, all_metrics, cfg):
             a["pct"] = round(min(100.0, 100 * a["actual_h"] / a["possible_h"]), 1) if a["possible_h"] else None
             if (park, d) in stale:
                 a["stale"] = True
+                a.update(possible_h=0.0, actual_h=0.0, down_h=0.0, edge_h=0.0, allday_h=0.0, pct=None)
+            elif missed > (1 - THIN_SHARE) * whole:
+                # most of the day went unwatched: a few readings can't say how long rides ran, or that one never opened
+                a["thin"] = True
+                a["unplanned"] = unpl = []
                 a.update(possible_h=0.0, actual_h=0.0, down_h=0.0, edge_h=0.0, allday_h=0.0, pct=None)
             sched_keys = {(x["ride"], x["land"]) for x in sched}
             unpl_keys = {(x["ride"], x["land"]) for x in unpl}
@@ -707,7 +736,7 @@ def analyse_day(day, cfg=None):
         despike(samples, ts_sorted)
         # sample interval in minutes (median gap), used for downtime minutes
         times = [datetime.fromisoformat(t) for t in ts_sorted]
-        gaps = [(b - a).total_seconds() / 60 for a, b in zip(times, times[1:])]
+        gaps = [(b - a).total_seconds() / 60 for a, b in zip(times, times[1:]) if not missed_minutes(a, b)]
         interval = statistics.median(gaps) if gaps else 15
 
         timeline = []
@@ -748,7 +777,7 @@ def analyse_day(day, cfg=None):
         n_possible, step = len(ts_sorted) - len(outside), interval  # every sample within its advertised hours
         if n_possible and open_at is not None and close_at is not None:
             end = min(close_at, times[-1] + timedelta(minutes=interval))
-            step = min(interval, (end - open_at).total_seconds() / 60 / n_possible)
+            step = min(interval, max(1, (end - open_at).total_seconds() / 60 - missed_minutes(open_at, end)) / n_possible)
         for (rid, name, land), obs in rides.items():
             open_idx = [i for i, o in enumerate(obs) if o[1]]
             if not open_idx:
@@ -795,7 +824,7 @@ def analyse_day(day, cfg=None):
         possible = sum(r["possible_min"] for r in ride_stats)
         actual = sum(r["open_min"] for r in ride_stats)
         avail = {
-            "park_hours": round(len(ts_sorted) * interval / 60, 2),
+            "park_hours": round(len(ts_sorted) * interval / 60, 2), "step": interval,
             "rides": len(ride_stats),
             "never_opened": len(rides) - len(ride_stats),
             "allday_h": 0.0, "scheduled": [], "unplanned": [],
@@ -1299,6 +1328,11 @@ def page(title, hero, body, cfg, script="", body_class="", desc="", path=None, i
 
 # Shared chart helpers (plain JS, no Python formatting)
 CHART_HELPERS = """
+/* readings more than 40 minutes apart: nobody was collecting, so leave a hole in the lines: a point every 15 minutes holding
+   undefined (null means a ride was closed) */
+const holes=P=>{const M=t=>+t.slice(0,2)*60+ +t.slice(3,5),out=[];P.forEach((p,i)=>{
+  if(i&&M(p[0])-M(P[i-1][0])>40)for(let t=M(P[i-1][0])+15;t<M(p[0])-7;t+=15)out.push([String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),undefined]);
+  out.push(p);});return out;};
 /* if the chart library can't load, only the charts go missing: without this the rest of the page's script stopped too */
 if(!window.Chart){window.Chart=class{destroy(){}update(){}resize(){}};Chart.defaults={font:{}};}
 const css=getComputedStyle(document.documentElement);
@@ -1525,9 +1559,9 @@ TIP_JS = r"""
   const hbar=(rows,unit)=>{const o=base(unit);o.indexAxis='y';o.scales.y.ticks={font:{size:10},callback:function(v){const l=this.getLabelForValue(v);return l.length>22?l.slice(0,21)+'…':l;}};o.scales.y.grid={display:false};o.scales.y.title={display:false};o.scales.x.title={display:true,text:unit,font:{size:10}};
     o.scales.x.grid={color:c('--line')};return {type:'bar',data:{labels:rows.map(r=>r[0]),datasets:[{data:rows.map(r=>r[1]),backgroundColor:rows.map(r=>unit==='min down'?c('--vbusy'):LVc(r[1])),borderRadius:4}]},options:o};};
   function spec(k,d,el){
-    const lab=d.tl.map(p=>p[0]);
-    if(k==='avg')return ['Average wait through the day','Across every open ride, every 15 minutes',line(lab,d.tl.map(p=>p[1]),acc(),'min')];
-    if(k==='peak'){const cfg=line(lab,d.tl.map(p=>p[1]),acc(),'min');const i=lab.indexOf(d.peak[0]);
+    const tl=holes(d.tl),lab=tl.map(p=>p[0]);
+    if(k==='avg')return ['Average wait through the day','Across every open ride, every 15 minutes',line(lab,tl.map(p=>p[1]),acc(),'min')];
+    if(k==='peak'){const cfg=line(lab,tl.map(p=>p[1]),acc(),'min');const i=lab.indexOf(d.peak[0]);
       cfg.data.datasets[0].pointRadius=lab.map((_,j)=>j===i?6:0);cfg.data.datasets[0].pointBackgroundColor=c('--vbusy');
       return ['Peak at '+d.peak[0],'Average wait across the park, with the peak marked',cfg];}
     if(k==='quiet'){const h=Object.keys(d.hourly);const v=h.map(x=>d.hourly[x]);const mn=Math.min(...v.filter(x=>x>0));
@@ -1536,7 +1570,7 @@ TIP_JS = r"""
     if(k==='busy'){if(!d.top_avg.length)return null;return ['Busiest rides today','Average posted wait while running',hbar(d.top_avg,'min')];}
     if(k==='down'){if(!d.down.length)return ['No temporary delays','Every ride that opened has stayed running today',null];
       return ['Time in temporary delay','Minutes each ride was down after opening',hbar(d.down,'min down')];}
-    if(k==='wx'){const t=d.tl.map(p=>p[2]),r=d.tl.map(p=>p[3]);if(!t.some(x=>x!=null))return null;
+    if(k==='wx'){const t=tl.map(p=>p[2]),r=tl.map(p=>p[3]);if(!t.some(x=>x!=null))return null;
       const o=base('°C');o.scales.y.beginAtZero=false;o.scales.y2={position:'right',beginAtZero:true,suggestedMax:3,grid:{display:false},ticks:{font:{size:10}},title:{display:true,text:'mm'}};
       return ['Weather through the day','Temperature and rain forecast for the next hour',{data:{labels:lab,datasets:[
         {type:'line',data:t,borderColor:c('--warm'),borderWidth:2.5,pointRadius:0,tension:.3,yAxisID:'y'},
@@ -1550,7 +1584,7 @@ TIP_JS = r"""
       {const RT=window.QT_RT||{};for(const p in RT)if(RT[p][n]){sr=sr||RT[p][n].s;fc=RT[p][n].fc||null;break;}}
       if(!sr||!sr.length)return [n,'No queue readings for it yet today.',null];
       /* actual queue (solid) and the forecast for the whole day (dashed), on one time axis */
-      const lab=sr.map(p=>p[0]);
+      sr=holes(sr);const lab=sr.map(p=>p[0]);
       if(fc){const lastH=+lab[lab.length-1].slice(0,2),firstH=+lab[0].slice(0,2);
         Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
         Object.keys(fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
@@ -1594,11 +1628,11 @@ RIDE_TIP_JS = r"""
       pop.querySelector('.tp-sub').innerHTML='Posted wait through today.<div class="lleg">'+sw(0,'Queue (actual)')+(d.fc?sw(1,'Queue (forecast)'):'')+'<span><i style="display:inline-block;width:12px;height:10px;background:'+c('--vbusy')+'55;border-radius:2px;margin-right:5px"></i>Not running</span></div>';
       const avc=d.av==null?'':d.av>=95?'quiet':d.av>=85?'moderate':d.av>=70?'busy':'vbusy';
       pop.querySelector('.tp-foot').innerHTML=`<span>Availability <b class="tx-${avc}">${d.av==null?'–':d.av+'%'}</b></span><span>Temporary delay <b>${d.down} min</b></span><span>Avg <b>${Math.round(d.avg)} min</b> · peak <b>${d.max} min</b></span>`;
-      const lab=d.s.map(p=>p[0]);
+      const S=holes(d.s),lab=S.map(p=>p[0]);
       if(d.fc&&lab.length){const lastH=+lab[lab.length-1].slice(0,2),firstH=+lab[0].slice(0,2);  /* stretch the axis over every forecast hour */
         Object.keys(d.fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>lab.push(String(h).padStart(2,'0')+':00'));
         Object.keys(d.fc).map(Number).filter(h=>h<firstH).sort((a,b)=>b-a).forEach(h=>lab.unshift(String(h).padStart(2,'0')+':00'));}
-      const off=lab.indexOf(d.s[0][0]),w=lab.map((t,i)=>i>=off&&i-off<d.s.length?d.s[i-off][1]:null);
+      const off=lab.indexOf(S[0][0]),w=lab.map((t,i)=>i>=off&&i-off<S.length?S[i-off][1]:null);
       const nf=(F,t,r5=v=>Math.round(v/5+1e-7)*5)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return r5(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return r5(F[b]);};const fcl=d.fc?lab.map(t=>nf(d.fc,t)):null;
       const top=Math.max(5,...w.filter(x=>x!=null),...(fcl||[]).filter(x=>x!=null));
       if(ch){ch.destroy();ch=null;}
@@ -1606,7 +1640,7 @@ RIDE_TIP_JS = r"""
         {type:'line',label:'Posted wait',data:w,borderColor:hex(c('--accent')),borderWidth:2.5,pointRadius:0,tension:.3,cubicInterpolationMode:'monotone',spanGaps:false,fill:true,
          backgroundColor:x=>x.chart.chartArea?fade(x.chart.ctx,x.chart.chartArea,hex(c('--accent'))):'transparent'},
         ...(fcl?[{type:'line',label:'Forecast',data:fcl,borderColor:hex(c('--accent')),borderDash:[5,4],borderWidth:2,pointRadius:0,tension:.3,spanGaps:true,fill:false}]:[]),
-        {type:'bar',label:'Not running',data:w.map((v,i)=>v==null&&i>=off&&i-off<d.s.length?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
+        {type:'bar',label:'Not running',data:w.map((v,i)=>v===null&&i>=off&&i-off<S.length?top:null),backgroundColor:c('--vbusy')+'55',barPercentage:1,categoryPercentage:1}]},
         options:{maintainAspectRatio:false,animation:{duration:200},plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>x.dataset.label==='Not running'?'Not running':x.raw==null?null:x.dataset.label+': '+x.raw+' min'}}},
           scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:{beginAtZero:true,max:Math.ceil(top/5)*5,grid:{color:c('--line')},border:{display:false},ticks:{font:{size:10}}}}}});}
     pop.classList.add('on');const r=el.getBoundingClientRect(),pw=pop.offsetWidth;
@@ -2260,7 +2294,7 @@ def avail_forecast(slug, before, days, all_metrics, lookback=30):
     weighted most, pulled towards the attraction's own figure while there's little history; the attraction's
     figure is pulled towards FC_PRIOR the same way. So a forecast for a past day can be checked against what happened.
     """
-    hist = [d for d in days if d < before and slug in all_metrics[d] and not all_metrics[d][slug]["avail"].get("stale")][-lookback:]
+    hist = [d for d in days if d < before and slug in all_metrics[d] and not no_figure(all_metrics[d][slug]["avail"])][-lookback:]
     pm, pw = _wmean([all_metrics[d][slug]["avail"]["pct"] for d in hist if all_metrics[d][slug]["avail"]["pct"] is not None])
     pf = (pm * pw + FC_PRIOR * FC_K) / (pw + FC_K) if pw else FC_PRIOR
     per = defaultdict(dict)
@@ -2448,7 +2482,7 @@ def avail_week(slug, last, days, all_metrics, ahead=False):
         a = m["avail"] if m else {}
         there = d in all_metrics and i  # its own page isn't linked
         wk.append([d, None if a.get("pct") is None else round(a["pct"]), ("index" if d >= uk.isoformat() else d) if there else 0])
-        if not m or a.get("stale"):
+        if not m or no_figure(a):
             continue
         act, pos = act + a["actual_h"], pos + a["possible_h"]
         for r in m["rides"]:
@@ -2473,6 +2507,8 @@ def avail_card(card, slug, m, day, days, all_metrics, live):
     keep = {k: card[k] for k in ("s", "l", "c", "o", "now", "av", "avl", "ht", "d", "y", "down")}
     if a.get("stale"):  # the feed never stops, so there is nothing to work a figure out from
         return {**{k: card[k] for k in ("s", "l", "c")}, "r": [], "no": "Its live feed doesn't show when rides close"}
+    if a.get("thin"):
+        return {**{k: card[k] for k in ("s", "l", "c")}, "r": [], "no": "Too few readings that day for a fair figure"}
     week, r7 = avail_week(slug, day, days, all_metrics, ahead=live)
     rides = []
     for r in m["rides"]:
@@ -2601,7 +2637,7 @@ def weather_effects(before, all_metrics, cfg):
     for d in sorted(all_metrics):
         if d < before:
             for slug, m in all_metrics[d].items():
-                if m["avg_wait"] and m["avg_wait"] >= 2 and len(m["timeline"]) >= 8:
+                if m["avg_wait"] and m["avg_wait"] >= 2 and len(m["timeline"]) >= 8 and not m["avail"].get("thin"):
                     dt, c = date.fromisoformat(d), country_of(info.get(slug, {}))
                     by[slug].append((dt, c, math.log(m["avg_wait"] / day_factor(dt, c, cfg)[0]), weather_kinds(day_weather(m))))
     found, calm_day = defaultdict(lambda: defaultdict(list)), defaultdict(list)
@@ -2653,7 +2689,9 @@ def forecast_park(slug, country, days, all_metrics, cfg, horizon=45):
     the weekday pattern is learned from the park's own data. Closed days come from the advertised schedule.
     "wait" is exact, for rankings and the crowd level; "show", "fam" and "thr" are in 5-minute steps, for display.
     """
-    hist = [(date.fromisoformat(d), all_metrics[d][slug]["avg_wait"]) for d in days if slug in all_metrics[d]]
+    seen = [d for d in days if slug in all_metrics[d]]
+    seen = [d for d in seen if not all_metrics[d][slug]["avail"].get("thin")] or seen  # a few readings aren't a day's average
+    hist = [(date.fromisoformat(d), all_metrics[d][slug]["avg_wait"]) for d in seen]
     wf = list(WEEKDAY_PRIOR)
     plain = [(d, w) for d, w in hist if not schools_off(d.isoformat(), country, cfg)
              and d.isoformat() not in cfg.get("public_holidays", {}).get(country, [])]  # holidays would hide the weekday pattern
@@ -2906,7 +2944,7 @@ def day_heat(slug, m, day, days, all_metrics):
         q, fq, fa = r.get("hourly", {}), r.get("fc_show", {}), af["hourly"].get(r["ride"], {})
         hs = [x[0] for x in out]
         per[r["ride"]] = [[whole(q, h) for h in hs], [None if fq.get(h) is None else r5(fq[h]) for h in hs], [ran_a[r["ride"]].get(h) for h in hs], [whole(fa, h) for h in hs],
-                          None if r.get("fc_avg") is None else r5(r["fc_avg"]), round(100 * r["open_min"] / owed(r)) if owed(r) and not a.get("stale") else None,
+                          None if r.get("fc_avg") is None else r5(r["fc_avg"]), round(100 * r["open_min"] / owed(r)) if owed(r) and not no_figure(a) else None,
                           whole(af["rides"], r["ride"])]
     _HEAT[slug, day, id(m)] = {"h": out, "f": round(af["pct"]) if af["n"] else None, "r": per}
     return _HEAT[slug, day, id(m)]
@@ -4260,7 +4298,10 @@ def ride_history(slug, days, all_metrics, cfg):
         should = int(round(a["park_hours"] * 60))
         for r in m["rides"]:
             possible = max(r["open_min"], should if a.get("advertised") else r["possible_min"])
-            rec(r["ride"], r["land"])["days"][d] = [r["avg"], r["max"], min(r["open_min"], possible), possible, r["down_min"], "ran"]
+            run = min(r["open_min"], possible)
+            if a.get("thin"):  # too few readings for an availability figure; the queues seen still count
+                run = possible = 0
+            rec(r["ride"], r["land"])["days"][d] = [r["avg"], r["max"], run, possible, r["down_min"], "ran"]
         for r in a.get("unplanned", []):
             rec(r["ride"], r["land"])["days"][d] = [0, 0, 0, should, 0, "shut"]
         for r in a.get("scheduled", []):
@@ -4331,7 +4372,7 @@ def ride_history(slug, days, all_metrics, cfg):
         if not fd["n"]:
             continue
         actual = {}
-        for r in m["rides"]:
+        for r in [] if m["avail"].get("thin") else m["rides"]:  # a few readings can't show how good a forecast was
             pos = max(r["open_min"], r["possible_min"])
             if pos:
                 actual[r["ride"]] = 100 * r["open_min"] / pos
@@ -4553,23 +4594,23 @@ RIDE_JS = r"""
       document.querySelectorAll('#rd-daychips button').forEach((b,j)=>b.classList.toggle('on',j===i));
       if(dchart)dchart.destroy();
       /* forecast for the day (made from earlier days): one value per hour, drawn as a dashed line, carried on past the latest reading */
-      const fc=o[1].fc||null,labs=o[1].pts.map(p=>p[0]);
+      const fc=o[1].fc||null,pts=holes(o[1].pts),labs=pts.map(p=>p[0]);
       if(!labs.length&&fc)Object.keys(fc).sort().forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));
       if(fc&&labs.length){const lastH=+labs[labs.length-1].slice(0,2);Object.keys(fc).map(Number).filter(h=>h>lastH).sort((a,b)=>a-b).forEach(h=>labs.push(String(h).padStart(2,'0')+':00'));}
-      const act=labs.map((t,i)=>i<o[1].pts.length?o[1].pts[i][1]:null);
+      const act=labs.map((t,i)=>i<pts.length&&pts[i][1]!==undefined?pts[i][1]:null);
       const sets=[{label:'Queue (actual)',data:act,
         borderColor:acc,borderWidth:3,fill:true,spanGaps:false,backgroundColor:ctx=>ctx.chart.chartArea?fade(ctx.chart.ctx,ctx.chart.chartArea,acc):'transparent',pointRadius:0,pointHoverRadius:5,tension:.3}];
       const nf=(F,t,r5=R5)=>{if(!F)return null;const h=t.slice(0,2);if(F[h]!=null)return r5(F[h]);const ks=Object.keys(F);if(!ks.length)return null;let b=ks[0];ks.forEach(k=>{if(Math.abs(+k-+h)<Math.abs(+b-+h))b=k;});return r5(F[b]);};
       if(fc)sets.push({label:'Queue (forecast)',data:labs.map(t=>nf(fc,t)),borderColor:acc,borderDash:[6,4],borderWidth:2.5,
         fill:false,spanGaps:true,pointRadius:0,pointHoverRadius:4,tension:.3});
       /* availability through the day: actual (share of readings it was running, hour by hour) while there is data, then the forecast */
-      const ah={};o[1].pts.forEach(p=>{const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
-      const n=o[1].pts.length,AF=o[1].afh||R.afh||{},base=R.afc;
+      const ah={};pts.forEach(p=>{if(p[1]===undefined)return;const h=p[0].slice(0,2);(ah[h]=ah[h]||[0,0])[0]++;if(p[1]!=null)ah[h][1]++;});
+      const n=pts.length,AF=o[1].afh||R.afh||{},base=R.afc;
       const avA=labs.map((t,i)=>i<n&&ah[t.slice(0,2)]?Math.round(100*ah[t.slice(0,2)][1]/ah[t.slice(0,2)][0]):null);
       const isToday=o[1].day===pToday;
       const hasF=o[1].afh||(isToday&&base!=null);const avF=hasF?labs.map(t=>AF[t.slice(0,2)]!=null?Math.round(AF[t.slice(0,2)]):(isToday&&base!=null?Math.round(base):null)):null;
       const avc=c('--accent2');
-      sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:true,stepped:'middle'});
+      sets.push({label:'Availability (actual)',data:avA,borderColor:avc,backgroundColor:avc,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.2,yAxisID:'y2',spanGaps:false,stepped:'middle'});
       if(avF&&avF.some(v=>v!=null))sets.push({label:'Availability (forecast)',data:avF,borderColor:avc,backgroundColor:avc,borderDash:[3,4],borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y2',spanGaps:true,stepped:'middle'});
       if(o[1].nodata)$('rd-daysub').textContent+=' No readings yet today: the attraction hasn\'t opened yet, or the feeds show nothing running so far.';
       $('rd-daysub').textContent+=fc?' Dashed lines are our forecast for the whole day, so you can see how close it was.'+(o[1].fm?' The hours still to come are adjusted to today\'s queues so far.':''):' Forecast lines appear once there are earlier days to learn from.';
