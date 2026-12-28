@@ -353,7 +353,9 @@
 "qid": "Q124472569"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.avonturenpark.nl/"
 },
 "bellewaerde": {
 "checked": "2026-12-28",
@@ -1828,7 +1830,9 @@
 "visitors": [
 3232000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/canadaswonderland"
 },
 "carowinds": {
 "checked": "2026-12-28",
@@ -2340,7 +2344,9 @@
 "visitors": [
 12666000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://zh.chimelong.com/oceankingdom/"
 },
 "chimelong-paradise": {
 "checked": "2026-12-28",
@@ -2349,13 +2355,17 @@
 "visitors": [
 3711000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://int.chimelong.com/en_US/GZ/paradise"
 },
 "cinecitta-world": {
 "checked": "2026-12-28",
 "qid": "Q3677153",
 "rides": [],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.cinecittaworld.it/"
 },
 "disney-california-adventure": {
 "checked": "2026-12-28",
@@ -3877,7 +3887,9 @@
 "visitors": [
 8782000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://disneyworld.disney.go.com/destinations/animal-kingdom/"
 },
 "disneys-hollywood-studios": {
 "checked": "2026-12-28",
@@ -5494,7 +5506,9 @@
 "visitors": [
 12109000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://disneyworld.disney.go.com/destinations/epcot/"
 },
 "europa-park": {
 "checked": "2026-12-28",
@@ -5844,13 +5858,17 @@
 "visitors": [
 4727000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.everland.com/"
 },
 "familypark": {
 "checked": "2026-12-28",
 "qid": "Q1395407",
 "rides": [],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.familypark.at/"
 },
 "farup-sommerland": {
 "checked": "2026-12-28",
@@ -5890,7 +5908,9 @@
 "qid": "Q106372161"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.faarupsommerland.dk/"
 },
 "ferrari-land": {
 "checked": "2026-12-28",
@@ -6029,7 +6049,9 @@
 "qid": "Q119156676"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.fujiq.jp/"
 },
 "futuroscope": {
 "checked": "2026-12-28",
@@ -6420,7 +6442,9 @@
 "qid": "Q10551849"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.gronalund.com"
 },
 "hansa-park": {
 "checked": "2026-12-28",
@@ -7162,7 +7186,9 @@
 "visitors": [
 7700000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.hongkongdisneyland.com/destinations/theme-park/"
 },
 "kennywood": {
 "checked": "2026-12-28",
@@ -7805,7 +7831,9 @@
 "qid": "Q22491697"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.laronde.com/"
 },
 "le-pal": {
 "checked": "2026-12-28",
@@ -7859,7 +7887,9 @@
 "visitors": [
 720000,
 2026
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.lepal.com"
 },
 "legoland-billund": {
 "checked": "2026-12-28",
@@ -8078,13 +8108,17 @@
 "checked": "2026-12-28",
 "qid": "Q29168099",
 "rides": [],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.legoland.jp/"
 },
 "legoland-korea": {
 "checked": "2026-12-28",
 "qid": "Q93494499",
 "rides": [],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.legoland.kr"
 },
 "legoland-new-york": {
 "checked": "2026-12-28",
@@ -9179,7 +9213,9 @@
 "visitors": [
 17800000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://disneyworld.disney.go.com/destinations/magic-kingdom/"
 },
 "michigans-adventure": {
 "checked": "2026-12-28",
@@ -9642,13 +9678,17 @@
 "qid": "Q15954410"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.oceanpark.com.hk/"
 },
 "panoramagique": {
 "checked": "2026-12-28",
 "qid": "Q21562209",
 "rides": [],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": null
 },
 "parc-asterix": {
 "checked": "2026-12-28",
@@ -10656,7 +10696,9 @@
 "visitors": [
 805000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.plopsa.com/de/plopsaland-deutschland"
 },
 "portaventura-park": {
 "checked": "2026-12-28",
@@ -10914,7 +10956,7 @@
 "website": "https://sesameplace.com/san-diego/"
 },
 "shanghai-disneyland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q865312",
 "rides": [
 {
@@ -11055,17 +11097,6 @@
 "qid": "Q21527656"
 },
 {
-"by": "Jeremy Thompson",
-"f": "shanghai-disneyland/5795ee73ab.jpg",
-"img": "Enchanted Storybook Castle.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Enchanted Storybook Castle"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Enchanted_Storybook_Castle.jpg",
-"qid": "Q21512567"
-},
-{
 "by": "xiquinhosilva",
 "f": "shanghai-disneyland/f1ff2ed398.jpg",
 "img": "Entrane to Pirates of the Caribbean Battle for the Sunken Treasure at Shanghai Disneyland Park.jpg",
@@ -11077,6 +11108,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Entrane_to_Pirates_of_the_Caribbean_Battle_for_the_Sunken_Treasure_at_Shanghai_Disneyland_Park.jpg",
 "qid": "Q22806783"
+},
+{
+"by": "Jeremy Thompson",
+"f": "shanghai-disneyland/5795ee73ab.jpg",
+"img": "Enchanted Storybook Castle.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Enchanted Storybook Castle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Enchanted_Storybook_Castle.jpg",
+"qid": "Q21512567"
 },
 {
 "by": "Jeremy Thompson",
@@ -11127,9 +11169,7 @@
 "visitors": [
 14994000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://en.shanghaidisneyresort.com.cn/en/"
+]
 },
 "silver-dollar-city": {
 "checked": "2026-12-28",
@@ -11505,7 +11545,9 @@
 "qid": "Q7605686"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.frontiercity.com/"
 },
 "six-flags-great-adventure": {
 "checked": "2026-12-28",
@@ -11669,7 +11711,9 @@
 "visitors": [
 3045000,
 2024
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/greatamerica"
 },
 "six-flags-great-escape": {
 "checked": "2026-12-28",
@@ -11699,7 +11743,9 @@
 "qid": "Q2410399"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://greatescapeparks.enchantedparks.com"
 },
 "six-flags-magic-mountain": {
 "checked": "2026-12-28",
@@ -11870,7 +11916,9 @@
 "visitors": [
 3184000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/magicmountain"
 },
 "six-flags-new-england": {
 "checked": "2026-12-28",
@@ -11932,7 +11980,9 @@
 "qid": "Q113559385"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/newengland"
 },
 "six-flags-over-georgia": {
 "checked": "2026-12-28",
@@ -11985,7 +12035,9 @@
 "qid": "Q1938431"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/overgeorgia"
 },
 "six-flags-over-texas": {
 "checked": "2026-12-28",
@@ -12015,7 +12067,9 @@
 "qid": "Q141251805"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/overtexas"
 },
 "six-flags-qiddiya-city": {
 "checked": "2026-12-28",
@@ -12034,7 +12088,9 @@
 "qid": "Q131686270"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://sixflagsqiddiyacity.com/ar"
 },
 "thorpe-park": {
 "checked": "2026-12-28",
@@ -12467,7 +12523,9 @@
 "visitors": [
 15200000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.tokyodisneyresort.jp/tdl/"
 },
 "tokyo-disneysea": {
 "checked": "2026-12-28",
@@ -12702,7 +12760,9 @@
 "visitors": [
 12600000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.tokyodisneyresort.jp/tds/"
 },
 "toverland": {
 "checked": "2026-12-28",
@@ -13231,7 +13291,9 @@
 "visitors": [
 9200000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.universalorlando.com/Theme-Parks/Islands-of-Adventure.aspx"
 },
 "universal-studios-beijing": {
 "checked": "2026-12-28",
@@ -13252,7 +13314,9 @@
 "visitors": [
 9804000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": null
 },
 "universal-studios-florida": {
 "checked": "2026-12-28",
@@ -13430,7 +13494,9 @@
 "visitors": [
 9300000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.universalorlando.com/Theme_Parks/Universal_Studios_Orlando/universal_studios_florida.aspx"
 },
 "universal-studios-hollywood": {
 "checked": "2026-12-28",
@@ -13498,7 +13564,9 @@
 "visitors": [
 8000000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.universalstudioshollywood.com"
 },
 "universal-studios-japan": {
 "checked": "2026-12-28",
@@ -13619,7 +13687,9 @@
 "visitors": [
 16040000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.usj.co.jp/"
 },
 "valleyfair": {
 "checked": "2026-12-28",
@@ -13649,7 +13719,9 @@
 "qid": "Q1383424"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://valleyfair.enchantedparks.com"
 },
 "vulcania": {
 "checked": "2026-12-28",
@@ -13658,7 +13730,9 @@
 "visitors": [
 355000,
 2018
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.vulcania.com"
 },
 "walibi-belgium": {
 "checked": "2026-12-28",
@@ -14901,7 +14975,9 @@
 "qid": "Q2058140"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://worldsoffun.enchantedparks.com"
 }
 }
 }
