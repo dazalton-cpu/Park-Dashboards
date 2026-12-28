@@ -29,6 +29,7 @@ from datetime import date, timedelta
 
 import numpy as np
 
+import presenter
 import shorts
 from shorts import FPS, H, INK, NAVY, POP, POP_BG, QUIET, SR, W, ease, plt
 from matplotlib.patches import Circle, Ellipse, FancyBboxPatch, Polygon
@@ -198,7 +199,7 @@ def tidy(name, n):
     return name if len(name) <= n else name[:n - 1].rstrip(" -:,") + "…"
 
 
-def video(kind, day, out, stills=None, until=None):
+def video(kind, day, out, stills=None, until=None, with_her=False):
     last = until or day - timedelta(days=1)
     items = ranking(kind, last)
     n = len(items)
@@ -225,6 +226,16 @@ def video(kind, day, out, stills=None, until=None):
     zoom = 9000
     t_intro, t_recap, t_end = 3.6, 3.5, 2.8
     each = [3.8] * (n - 1) + [4.7]  # the winner gets the longest
+    opening = ending = None
+    if with_her:  # the AI presenter opens and closes the reel, and talks over the rest
+        gone = presenter.absent(["week", "end-1"], ["recap"] + [f"place-{i + 1}-{it['slug']}" for i, it in enumerate(items)])
+        if kind != "uk" or gone:
+            print("::warning::Made without the presenter, these clips are missing: " + (", ".join(gone) or "only the UK reel has them"))
+        else:
+            opening, ending = shorts.PresenterClip("week"), shorts.PresenterClip("end-1")
+            t_intro, t_end = opening.length, ending.length
+            if n > 4:
+                each, t_recap = [3.4] * (n - 1) + [3.95], 3.3  # 29.7 s
     starts = [t_intro + sum(each[:i]) for i in range(n)]
     s_recap = t_intro + sum(each)
     s_end = s_recap + t_recap
@@ -382,7 +393,16 @@ def video(kind, day, out, stills=None, until=None):
         text(fig, x0 + wd / 2, top - rh * n - .035, note, 13.5, "center", "#5b6475", a=a)
 
     def draw(fig, t):
-        if t >= s_end:
+        if t >= s_end and ending:
+            te = t - s_end
+            ending.show(fig, te)
+            say(fig, .5, .40, "Don't forget to\nlike & share", 46, fg="#0a0a23", bg=POP[2], a=ease(te / .3))
+            say(fig, .5, .315, "Follow for more\nride availability", 32, fg="#0a0a23", bg=POP[1], a=ease((te - .5) / .3))
+        elif t < t_intro and opening:
+            opening.show(fig, t)
+            for i, ln in enumerate(hook.split("\n")):
+                say(fig, .5, .425 - i * .057, ln, 36 * min(1, 26 / len(ln)), fg="#0a0a23", bg=POP[(0, 1, 3)[i]], a=ease((t - .5 - i * .15) / .3))
+        elif t >= s_end:
             shorts.end_card(fig, min((t - s_end) / 1.2, 1), period, follow="Follow for more\nof the world's best rides"
                             if rides else "Follow for more\nride availability", te=t - s_end)
         elif t >= s_recap:
@@ -407,13 +427,17 @@ def video(kind, day, out, stills=None, until=None):
     for f in range(int(total * FPS)):
         v.frame(draw, f / FPS)
     v.close()
-    add_sound(silent, out, total, t_intro, starts, s_end, items[0])
+    lines = []
+    if opening:
+        lines = [(0, opening.voice), (s_end, ending.voice), (s_recap + .1, presenter.sound(presenter.voice_file("recap"), SR))]
+        lines += [(starts[k] + .1, presenter.pct_line(n - k, items[n - 1 - k]["slug"], items[n - 1 - k]["pct"], SR, each[k] - .15)) for k in range(n)]
+    add_sound(silent, out, total, t_intro, starts, s_end, items[0], lines)
     os.remove(silent)
-    write_caption(base, kind, items, day, full, where)
+    write_caption(base, kind, items, day, full, where, bool(opening))
     print(f"Wrote {out} ({total:.1f}s)")
 
 
-def add_sound(silent, out, total, t_intro, starts, s_end, top):
+def add_sound(silent, out, total, t_intro, starts, s_end, top, lines=()):
     """The nightly reel's mix: code-made music that dips as each train rushes past, real ride sounds on top."""
     music = shorts.score(total, [1.4] + starts + [s_end], 0, 0, t_intro - 1.2, starts[-1], True).astype(float) / 32767
     passes = [t_intro - .1] + starts[1:]
@@ -423,6 +447,8 @@ def add_sound(silent, out, total, t_intro, starts, s_end, top):
     duck = 1 - .55 * np.maximum(shorts.sfx_moments(total, passes), shorts.sfx_moments(total, [passes[-1] - 1.2], 3.0))[:len(music)]
     mix = np.tanh((music[:, None] * (.8 * duck)[:, None] + fx * .75) * 1.1)
     mix *= np.minimum(1, (total - np.arange(len(mix)) / SR) / 1.8)[:, None]
+    if lines:
+        mix = shorts.add_voice(mix / (np.abs(mix).max() + 1e-9) * .6, lines)
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "score.wav")
         shorts.write_wav(wav, (mix / (np.abs(mix).max() + 1e-9) * .89 * 32767).astype(np.int16))
@@ -430,7 +456,7 @@ def add_sound(silent, out, total, t_intro, starts, s_end, top):
                         "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
 
 
-def write_caption(base, kind, items, day, full, where):
+def write_caption(base, kind, items, day, full, where, ai=False):
     # Daz: the description never gives away the results, so no names, places or figures, and nothing in ranking order
     yt = question(kind, items, year=True).replace("\n", " ")
     period = span([d for it in items for d in it["days"]], year=True)
@@ -448,6 +474,7 @@ def write_caption(base, kind, items, day, full, where):
         f.write(f"TITLE\n{yt}\n\nDESCRIPTION\n{text}\n")
     with open(base + ".json", "w", encoding="utf-8") as f:
         json.dump({"title": yt[:100], "description": text, "date": day.isoformat(),
+                   "ai": ai,  # the presenter looks real, so YouTube must be told (youtube_upload.py)
                    "tags": [h[1:] for h in tags.split()] + sorted(re.sub(r"[^A-Za-z0-9]", "", it["label"].title()) for it in items),
                    "parks": [it["label"] for it in items]}, f, ensure_ascii=False, indent=1)
 
@@ -476,8 +503,12 @@ def daily(out):
                 failed.append(kind)
             continue
         base = os.path.join(out, f"availability-{kind}-{day.isoformat()}")
-        subprocess.run([sys.executable, os.path.abspath(__file__), "video", "--kind", kind, "--day", day.isoformat(),
-                        "--out", base + ".mp4"] + (["--until", os.environ["UNTIL"]] if os.environ.get("UNTIL") else []))
+        cmd = [sys.executable, os.path.abspath(__file__), "video", "--kind", kind, "--day", day.isoformat(), "--out", base + ".mp4"]
+        cmd += ["--until", os.environ["UNTIL"]] if os.environ.get("UNTIL") else []
+        with_her = os.environ.get("PRESENTER") == "true" and kind == "uk"  # the AI presenter (presenter.py)
+        if subprocess.run(cmd + (["--presenter"] if with_her else [])).returncode and with_her:
+            print("::warning::The reel with the presenter failed, so making it without her")
+            subprocess.run(cmd)
         if not os.path.exists(base + ".json"):  # leave nothing half-made behind for the publish step
             for f in glob.glob(base + "*"):
                 os.remove(f)
@@ -495,13 +526,14 @@ def main():
     ap.add_argument("--day", help="YYYY-MM-DD the reel is posted (default today, UK); it covers the 7 days before")
     ap.add_argument("--until", help="YYYY-MM-DD last day the reel covers (default the day before --day), for a remake posted later")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--presenter", action="store_true", help="the AI presenter opens and closes the UK reel and talks over it (presenter.py)")
     ap.add_argument("--stills", help="comma separated seconds: save PNGs instead of a video")
     a = ap.parse_args()
     if a.step == "daily":
         return daily(a.out)
     import reels
     video(a.kind, date.fromisoformat(a.day) if a.day else reels.uk_today(), a.out, a.stills,
-          date.fromisoformat(a.until) if a.until else None)
+          date.fromisoformat(a.until) if a.until else None, a.presenter)
 
 
 if __name__ == "__main__":
