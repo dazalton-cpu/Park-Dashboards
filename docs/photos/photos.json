@@ -157,10 +157,12 @@
 "visitors": [
 2825000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.AltonTowers.com/"
 },
 "avonturenpark-hellendoorn": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2874483",
 "rides": [
 {
@@ -238,7 +240,7 @@
 "Wild Waterval"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Hellendoorn9.JPG",
-"qid": "Q2511005"
+"qid": "Q124472569"
 },
 {
 "by": "Joris",
@@ -349,22 +351,9 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Hellendoorn9.JPG",
 "qid": "Q124472569"
-},
-{
-"by": "Alex Hoekerd",
-"f": "avonturenpark-hellendoorn/43a818c046.jpg",
-"img": "Zwanen Hellendoorn.jpg",
-"lic": "CC0",
-"names": [
-"Zwanenmolen"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Zwanen_Hellendoorn.jpg",
-"qid": "Q121814399"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.avonturenpark.nl/"
+"visitors": null
 },
 "bellewaerde": {
 "checked": "2026-12-28",
@@ -663,7 +652,9 @@
 "visitors": [
 800000,
 2017
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.bellewaerde.be"
 },
 "blackpool-pleasure-beach": {
 "checked": "2026-12-28",
@@ -819,7 +810,9 @@
 "qid": "Q140317349"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.blackpoolpleasurebeach.com/"
 },
 "bobbejaanland": {
 "checked": "2026-12-28",
@@ -1240,7 +1233,9 @@
 "visitors": [
 740000,
 2008
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.bobbejaanland.be/"
 },
 "busch-gardens-tampa-bay": {
 "checked": "2026-12-28",
@@ -1339,7 +1334,9 @@
 "visitors": [
 3800000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://buschgardens.com/tampa/"
 },
 "busch-gardens-williamsburg": {
 "checked": "2026-12-28",
@@ -1448,7 +1445,9 @@
 "qid": "Q48802510"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://buschgardens.com/williamsburg/"
 },
 "californias-great-america": {
 "checked": "2026-12-28",
@@ -1559,10 +1558,12 @@
 "qid": "Q7738325"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/cagreatamerica"
 },
 "canadas-wonderland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q940673",
 "rides": [
 {
@@ -1702,28 +1703,6 @@
 "qid": "Q7539623"
 },
 {
-"by": "Loozrboy",
-"f": "canadas-wonderland/cf91faef04.jpg",
-"img": "View from the top of Behemoth (Canada's Wonderland).jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Splash Works"
-],
-"page": "https://commons.wikimedia.org/wiki/File:View_from_the_top_of_Behemoth_(Canada%27s_Wonderland).jpg",
-"qid": "Q3493654"
-},
-{
-"by": "Nicholas Moreau",
-"f": "canadas-wonderland/ff52fc48c8.jpg",
-"img": "CW White Water Canyon Timberwolf Falls a.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Timberwolf Falls"
-],
-"page": "https://commons.wikimedia.org/wiki/File:CW_White_Water_Canyon_Timberwolf_Falls_a.JPG",
-"qid": "Q7804723"
-},
-{
 "by": "https://www.flickr.com/photos/spikephanta/",
 "f": "canadas-wonderland/5f7809a125.jpg",
 "img": "Wonder Mountain.jpg",
@@ -1744,6 +1723,28 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Canadas_Wonderland_International_Street_viewofmountaincoaster.jpg",
 "qid": "Q7799028"
+},
+{
+"by": "Loozrboy",
+"f": "canadas-wonderland/cf91faef04.jpg",
+"img": "View from the top of Behemoth (Canada's Wonderland).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Splash Works"
+],
+"page": "https://commons.wikimedia.org/wiki/File:View_from_the_top_of_Behemoth_(Canada%27s_Wonderland).jpg",
+"qid": "Q3493654"
+},
+{
+"by": "Nicholas Moreau",
+"f": "canadas-wonderland/ff52fc48c8.jpg",
+"img": "CW White Water Canyon Timberwolf Falls a.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Timberwolf Falls"
+],
+"page": "https://commons.wikimedia.org/wiki/File:CW_White_Water_Canyon_Timberwolf_Falls_a.JPG",
+"qid": "Q7804723"
 },
 {
 "by": "https://www.flickr.com/photos/jmbone/",
@@ -1827,9 +1828,7 @@
 "visitors": [
 3232000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/canadaswonderland"
+]
 },
 "carowinds": {
 "checked": "2026-12-28",
@@ -1891,7 +1890,9 @@
 "qid": "Q2534606"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/carowinds"
 },
 "cedar-point": {
 "checked": "2026-12-28",
@@ -2195,7 +2196,9 @@
 "visitors": [
 3497000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/cedarpoint"
 },
 "chessington": {
 "checked": "2026-12-28",
@@ -2314,10 +2317,12 @@
 "qid": "Q16901730"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.chessington.co.uk"
 },
 "chimelong-ocean-kingdom": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q16258099",
 "rides": [
 {
@@ -2335,28 +2340,22 @@
 "visitors": [
 12666000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://zh.chimelong.com/oceankingdom/"
+]
 },
 "chimelong-paradise": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2963655",
 "rides": [],
 "visitors": [
 3711000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://int.chimelong.com/en_US/GZ/paradise"
+]
 },
 "cinecitta-world": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3677153",
 "rides": [],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.cinecittaworld.it/"
+"visitors": null
 },
 "disney-california-adventure": {
 "checked": "2026-12-28",
@@ -2781,7 +2780,9 @@
 "visitors": [
 10090000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://disneyland.disney.go.com/destinations/disney-california-adventure/"
 },
 "disneyland-park-california": {
 "checked": "2026-12-22",
@@ -3704,10 +3705,12 @@
 "visitors": [
 10800000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.disneylandparis.com/"
 },
 "disneys-animal-kingdom": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q764186",
 "rides": [
 {
@@ -3874,381 +3877,16 @@
 "visitors": [
 8782000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://disneyworld.disney.go.com/destinations/animal-kingdom/"
+]
 },
 "disneys-hollywood-studios": {
-"checked": "2026-12-20",
-"qid": "Q1345090",
-"rides": [
-{
-"by": "Jedi94",
-"f": "disneys-hollywood-studios/5a84e00d93.jpg",
-"img": "Star Wars, Galaxy's Edge at WDW.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Star Wars Galaxy's Edge",
-"Star Wars: Galaxy's Edge"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Star_Wars,_Galaxy%27s_Edge_at_WDW.jpg",
-"qid": "Q67002255"
-},
-{
-"by": "Jedi94",
-"f": "disneys-hollywood-studios/f011fc5970.jpg",
-"img": "Toy Story Land sign WDW.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Toy Story Land"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Toy_Story_Land_sign_WDW.jpg",
-"qid": "Q71623813"
-},
-{
-"by": "Nehrams2020 at English Wikipedia",
-"f": "disneys-hollywood-studios/ddd6b269e8.jpg",
-"img": "DrewCareySD.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Sounds Dangerous",
-"Sounds Dangerous!"
-],
-"page": "https://commons.wikimedia.org/wiki/File:DrewCareySD.jpg",
-"qid": "Q682469"
-},
-{
-"by": "Jedi94",
-"f": "disneys-hollywood-studios/f1f2281bea.jpg",
-"img": "Disney's Hollywood Studios Archway.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Animation Courtyard"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Disney%27s_Hollywood_Studios_Archway.jpg",
-"qid": "Q85592149"
-},
-{
-"by": "Kirsten5400",
-"f": "disneys-hollywood-studios/a384341e0a.jpg",
-"img": "BeautyandBeastFinale.PNG",
-"lic": "Public domain",
-"names": [
-"Beauty and the Beast Live on Stage",
-"La Belle et la Bête"
-],
-"page": "https://commons.wikimedia.org/wiki/File:BeautyandBeastFinale.PNG",
-"qid": "Q3206619"
-},
-{
-"by": "Jedi94 at English Wikipedia",
-"f": "disneys-hollywood-studios/e473dd213a.jpg",
-"img": "Sunset Boulevard at Disney's Hollywood Studios (2014-03-23).jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Sunset Boulevard"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Sunset_Boulevard_at_Disney%27s_Hollywood_Studios_(2014-03-23).jpg",
-"qid": "Q67466517"
-},
-{
-"by": "Chad Sparkes from Kissimmee,Florida, United States",
-"f": "disneys-hollywood-studios/602f17c615.jpg",
-"img": "Echo Lake (33781369025).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Echo Lake"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Echo_Lake_(33781369025).jpg",
-"qid": "Q85588404"
-},
-{
-"by": "No machine-readable author provided. TheOneVader assumed (based on copyright cla",
-"f": "disneys-hollywood-studios/c6ebb25eba.jpg",
-"img": "LMA Jump Finale.jpg",
-"lic": "CC BY 2.5",
-"names": [
-"Lights, Motors, Action! Extreme Stunt Show",
-"Moteurs, Action!"
-],
-"page": "https://commons.wikimedia.org/wiki/File:LMA_Jump_Finale.jpg",
-"qid": "Q3325129"
-},
-{
-"by": "Jedi94",
-"f": "disneys-hollywood-studios/b1a106c169.jpg",
-"img": "Walt Disney, One Man's Dream entrance.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"One Man's Dream",
-"Walt Disney Presents"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Walt_Disney,_One_Man%27s_Dream_entrance.jpg",
-"qid": "Q3352593"
-},
-{
-"by": "Malpass93",
-"f": "disneys-hollywood-studios/5f3d6f20ec.jpg",
-"img": "Pixar Place at MGM Studios.jpg",
-"lic": "Public domain",
-"names": [
-"Pixar Place"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Pixar_Place_at_MGM_Studios.jpg",
-"qid": "Q3238401"
-},
-{
-"by": "Statikuz",
-"f": "disneys-hollywood-studios/5ab4a8ff66.jpg",
-"img": "Disneyland Star Tours The Adventures Continue Entrance.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Star Tours – The Adventures Continue",
-"Star Tours: The Adventures Continue"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Disneyland_Star_Tours_The_Adventures_Continue_Entrance.jpg",
-"qid": "Q3496988"
-},
-{
-"by": "Theme Park Tourist",
-"f": "disneys-hollywood-studios/18d2b4cc16.jpg",
-"img": "Toy Story Mania (23822754735).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Toy Story Mania!"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Toy_Story_Mania_(23822754735).jpg",
-"qid": "Q85584922"
-},
-{
-"by": "HarshLight from San Jose, CA, USA",
-"f": "disneys-hollywood-studios/469b8089ac.jpg",
-"img": "Star Wars Launch Bay (28099375470).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Star Wars Launch Bay"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Star_Wars_Launch_Bay_(28099375470).jpg",
-"qid": "Q22667763"
-},
-{
-"by": "HarshLight",
-"f": "disneys-hollywood-studios/92b0b60d08.jpg",
-"img": "For the First Time in Forever- A Frozen Sing-Along Celebration - 21834852103.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"For the First Time in Forever: A Frozen Sing-Along Celebration"
-],
-"page": "https://commons.wikimedia.org/wiki/File:For_the_First_Time_in_Forever-_A_Frozen_Sing-Along_Celebration_-_21834852103.jpg",
-"qid": "Q21527656"
-},
-{
-"by": "Jedi94",
-"f": "disneys-hollywood-studios/8cc7f3486f.jpg",
-"img": "Star Wars, A Galactic Spectacular fireworks.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Star Wars: A Galactic Spectacular"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Star_Wars,_A_Galactic_Spectacular_fireworks.jpg",
-"qid": "Q22912864"
-},
-{
-"by": "Jedi94",
-"f": "disneys-hollywood-studios/6e858b1244.jpg",
-"img": "Runaway Railway Chinese Theater.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Mickey & Minnie's Runaway Railway"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Runaway_Railway_Chinese_Theater.jpg",
-"qid": "Q33082878"
-},
-{
-"by": "Josh Hallett from Winter Haven, FL, USA",
-"f": "disneys-hollywood-studios/8d8faa3a07.jpg",
-"img": "Sci-Fi Dine-In Theater interior by hyku.jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Sci-Fi Dine-In Theater Restaurant"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Sci-Fi_Dine-In_Theater_interior_by_hyku.jpg",
-"qid": "Q18706018"
-},
-{
-"by": "James Roberts (Jampp…",
-"f": "disneys-hollywood-studios/7bd268d1fc.jpg",
-"img": "New York Street facade - panoramio.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Streets of America"
-],
-"page": "https://commons.wikimedia.org/wiki/File:New_York_Street_facade_-_panoramio.jpg",
-"qid": "Q8819428"
-},
-{
-"by": "Jedi94",
-"f": "disneys-hollywood-studios/c0f77c6bcd.jpg",
-"img": "Mama Melrose's Ristorante Italiano.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Mama Melrose's Ristorante Italiano"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Mama_Melrose%27s_Ristorante_Italiano.jpg",
-"qid": "Q19864584"
-},
-{
-"by": "Michael Gray",
-"f": "disneys-hollywood-studios/73c668bbc4.jpg",
-"img": "Hollywood & Vine.jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Hollywood & Vine"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Hollywood_%26_Vine.jpg",
-"qid": "Q19880295"
-},
-{
-"by": "Sam Howzit",
-"f": "disneys-hollywood-studios/443940246f.jpg",
-"img": "Osborne Family Spectacle of Dancing Lights (26578962370).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"The Osborne Family Spectacle of Dancing Lights"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Osborne_Family_Spectacle_of_Dancing_Lights_(26578962370).jpg",
-"qid": "Q7755438"
-},
-{
-"by": "elisfkc from Orlando, FL, United States",
-"f": "disneys-hollywood-studios/7f61ebde81.jpg",
-"img": "Slinky Dog Dash (29262611338) (cropped).jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Slinky Dog Dash"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Slinky_Dog_Dash_(29262611338)_(cropped).jpg",
-"qid": "Q35006966"
-},
-{
-"by": "Eden, Janine and Jim",
-"f": "disneys-hollywood-studios/558f6caea4.jpg",
-"img": "Rock 'n' Roller Coaster starring Aerosmith 11.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Rock 'n' Roller Coaster",
-"Rock 'n' Roller Coaster Starring Aerosmith",
-"Rock ’n’ Roller Coaster"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Rock_%27n%27_Roller_Coaster_starring_Aerosmith_11.jpg",
-"qid": "Q1502476"
-},
-{
-"by": "The original uploader was Brian Kendig at English Wikipedia.",
-"f": "disneys-hollywood-studios/81c3379d88.jpg",
-"img": "Disneymgmstudios.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Star Wars Weekends"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Disneymgmstudios.jpg",
-"qid": "Q7601174"
-},
-{
-"by": "HarshLight",
-"f": "disneys-hollywood-studios/1cc294d645.jpg",
-"img": "Fantasmic! Evil Queen spell.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Fantasmic!"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Fantasmic!_Evil_Queen_spell.jpg",
-"qid": "Q2915444"
-},
-{
-"by": "Daryl Mitchell",
-"f": "disneys-hollywood-studios/582e3ff68a.jpg",
-"img": "50s Prime Time Cafe.jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"50's Prime Time Café"
-],
-"page": "https://commons.wikimedia.org/wiki/File:50s_Prime_Time_Cafe.jpg",
-"qid": "Q19757453"
-},
-{
-"by": "Michael Gray",
-"f": "disneys-hollywood-studios/e8e2fdd068.jpg",
-"img": "ABC Commissary.jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"ABC Commissary"
-],
-"page": "https://commons.wikimedia.org/wiki/File:ABC_Commissary.jpg",
-"qid": "Q19871385"
-},
-{
-"by": "Theme Park Tourist",
-"f": "disneys-hollywood-studios/38e46aad41.jpg",
-"img": "Disney's Hollywood Studios, October 2015 (22121989876).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"The Great Movie Ride"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Disney%27s_Hollywood_Studios,_October_2015_(22121989876).jpg",
-"qid": "Q3521139"
-},
-{
-"by": "elisfkc from Orlando, FL, United States",
-"f": "disneys-hollywood-studios/05c85a4678.jpg",
-"img": "Alien Swirling Saucers (43084274482).jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Alien Swirling Saucers"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Alien_Swirling_Saucers_(43084274482).jpg",
-"qid": "Q55175736"
-},
-{
-"by": "elisfkc from Orlando, FL, United States",
-"f": "disneys-hollywood-studios/9c49c3ce66.jpg",
-"img": "Rise of the Resistance Entrance (48512194827).jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Star Wars: Rise of the Resistance"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Rise_of_the_Resistance_Entrance_(48512194827).jpg",
-"qid": "Q64512455"
-},
-{
-"by": "User:Jonnyboyca",
-"f": "disneys-hollywood-studios/1d66034884.jpg",
-"img": "DCA-BlockPartyBash 01.jpg",
-"lic": "Public domain",
-"names": [
-"Block Party Bash"
-],
-"page": "https://commons.wikimedia.org/wiki/File:DCA-BlockPartyBash_01.jpg",
-"qid": "Q4927169"
-},
-{
-"by": "Waves and Wishes",
-"f": "disneys-hollywood-studios/30a67d13ea.jpg",
-"img": "The Little Mermaid a Musical Adventure.png",
-"lic": "CC BY 3.0",
-"names": [
-"The Little Mermaid – A Musical Adventure"
-],
-"page": "https://commons.wikimedia.org/wiki/File:The_Little_Mermaid_a_Musical_Adventure.png",
-"qid": "Q125243568"
-}
-],
+"checked": "2026-12-28",
+"qid": null,
+"rides": [],
 "visitors": [
 10312000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://disneyworld.disney.go.com/destinations/hollywood-studios/"
+]
 },
 "djurs-sommerland": {
 "checked": "2026-12-28",
@@ -4277,7 +3915,9 @@
 "qid": "Q603039"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.djurssommerland.dk/"
 },
 "dollywood": {
 "checked": "2026-12-28",
@@ -4409,7 +4049,9 @@
 "visitors": [
 3400000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.dollywood.com/"
 },
 "dorney-park": {
 "checked": "2026-12-28",
@@ -4508,7 +4150,9 @@
 "qid": "Q2335777"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/dorneypark"
 },
 "efteling": {
 "checked": "2026-12-28",
@@ -5451,7 +5095,9 @@
 "visitors": [
 5780000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.efteling.com/"
 },
 "energylandia": {
 "checked": "2026-12-28",
@@ -5576,10 +5222,12 @@
 "visitors": [
 2100000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://energylandia.pl/"
 },
 "epcot": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1052042",
 "rides": [
 {
@@ -5687,17 +5335,6 @@
 "qid": "Q3148738"
 },
 {
-"by": "Theme Park Tourist",
-"f": "epcot/84695d7706.jpg",
-"img": "Frozen Ever After Sign (27803925036).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Frozen Ever After"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Frozen_Ever_After_Sign_(27803925036).jpg",
-"qid": "Q20164536"
-},
-{
 "by": "JZ85",
 "f": "epcot/655f6efc1c.jpg",
 "img": "WDW EPCOT Mission Space.JPG",
@@ -5709,6 +5346,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:WDW_EPCOT_Mission_Space.JPG",
 "qid": "Q955022"
+},
+{
+"by": "Theme Park Tourist",
+"f": "epcot/84695d7706.jpg",
+"img": "Frozen Ever After Sign (27803925036).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Frozen Ever After"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Frozen_Ever_After_Sign_(27803925036).jpg",
+"qid": "Q20164536"
 },
 {
 "by": "Eden, Janine and Jim from New York City",
@@ -5846,9 +5494,7 @@
 "visitors": [
 12109000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://disneyworld.disney.go.com/destinations/epcot/"
+]
 },
 "europa-park": {
 "checked": "2026-12-28",
@@ -6175,10 +5821,12 @@
 "visitors": [
 7000000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.europapark.de/"
 },
 "everland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q494673",
 "rides": [
 {
@@ -6191,36 +5839,21 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Korea-Yongin-Everland-06.jpg",
 "qid": "Q31176116"
-},
-{
-"by": "콩가루",
-"f": "everland/e89a365847.jpg",
-"img": "에버랜드 이솝빌리지 (5).JPG",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Herky and Timmy's Racing Coaster"
-],
-"page": "https://commons.wikimedia.org/wiki/File:%EC%97%90%EB%B2%84%EB%9E%9C%EB%93%9C_%EC%9D%B4%EC%86%9D%EB%B9%8C%EB%A6%AC%EC%A7%80_(5).JPG",
-"qid": "Q109464482"
 }
 ],
 "visitors": [
 4727000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.everland.com/"
+]
 },
 "familypark": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1395407",
 "rides": [],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.familypark.at/"
+"visitors": null
 },
 "farup-sommerland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q125316",
 "rides": [
 {
@@ -6257,9 +5890,7 @@
 "qid": "Q106372161"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.faarupsommerland.dk/"
+"visitors": null
 },
 "ferrari-land": {
 "checked": "2026-12-28",
@@ -6280,7 +5911,9 @@
 "visitors": [
 660277,
 2021
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.portaventuraworld.com/ferrari-land"
 },
 "flamingo-land": {
 "checked": "2026-12-28",
@@ -6298,10 +5931,12 @@
 "qid": "Q952128"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.flamingoland.co.uk"
 },
 "fuji-q-highland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1192174",
 "rides": [
 {
@@ -6394,9 +6029,7 @@
 "qid": "Q119156676"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.fujiq.jp/"
+"visitors": null
 },
 "futuroscope": {
 "checked": "2026-12-28",
@@ -6439,7 +6072,9 @@
 "visitors": [
 2600000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.futuroscope.com/"
 },
 "gardaland": {
 "checked": "2026-12-28",
@@ -6643,10 +6278,12 @@
 "visitors": [
 3120000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.gardaland.it/en/"
 },
 "grona-lund": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q260304",
 "rides": [
 {
@@ -6783,9 +6420,7 @@
 "qid": "Q10551849"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.gronalund.com"
+"visitors": null
 },
 "hansa-park": {
 "checked": "2026-12-28",
@@ -6898,7 +6533,9 @@
 "qid": "Q828592"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.hansapark.de"
 },
 "heide-park": {
 "checked": "2026-12-28",
@@ -7020,7 +6657,9 @@
 "visitors": [
 1680000,
 2023
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.heide-park.de/"
 },
 "hersheypark": {
 "checked": "2026-12-28",
@@ -7241,10 +6880,12 @@
 "visitors": [
 3050000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.hersheypark.com/"
 },
 "hong-kong-disneyland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q605959",
 "rides": [
 {
@@ -7521,9 +7162,7 @@
 "visitors": [
 7700000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.hongkongdisneyland.com/destinations/theme-park/"
+]
 },
 "kennywood": {
 "checked": "2026-12-28",
@@ -7631,7 +7270,9 @@
 "qid": "Q56274345"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.kennywood.com"
 },
 "kentucky-kingdom": {
 "checked": "2026-12-28",
@@ -7695,7 +7336,9 @@
 "qid": "Q971592"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.kentuckykingdom.com/"
 },
 "kings-dominion": {
 "checked": "2026-12-28",
@@ -7915,7 +7558,9 @@
 "qid": "Q39048402"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/kingsdominion"
 },
 "kings-island": {
 "checked": "2026-12-28",
@@ -7970,7 +7615,9 @@
 "visitors": [
 3226000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/kingsisland"
 },
 "knoebels": {
 "checked": "2026-12-28",
@@ -8000,7 +7647,9 @@
 "qid": "Q12060067"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://knoebels.com/"
 },
 "knotts-berry-farm": {
 "checked": "2026-12-28",
@@ -8099,10 +7748,12 @@
 "visitors": [
 4315000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/knotts"
 },
 "la-ronde": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1132664",
 "rides": [
 {
@@ -8154,12 +7805,10 @@
 "qid": "Q22491697"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.laronde.com/"
+"visitors": null
 },
 "le-pal": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3225108",
 "rides": [
 {
@@ -8210,9 +7859,7 @@
 "visitors": [
 720000,
 2026
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.lepal.com"
+]
 },
 "legoland-billund": {
 "checked": "2026-12-28",
@@ -8338,7 +7985,9 @@
 "visitors": [
 1627000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.legoland.dk"
 },
 "legoland-california": {
 "checked": "2026-12-28",
@@ -8401,7 +8050,9 @@
 "visitors": [
 1900000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.legoland.de/"
 },
 "legoland-florida": {
 "checked": "2026-12-28",
@@ -8419,29 +8070,29 @@
 "qid": "Q122459894"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.legoland.com/florida/"
 },
 "legoland-japan": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q29168099",
 "rides": [],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.legoland.jp/"
+"visitors": null
 },
 "legoland-korea": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q93494499",
 "rides": [],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.legoland.kr"
+"visitors": null
 },
 "legoland-new-york": {
 "checked": "2026-12-28",
 "qid": "Q81610473",
 "rides": [],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.legoland.com/new-york/"
 },
 "legoland-windsor": {
 "checked": "2026-12-28",
@@ -8474,7 +8125,9 @@
 "visitors": [
 2098000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.legoland.co.uk/"
 },
 "liseberg": {
 "checked": "2026-12-28",
@@ -9136,7 +8789,9 @@
 "visitors": [
 2500000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.liseberg.se"
 },
 "lotte-world": {
 "checked": "2026-12-22",
@@ -9162,7 +8817,7 @@
 "website": "https://www.lotteworld.com/"
 },
 "magic-kingdom": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1324340",
 "rides": [
 {
@@ -9524,9 +9179,7 @@
 "visitors": [
 17800000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://disneyworld.disney.go.com/destinations/magic-kingdom/"
+]
 },
 "michigans-adventure": {
 "checked": "2026-12-28",
@@ -9555,7 +9208,9 @@
 "qid": "Q4905579"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://miadventure.enchantedparks.com"
 },
 "mirabilandia": {
 "checked": "2026-12-28",
@@ -9608,7 +9263,9 @@
 "qid": "Q771128"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.mirabilandia.it/"
 },
 "movie-park-germany": {
 "checked": "2026-12-28",
@@ -9856,13 +9513,17 @@
 "qid": "Q107405666"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.movieparkgermany.com"
 },
 "movieland": {
 "checked": "2026-12-28",
 "qid": "Q3326929",
 "rides": [],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.canevaworld.it/en/movieland-the-hollywood-park.html"
 },
 "nigloland": {
 "checked": "2026-12-28",
@@ -9950,10 +9611,12 @@
 "visitors": [
 713000,
 2026
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.nigloland.fr/"
 },
 "ocean-park-hong-kong": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1207908",
 "rides": [
 {
@@ -9977,30 +9640,15 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Ocean_Park_cable_car_system_(Hong_Kong).jpg",
 "qid": "Q15954410"
-},
-{
-"by": "LN9267",
-"f": "ocean-park-hong-kong/db3e3c93fa.jpg",
-"img": "Ocean Express train(1) 22-06-2019.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Ocean Express"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Ocean_Express_train(1)_22-06-2019.jpg",
-"qid": "Q11150959"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.oceanpark.com.hk/"
+"visitors": null
 },
 "panoramagique": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q21562209",
 "rides": [],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": null
+"visitors": null
 },
 "parc-asterix": {
 "checked": "2026-12-28",
@@ -10228,12 +9876,15 @@
 "visitors": [
 2930000,
 2026
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.parcasterix.fr"
 },
 "parc-du-petit-prince": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": null,
-"rides": []
+"rides": [],
+"visitors": null
 },
 "parque-de-atracciones-madrid": {
 "checked": "2026-12-22",
@@ -10357,7 +10008,9 @@
 "visitors": [
 2250000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.parquewarner.com"
 },
 "paultons-park": {
 "checked": "2026-12-28",
@@ -10366,7 +10019,9 @@
 "visitors": [
 1100000,
 2019
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://paultonspark.co.uk/"
 },
 "peppa-pig-theme-park": {
 "checked": "2026-12-28",
@@ -10520,7 +10175,9 @@
 "visitors": [
 2100000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.phantasialand.de"
 },
 "plopsaland-belgium": {
 "checked": "2026-12-28",
@@ -10952,10 +10609,12 @@
 "visitors": [
 1405606,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.plopsa.com/nl/plopsaland-belgium"
 },
 "plopsaland-deutschland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q565945",
 "rides": [
 {
@@ -10997,9 +10656,7 @@
 "visitors": [
 805000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.plopsa.com/de/plopsaland-deutschland"
+]
 },
 "portaventura-park": {
 "checked": "2026-12-28",
@@ -11021,7 +10678,9 @@
 "visitors": [
 3800000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.portaventuraworld.com/portaventura"
 },
 "seaworld-orlando": {
 "checked": "2026-12-28",
@@ -11121,7 +10780,9 @@
 "visitors": [
 4335000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://seaworldparks.com/en/seaworld-orlando"
 },
 "seaworld-san-antonio": {
 "checked": "2026-12-28",
@@ -11163,7 +10824,9 @@
 "qid": "Q3115987"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://seaworldparks.com/en/seaworld-sanantonio/"
 },
 "seaworld-san-diego": {
 "checked": "2026-12-28",
@@ -11218,7 +10881,9 @@
 "visitors": [
 4015000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://seaworld.com/san-diego/"
 },
 "sesame-place-philadelphia": {
 "checked": "2026-12-28",
@@ -11236,13 +10901,17 @@
 "qid": "Q42307228"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://sesameplace.com/philadelphia/"
 },
 "sesame-place-san-diego": {
 "checked": "2026-12-28",
 "qid": "Q110772727",
 "rides": [],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://sesameplace.com/san-diego/"
 },
 "shanghai-disneyland": {
 "checked": "2026-12-20",
@@ -11524,7 +11193,9 @@
 "qid": "Q7799067"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.silverdollarcity.com/"
 },
 "six-flags-america": {
 "checked": "2026-12-28",
@@ -11577,7 +11248,9 @@
 "qid": "Q618765"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": null
 },
 "six-flags-darien-lake": {
 "checked": "2026-12-28",
@@ -11633,7 +11306,9 @@
 "visitors": [
 1500000,
 0
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/darienlake"
 },
 "six-flags-discovery-kingdom": {
 "checked": "2026-12-28",
@@ -11700,7 +11375,9 @@
 "qid": "Q1916715"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/discoverykingdom"
 },
 "six-flags-fiesta-texas": {
 "checked": "2026-12-28",
@@ -11797,10 +11474,12 @@
 "qid": "Q17985775"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-28",
+"website": "https://www.sixflags.com/fiestatexas"
 },
 "six-flags-frontier-city": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3088620",
 "rides": [
 {
@@ -11826,9 +11505,7 @@
 "qid": "Q7605686"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.frontiercity.com/"
+"visitors": null
 },
 "six-flags-great-adventure": {
 "checked": "2026-12-28",
@@ -11840,7 +11517,7 @@
 ]
 },
 "six-flags-great-america": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q611275",
 "rides": [
 {
@@ -11879,17 +11556,6 @@
 "qid": "Q1536832"
 },
 {
-"by": "Feather Better",
-"f": "six-flags-great-america/21c74f4b05.jpg",
-"img": "Southwest Territory Six Flags Great America August 2025 (cropped).jpg",
-"lic": "CC BY 4.0",
-"names": [
-"Southwest Territory"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Southwest_Territory_Six_Flags_Great_America_August_2025_(cropped).jpg",
-"qid": "Q85802424"
-},
-{
 "by": "Jonrev at English Wikipedia",
 "f": "six-flags-great-america/b5e15bd35e.jpg",
 "img": "Space Shuttle America.jpg",
@@ -11899,6 +11565,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Space_Shuttle_America.jpg",
 "qid": "Q7572488"
+},
+{
+"by": "Feather Better",
+"f": "six-flags-great-america/21c74f4b05.jpg",
+"img": "Southwest Territory Six Flags Great America August 2025 (cropped).jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Southwest Territory"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Southwest_Territory_Six_Flags_Great_America_August_2025_(cropped).jpg",
+"qid": "Q85802424"
 },
 {
 "by": "Feather Better",
@@ -11992,12 +11669,10 @@
 "visitors": [
 3045000,
 2024
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/greatamerica"
+]
 },
 "six-flags-great-escape": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2496825",
 "rides": [
 {
@@ -12024,12 +11699,10 @@
 "qid": "Q2410399"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://greatescapeparks.enchantedparks.com"
+"visitors": null
 },
 "six-flags-magic-mountain": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1515080",
 "rides": [
 {
@@ -12197,12 +11870,10 @@
 "visitors": [
 3184000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/magicmountain"
+]
 },
 "six-flags-new-england": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q846548",
 "rides": [
 {
@@ -12261,12 +11932,10 @@
 "qid": "Q113559385"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/newengland"
+"visitors": null
 },
 "six-flags-over-georgia": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2403850",
 "rides": [
 {
@@ -12316,12 +11985,10 @@
 "qid": "Q1938431"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/overgeorgia"
+"visitors": null
 },
 "six-flags-over-texas": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2074361",
 "rides": [
 {
@@ -12348,12 +12015,10 @@
 "qid": "Q141251805"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/overtexas"
+"visitors": null
 },
 "six-flags-qiddiya-city": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q131531215",
 "rides": [
 {
@@ -12369,9 +12034,7 @@
 "qid": "Q131686270"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://sixflagsqiddiyacity.com/ar"
+"visitors": null
 },
 "thorpe-park": {
 "checked": "2026-12-28",
@@ -12563,10 +12226,12 @@
 "visitors": [
 1575000,
 2024
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.thorpepark.com/"
 },
 "tokyo-disneyland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q843997",
 "rides": [
 {
@@ -12777,17 +12442,6 @@
 "qid": "Q137529518"
 },
 {
-"by": "User:Jonnyboyca",
-"f": "tokyo-disneyland/74ab5e371f.jpg",
-"img": "Disneyland-DavyCrockettcanoes-sign.jpg",
-"lic": "Public domain",
-"names": [
-"Davy Crockett's Explorer Canoes"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
-"qid": "Q3019188"
-},
-{
 "by": "Dick Thomas Johnson from Tokyo, Japan",
 "f": "tokyo-disneyland/aa7cba5746.jpg",
 "img": "Tokyo Disneyland Mickey's House and Meet Mickey (53441819586).jpg",
@@ -12797,17 +12451,26 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Disneyland_Mickey%27s_House_and_Meet_Mickey_(53441819586).jpg",
 "qid": "Q142844610"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "tokyo-disneyland/74ab5e371f.jpg",
+"img": "Disneyland-DavyCrockettcanoes-sign.jpg",
+"lic": "Public domain",
+"names": [
+"Davy Crockett's Explorer Canoes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-DavyCrockettcanoes-sign.jpg",
+"qid": "Q3019188"
 }
 ],
 "visitors": [
 15200000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.tokyodisneyresort.jp/tdl/"
+]
 },
 "tokyo-disneysea": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1202341",
 "rides": [
 {
@@ -13023,14 +12686,23 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:TDS_DisneySea_Transit_Steamer_Line.jpg",
 "qid": "Q11320082"
+},
+{
+"by": "Freddo",
+"f": "tokyo-disneysea/994c7c3b98.jpg",
+"img": "Journey to the Center of the Earth vehicule TDS.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Journey to the Center of the Earth"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Journey_to_the_Center_of_the_Earth_vehicule_TDS.JPG",
+"qid": "Q3186999"
 }
 ],
 "visitors": [
 12600000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.tokyodisneyresort.jp/tds/"
+]
 },
 "toverland": {
 "checked": "2026-12-28",
@@ -13448,33 +13120,21 @@
 "visitors": [
 1137000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.toverland.nl/"
 },
 "universal-epic-universe": {
-"checked": "2026-12-20",
-"qid": "Q66085108",
-"rides": [
-{
-"by": "Gfgbeach",
-"f": "universal-epic-universe/053dac1b93.jpg",
-"img": "Stardust Racers in twilight.jpg",
-"lic": "CC0",
-"names": [
-"Stardust Racers"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Stardust_Racers_in_twilight.jpg",
-"qid": "Q124540460"
-}
-],
+"checked": "2026-12-28",
+"qid": null,
+"rides": [],
 "visitors": [
 4000000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.universalorlando.com/web/en/us/theme-parks/epic-universe"
+]
 },
 "universal-islands-of-adventure": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2583112",
 "rides": [
 {
@@ -13571,12 +13231,10 @@
 "visitors": [
 9200000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.universalorlando.com/Theme-Parks/Islands-of-Adventure.aspx"
+]
 },
 "universal-studios-beijing": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q18233530",
 "rides": [
 {
@@ -13594,12 +13252,10 @@
 "visitors": [
 9804000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": null
+]
 },
 "universal-studios-florida": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1880820",
 "rides": [
 {
@@ -13774,69 +13430,12 @@
 "visitors": [
 9300000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.universalorlando.com/Theme_Parks/Universal_Studios_Orlando/universal_studios_florida.aspx"
+]
 },
 "universal-studios-hollywood": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1337576",
 "rides": [
-{
-"by": "Jpatokal",
-"f": "universal-studios-hollywood/bcb4ad432f.jpg",
-"img": "USJ Super Nintendo World overview.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Super Nintendo World"
-],
-"page": "https://commons.wikimedia.org/wiki/File:USJ_Super_Nintendo_World_overview.jpg",
-"qid": "Q28104177"
-},
-{
-"by": "HarshLight from San Jose, CA, USA",
-"f": "universal-studios-hollywood/662e91f52b.jpg",
-"img": "Welcome to Springfield (29353966025).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Springfield"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Welcome_to_Springfield_(29353966025).jpg",
-"qid": "Q20979396"
-},
-{
-"by": "Troutfarm27",
-"f": "universal-studios-hollywood/cfee7d4ed2.jpg",
-"img": "Jurassic World entrance (cropped).jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Jurassic World: The Ride"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Jurassic_World_entrance_(cropped).jpg",
-"qid": "Q55615459"
-},
-{
-"by": "Benoît Prieur",
-"f": "universal-studios-hollywood/5d4b0976e4.jpg",
-"img": "Mario Kart- Koopa's Challenge (Universal Studios Hollywood) - Visor Mario hat (July 2023).jpg",
-"lic": "CC0",
-"names": [
-"Mario Kart: Koopa's Challenge"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Mario_Kart-_Koopa%27s_Challenge_(Universal_Studios_Hollywood)_-_Visor_Mario_hat_(July_2023).jpg",
-"qid": "Q120670471"
-},
-{
-"by": "BrokenSphere",
-"f": "universal-studios-hollywood/2ba6646544.jpg",
-"img": "Dodgers Clubhouse, Universal CityWalk Hollywood.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Universal CityWalk Hollywood"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Dodgers_Clubhouse,_Universal_CityWalk_Hollywood.JPG",
-"qid": "Q120648521"
-},
 {
 "by": "pinguino k",
 "f": "universal-studios-hollywood/5ef8b06077.jpg",
@@ -13899,12 +13498,10 @@
 "visitors": [
 8000000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.universalstudioshollywood.com"
+]
 },
 "universal-studios-japan": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1375103",
 "rides": [
 {
@@ -14022,12 +13619,10 @@
 "visitors": [
 16040000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.usj.co.jp/"
+]
 },
 "valleyfair": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3553873",
 "rides": [
 {
@@ -14042,17 +13637,6 @@
 "qid": "Q1760009"
 },
 {
-"by": "Drbcoaster at en.wikipedia",
-"f": "valleyfair/006ef1103f.jpg",
-"img": "Wild Thing Treetop View.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Wild Thing"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Wild_Thing_Treetop_View.jpg",
-"qid": "Q1714470"
-},
-{
 "by": "Larry Pieniazek - User:Lar",
 "f": "valleyfair/3c10bf8629.jpg",
 "img": "Excalibur backside.jpg",
@@ -14065,20 +13649,16 @@
 "qid": "Q1383424"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://valleyfair.enchantedparks.com"
+"visitors": null
 },
 "vulcania": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1475214",
 "rides": [],
 "visitors": [
 355000,
 2018
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.vulcania.com"
+]
 },
 "walibi-belgium": {
 "checked": "2026-12-28",
@@ -14413,7 +13993,9 @@
 "visitors": [
 1050000,
 2018
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.walibi.be"
 },
 "walibi-holland": {
 "checked": "2026-12-28",
@@ -15011,7 +14593,9 @@
 "visitors": [
 972000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.walibi.com/holland/nl-nl"
 },
 "walibi-rhone-alpes": {
 "checked": "2026-12-28",
@@ -15077,7 +14661,9 @@
 "visitors": [
 616000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.walibi.com/rhone-alpes/fr-fr"
 },
 "walt-disney-studios-paris": {
 "checked": "2026-12-28",
@@ -15183,10 +14769,12 @@
 "visitors": [
 5919000,
 2025
-]
+],
+"visitors_checked": "2026-12-28",
+"website": "https://www.disneylandparis.com/fr-fr/destinations/disney-adventure-world"
 },
 "worlds-of-fun": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3570037",
 "rides": [
 {
@@ -15313,9 +14901,7 @@
 "qid": "Q2058140"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://worldsoffun.enchantedparks.com"
+"visitors": null
 }
 }
 }

@@ -1,1 +1,20 @@
-{}
+{
+"six-flags-great-adventure": {
+"El Toro": {
+"by": "Jeremy Thompson",
+"f": "six-flags-great-adventure/0839382557.jpg",
+"found": "2026-12-28",
+"img": "El Toro (Six Flags Great Adventure) 1.jpg",
+"lic": "CC BY 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:El_Toro_(Six_Flags_Great_Adventure)_1.jpg"
+},
+"Skull Mountain": {
+"by": "Martin Lewison",
+"f": "six-flags-great-adventure/899441a7dd.jpg",
+"found": "2026-12-28",
+"img": "Skull Mountain (Six Flags Great Adventure) 1.jpg",
+"lic": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Skull_Mountain_(Six_Flags_Great_Adventure)_1.jpg"
+}
+}
+}
