@@ -1584,7 +1584,7 @@ def countdown_video(args):
     if args.presenter:  # she opens and closes the reel, and talks over the rest
         opening, ending = PresenterClip("open-" + day.strftime("%a").lower()), PresenterClip("end-1")
         T_INTRO, T_END = opening.length, ending.length
-        T_EACH, T_RECAP = (4.0, 4.0) if n <= 4 else (3.7, 3.3)  # 5 parks: 29.7 s
+        T_EACH, T_RECAP = (4.0, 4.0) if n <= 4 else (3.55, 3.3)  # 5 parks: 29.9 s
     s_count = T_INTRO
     s_recap = s_count + n * T_EACH  # the full table, before the end card (Daz, 22 Dec)
     s_end = s_recap + T_RECAP
@@ -1674,8 +1674,8 @@ def countdown_video(args):
         if t >= s_end and ending:
             te = t - s_end
             ending.show(fig, te)
-            say(fig, .5, .40, "Like, share and follow", 46, fg="#0a0a23", bg=POP[2], a=ease(te / .3))
-            say(fig, .5, .325, check_back, 32, fg="#0a0a23", bg=POP[1], a=ease((te - .5) / .3))
+            say(fig, .5, .40, "Don't forget to\nlike & share", 46, fg="#0a0a23", bg=POP[2], a=ease(te / .3))
+            say(fig, .5, .315, check_back, 32, fg="#0a0a23", bg=POP[1], a=ease((te - .5) / .3))
             return
         if t >= s_end:
             end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow=check_back, te=t - s_end)

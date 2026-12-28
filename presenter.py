@@ -6,7 +6,7 @@ only these files. Voice clips come from tools/presenter_voice.py; the on-camera 
 the scripts in the project folder shorts/presenter/source/.
   open-mon.mp4 ... open-sun.mp4   her opening on camera, one per weekday
   end-1.mp4                       her ending on camera
-  voice/place-<n>-<park>.ogg      "Number three, Thorpe Park."  (1 is "And our number one is Thorpe Park!")
+  voice/place-<n>-<park>.ogg      "Number three, Thorpe Park."  (1 is "And our number one is Thorpe Park.")
   voice/wait-<n>.ogg              "Forecast average, 15 minutes."
   voice/recap.ogg                 the line over the full rundown
 """
@@ -20,16 +20,16 @@ CLIPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "pres
 WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}
 MAX_WAIT = 90  # minutes; a longer forecast average is shown but not read out
 RECAP = "That's the full rundown. Which one will you pick?"
-END = "Like, share and follow, and have a brilliant day out!"
+END = "Don't forget to like and share, and have a brilliant day out."
 
 
 def opening_text(weekday):
-    return f"Planning a theme park trip this {weekday}? Here are our top UK parks to visit!"
+    return f"Planning a theme park trip this {weekday}? Here are our top UK parks to visit."
 
 
 def place_text(rank, park):
     name = re.sub(r"\bLEGOLAND\b", "Legoland", park.replace("&", "and")).replace(" World of Adventures", "")
-    return f"And our number one is {name}!" if rank == 1 else f"Number {WORDS[rank]}, {name}."
+    return f"And our number one is {name}." if rank == 1 else f"Number {WORDS[rank]}, {name}."
 
 
 def wait_text(minutes):

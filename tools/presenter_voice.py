@@ -18,14 +18,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import presenter  # noqa: E402
 
-RATE, LIFT = 24000, 1.05  # LIFT raises the voice a little so she sounds 18 to 24
+RATE, LIFT = 24000, 1.02  # LIFT raises the voice a touch
+# "Voice C" (Daz, 28 Dec: a softer tone): a blend of three voices, spoken calmly, with the sharp top end turned down
+BLEND = {"bf_lily": .6, "bf_isabella": .25, "af_nicole": .15}
+SOFT = ("equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=3200:t=q:w=1:g=-2.5,highshelf=f=6500:g=-3,"
+        "acompressor=threshold=0.12:ratio=2:attack=15:release=180")
+# espeak's British sounds in the symbols Kokoro was trained on (kokoro-onnx passes them on raw, which hurts the accent)
+SOUNDS = (("aɪ", "I"), ("aʊ", "W"), ("eɪ", "A"), ("əʊ", "Q"), ("ɔɪ", "Y"), ("dʒ", "ʤ"), ("tʃ", "ʧ"), ("eə", "ɛː"), ("iə", "ɪə"),
+          ("ɐ", "ə"), ("r", "ɹ"), ("ˈaltən", "ˈɔːltən"), ("pˈɒltənz", "pˈɔːltənz"))  # the last two: Alton, Paultons
 
 
 def speak(k, text, speed):
-    a, _ = k.create(text, voice="bf_isabella", speed=speed, lang="en-gb")
+    sounds = k.tokenizer.phonemize(text, "en-gb")
+    for a, b in SOUNDS:
+        sounds = sounds.replace(a, b)
+    voice = sum(w * k.get_voice_style(v) for v, w in BLEND.items()).astype(np.float32)
+    a, _ = k.create(sounds, voice=voice, speed=speed, is_phonemes=True)
     a = np.interp(np.arange(0, len(a), LIFT), np.arange(len(a)), a)
     loud = np.where(np.abs(a) > .01)[0]
     a = a[max(loud[0] - 240, 0):loud[-1] + 1200]
+    raw = (a / np.abs(a).max() * .85).astype(np.float32).tobytes()
+    fmt = ["-f", "f32le", "-ar", str(RATE), "-ac", "1"]
+    out = subprocess.run(["ffmpeg", "-loglevel", "error", *fmt, "-i", "-", "-af", SOFT, *fmt, "-"], input=raw, capture_output=True, check=True)
+    a = np.frombuffer(out.stdout, np.float32)
     return a / np.abs(a).max() * .85
 
 
@@ -43,7 +58,7 @@ def main():
     os.makedirs(os.path.dirname(presenter.voice_file("x")), exist_ok=True)
     longest = {}
     for name, text in lines.items():
-        v = speak(k, text, 1.12)
+        v = speak(k, text, 1.0)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
                         "-c:a", "libopus", "-b:a", "40k", presenter.voice_file(name)], input=v.astype(np.float32).tobytes(), check=True)
         kind = name.split("-")[0]
@@ -52,7 +67,7 @@ def main():
     if a.openings:
         days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
         for name, text in {**{f"open-{d[:3].lower()}": presenter.opening_text(d) for d in days}, "end-1": presenter.END}.items():
-            v = np.concatenate([np.zeros(int(.12 * RATE)), speak(k, text, 1.0), np.zeros(int(.35 * RATE))])
+            v = np.concatenate([np.zeros(int(.12 * RATE)), speak(k, text, .95), np.zeros(int(.35 * RATE))])
             sf.write(os.path.join(a.openings, name + ".wav"), v, RATE)
 
 
