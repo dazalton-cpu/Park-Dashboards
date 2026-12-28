@@ -93,8 +93,13 @@ def make(out):
     made = 0
     for country in countries:
         rid = reel_id(country, day)
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "shorts.py"), "countdown", "--country", country,
-                            "--day", day.isoformat(), "--out", os.path.join(out, rid + ".mp4")])
+        cmd = [sys.executable, os.path.join(ROOT, "shorts.py"), "countdown", "--country", country,
+               "--day", day.isoformat(), "--out", os.path.join(out, rid + ".mp4")]
+        with_her = os.environ.get("PRESENTER") == "true"  # the AI presenter (presenter.py)
+        r = subprocess.run(cmd + (["--presenter"] if with_her else []))
+        if r.returncode and with_her:  # never lose the day's reel because of her
+            print("::warning::The reel with the presenter failed, so making it without her")
+            r = subprocess.run(cmd)
         if r.returncode == 0 and os.path.exists(os.path.join(out, rid + ".json")):
             made += 1
         else:

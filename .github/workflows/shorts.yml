@@ -18,6 +18,11 @@ on:
         type: boolean
         required: false
         default: false
+      presenter:
+        description: "Add the AI presenter (presenter.py). Off for the daily reels until Daz says yes."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -56,6 +61,7 @@ jobs:
       - name: Make the reels
         env:
           DAY: ${{ inputs.day }}
+          PRESENTER: ${{ inputs.presenter }}
           GH_TOKEN: ${{ github.token }}
         run: python reels.py make --out reels
       - name: Keep a test's reels with the run

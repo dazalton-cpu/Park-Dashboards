@@ -37,6 +37,8 @@ import numpy as np  # noqa: E402
 from matplotlib.collections import PolyCollection  # noqa: E402
 from matplotlib.patches import Arc, Circle, Ellipse, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
 
+import presenter  # noqa: E402
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHANNEL = "THEME PARK CLOCK"
 # No site link in videos for now (Daz, 20 Dec): set SHORTS_URL (e.g. tinyurl.com/ParkDashboards) to show one again
@@ -1032,6 +1034,40 @@ def _stamp(fig, x, y, size, te, t0, word, icon, col, rot):
                      color=col, fontsize=rng.uniform(7, 15), alpha=.8 * min(1, (p - 1) * 3), zorder=7)
 
 
+class PresenterClip:
+    """One of the AI presenter's clips (assets/presenter/<name>.mp4): its frames for drawing full screen, and its voice."""
+    RATE = 25
+
+    def __init__(self, name):
+        path = presenter.video(name)
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", f"fps={self.RATE},scale=720:1280", "-f", "rawvideo",
+                              "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+        self.frames = np.frombuffer(raw, np.uint8).reshape(-1, 1280, 720, 3)
+        self.voice = presenter.sound(path, SR)
+        self.length = len(self.frames) / self.RATE
+
+    def show(self, fig, t):
+        ax = fig.add_axes([0, 0, 1, 1], zorder=1)
+        ax.imshow(self.frames[min(max(int(t * self.RATE), 0), len(self.frames) - 1)], aspect="auto", interpolation="bilinear")
+        ax.axis("off")
+        fig.text(.5, .255, "AI-generated presenter and voice", ha="center", va="center", color="white", fontsize=22, zorder=6,
+                 path_effects=[pe.withStroke(linewidth=3, foreground="#0a0a23")])
+
+
+def add_voice(mix, lines):
+    """Lay the presenter's lines [(start in seconds, mono floats at SR)] over a stereo mix, which dips while she speaks."""
+    voice = np.zeros(len(mix))
+    for start, v in lines:
+        i = int(start * SR)
+        v = v[:max(len(mix) - i, 0)]
+        voice[i:i + len(v)] += v
+    step = SR // 20
+    talking = np.array([np.abs(voice[i:i + step]).max(initial=0) > .02 for i in range(0, len(voice), step)], float)
+    talking = np.convolve(np.convolve(talking, np.ones(9), "same") > 0, np.ones(5) / 5, "same")  # no pumping between words
+    dip = 1 - .8 * np.interp(np.arange(len(mix)), np.arange(len(talking)) * step, talking)
+    return mix * dip[:, None] + voice[:, None]
+
+
 def end_card(fig, a, date_txt, follow="Follow for more ride stories", te=None):
     """The closing card. te = seconds since it began (defaults from a); everything lands one after another:
     logo pops and comes alive, title rises, bullets slide in, the Like & follow button bounces and pulses."""
@@ -1538,6 +1574,16 @@ def countdown_video(args):
     R_PARK = 16000  # zoom on each park (about 150 km across the screen)
 
     T_INTRO, T_EACH, T_RECAP, T_END = (4.0, 4.0, 4.2, 4.5) if n <= 4 else (3.3, 4.0, 3.7, 2.9)  # always under 30 s
+    opening = ending = None
+    if args.presenter:
+        gone = presenter.missing(day.strftime("%a").lower(), [it["slug"] for it in items])
+        if gone:  # e.g. a new park: the reel goes out without her rather than not at all
+            print("::warning::Made without the presenter, these clips are missing: " + ", ".join(gone))
+            args.presenter = False
+    if args.presenter:  # she opens and closes the reel, and talks over the rest
+        opening, ending = PresenterClip("open-" + day.strftime("%a").lower()), PresenterClip("end-1")
+        T_INTRO, T_END = opening.length, ending.length
+        T_EACH, T_RECAP = (4.0, 4.0) if n <= 4 else (3.7, 3.3)  # 5 parks: 29.7 s
     s_count = T_INTRO
     s_recap = s_count + n * T_EACH  # the full table, before the end card (Daz, 22 Dec)
     s_end = s_recap + T_RECAP
@@ -1624,11 +1670,22 @@ def countdown_video(args):
                  va="center", color="#5b6475", fontsize=19, alpha=a, zorder=5)
 
     def draw(fig, t):
+        if t >= s_end and ending:
+            te = t - s_end
+            ending.show(fig, te)
+            say(fig, .5, .40, "Like, share and follow", 46, fg="#0a0a23", bg=POP[2], a=ease(te / .3))
+            say(fig, .5, .325, check_back, 32, fg="#0a0a23", bg=POP[1], a=ease((te - .5) / .3))
+            return
         if t >= s_end:
             end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow=check_back, te=t - s_end)
             return
         if t >= s_recap:
             recap(fig, t - s_recap)
+            return
+        if t < s_count and opening:
+            opening.show(fig, t)
+            for i, ln in enumerate(title.split("\n")):
+                say(fig, .5, .405 - i * .067, ln, 46 if i == 0 else 40, fg="#0a0a23", bg=POP[2 - i], a=ease((t - .5 - i * .15) / .3))
             return
         if t < s_count:  # fast colourful photo montage with the hook (the first seconds decide if people stay)
             if montage:
@@ -1729,6 +1786,15 @@ def countdown_video(args):
                                            .024 * W / H, transform=fig.transFigure, color=POP[q % len(POP)],
                                           alpha=max(0, 1 - (tt - .9) / 2.2), zorder=9))
 
+    def voice_over():
+        """What the presenter says and when: her two clips, and a line over each park and over the full rundown."""
+        out = [(0, opening.voice), (s_end, ending.voice), (s_recap + .1, presenter.sound(presenter.voice_file("recap"), SR))]
+        for k in range(n):
+            it = items[n - 1 - k]
+            v = presenter.park_line(n - k, it["slug"], it.get("wait"), SR, T_EACH - .15)
+            out.append((s_count + k * T_EACH + .1, v))
+        return out
+
     if args.stills:
         fig = plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor=BG)
         for ts in args.stills.split(","):
@@ -1758,6 +1824,8 @@ def countdown_video(args):
             duck = 1 - .55 * np.maximum(sfx_moments(total, passes), sfx_moments(total, [passes[-1] - 1.2], 3.0))[:len(music)]  # the music dips as each train rushes past
             mix = np.tanh((music[:, None] * (.8 * duck)[:, None] + fx * .75) * 1.1)
             mix *= np.minimum(1, (total - np.arange(len(mix)) / SR) / 1.8)[:, None]
+            if args.presenter:
+                mix = add_voice(mix / (np.abs(mix).max() + 1e-9) * .6, voice_over())
             write_wav(wav, (mix / (np.abs(mix).max() + 1e-9) * .89 * 32767).astype(np.int16))
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", wav, "-c:v", "copy",
                             "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", args.out],
@@ -1827,6 +1895,7 @@ def main():
     c.add_argument("--tags", help="hashtags for the caption file")
     c.add_argument("--no-drums", action="store_true")
     c.add_argument("--no-music", action="store_true")
+    c.add_argument("--presenter", action="store_true", help="the AI presenter opens and closes the reel and talks over it (presenter.py)")
     c.add_argument("--stills", help="comma-separated times in seconds: save PNG frames instead of a video")
     c.add_argument("--out", required=True)
     args = ap.parse_args()
