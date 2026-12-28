@@ -663,24 +663,24 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-28,Monday,Chimelong Ocean Kingdom,9.0,12.6,13:15,09,13,企鹅过山车,2,60,12.5,16.5,0.0,6.4
 2026-12-28,Monday,Chimelong Paradise,10.8,12.3,15:15,11,15,碰碰车,0,0,12.8,15.3,0.0,1.7
 2026-12-28,Monday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,4.8,9.3,0.0,6.1
-2026-12-28,Monday,Disneyland Park (Paris),8.3,11.4,09:30,08,09,Peter Pan's Flight,0,0,9.8,10.1,0.0,4.3
-2026-12-28,Monday,Efteling,1.7,5,09:30,09,09,Villa Volta,0,0,9.6,9.6,0.0,6.5
-2026-12-28,Monday,Everland,14.8,20,13:30,10,13,monimo-RUSH,10,1470,-1.2,0.7,0.0,3.5
-2026-12-28,Monday,Fuji-Q Highland,24.5,33.2,11:15,09,11,ZOKKON,10,1230,0.6,5.7,0.0,2.5
+2026-12-28,Monday,Disneyland Park (Paris),9.0,13.6,09:45,08,09,Peter Pan's Flight,0,0,9.8,10.1,0.0,4.3
+2026-12-28,Monday,Efteling,3.1,7.5,09:45,09,09,Baron 1898,0,0,9.6,9.9,0.0,6.5
+2026-12-28,Monday,Everland,14.8,20,13:30,10,13,monimo-RUSH,10,1620,-1.5,0.7,0.0,3.5
+2026-12-28,Monday,Fuji-Q Highland,24.4,33.2,11:15,09,11,ZOKKON,10,1260,0.6,5.7,0.0,2.5
 2026-12-28,Monday,Futuroscope,0,0,09:00,,,,0,0,9.8,9.8,0.0,3.9
-2026-12-28,Monday,Hong Kong Disneyland,32.6,48.3,16:00,10,16,Frozen Ever After – Presented by Blue Cross,5,270,12.7,17.1,0.0,4.6
-2026-12-28,Monday,LEGOLAND Japan,19.7,29.2,14:15,09,14,Dragon's Apprentice,1,15,0.6,6.7,0.0,3.7
+2026-12-28,Monday,Hong Kong Disneyland,32.9,48.3,16:00,10,16,Frozen Ever After – Presented by Blue Cross,5,285,12.7,17.1,0.0,4.6
+2026-12-28,Monday,LEGOLAND Japan,19.5,29.2,14:15,09,14,Dragon's Apprentice,1,15,0.6,6.7,0.0,3.7
 2026-12-28,Monday,LEGOLAND Korea,5.4,5.5,11:00,10,11,LEGOLAND® Express,2,135,-0.9,1.5,0.0,3.2
-2026-12-28,Monday,Lotte World Adventure,0,0,00:24,,,,8,1005,-2.5,0.7,0.6,4.5
+2026-12-28,Monday,Lotte World Adventure,0,0,00:24,,,,9,1065,-2.5,0.7,0.6,4.5
 2026-12-28,Monday,Michigan's Adventure,0,0,00:00,,,,0,0,-2.9,-2.0,0.0,4.2
-2026-12-28,Monday,Movieland,0,0,00:00,,,,0,0,5.9,6.6,0.0,3.1
+2026-12-28,Monday,Movieland,0,0,00:00,,,,0,0,5.9,6.8,0.0,3.1
 2026-12-28,Monday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,0,0,7.5,8.5,1.0,5.6
 2026-12-28,Monday,Ocean Park Hong Kong,0,0,10:15,,,,0,0,13.1,16.7,0.0,5.4
-2026-12-28,Monday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,6.0,8.1,0.0,6.0
-2026-12-28,Monday,Shanghai Disneyland,33.2,49.8,15:30,07,16,Zootopia: Hot Pursuit,0,0,-0.2,10.4,0.0,3.6
-2026-12-28,Monday,Tokyo Disneyland,35.4,43.9,10:00,12,16,Enchanted Tale of Beauty and the Beast,4,420,2.2,8.0,0.0,3.6
-2026-12-28,Monday,Tokyo DisneySea,77.2,91.0,11:00,09,11,Journey to the Center of the Earth,6,1395,2.2,8.0,0.0,3.6
-2026-12-28,Monday,Universal Studios Beijing,27.6,38.8,15:45,08,16,Flight of the Hippogriff™,3,990,-7.1,2.3,0.0,4.8
-2026-12-28,Monday,Universal Studios Japan,67.3,82.3,13:30,07,13,Mine Cart Madness™,0,0,2.3,9.2,0.2,8.5
-2026-12-28,Monday,Valleyfair,0,0,00:00,,,,0,0,-0.9,-0.2,0.0,5.7
-2026-12-28,Monday,Disney Adventure World (Paris),13.8,23.8,09:30,08,09,Frozen Ever After,2,60,9.8,10.1,0.0,4.3
+2026-12-28,Monday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,6.0,8.6,0.0,6.0
+2026-12-28,Monday,Shanghai Disneyland,33.6,49.8,15:30,07,16,Zootopia: Hot Pursuit,0,0,-0.2,10.4,0.0,3.6
+2026-12-28,Monday,Tokyo Disneyland,35.4,43.9,10:00,12,16,Enchanted Tale of Beauty and the Beast,4,465,2.2,8.0,0.0,3.6
+2026-12-28,Monday,Tokyo DisneySea,77.0,91.0,11:00,09,11,Journey to the Center of the Earth,6,1485,2.2,8.0,0.0,3.6
+2026-12-28,Monday,Universal Studios Beijing,27.9,39.1,16:45,08,16,Flight of the Hippogriff™,3,1020,-7.1,2.3,0.0,4.8
+2026-12-28,Monday,Universal Studios Japan,67.4,82.3,13:30,07,13,Mine Cart Madness™,0,0,2.3,9.2,0.2,8.5
+2026-12-28,Monday,Valleyfair,0,0,00:00,,,,0,0,-0.9,-0.1,0.0,6.0
+2026-12-28,Monday,Disney Adventure World (Paris),16.1,29.7,09:45,08,09,Frozen Ever After,2,60,9.8,10.1,0.0,4.3
