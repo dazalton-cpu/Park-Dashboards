@@ -1858,6 +1858,7 @@ def countdown_video(args):
         json.dump({"title": clean(yt_title)[:100], "description": description,
                    "tags": [h.lstrip("#") for h in hashtags.split() if h.startswith("#")] + park_tags,
                    "date": day.isoformat(), "country": args.country,
+                   "ai": args.presenter,  # she looks real, so YouTube must be told (youtube_upload.py)
                    "parks": [it["label"] for it in items]}, f, ensure_ascii=False, indent=1)
     print(f"Wrote {args.out} ({total:.1f}s): " + ", ".join(f"#{i + 1} {it['label']}" for i, it in enumerate(items)))
 

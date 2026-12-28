@@ -230,6 +230,8 @@ def video_details(meta, publish=None):
     if re.search("[<>]", title + description):
         raise UploadError("YouTube doesn't allow < or > in the title or description")
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
+    if meta.get("ai"):  # a realistic AI person (presenter.py): YouTube's rules say this must be declared
+        status["containsSyntheticMedia"] = True
     if publish:
         status["publishAt"] = publish.strftime("%Y-%m-%dT%H:%M:%SZ")
     return {"snippet": {"title": title, "description": description, "tags": meta.get("tags", []),
@@ -267,6 +269,8 @@ def upload(token, details, video):
     privacy = reply.get("status", {}).get("privacyStatus")
     if privacy != "private":
         print(f"::error::{video_id} came back as {privacy!r}, not private. Check it in YouTube Studio.")
+    if details["status"].get("containsSyntheticMedia") and not reply.get("status", {}).get("containsSyntheticMedia"):
+        print(f"::warning::YouTube didn't confirm the AI setting of {video_id}. Check it in YouTube Studio.")
     if "publishAt" in details["status"] and not reply.get("status", {}).get("publishAt"):
         print(f"::warning::YouTube didn't confirm the publish time of {video_id}. Check it in YouTube Studio.")
     return video_id
