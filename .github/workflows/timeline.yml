@@ -17,6 +17,11 @@ on:
         type: boolean
         required: false
         default: false
+      presenter:
+        description: "Add the AI presenter (presenter.py)."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -52,6 +57,7 @@ jobs:
       - name: Make the reel
         env:
           DAY: ${{ inputs.day }}
+          PRESENTER: ${{ inputs.presenter }}
           GH_TOKEN: ${{ github.token }}
         run: python reels.py timeline --out reels
       - name: Keep a test's reels with the run

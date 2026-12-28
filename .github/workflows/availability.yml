@@ -31,6 +31,11 @@ on:
         type: boolean
         required: false
         default: false
+      presenter:
+        description: "Add the AI presenter (presenter.py)."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -69,6 +74,7 @@ jobs:
         env:
           KINDS: ${{ inputs.kinds }}
           DAY: ${{ inputs.day }}
+          PRESENTER: ${{ inputs.presenter }}
           UNTIL: ${{ inputs.until }}
         run: python availability_reel.py daily --out reels
       - name: Keep a test's reels with the run

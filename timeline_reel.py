@@ -28,6 +28,7 @@ import numpy as np
 from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
+import presenter
 import shorts
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -428,18 +429,20 @@ def wrap(s, n):
 # ---------------------------------------------------------------- the video
 
 class Reel:
-    def __init__(self, P, day, cfg):
-        self.P, self.day = P, day
+    def __init__(self, P, day, cfg, opening=None, closing=None):
+        """opening, closing = the AI presenter's clips (shorts.PresenterClip), or None for the reel without her."""
+        self.P, self.day, self.opening, self.closing = P, day, opening, closing
+        t_hook, t_end = (opening.length, closing.length) if opening else (T_HOOK, T_END)
         self.label = cfg["label"]
         lat, lon = P["D"]["start"]
         self.w = World(P, *sun_times(lat, lon, day, P["D"]["tz"]))
         self.plan = P["plan"]
         self.cards = [Card(p, STOP_COLS[i % 5], self.w) for i, p in enumerate(self.plan)]
         n = len(self.plan)
-        self.s_stops = [T_HOOK + (T_FIRST + (i - 1) * T_STOP if i else 0) for i in range(n)]
+        self.s_stops = [t_hook + (T_FIRST + (i - 1) * T_STOP if i else 0) for i in range(n)]
         self.s_list = self.s_stops[-1] + (T_STOP if n > 1 else T_FIRST)
         self.s_end = self.s_list + T_LIST
-        self.total = self.s_end + T_END
+        self.total = self.s_end + t_end
         self.strips = [(self.strip(p), self.strip(p, True)) for p in self.plan]
         logo = Image.open(os.path.join(ROOT, "assets", "channel-logo-192.png")).convert("RGBA").resize((64, 64), Image.LANCZOS)
         self.head = pill("        " + shorts.CHANNEL, 32, WHITE, INK).copy()
@@ -448,8 +451,26 @@ class Reel:
         self.head.paste(logo.resize((44, 44), Image.LANCZOS), (24 + 22, self.head.height // 2 - 22), m.resize((44, 44)))
         self.end = None
 
+    def her(self, clip, t):
+        """The presenter full screen, t seconds into her clip."""
+        fr = Image.fromarray(clip.frames[min(max(int(t * clip.RATE), 0), len(clip.frames) - 1)]).resize((W, H), Image.BILINEAR)
+        put(fr, text("AI-generated presenter and voice", 30, WHITE, 3, weight=600), MID, 1455)
+        return fr
+
+    def her_opening(self, t):
+        fr = self.her(self.opening, t)
+        for i, (txt, size, fg, bg) in enumerate(((self.label, 54, INK, GOLD), ("Which ride first?", 72, WHITE, HOT),
+                                                 (f"Forecast for {self.day:%A %-d %B}", 44, INK, STOP_COLS[1]))):
+            put(fr, pill(txt, size, fg, bg, max_w=MID_W - 80), MID, (1130, 1250, 1366)[i], scale=pop(t - .4 - i * .15) if t > .4 + i * .15 else 0)
+        return fr
+
     def ending(self, te):
-        """The channel's animated end card (shorts.end_card), te seconds in."""
+        """The presenter's goodbye, or the channel's animated end card (shorts.end_card), te seconds in."""
+        if self.closing:
+            fr = self.her(self.closing, te)
+            put(fr, pill("Don't forget to like & share", 50, INK, GOLD, max_w=MID_W - 80), MID, 1170, scale=pop(te - .1) if te > .1 else 0)
+            put(fr, pill("Follow for tomorrow's best ride times", 40, WHITE, HOT, max_w=MID_W - 60), MID, 1280, scale=pop(te - .5) if te > .5 else 0)
+            return fr
         if self.end is None:  # one figure per worker, reused for every frame
             self.end = shorts.plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor=shorts.BG)
         fig, made = self.end, datetime.now(ZoneInfo(self.P["D"]["tz"]))
@@ -570,7 +591,7 @@ class Reel:
             if lit:
                 put(fr, self.ticket(i), 735, 852, scale=pop(t - hit + .06, .32))
                 if i == 0:
-                    confetti(fr, t - hit)
+                    confetti(fr, max(t - hit, 0))
         return fr
 
     # hook and list ----------------------------------------------
@@ -635,7 +656,7 @@ class Reel:
     # -------------------------------------------------------------
     def draw(self, t):
         if t < self.s_stops[0]:
-            return self.draw_hook(t, t)
+            return self.her_opening(t) if self.opening else self.draw_hook(t, t)
         if t < self.s_list:
             i = max(k for k, s in enumerate(self.s_stops) if t >= s)
             return self.draw_stop(i, t - self.s_stops[i], t)
@@ -657,7 +678,19 @@ class Reel:
         duck = 1 - .55 * shorts.sfx_moments(self.total, passes)[:len(music)]  # the music dips as each train rushes past
         mix = np.tanh((music[:, None] * (.8 * duck)[:, None] + fx * .75) * 1.1)
         mix *= np.minimum(1, (self.total - np.arange(len(mix)) / shorts.SR) / 1.2)[:, None]
+        if self.opening:
+            mix = shorts.add_voice(mix / (np.abs(mix).max() + 1e-9) * .6, self.voice_over())
         return (mix / (np.abs(mix).max() + 1e-9) * .89 * 32767).astype(np.int16)
+
+    def voice_over(self):
+        """What the presenter says and when: her two clips, each ride with its best time, and a line over the day plan."""
+        out = [(0, self.opening.voice), (self.s_end, self.closing.voice),
+               (self.s_list + .4, presenter.sound(presenter.voice_file("plan"), shorts.SR))]
+        for i, (s, p) in enumerate(zip(self.s_stops, self.plan)):
+            long = T_STOP if i else T_FIRST
+            order = "first" if i == 0 else "last" if i == len(self.plan) - 1 else "then"
+            out += [(s + at, v) for at, v in presenter.ride_lines(order, p["n"], p["at"], shorts.SR, long, long - T_HIT)]
+        return out
 
 
 def confetti(fr, t):
@@ -701,6 +734,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--park", required=True, help="park slug from config.json")
     ap.add_argument("--day", help="YYYY-MM-DD (default: tomorrow in UK time)")
+    ap.add_argument("--presenter", action="store_true", help="the AI presenter opens and closes the reel and talks over it (presenter.py)")
     ap.add_argument("--stills", help="comma-separated times in seconds: save JPG frames instead of a video")
     ap.add_argument("--out", required=True, help="output .mp4 path")
     a = ap.parse_args()
@@ -709,7 +743,14 @@ def main():
     if not P:
         sys.exit(1)
     cfg = shorts.load_config()[a.park]
-    reel = Reel(P, day, cfg)
+    clips = []
+    if a.presenter:
+        gone = presenter.absent(["day-" + a.park, "end-1"], ["plan"])
+        if gone:  # e.g. a new park: the reel goes out without her rather than not at all
+            print("::warning::Made without the presenter, these clips are missing: " + ", ".join(gone))
+        else:
+            clips = [shorts.PresenterClip("day-" + a.park), shorts.PresenterClip("end-1")]
+    reel = Reel(P, day, cfg, *clips)
     base = os.path.splitext(a.out)[0]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     if a.stills:
@@ -732,7 +773,7 @@ def main():
         ff.stdin.close()
         if ff.wait():
             sys.exit("ffmpeg failed")
-    info = words(P, cfg["label"], day)
+    info = {**words(P, cfg["label"], day), "ai": bool(clips)}  # she looks real, so YouTube must be told (youtube_upload.py)
     with open(base + ".txt", "w", encoding="utf-8") as f:
         f.write(f"TITLE\n{info['title']}\n\nDESCRIPTION\n{info['description']}\n")
     with open(base + ".json", "w", encoding="utf-8") as f:

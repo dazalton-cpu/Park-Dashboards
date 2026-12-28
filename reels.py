@@ -141,8 +141,12 @@ def make_timeline(out):
         return
     print(f"Timeline: {slug} (from {', '.join(best) or 'all open parks: ' + ', '.join(ready)})")
     base = os.path.join(out, f"uk-timeline-{slug}-{day.isoformat()}")
-    subprocess.run([sys.executable, os.path.join(ROOT, "timeline_reel.py"), "--park", slug, "--day", day.isoformat(),
-                    "--out", base + ".mp4"], check=True)
+    cmd = [sys.executable, os.path.join(ROOT, "timeline_reel.py"), "--park", slug, "--day", day.isoformat(), "--out", base + ".mp4"]
+    if os.environ.get("PRESENTER") == "true":  # the AI presenter (presenter.py)
+        if subprocess.run(cmd + ["--presenter"]).returncode == 0:
+            return
+        print("::warning::The reel with the presenter failed, so making it without her")
+    subprocess.run(cmd, check=True)
 
 
 def pick_park(best, ready, names, day, busy=()):

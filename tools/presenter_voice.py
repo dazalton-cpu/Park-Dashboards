@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Makes the AI presenter's voice clips (see presenter.py). Run by hand when a UK park is added or the wording changes:
-  pip install kokoro-onnx soundfile && python tools/presenter_voice.py KOKORO_FOLDER [--openings FOLDER]
+"""Makes the AI presenter's voice clips (see presenter.py). Run by hand when a UK park or ride is added or the wording changes:
+  pip install kokoro-onnx soundfile && python tools/presenter_voice.py KOKORO_FOLDER [--new] [--openings FOLDER]
 KOKORO_FOLDER holds kokoro-v1.0.onnx and voices-v1.0.bin (Apache 2.0) from
 https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0. --openings also writes the sound for her
-on-camera clips there, for the lip-sync step."""
+on-camera clips there, for the lip-sync step. --new makes only the clips that don't exist yet."""
 import argparse
 import json
 import os
@@ -44,17 +44,38 @@ def speak(k, text, speed):
     return a / np.abs(a).max() * .85
 
 
+def rides(slug):
+    """The park's rides the site can put in a plan (build.py's rule: no shows, meets, shuttles or play areas)."""
+    path = os.path.join(ROOT, "docs", "rides", slug + ".json")
+    if not os.path.exists(path):
+        return []
+    import build
+    with open(path, encoding="utf-8") as f:
+        found = json.load(f)["rides"]
+    return [r for r, x in found.items() if x.get("kind") != "show" and not build.NO_PICK.search(r)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("kokoro")
     ap.add_argument("--openings")
+    ap.add_argument("--new", action="store_true")
     a = ap.parse_args()
     k = Kokoro(os.path.join(a.kokoro, "kokoro-v1.0.onnx"), os.path.join(a.kokoro, "voices-v1.0.bin"))
     with open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
         parks = [p for p in json.load(f)["parks"] if (p.get("country") or "United Kingdom") == "United Kingdom"]
     lines = {f"place-{r}-{p['slug']}": presenter.place_text(r, p["label"]) for p in parks for r in range(1, 6)}
     lines.update({f"wait-{m}": presenter.wait_text(m) for m in range(1, presenter.MAX_WAIT + 1)})
-    lines["recap"] = presenter.RECAP
+    lines["recap"], lines["plan"] = presenter.RECAP, presenter.PLAN
+    lines.update({f"pct-{n}": presenter.pct_text(n) for n in range(50, 101)})
+    lines.update({f"time-{m // 60:02d}{m % 60:02d}": presenter.time_text(m) for m in presenter.DAY})
+    for p in parks:  # every ride the day plan can pick
+        for ride in rides(p["slug"]):
+            for order, words in presenter.ORDER.items():
+                name = os.path.splitext(os.path.basename(presenter.ride_file(order, ride)))[0]
+                lines[name] = words.format(presenter.ride_name(ride))
+    if a.new:
+        lines = {k_: v for k_, v in lines.items() if not os.path.exists(presenter.voice_file(k_))}
     os.makedirs(os.path.dirname(presenter.voice_file("x")), exist_ok=True)
     longest = {}
     for name, text in lines.items():
@@ -66,7 +87,12 @@ def main():
     print(len(lines), "voice clips; longest:", longest)
     if a.openings:
         days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-        for name, text in {**{f"open-{d[:3].lower()}": presenter.opening_text(d) for d in days}, "end-1": presenter.END}.items():
+        clips = {f"open-{d[:3].lower()}": presenter.opening_text(d) for d in days}
+        clips.update({f"day-{p['slug']}": presenter.day_text(p["label"]) for p in parks})
+        clips.update({"week": presenter.WEEK, "end-1": presenter.END})
+        for name, text in clips.items():
+            if a.new and os.path.exists(presenter.video(name)):
+                continue
             v = np.concatenate([np.zeros(int(.12 * RATE)), speak(k, text, .95), np.zeros(int(.35 * RATE))])
             sf.write(os.path.join(a.openings, name + ".wav"), v, RATE)
 
