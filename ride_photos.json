@@ -2562,6 +2562,9 @@
   ],
   "six-flags-great-adventure": [
    "Roaring Rapids (Six Flags Great America) 1.jpg"
+  ],
+  "valleyfair": [
+   "Wild Thing (Valleyfair) 1.jpg"
   ]
  },
  "silver-dollar-city": {
@@ -2978,6 +2981,14 @@
   "Barrels O’ Fun": {
    "img": "Barrels O Fun at Great Adventure.png",
    "ok": true
+  },
+  "El Toro": {
+   "img": "El Toro (Six Flags Great Adventure) 1.jpg",
+   "ok": true
+  },
+  "Skull Mountain": {
+   "img": "Skull Mountain (Six Flags Great Adventure) 1.jpg",
+   "ok": true
   }
  },
  "six-flags-great-america": {
@@ -3226,6 +3237,14 @@
   },
   "Indiana Jones™ Epic Stunt Spectacular!": {
    "img": "Indiana Jones (18523662584).jpg",
+   "ok": true
+  },
+  "Mickey & Minnie's Runaway Railway": {
+   "img": "Mickey & Minnie's Runaway Railway (Disney's Hollywood Studios) 1.jpg",
+   "ok": true
+  },
+  "Toy Story Mania!": {
+   "img": "Toy Story Mania! at Disney's Hollywood Studios-May 2023.JPG",
    "ok": true
   }
  },
@@ -4044,6 +4063,10 @@
   },
   "Mario Kart™: Bowser's Challenge": {
    "img": "Mario Kart Bowser's Challenge - 54563797964.jpg",
+   "ok": true
+  },
+  "Stardust Racers": {
+   "img": "Stardust Racers in twilight.jpg",
    "ok": true
   }
  },
