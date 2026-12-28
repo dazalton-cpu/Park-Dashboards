@@ -1,7 +1,7 @@
 {
 "parks": {
 "alton-towers": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q443909",
 "rides": [
 {
@@ -109,17 +109,6 @@
 "qid": "Q2997396"
 },
 {
-"by": "Freddo",
-"f": "alton-towers/ebbceea88d.jpg",
-"img": "Thirteen-Alton towers.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Thirteen"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Thirteen-Alton_towers.jpg",
-"qid": "Q195446"
-},
-{
 "by": "Cz98",
 "f": "alton-towers/a6836a4014.jpg",
 "img": "Nemesis Reborn.jpg",
@@ -130,6 +119,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Nemesis_Reborn.jpg",
 "qid": "Q1477806"
+},
+{
+"by": "Freddo",
+"f": "alton-towers/ebbceea88d.jpg",
+"img": "Thirteen-Alton towers.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Thirteen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Thirteen-Alton_towers.jpg",
+"qid": "Q195446"
 },
 {
 "by": "Cls With Attitude at English Wikipedia",
@@ -157,9 +157,7 @@
 "visitors": [
 2825000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.AltonTowers.com/"
+]
 },
 "avonturenpark-hellendoorn": {
 "checked": "2026-12-20",
@@ -369,7 +367,7 @@
 "website": "https://www.avonturenpark.nl/"
 },
 "bellewaerde": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1832013",
 "rides": [
 {
@@ -640,17 +638,6 @@
 "qid": "Q17300200"
 },
 {
-"by": "djolivier",
-"f": "bellewaerde/4917a67298.jpg",
-"img": "Houdini@Bellewaerde.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Magische Huis van Houdini"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Houdini@Bellewaerde.JPG",
-"qid": "Q13808774"
-},
-{
 "by": "Eliedion",
 "f": "bellewaerde/bb9a9faa40.jpg",
 "img": "BellewaerdeTicoMusiciens.jpg",
@@ -660,17 +647,26 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:BellewaerdeTicoMusiciens.jpg",
 "qid": "Q18088691"
+},
+{
+"by": "djolivier",
+"f": "bellewaerde/4917a67298.jpg",
+"img": "Houdini@Bellewaerde.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Magische Huis van Houdini"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Houdini@Bellewaerde.JPG",
+"qid": "Q13808774"
 }
 ],
 "visitors": [
 800000,
 2017
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.bellewaerde.be"
+]
 },
 "blackpool-pleasure-beach": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q578703",
 "rides": [
 {
@@ -823,12 +819,10 @@
 "qid": "Q140317349"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.blackpoolpleasurebeach.com/"
+"visitors": null
 },
 "bobbejaanland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q888402",
 "rides": [
 {
@@ -874,7 +868,7 @@
 "(R)evolution"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:(R)Evolution.JPG",
-"qid": "Q1920801"
+"qid": "Q7918748"
 },
 {
 "by": "Druyts.t",
@@ -933,17 +927,6 @@
 "qid": "Q65560490"
 },
 {
-"by": "EHH",
-"f": "bobbejaanland/7f16927931.jpg",
-"img": "Calypso Nostalischte Kermis Groningen 17-05-13.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Calypso"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Calypso_Nostalischte_Kermis_Groningen_17-05-13.jpg",
-"qid": "Q3149863"
-},
-{
 "by": "Druyts.t",
 "f": "bobbejaanland/05f281c179.jpg",
 "img": "Bobbejaanland King Kong.jpg",
@@ -964,6 +947,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Aztek_Express.JPG",
 "qid": "Q47087070"
+},
+{
+"by": "EHH",
+"f": "bobbejaanland/7f16927931.jpg",
+"img": "Calypso Nostalischte Kermis Groningen 17-05-13.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Calypso"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Calypso_Nostalischte_Kermis_Groningen_17-05-13.jpg",
+"qid": "Q3149863"
 },
 {
 "by": "Druyts.t",
@@ -1246,12 +1240,10 @@
 "visitors": [
 740000,
 2008
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.bobbejaanland.be/"
+]
 },
 "busch-gardens-tampa-bay": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2743812",
 "rides": [
 {
@@ -1347,12 +1339,10 @@
 "visitors": [
 3800000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://buschgardens.com/tampa/"
+]
 },
 "busch-gardens-williamsburg": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2928695",
 "rides": [
 {
@@ -1458,12 +1448,10 @@
 "qid": "Q48802510"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://buschgardens.com/williamsburg/"
+"visitors": null
 },
 "californias-great-america": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q987756",
 "rides": [
 {
@@ -1571,9 +1559,7 @@
 "qid": "Q7738325"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/cagreatamerica"
+"visitors": null
 },
 "canadas-wonderland": {
 "checked": "2026-12-20",
@@ -1846,7 +1832,7 @@
 "website": "https://www.sixflags.com/canadaswonderland"
 },
 "carowinds": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2940113",
 "rides": [
 {
@@ -1905,12 +1891,10 @@
 "qid": "Q2534606"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/carowinds"
+"visitors": null
 },
 "cedar-point": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q859230",
 "rides": [
 {
@@ -2052,15 +2036,15 @@
 "qid": "Q885897"
 },
 {
-"by": "No machine-readable author provided. Stratosphere assumed (based on copyright cl",
-"f": "cedar-point/32a05d891b.jpg",
-"img": "Iron Dragon Cedar Point.JPG",
-"lic": "CC BY-SA 2.5",
+"by": "Gregory Varnum",
+"f": "cedar-point/2065d336f3.jpg",
+"img": "Cedar Point Valravn track (5232).jpg",
+"lic": "CC BY-SA 4.0",
 "names": [
-"Iron Dragon"
+"Valravn"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Iron_Dragon_Cedar_Point.JPG",
-"qid": "Q836592"
+"page": "https://commons.wikimedia.org/wiki/File:Cedar_Point_Valravn_track_(5232).jpg",
+"qid": "Q20962800"
 },
 {
 "by": "https://www.flickr.com/photos/rollercoasterphilosophy/",
@@ -2075,6 +2059,17 @@
 },
 {
 "by": "No machine-readable author provided. Stratosphere assumed (based on copyright cl",
+"f": "cedar-point/32a05d891b.jpg",
+"img": "Iron Dragon Cedar Point.JPG",
+"lic": "CC BY-SA 2.5",
+"names": [
+"Iron Dragon"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Iron_Dragon_Cedar_Point.JPG",
+"qid": "Q836592"
+},
+{
+"by": "No machine-readable author provided. Stratosphere assumed (based on copyright cl",
 "f": "cedar-point/b890f5a246.jpg",
 "img": "Mantis1 CP.JPG",
 "lic": "CC BY-SA 2.5",
@@ -2083,28 +2078,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Mantis1_CP.JPG",
 "qid": "Q112689934"
-},
-{
-"by": "Gregory Varnum",
-"f": "cedar-point/2065d336f3.jpg",
-"img": "Cedar Point Valravn track (5232).jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Valravn"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Cedar_Point_Valravn_track_(5232).jpg",
-"qid": "Q20962800"
-},
-{
-"by": "https://www.flickr.com/photos/a_d_y_a/",
-"f": "cedar-point/5377d38a57.jpg",
-"img": "Magnum XL-200.jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Magnum XL-200"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Magnum_XL-200.jpg",
-"qid": "Q1749312"
 },
 {
 "by": "Cedar Fair, L.P.",
@@ -2116,6 +2089,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Cedar_Point_Cyclone_back_curve_in_1934_(cropped).jpg",
 "qid": "Q112689874"
+},
+{
+"by": "https://www.flickr.com/photos/a_d_y_a/",
+"f": "cedar-point/5377d38a57.jpg",
+"img": "Magnum XL-200.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Magnum XL-200"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Magnum_XL-200.jpg",
+"qid": "Q1749312"
 },
 {
 "by": "Chris Hagerman",
@@ -2211,25 +2195,12 @@
 "visitors": [
 3497000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/cedarpoint"
+]
 },
 "chessington": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1070642",
 "rides": [
-{
-"by": "Stefan Scheer",
-"f": "chessington/414828c8ed.jpg",
-"img": "Vampire Chessington.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Vampire"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Vampire_Chessington.jpg",
-"qid": "Q2509682"
-},
 {
 "by": "Jcrazyhead37",
 "f": "chessington/c4cdc43d9c.jpg",
@@ -2240,6 +2211,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:BlueBarnacle.jpg",
 "qid": "Q105759874"
+},
+{
+"by": "Stefan Scheer",
+"f": "chessington/414828c8ed.jpg",
+"img": "Vampire Chessington.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Vampire"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Vampire_Chessington.jpg",
+"qid": "Q2509682"
 },
 {
 "by": "Chris Sampson",
@@ -2332,9 +2314,7 @@
 "qid": "Q16901730"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.chessington.co.uk"
+"visitors": null
 },
 "chimelong-ocean-kingdom": {
 "checked": "2026-12-20",
@@ -2379,7 +2359,7 @@
 "website": "https://www.cinecittaworld.it/"
 },
 "disney-california-adventure": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1229098",
 "rides": [
 {
@@ -2432,17 +2412,6 @@
 "qid": "Q6412118"
 },
 {
-"by": "HarshLight",
-"f": "disney-california-adventure/23ab741eee.jpg",
-"img": "Luigi's Flying Tires.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Luigi's Flying Tires"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Luigi%27s_Flying_Tires.jpg",
-"qid": "Q12061398"
-},
-{
 "by": "SolarSurfer",
 "f": "disney-california-adventure/17625e6db2.jpg",
 "img": "Mike and Sulley to the Rescue.JPG",
@@ -2453,6 +2422,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Mike_and_Sulley_to_the_Rescue.JPG",
 "qid": "Q3321565"
+},
+{
+"by": "HarshLight",
+"f": "disney-california-adventure/23ab741eee.jpg",
+"img": "Luigi's Flying Tires.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Luigi's Flying Tires"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Luigi%27s_Flying_Tires.jpg",
+"qid": "Q12061398"
 },
 {
 "by": "Alex",
@@ -2720,6 +2700,17 @@
 "qid": "Q75385248"
 },
 {
+"by": "Vamsi",
+"f": "disney-california-adventure/5f9c0e34bb.jpg",
+"img": "Anaheim Resort, Anaheim, CA, USA - panoramio.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Cocina Cucamonga Mexican Grill"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Anaheim_Resort,_Anaheim,_CA,_USA_-_panoramio.jpg",
+"qid": "Q75682473"
+},
+{
 "by": "Gonzabar777",
 "f": "disney-california-adventure/8b075e7319.jpg",
 "img": "WOC alice sequence.JPG",
@@ -2730,17 +2721,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:WOC_alice_sequence.JPG",
 "qid": "Q3030348"
-},
-{
-"by": "Vamsi",
-"f": "disney-california-adventure/5f9c0e34bb.jpg",
-"img": "Anaheim Resort, Anaheim, CA, USA - panoramio.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Cocina Cucamonga Mexican Grill"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Anaheim_Resort,_Anaheim,_CA,_USA_-_panoramio.jpg",
-"qid": "Q75682473"
 },
 {
 "by": "User:Jonnyboyca",
@@ -2801,9 +2781,7 @@
 "visitors": [
 10090000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://disneyland.disney.go.com/destinations/disney-california-adventure/"
+]
 },
 "disneyland-park-california": {
 "checked": "2026-12-22",
@@ -3545,7 +3523,7 @@
 "website": "https://disneyland.disney.go.com"
 },
 "disneyland-park-paris": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2313567",
 "rides": [
 {
@@ -3726,9 +3704,7 @@
 "visitors": [
 10800000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.disneylandparis.com/"
+]
 },
 "disneys-animal-kingdom": {
 "checked": "2026-12-20",
@@ -4275,7 +4251,7 @@
 "website": "https://disneyworld.disney.go.com/destinations/hollywood-studios/"
 },
 "djurs-sommerland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q593464",
 "rides": [
 {
@@ -4301,12 +4277,10 @@
 "qid": "Q603039"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.djurssommerland.dk/"
+"visitors": null
 },
 "dollywood": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q530744",
 "rides": [
 {
@@ -4435,12 +4409,10 @@
 "visitors": [
 3400000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.dollywood.com/"
+]
 },
 "dorney-park": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3037111",
 "rides": [
 {
@@ -4536,12 +4508,10 @@
 "qid": "Q2335777"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/dorneypark"
+"visitors": null
 },
 "efteling": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q733234",
 "rides": [
 {
@@ -4718,19 +4688,6 @@
 "qid": "Q2534814"
 },
 {
-"by": "Remkoow",
-"f": "efteling/73fa589d5b.jpg",
-"img": "Trollenkoning.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"De trollenkoning",
-"Le Roi des trolls",
-"The troll king"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Trollenkoning.JPG",
-"qid": "Q2205072"
-},
-{
 "by": "Nomar at Dutch Wikipedia",
 "f": "efteling/e7b4725aae.jpg",
 "img": "Kabouterdorp.JPG",
@@ -4744,15 +4701,17 @@
 "qid": "Q62565861"
 },
 {
-"by": "Eliedion",
-"f": "efteling/6238ba2198.jpg",
-"img": "Efteling Tafeltje dek je, ezeltje strek je en knuppel uit de zak.JPG",
-"lic": "CC BY-SA 4.0",
+"by": "Remkoow",
+"f": "efteling/73fa589d5b.jpg",
+"img": "Trollenkoning.JPG",
+"lic": "CC BY-SA 3.0",
 "names": [
-"Tafeltje dek je, ezeltje strek je, knuppel uit de zak"
+"De trollenkoning",
+"Le Roi des trolls",
+"The troll king"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Efteling_Tafeltje_dek_je,_ezeltje_strek_je_en_knuppel_uit_de_zak.JPG",
-"qid": "Q114088934"
+"page": "https://commons.wikimedia.org/wiki/File:Trollenkoning.JPG",
+"qid": "Q2205072"
 },
 {
 "by": "Robin00007 at Dutch Wikipedia",
@@ -4766,6 +4725,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Pandadroom_ingang.jpg",
 "qid": "Q2127254"
+},
+{
+"by": "Eliedion",
+"f": "efteling/6238ba2198.jpg",
+"img": "Efteling Tafeltje dek je, ezeltje strek je en knuppel uit de zak.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Tafeltje dek je, ezeltje strek je, knuppel uit de zak"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Tafeltje_dek_je,_ezeltje_strek_je_en_knuppel_uit_de_zak.JPG",
+"qid": "Q114088934"
 },
 {
 "by": "S. Perquin",
@@ -4792,6 +4762,29 @@
 "qid": "Q2210281"
 },
 {
+"by": "DimiTalen",
+"f": "efteling/b5d9f3f9b8.jpg",
+"img": "Villa Volta, Efteling, 2017.jpg",
+"lic": "CC0",
+"names": [
+"Villa Volta"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Villa_Volta,_Efteling,_2017.jpg",
+"qid": "Q689602"
+},
+{
+"by": "Thijs Kinkhorst",
+"f": "efteling/954eabdd0b.jpg",
+"img": "Efteling railroad.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Efteling Steamtrack Line",
+"Efteling Stoomtrein Maatschappij"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_railroad.jpg",
+"qid": "Q2201657"
+},
+{
 "by": "Nickge4",
 "f": "efteling/9f9c83c7ac.jpg",
 "img": "Chinese Nachtegaal.jpg",
@@ -4803,17 +4796,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Chinese_Nachtegaal.jpg",
 "qid": "Q13463243"
-},
-{
-"by": "DimiTalen",
-"f": "efteling/b5d9f3f9b8.jpg",
-"img": "Villa Volta, Efteling, 2017.jpg",
-"lic": "CC0",
-"names": [
-"Villa Volta"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Villa_Volta,_Efteling,_2017.jpg",
-"qid": "Q689602"
 },
 {
 "by": "Thea van den Heuvel",
@@ -4829,27 +4811,17 @@
 "qid": "Q2414931"
 },
 {
-"by": "Thijs Kinkhorst",
-"f": "efteling/954eabdd0b.jpg",
-"img": "Efteling railroad.jpg",
-"lic": "CC BY 2.5",
+"by": "Jeroen Kransen",
+"f": "efteling/b35bb28aa5.jpg",
+"img": "Dragon Efteling.jpg",
+"lic": "CC BY-SA 2.0",
 "names": [
-"Efteling Steamtrack Line",
-"Efteling Stoomtrein Maatschappij"
+"Draak Lichtgeraakt",
+"Le dragon",
+"The dragon"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Efteling_railroad.jpg",
-"qid": "Q2201657"
-},
-{
-"by": "Eliedion",
-"f": "efteling/a6a62275ab.jpg",
-"img": "Fabula Entrance Winter Efteling.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Fabula"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Fabula_Entrance_Winter_Efteling.jpg",
-"qid": "Q67801000"
+"page": "https://commons.wikimedia.org/wiki/File:Dragon_Efteling.jpg",
+"qid": "Q2288352"
 },
 {
 "by": "Stefan Scheer",
@@ -4863,17 +4835,15 @@
 "qid": "Q674369"
 },
 {
-"by": "Jeroen Kransen",
-"f": "efteling/b35bb28aa5.jpg",
-"img": "Dragon Efteling.jpg",
-"lic": "CC BY-SA 2.0",
+"by": "Eliedion",
+"f": "efteling/a6a62275ab.jpg",
+"img": "Fabula Entrance Winter Efteling.jpg",
+"lic": "CC BY-SA 4.0",
 "names": [
-"Draak Lichtgeraakt",
-"Le dragon",
-"The dragon"
+"Fabula"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Dragon_Efteling.jpg",
-"qid": "Q2288352"
+"page": "https://commons.wikimedia.org/wiki/File:Fabula_Entrance_Winter_Efteling.jpg",
+"qid": "Q67801000"
 },
 {
 "by": "Magafuzula",
@@ -4959,6 +4929,17 @@
 "qid": "Q3398312"
 },
 {
+"by": "Eliedion",
+"f": "efteling/198ef422e2.jpg",
+"img": "Efteling Kleuterhof from the sky.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Kleuterhof"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Kleuterhof_from_the_sky.jpg",
+"qid": "Q2478032"
+},
+{
 "by": "Stefan Scheer",
 "f": "efteling/869200d442.jpg",
 "img": "Fata-Morgana-Turm.jpg",
@@ -4971,14 +4952,14 @@
 },
 {
 "by": "Eliedion",
-"f": "efteling/198ef422e2.jpg",
-"img": "Efteling Kleuterhof from the sky.jpg",
+"f": "efteling/922efce362.jpg",
+"img": "Les Habits neufs de l'empereur.jpg",
 "lic": "CC BY-SA 4.0",
 "names": [
-"Kleuterhof"
+"De Nieuwe Kleren van de Keizer"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Efteling_Kleuterhof_from_the_sky.jpg",
-"qid": "Q2478032"
+"page": "https://commons.wikimedia.org/wiki/File:Les_Habits_neufs_de_l%27empereur.jpg",
+"qid": "Q113360202"
 },
 {
 "by": "bertknot",
@@ -5003,17 +4984,6 @@
 "qid": "Q18285730"
 },
 {
-"by": "Eliedion",
-"f": "efteling/922efce362.jpg",
-"img": "Les Habits neufs de l'empereur.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"De Nieuwe Kleren van de Keizer"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Les_Habits_neufs_de_l%27empereur.jpg",
-"qid": "Q113360202"
-},
-{
 "by": "Sander van der Wel from Netherlands",
 "f": "efteling/90b12b1a41.jpg",
 "img": "Meisje met de zwavelstokjes (4019766289).jpg",
@@ -5025,15 +4995,15 @@
 "qid": "Q113360203"
 },
 {
-"by": "Magafuzula",
-"f": "efteling/9936411ba1.jpg",
-"img": "Herautenplein Efteling.jpg",
+"by": "Arch",
+"f": "efteling/75c98d64eb.jpg",
+"img": "Panorama Efteling Raveleijn.JPG",
 "lic": "Public domain",
 "names": [
-"De Kikkerkoning"
+"Raveleijn"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Herautenplein_Efteling.jpg",
-"qid": "Q113360200"
+"page": "https://commons.wikimedia.org/wiki/File:Panorama_Efteling_Raveleijn.JPG",
+"qid": "Q2996628"
 },
 {
 "by": "S. Perquin",
@@ -5058,15 +5028,26 @@
 "qid": "Q888394"
 },
 {
-"by": "Arch",
-"f": "efteling/75c98d64eb.jpg",
-"img": "Panorama Efteling Raveleijn.JPG",
+"by": "Magafuzula",
+"f": "efteling/9936411ba1.jpg",
+"img": "Herautenplein Efteling.jpg",
 "lic": "Public domain",
 "names": [
-"Raveleijn"
+"De Kikkerkoning"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Panorama_Efteling_Raveleijn.JPG",
-"qid": "Q2996628"
+"page": "https://commons.wikimedia.org/wiki/File:Herautenplein_Efteling.jpg",
+"qid": "Q113360200"
+},
+{
+"by": "Nationaal Archief",
+"f": "efteling/0864df42cf.jpg",
+"img": "Recreatieterreinen, vliegvelden e.d., tennisbanen, de efteling, Bestanddeelnr 163-0373.jpg",
+"lic": "CC0",
+"names": [
+"Tennispark"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Recreatieterreinen,_vliegvelden_e.d.,_tennisbanen,_de_efteling,_Bestanddeelnr_163-0373.jpg",
+"qid": "Q113680853"
 },
 {
 "by": "Eriksw",
@@ -5082,15 +5063,26 @@
 "qid": "Q113680831"
 },
 {
-"by": "Nationaal Archief",
-"f": "efteling/0864df42cf.jpg",
-"img": "Recreatieterreinen, vliegvelden e.d., tennisbanen, de efteling, Bestanddeelnr 163-0373.jpg",
-"lic": "CC0",
+"by": "Eliedion",
+"f": "efteling/6fc8d68ac6.jpg",
+"img": "Winter Efteling 3.JPG",
+"lic": "CC BY-SA 3.0",
 "names": [
-"Tennispark"
+"'t Hijgend Hert"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Recreatieterreinen,_vliegvelden_e.d.,_tennisbanen,_de_efteling,_Bestanddeelnr_163-0373.jpg",
-"qid": "Q113680853"
+"page": "https://commons.wikimedia.org/wiki/File:Winter_Efteling_3.JPG",
+"qid": "Q59799054"
+},
+{
+"by": "Sander Perquin",
+"f": "efteling/bad774a571.jpg",
+"img": "Ton van de Venplein (2026) (2).jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Ton van de Venplein"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Ton_van_de_Venplein_(2026)_(2).jpg",
+"qid": "Q120749940"
 },
 {
 "by": "Laurensvanheerde",
@@ -5127,28 +5119,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Fv_8198_-_3699074338.jpg",
 "qid": "Q2046131"
-},
-{
-"by": "Eliedion",
-"f": "efteling/6fc8d68ac6.jpg",
-"img": "Winter Efteling 3.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"'t Hijgend Hert"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Winter_Efteling_3.JPG",
-"qid": "Q59799054"
-},
-{
-"by": "Sander Perquin",
-"f": "efteling/bad774a571.jpg",
-"img": "Ton van de Venplein (2026) (2).jpg",
-"lic": "CC BY 4.0",
-"names": [
-"Ton van de Venplein"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Ton_van_de_Venplein_(2026)_(2).jpg",
-"qid": "Q120749940"
 },
 {
 "by": "Sander van der Wel from Netherlands",
@@ -5209,17 +5179,6 @@
 },
 {
 "by": "Eliedion",
-"f": "efteling/eb6d697eff.jpg",
-"img": "Anton Pieckcarrousel Efteling.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Anton Pieckcarrousel"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Anton_Pieckcarrousel_Efteling.jpg",
-"qid": "Q122459593"
-},
-{
-"by": "Eliedion",
 "f": "efteling/85b2e59c33.jpg",
 "img": "Game Gallery Efteling.jpg",
 "lic": "CC BY-SA 4.0",
@@ -5230,15 +5189,15 @@
 "qid": "Q2056435"
 },
 {
-"by": "S. Perquin",
-"f": "efteling/358a51507a.jpg",
-"img": "Muzikale paddenstoel (2025) (2).jpg",
+"by": "Eliedion",
+"f": "efteling/eb6d697eff.jpg",
+"img": "Anton Pieckcarrousel Efteling.jpg",
 "lic": "CC BY-SA 4.0",
 "names": [
-"Muzikale paddenstoel"
+"Anton Pieckcarrousel"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Muzikale_paddenstoel_(2025)_(2).jpg",
-"qid": "Q119410097"
+"page": "https://commons.wikimedia.org/wiki/File:Anton_Pieckcarrousel_Efteling.jpg",
+"qid": "Q122459593"
 },
 {
 "by": "Eliedion",
@@ -5274,28 +5233,15 @@
 "qid": "Q113360195"
 },
 {
-"by": "Mathijsloo",
-"f": "efteling/3f67b16985.jpg",
-"img": "Station de Oost - Efteling.jpg",
-"lic": "CC BY 4.0",
+"by": "S. Perquin",
+"f": "efteling/358a51507a.jpg",
+"img": "Muzikale paddenstoel (2025) (2).jpg",
+"lic": "CC BY-SA 4.0",
 "names": [
-"De Oost railway station",
-"Station de Oost",
-"de Oost"
+"Muzikale paddenstoel"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Station_de_Oost_-_Efteling.jpg",
-"qid": "Q113680830"
-},
-{
-"by": "Eric de Redelijkheid",
-"f": "efteling/34e2845b68.jpg",
-"img": "Efteling - 48113876116.jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Pinokkio"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Efteling_-_48113876116.jpg",
-"qid": "Q113360193"
+"page": "https://commons.wikimedia.org/wiki/File:Muzikale_paddenstoel_(2025)_(2).jpg",
+"qid": "Q119410097"
 },
 {
 "by": "Steven Lek",
@@ -5309,6 +5255,19 @@
 "qid": "Q15727"
 },
 {
+"by": "Mathijsloo",
+"f": "efteling/3f67b16985.jpg",
+"img": "Station de Oost - Efteling.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"De Oost railway station",
+"Station de Oost",
+"de Oost"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Station_de_Oost_-_Efteling.jpg",
+"qid": "Q113680830"
+},
+{
 "by": "S. Perquin",
 "f": "efteling/5c7c99ee40.jpg",
 "img": "Stenen Kip (2025) (3).jpg",
@@ -5320,16 +5279,26 @@
 "qid": "Q113680840"
 },
 {
-"by": "Eliedion",
-"f": "efteling/529004747f.jpg",
-"img": "EftelingRoeivijverFata.jpg",
-"lic": "CC BY-SA 4.0",
+"by": "Eric de Redelijkheid",
+"f": "efteling/34e2845b68.jpg",
+"img": "Efteling - 48113876116.jpg",
+"lic": "CC BY-SA 2.0",
 "names": [
-"Roeivijver",
-"Rowing Pond"
+"Pinokkio"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:EftelingRoeivijverFata.jpg",
-"qid": "Q7371944"
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_-_48113876116.jpg",
+"qid": "Q113360193"
+},
+{
+"by": "Eric de Redelijkheid",
+"f": "efteling/ffa801ba4e.jpg",
+"img": "Efteling - 48113968817.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Vrouw Holle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_-_48113968817.jpg",
+"qid": "Q113360198"
 },
 {
 "by": "Sander van der Wel from Netherlands",
@@ -5343,15 +5312,16 @@
 "qid": "Q113360190"
 },
 {
-"by": "Eric de Redelijkheid",
-"f": "efteling/ffa801ba4e.jpg",
-"img": "Efteling - 48113968817.jpg",
-"lic": "CC BY-SA 2.0",
+"by": "Eliedion",
+"f": "efteling/529004747f.jpg",
+"img": "EftelingRoeivijverFata.jpg",
+"lic": "CC BY-SA 4.0",
 "names": [
-"Vrouw Holle"
+"Roeivijver",
+"Rowing Pond"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Efteling_-_48113968817.jpg",
-"qid": "Q113360198"
+"page": "https://commons.wikimedia.org/wiki/File:EftelingRoeivijverFata.jpg",
+"qid": "Q7371944"
 },
 {
 "by": "Eric de Redelijkheid",
@@ -5398,6 +5368,17 @@
 "qid": "Q114087043"
 },
 {
+"by": "Mathijsloo",
+"f": "efteling/e26f5f8df1.jpg",
+"img": "Gekroonde Eend - Efteling.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Gekroonde Eend"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Gekroonde_Eend_-_Efteling.jpg",
+"qid": "Q113680838"
+},
+{
 "by": "Wim Strijbosch at nl.wikipedia",
 "f": "efteling/4fd2c108c0.jpg",
 "img": "PolkaMarina1.jpg",
@@ -5409,26 +5390,71 @@
 "qid": "Q2628670"
 },
 {
-"by": "Mathijsloo",
-"f": "efteling/e26f5f8df1.jpg",
-"img": "Gekroonde Eend - Efteling.jpg",
+"by": "novaroos",
+"f": "efteling/4ada54b80f.jpg",
+"img": "Efteling 05 - panoramio.jpg",
+"lic": "CC BY 3.0",
+"names": [
+"Doornroosje",
+"Sleeping Beauty"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_05_-_panoramio.jpg",
+"qid": "Q113355482"
+},
+{
+"by": "S. Perquin",
+"f": "efteling/5e3da36e35.jpg",
+"img": "Efteling Grand Hotel (2025) (3).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Efteling Grand Hotel"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Grand_Hotel_(2025)_(3).jpg",
+"qid": "Q120322692"
+},
+{
+"by": "Stefan Scheer",
+"f": "efteling/da98119dec.jpg",
+"img": "Efteling Pirana.jpg",
+"lic": "CC BY 2.5",
+"names": [
+"Piraña"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling_Pirana.jpg",
+"qid": "Q1916076"
+},
+{
+"by": "Penma",
+"f": "efteling/946233b6a3.jpg",
+"img": "Efteling-HalfMoon.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"De Halve Maen",
+"Halve Maen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Efteling-HalfMoon.jpg",
+"qid": "Q2661826"
+},
+{
+"by": "Sander Perquin",
+"f": "efteling/85436fc906.jpg",
+"img": "Roodkapje (2026).jpg",
 "lic": "CC BY 4.0",
 "names": [
-"Gekroonde Eend"
+"Little Red Riding Hood",
+"Roodkapje"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Gekroonde_Eend_-_Efteling.jpg",
-"qid": "Q113680838"
+"page": "https://commons.wikimedia.org/wiki/File:Roodkapje_(2026).jpg",
+"qid": "Q113355432"
 }
 ],
 "visitors": [
 5780000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.efteling.com/"
+]
 },
 "energylandia": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q23805582",
 "rides": [
 {
@@ -5522,7 +5548,7 @@
 "Speed"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Speed_Water_Coaster,_Energylandia_-_2018_Aug_06.jpg",
-"qid": "Q137556851"
+"qid": "Q28840930"
 },
 {
 "by": "Tom a",
@@ -5550,9 +5576,7 @@
 "visitors": [
 2100000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://energylandia.pl/"
+]
 },
 "epcot": {
 "checked": "2026-12-20",
@@ -5827,7 +5851,7 @@
 "website": "https://disneyworld.disney.go.com/destinations/epcot/"
 },
 "europa-park": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q159144",
 "rides": [
 {
@@ -5933,17 +5957,6 @@
 "qid": "Q329198"
 },
 {
-"by": "Unknown",
-"f": "europa-park/d389339d1e.jpg",
-"img": "Europa-Park Silver Star.jpg",
-"lic": "CC BY 2.5",
-"names": [
-"Silver Star"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Europa-Park_Silver_Star.jpg",
-"qid": "Q527688"
-},
-{
 "by": "Stefan Scheer",
 "f": "europa-park/49e9861a11.jpg",
 "img": "Europapark Alpenexpress.jpg",
@@ -5955,15 +5968,15 @@
 "qid": "Q323953"
 },
 {
-"by": "Freddo",
-"f": "europa-park/d1a8100b1d.jpg",
-"img": "Snorri Touren.jpg",
-"lic": "CC BY-SA 4.0",
+"by": "Unknown",
+"f": "europa-park/d389339d1e.jpg",
+"img": "Europa-Park Silver Star.jpg",
+"lic": "CC BY 2.5",
 "names": [
-"Snorri Touren"
+"Silver Star"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Snorri_Touren.jpg",
-"qid": "Q89535059"
+"page": "https://commons.wikimedia.org/wiki/File:Europa-Park_Silver_Star.jpg",
+"qid": "Q527688"
 },
 {
 "by": "Jérémy-Günther-Heinz Jähnick",
@@ -5976,6 +5989,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Europa-Park_-_Zauberwelt_der_Diamanten_(03).JPG",
 "qid": "Q119778760"
+},
+{
+"by": "Freddo",
+"f": "europa-park/d1a8100b1d.jpg",
+"img": "Snorri Touren.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Snorri Touren"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Snorri_Touren.jpg",
+"qid": "Q89535059"
 },
 {
 "by": "Eliedion",
@@ -6079,17 +6103,6 @@
 "qid": "Q319724"
 },
 {
-"by": "Gzen92",
-"f": "europa-park/1dd1f1df3f.jpg",
-"img": "Manège flocon de neige (2).jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Schlittenfahrt Schneeflöckchen"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Man%C3%A8ge_flocon_de_neige_(2).jpg",
-"qid": "Q66018897"
-},
-{
 "by": "Stefan Scheer",
 "f": "europa-park/992617a7a9.jpg",
 "img": "Europapark Poseidon.jpg",
@@ -6100,6 +6113,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Europapark_Poseidon.jpg",
 "qid": "Q319452"
+},
+{
+"by": "Gzen92",
+"f": "europa-park/1dd1f1df3f.jpg",
+"img": "Manège flocon de neige (2).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Schlittenfahrt Schneeflöckchen"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Man%C3%A8ge_flocon_de_neige_(2).jpg",
+"qid": "Q66018897"
 },
 {
 "by": "Mathijsloo",
@@ -6151,9 +6175,7 @@
 "visitors": [
 7000000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.europapark.de/"
+]
 },
 "everland": {
 "checked": "2026-12-20",
@@ -6240,7 +6262,7 @@
 "website": "https://www.faarupsommerland.dk/"
 },
 "ferrari-land": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q28963407",
 "rides": [
 {
@@ -6258,12 +6280,10 @@
 "visitors": [
 660277,
 2021
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.portaventuraworld.com/ferrari-land"
+]
 },
 "flamingo-land": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q114525",
 "rides": [
 {
@@ -6278,9 +6298,7 @@
 "qid": "Q952128"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.flamingoland.co.uk"
+"visitors": null
 },
 "fuji-q-highland": {
 "checked": "2026-12-20",
@@ -6381,7 +6399,7 @@
 "website": "https://www.fujiq.jp/"
 },
 "futuroscope": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1475660",
 "rides": [
 {
@@ -6421,12 +6439,10 @@
 "visitors": [
 2600000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.futuroscope.com/"
+]
 },
 "gardaland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1144922",
 "rides": [
 {
@@ -6569,17 +6585,6 @@
 },
 {
 "by": "Basilico",
-"f": "gardaland/5d2bb1c6e6.jpg",
-"img": "Colorado Boat da Monorotaia Gardaland.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Colorado Boat"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Colorado_Boat_da_Monorotaia_Gardaland.JPG",
-"qid": "Q43301923"
-},
-{
-"by": "Basilico",
 "f": "gardaland/df3d6460e7.jpg",
 "img": "Junge Rapids vortice Gardaland.JPG",
 "lic": "CC BY-SA 3.0",
@@ -6588,6 +6593,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Junge_Rapids_vortice_Gardaland.JPG",
 "qid": "Q41801864"
+},
+{
+"by": "Basilico",
+"f": "gardaland/5d2bb1c6e6.jpg",
+"img": "Colorado Boat da Monorotaia Gardaland.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Colorado Boat"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Colorado_Boat_da_Monorotaia_Gardaland.JPG",
+"qid": "Q43301923"
 },
 {
 "by": "Freddo",
@@ -6601,6 +6617,17 @@
 "qid": "Q43102897"
 },
 {
+"by": "Basilico",
+"f": "gardaland/d0a6ee1b79.jpg",
+"img": "Raptor Gardaland 2011.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Raptor"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Raptor_Gardaland_2011.jpg",
+"qid": "Q338421"
+},
+{
 "by": "Stefan Scheer",
 "f": "gardaland/f3794154a1.jpg",
 "img": "BlueTornado.jpg",
@@ -6611,25 +6638,12 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:BlueTornado.jpg",
 "qid": "Q1137863"
-},
-{
-"by": "Basilico",
-"f": "gardaland/d0a6ee1b79.jpg",
-"img": "Raptor Gardaland 2011.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Raptor"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Raptor_Gardaland_2011.jpg",
-"qid": "Q338421"
 }
 ],
 "visitors": [
 3120000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.gardaland.it/en/"
+]
 },
 "grona-lund": {
 "checked": "2026-12-20",
@@ -6774,7 +6788,7 @@
 "website": "https://www.gronalund.com"
 },
 "hansa-park": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q571557",
 "rides": [
 {
@@ -6884,12 +6898,10 @@
 "qid": "Q828592"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.hansapark.de"
+"visitors": null
 },
 "heide-park": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q702179",
 "rides": [
 {
@@ -7008,12 +7020,10 @@
 "visitors": [
 1680000,
 2023
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.heide-park.de/"
+]
 },
 "hersheypark": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3107826",
 "rides": [
 {
@@ -7128,15 +7138,15 @@
 "qid": "Q105702700"
 },
 {
-"by": "Myselfalso",
-"f": "hersheypark/59f2218e87.jpg",
-"img": "Toboggan (Hersheypark).jpg",
+"by": "Matt Meckley",
+"f": "hersheypark/ab02f84d1c.jpg",
+"img": "Giant Wheel.jpg",
 "lic": "CC BY-SA 3.0",
 "names": [
-"Toboggan"
+"Giant Wheel"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Toboggan_(Hersheypark).jpg",
-"qid": "Q7811716"
+"page": "https://commons.wikimedia.org/wiki/File:Giant_Wheel.jpg",
+"qid": "Q1010298"
 },
 {
 "by": "Deron Meranda",
@@ -7150,15 +7160,15 @@
 "qid": "Q8000725"
 },
 {
-"by": "Matt Meckley",
-"f": "hersheypark/ab02f84d1c.jpg",
-"img": "Giant Wheel.jpg",
+"by": "Myselfalso",
+"f": "hersheypark/59f2218e87.jpg",
+"img": "Toboggan (Hersheypark).jpg",
 "lic": "CC BY-SA 3.0",
 "names": [
-"Giant Wheel"
+"Toboggan"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Giant_Wheel.jpg",
-"qid": "Q1010298"
+"page": "https://commons.wikimedia.org/wiki/File:Toboggan_(Hersheypark).jpg",
+"qid": "Q7811716"
 },
 {
 "by": "Jim, the Photographer",
@@ -7231,9 +7241,7 @@
 "visitors": [
 3050000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.hersheypark.com/"
+]
 },
 "hong-kong-disneyland": {
 "checked": "2026-12-20",
@@ -7518,7 +7526,7 @@
 "website": "https://www.hongkongdisneyland.com/destinations/theme-park/"
 },
 "kennywood": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2028841",
 "rides": [
 {
@@ -7544,17 +7552,6 @@
 "qid": "Q951111"
 },
 {
-"by": "MissMessie",
-"f": "kennywood/120bed068b.jpg",
-"img": "Sky rocket.jpg",
-"lic": "CC BY-SA 2.0",
-"names": [
-"Sky Rocket"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Sky_rocket.jpg",
-"qid": "Q1131734"
-},
-{
 "by": "Breemik08",
 "f": "kennywood/12b3373bf4.jpg",
 "img": "Log Jammer.jpg",
@@ -7564,6 +7561,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Log_Jammer.jpg",
 "qid": "Q6666814"
+},
+{
+"by": "MissMessie",
+"f": "kennywood/120bed068b.jpg",
+"img": "Sky rocket.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Sky Rocket"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sky_rocket.jpg",
+"qid": "Q1131734"
 },
 {
 "by": "Larry Pieniazek, User:Lar, (primary)",
@@ -7623,12 +7631,10 @@
 "qid": "Q56274345"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.kennywood.com"
+"visitors": null
 },
 "kentucky-kingdom": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q369789",
 "rides": [
 {
@@ -7689,12 +7695,10 @@
 "qid": "Q971592"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.kentuckykingdom.com/"
+"visitors": null
 },
 "kings-dominion": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2720654",
 "rides": [
 {
@@ -7709,15 +7713,15 @@
 "qid": "Q798461"
 },
 {
-"by": "Rcfreak339",
-"f": "kings-dominion/53a2b3e319.jpg",
-"img": "Kings Island International Street.jpg",
+"by": "Coasterman1234 at English Wikipedia",
+"f": "kings-dominion/2eaabc7b9b.jpg",
+"img": "Hurler (Drop).JPG",
 "lic": "CC BY-SA 3.0",
 "names": [
-"Eiffel Tower"
+"Hurler"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Kings_Island_International_Street.jpg",
-"qid": "Q5348880"
+"page": "https://commons.wikimedia.org/wiki/File:Hurler_(Drop).JPG",
+"qid": "Q1619573"
 },
 {
 "by": "Coasterman1234",
@@ -7731,15 +7735,15 @@
 "qid": "Q951359"
 },
 {
-"by": "Coasterman1234 at English Wikipedia",
-"f": "kings-dominion/2eaabc7b9b.jpg",
-"img": "Hurler (Drop).JPG",
+"by": "Rcfreak339",
+"f": "kings-dominion/53a2b3e319.jpg",
+"img": "Kings Island International Street.jpg",
 "lic": "CC BY-SA 3.0",
 "names": [
-"Hurler"
+"Eiffel Tower"
 ],
-"page": "https://commons.wikimedia.org/wiki/File:Hurler_(Drop).JPG",
-"qid": "Q1619573"
+"page": "https://commons.wikimedia.org/wiki/File:Kings_Island_International_Street.jpg",
+"qid": "Q5348880"
 },
 {
 "by": "Chris Hagerman",
@@ -7821,17 +7825,6 @@
 "qid": "Q16968585"
 },
 {
-"by": "WillMcC",
-"f": "kings-dominion/ba9cd2f541.jpg",
-"img": "KD Avalanche.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Avalanche"
-],
-"page": "https://commons.wikimedia.org/wiki/File:KD_Avalanche.jpg",
-"qid": "Q4827461"
-},
-{
 "by": "Ben Schumin",
 "f": "kings-dominion/f419481e5a.jpg",
 "img": "Pantherian ride as seen from Eiffel Tower.jpg",
@@ -7841,6 +7834,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Pantherian_ride_as_seen_from_Eiffel_Tower.jpg",
 "qid": "Q954833"
+},
+{
+"by": "WillMcC",
+"f": "kings-dominion/ba9cd2f541.jpg",
+"img": "KD Avalanche.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Avalanche"
+],
+"page": "https://commons.wikimedia.org/wiki/File:KD_Avalanche.jpg",
+"qid": "Q4827461"
 },
 {
 "by": "Coasterman1234 at English Wikipedia",
@@ -7911,48 +7915,12 @@
 "qid": "Q39048402"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/kingsdominion"
+"visitors": null
 },
 "kings-island": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q953752",
 "rides": [
-{
-"by": "Joekid",
-"f": "kings-island/5220ffe3fe.jpg",
-"img": "King Cobra (Kings Island).jpg",
-"lic": "CC BY-SA 2.5",
-"names": [
-"King Cobra"
-],
-"page": "https://commons.wikimedia.org/wiki/File:King_Cobra_(Kings_Island).jpg",
-"qid": "Q1742012"
-},
-{
-"by": "Chris Hagerman",
-"f": "kings-island/9d6f314c1d.jpg",
-"img": "PKI-Son of Beast.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Son Of Beast",
-"Son of Beast"
-],
-"page": "https://commons.wikimedia.org/wiki/File:PKI-Son_of_Beast.jpg",
-"qid": "Q283168"
-},
-{
-"by": "Jonathan Goble (on Commons as jcgoble3)",
-"f": "kings-island/9701459db8.jpg",
-"img": "Invertigo with new paint at Kings Island.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Invertigo"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Invertigo_with_new_paint_at_Kings_Island.jpg",
-"qid": "Q48450165"
-},
 {
 "by": "Chris Hagerman",
 "f": "kings-island/20fe429164.jpg",
@@ -7963,107 +7931,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:PKI-Italian_Job.jpg",
 "qid": "Q18545696"
-},
-{
-"by": "Rcfreak339",
-"f": "kings-island/53a2b3e319.jpg",
-"img": "Kings Island International Street.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Eiffel Tower"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Kings_Island_International_Street.jpg",
-"qid": "Q5348880"
-},
-{
-"by": "Tkexb173",
-"f": "kings-island/55b7ee67e0.jpg",
-"img": "FlightDeckSignKI.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Flight Deck",
-"The Bat"
-],
-"page": "https://commons.wikimedia.org/wiki/File:FlightDeckSignKI.jpg",
-"qid": "Q1242578"
-},
-{
-"by": "Chris Hagerman",
-"f": "kings-island/78539f6c25.jpg",
-"img": "PKI-Flight of Fear.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Flight of Fear"
-],
-"page": "https://commons.wikimedia.org/wiki/File:PKI-Flight_of_Fear.jpg",
-"qid": "Q916429"
-},
-{
-"by": "Chris Hagerman",
-"f": "kings-island/2097d305b9.jpg",
-"img": "PKI-Beast.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Beast",
-"The Beast"
-],
-"page": "https://commons.wikimedia.org/wiki/File:PKI-Beast.jpg",
-"qid": "Q664237"
-},
-{
-"by": "WillMcC at English Wikipedia",
-"f": "kings-island/79795a5e51.jpg",
-"img": "VekomaFlyer.jpg",
-"lic": "CC BY 3.0",
-"names": [
-"Firehawk"
-],
-"page": "https://commons.wikimedia.org/wiki/File:VekomaFlyer.jpg",
-"qid": "Q574000"
-},
-{
-"by": "Chris Hagerman",
-"f": "kings-island/7291d5c618.jpg",
-"img": "PKI-Racer.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"The Racer"
-],
-"page": "https://commons.wikimedia.org/wiki/File:PKI-Racer.jpg",
-"qid": "Q841577"
-},
-{
-"by": "Chris Hagerman",
-"f": "kings-island/844d26a00e.jpg",
-"img": "PKI-Vortex.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Vortex"
-],
-"page": "https://commons.wikimedia.org/wiki/File:PKI-Vortex.jpg",
-"qid": "Q689340"
-},
-{
-"by": "WillMcC",
-"f": "kings-island/3f6d7f4421.jpg",
-"img": "KI AdventureExpressStation.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Adventure Express"
-],
-"page": "https://commons.wikimedia.org/wiki/File:KI_AdventureExpressStation.jpg",
-"qid": "Q379935"
-},
-{
-"by": "Andy B",
-"f": "kings-island/4aa93efda6.jpg",
-"img": "Fairly Odd Coaster overhead.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Woodstock Express"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Fairly_Odd_Coaster_overhead.jpg",
-"qid": "Q2260635"
 },
 {
 "by": "Oblivioux",
@@ -8103,12 +7970,10 @@
 "visitors": [
 3226000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/kingsisland"
+]
 },
 "knoebels": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3198042",
 "rides": [
 {
@@ -8135,12 +8000,10 @@
 "qid": "Q12060067"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://knoebels.com/"
+"visitors": null
 },
 "knotts-berry-farm": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1207585",
 "rides": [
 {
@@ -8236,9 +8099,7 @@
 "visitors": [
 4315000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/knotts"
+]
 },
 "la-ronde": {
 "checked": "2026-12-20",
@@ -8354,7 +8215,7 @@
 "website": "https://www.lepal.com"
 },
 "legoland-billund": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1063513",
 "rides": [
 {
@@ -8404,17 +8265,6 @@
 "qid": "Q106560562"
 },
 {
-"by": "Pierre GALERON",
-"f": "legoland-billund/acb0708529.jpg",
-"img": "Miniland DSCN3405 (994251409).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Miniland"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Miniland_DSCN3405_(994251409).jpg",
-"qid": "Q131304359"
-},
-{
 "by": "Arne List",
 "f": "legoland-billund/df92f20bdc.jpg",
 "img": "Legoland Billund 0562.jpg",
@@ -8425,6 +8275,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Legoland_Billund_0562.jpg",
 "qid": "Q131304383"
+},
+{
+"by": "Pierre GALERON",
+"f": "legoland-billund/acb0708529.jpg",
+"img": "Miniland DSCN3405 (994251409).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Miniland"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Miniland_DSCN3405_(994251409).jpg",
+"qid": "Q131304359"
 },
 {
 "by": "Leif Jørgensen",
@@ -8477,32 +8338,16 @@
 "visitors": [
 1627000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.legoland.dk"
+]
 },
 "legoland-california": {
-"checked": "2026-12-20",
-"qid": "Q2276588",
-"rides": [
-{
-"by": "Jeremy Thompson",
-"f": "legoland-california/044f30c270.jpg",
-"img": "Emmet’s Flying Adventure - Masters of Flight 01.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Emmet’s Flying Adventure - Masters of Flight"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Emmet%E2%80%99s_Flying_Adventure_-_Masters_of_Flight_01.jpg",
-"qid": "Q122459894"
-}
-],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.legoland.com/California.htm"
+"checked": "2026-12-28",
+"qid": null,
+"rides": [],
+"visitors": null
 },
 "legoland-deutschland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3178547",
 "rides": [
 {
@@ -8556,12 +8401,10 @@
 "visitors": [
 1900000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.legoland.de/"
+]
 },
 "legoland-florida": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q646122",
 "rides": [
 {
@@ -8576,9 +8419,7 @@
 "qid": "Q122459894"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.legoland.com/florida/"
+"visitors": null
 },
 "legoland-japan": {
 "checked": "2026-12-20",
@@ -8597,15 +8438,13 @@
 "website": "https://www.legoland.kr"
 },
 "legoland-new-york": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q81610473",
 "rides": [],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.legoland.com/new-york/"
+"visitors": null
 },
 "legoland-windsor": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3047891",
 "rides": [
 {
@@ -8635,12 +8474,10 @@
 "visitors": [
 2098000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.legoland.co.uk/"
+]
 },
 "liseberg": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1413270",
 "rides": [
 {
@@ -8926,17 +8763,6 @@
 },
 {
 "by": "Albin Olsson",
-"f": "liseberg/e3c71f5060.jpg",
-"img": "Små grodorna, Liseberg 2012-07-08 b.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Små grodorna"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Sm%C3%A5_grodorna,_Liseberg_2012-07-08_b.jpg",
-"qid": "Q10672460"
-},
-{
-"by": "Albin Olsson",
 "f": "liseberg/f3ebe6a7a2.jpg",
 "img": "Kaninresan 2012-07-08 a.jpg",
 "lic": "CC BY-SA 3.0",
@@ -8956,6 +8782,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Kaninlandsbanan_2013-04-27_01_(crop).jpg",
 "qid": "Q18291137"
+},
+{
+"by": "Albin Olsson",
+"f": "liseberg/e3c71f5060.jpg",
+"img": "Små grodorna, Liseberg 2012-07-08 b.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Små grodorna"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sm%C3%A5_grodorna,_Liseberg_2012-07-08_b.jpg",
+"qid": "Q10672460"
 },
 {
 "by": "Albin Olsson",
@@ -9299,9 +9136,7 @@
 "visitors": [
 2500000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.liseberg.se"
+]
 },
 "lotte-world": {
 "checked": "2026-12-22",
@@ -9694,7 +9529,7 @@
 "website": "https://disneyworld.disney.go.com/destinations/magic-kingdom/"
 },
 "michigans-adventure": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3311504",
 "rides": [
 {
@@ -9720,12 +9555,10 @@
 "qid": "Q4905579"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://miadventure.enchantedparks.com"
+"visitors": null
 },
 "mirabilandia": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q180878",
 "rides": [
 {
@@ -9775,12 +9608,10 @@
 "qid": "Q771128"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.mirabilandia.it/"
+"visitors": null
 },
 "movie-park-germany": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q314414",
 "rides": [
 {
@@ -9854,6 +9685,18 @@
 "qid": "Q1956912"
 },
 {
+"by": "Unknown",
+"f": "movie-park-germany/3e0a1ba80e.jpg",
+"img": "MovieWorld.Bermudadreieck.JL.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Area 51 – Top Secret",
+"Bermuda Triangle - Alien Encounter"
+],
+"page": "https://commons.wikimedia.org/wiki/File:MovieWorld.Bermudadreieck.JL.JPG",
+"qid": "Q822065"
+},
+{
 "by": "Druyts.t",
 "f": "movie-park-germany/e46d4b2290.jpg",
 "img": "Time Riders.jpg",
@@ -9875,18 +9718,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:SpongeBob-SplashBash.jpg",
 "qid": "Q2074569"
-},
-{
-"by": "Unknown",
-"f": "movie-park-germany/3e0a1ba80e.jpg",
-"img": "MovieWorld.Bermudadreieck.JL.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Area 51 – Top Secret",
-"Bermuda Triangle - Alien Encounter"
-],
-"page": "https://commons.wikimedia.org/wiki/File:MovieWorld.Bermudadreieck.JL.JPG",
-"qid": "Q822065"
 },
 {
 "by": "Staka",
@@ -9911,6 +9742,17 @@
 "qid": "Q2025488"
 },
 {
+"by": "Druyts.t",
+"f": "movie-park-germany/e168237497.jpg",
+"img": "Fairy World Spin5.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Fairy World Spin"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Fairy_World_Spin5.JPG",
+"qid": "Q2535732"
+},
+{
 "by": "Rémih",
 "f": "movie-park-germany/d459586bfe.jpg",
 "img": "Movie Park Germany MP-Xpress.jpg",
@@ -9921,17 +9763,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Movie_Park_Germany_MP-Xpress.jpg",
 "qid": "Q2438163"
-},
-{
-"by": "Druyts.t",
-"f": "movie-park-germany/e168237497.jpg",
-"img": "Fairy World Spin5.JPG",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Fairy World Spin"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Fairy_World_Spin5.JPG",
-"qid": "Q2535732"
 },
 {
 "by": "Christophe Badoux",
@@ -10025,20 +9856,16 @@
 "qid": "Q107405666"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.movieparkgermany.com"
+"visitors": null
 },
 "movieland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3326929",
 "rides": [],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.canevaworld.it/en/movieland-the-hollywood-park.html"
+"visitors": null
 },
 "nigloland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3341433",
 "rides": [
 {
@@ -10123,9 +9950,7 @@
 "visitors": [
 713000,
 2026
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.nigloland.fr/"
+]
 },
 "ocean-park-hong-kong": {
 "checked": "2026-12-20",
@@ -10178,7 +10003,7 @@
 "website": null
 },
 "parc-asterix": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q377592",
 "rides": [
 {
@@ -10372,8 +10197,7 @@
 "lic": "CC BY-SA 4.0",
 "names": [
 "Toutatis",
-"Toutatis (Parc Astérix)",
-"Toutatis (achtbaan)"
+"Toutatis (Parc Astérix)"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Toutatis_1.jpg",
 "qid": "Q99509434"
@@ -10404,9 +10228,7 @@
 "visitors": [
 2930000,
 2026
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.parcasterix.fr"
+]
 },
 "parc-du-petit-prince": {
 "checked": "2026-12-20",
@@ -10468,7 +10290,7 @@
 "website": "https://www.parquedeatracciones.es/"
 },
 "parque-warner-madrid": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q781609",
 "rides": [
 {
@@ -10535,28 +10357,25 @@
 "visitors": [
 2250000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.parquewarner.com"
+]
 },
 "paultons-park": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3372842",
 "rides": [],
 "visitors": [
 1100000,
 2019
-],
-"visitors_checked": "2026-12-20",
-"website": "https://paultonspark.co.uk/"
+]
 },
 "peppa-pig-theme-park": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": null,
-"rides": []
+"rides": [],
+"visitors": null
 },
 "phantasialand": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q819530",
 "rides": [
 {
@@ -10637,7 +10456,7 @@
 "Grand-Canyon-Bahn"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Gebirgsbahn_Phantasialand_1981.jpg",
-"qid": "Q1542448"
+"qid": "Q1497026"
 },
 {
 "by": "JZ85",
@@ -10701,12 +10520,10 @@
 "visitors": [
 2100000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.phantasialand.de"
+]
 },
 "plopsaland-belgium": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1414854",
 "rides": [
 {
@@ -10859,17 +10676,6 @@
 },
 {
 "by": "Eliedion",
-"f": "plopsaland-belgium/3a87e4d359.jpg",
-"img": "Tasses à café Plopsaland.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"De Koffiekopjes"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Tasses_%C3%A0_caf%C3%A9_Plopsaland.jpg",
-"qid": "Q27959364"
-},
-{
-"by": "Eliedion",
 "f": "plopsaland-belgium/0481a29659.jpg",
 "img": "Foret de Plop porche entrée.jpg",
 "lic": "CC BY-SA 4.0",
@@ -10878,6 +10684,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Foret_de_Plop_porche_entr%C3%A9e.jpg",
 "qid": "Q2057668"
+},
+{
+"by": "Eliedion",
+"f": "plopsaland-belgium/3a87e4d359.jpg",
+"img": "Tasses à café Plopsaland.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"De Koffiekopjes"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Tasses_%C3%A0_caf%C3%A9_Plopsaland.jpg",
+"qid": "Q27959364"
 },
 {
 "by": "Eliedion",
@@ -10899,7 +10716,7 @@
 "Vicky the battle"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Grande_vague_et_Wickie_The_Battle_Plopsaland.jpg",
-"qid": "Q4489644"
+"qid": "Q3467469"
 },
 {
 "by": "Druyts.t",
@@ -10922,7 +10739,7 @@
 "Wienerwalz (Plopsaland, vanaf 2015)"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Wienerwalz_Plopsaland.jpg",
-"qid": "Q124692074"
+"qid": "Q124646506"
 },
 {
 "by": "Eliedion",
@@ -10980,17 +10797,6 @@
 "qid": "Q124477762"
 },
 {
-"by": "Hyperdrive",
-"f": "plopsaland-belgium/650c242a30.jpg",
-"img": "Mega Mindy Jetski (Plopsaland De Panne) - Jet Skis de Zierer.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Mega Mindy Jetski"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Mega_Mindy_Jetski_(Plopsaland_De_Panne)_-_Jet_Skis_de_Zierer.jpg",
-"qid": "Q95422771"
-},
-{
 "by": "Rémi Moreels",
 "f": "plopsaland-belgium/59d1727da9.jpg",
 "img": "Verkeerspark spandoek 2024.jpg",
@@ -11001,6 +10807,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Verkeerspark_spandoek_2024.jpg",
 "qid": "Q124692134"
+},
+{
+"by": "Hyperdrive",
+"f": "plopsaland-belgium/650c242a30.jpg",
+"img": "Mega Mindy Jetski (Plopsaland De Panne) - Jet Skis de Zierer.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Mega Mindy Jetski"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Mega_Mindy_Jetski_(Plopsaland_De_Panne)_-_Jet_Skis_de_Zierer.jpg",
+"qid": "Q95422771"
 },
 {
 "by": "Jérémy-Günther-Heinz Jähnick",
@@ -11135,9 +10952,7 @@
 "visitors": [
 1405606,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.plopsa.com/nl/plopsaland-belgium"
+]
 },
 "plopsaland-deutschland": {
 "checked": "2026-12-20",
@@ -11187,7 +11002,7 @@
 "website": "https://www.plopsa.com/de/plopsaland-deutschland"
 },
 "portaventura-park": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q58051219",
 "rides": [
 {
@@ -11206,12 +11021,10 @@
 "visitors": [
 3800000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.portaventuraworld.com/portaventura"
+]
 },
 "seaworld-orlando": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2449490",
 "rides": [
 {
@@ -11308,12 +11121,10 @@
 "visitors": [
 4335000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://seaworldparks.com/en/seaworld-orlando"
+]
 },
 "seaworld-san-antonio": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q567864",
 "rides": [
 {
@@ -11352,12 +11163,10 @@
 "qid": "Q3115987"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://seaworldparks.com/en/seaworld-sanantonio/"
+"visitors": null
 },
 "seaworld-san-diego": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1946237",
 "rides": [
 {
@@ -11409,12 +11218,10 @@
 "visitors": [
 4015000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://seaworld.com/san-diego/"
+]
 },
 "sesame-place-philadelphia": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q7455979",
 "rides": [
 {
@@ -11429,17 +11236,13 @@
 "qid": "Q42307228"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://sesameplace.com/philadelphia/"
+"visitors": null
 },
 "sesame-place-san-diego": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q110772727",
 "rides": [],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://sesameplace.com/san-diego/"
+"visitors": null
 },
 "shanghai-disneyland": {
 "checked": "2026-12-20",
@@ -11660,7 +11463,7 @@
 "website": "https://en.shanghaidisneyresort.com.cn/en/"
 },
 "silver-dollar-city": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3483991",
 "rides": [
 {
@@ -11721,12 +11524,10 @@
 "qid": "Q7799067"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.silverdollarcity.com/"
+"visitors": null
 },
 "six-flags-america": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1749186",
 "rides": [
 {
@@ -11776,12 +11577,10 @@
 "qid": "Q618765"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": null
+"visitors": null
 },
 "six-flags-darien-lake": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q3016111",
 "rides": [
 {
@@ -11834,12 +11633,10 @@
 "visitors": [
 1500000,
 0
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/darienlake"
+]
 },
 "six-flags-discovery-kingdom": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2001885",
 "rides": [
 {
@@ -11903,12 +11700,10 @@
 "qid": "Q1916715"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/discoverykingdom"
+"visitors": null
 },
 "six-flags-fiesta-texas": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2521644",
 "rides": [
 {
@@ -11943,7 +11738,7 @@
 "The Rattler"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:FiestaTexas10.jpg",
-"qid": "Q928467"
+"qid": "Q18631696"
 },
 {
 "by": "en:User:BrandonR",
@@ -12002,9 +11797,7 @@
 "qid": "Q17985775"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/fiestatexas"
+"visitors": null
 },
 "six-flags-frontier-city": {
 "checked": "2026-12-20",
@@ -12038,110 +11831,13 @@
 "website": "https://www.frontiercity.com/"
 },
 "six-flags-great-adventure": {
-"checked": "2026-12-20",
-"qid": "Q1064760",
-"rides": [
-{
-"by": "Jonrev",
-"f": "six-flags-great-adventure/fa71ca718b.jpg",
-"img": "Ragin' Cajun.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Barrels O' Fun",
-"Ragin' Cajun"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Ragin%27_Cajun.JPG",
-"qid": "Q2783776"
-},
-{
-"by": "Paulm27",
-"f": "six-flags-great-adventure/e45efe00c4.jpg",
-"img": "KingdaEltoro.JPG",
-"lic": "CC BY 3.0",
-"names": [
-"El Toro",
-"El Toro (Six Flags Great Adventure)",
-"El Toro (berg- och dalbana)",
-"El Toro (montaña rusa)"
-],
-"page": "https://commons.wikimedia.org/wiki/File:KingdaEltoro.JPG",
-"qid": "Q1324667"
-},
-{
-"by": "WillMcC",
-"f": "six-flags-great-adventure/c05843a4e0.jpg",
-"img": "Chang (Six Flags Kentucky Kingdom) 02.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Green Lantern"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Chang_(Six_Flags_Kentucky_Kingdom)_02.jpg",
-"qid": "Q693862"
-},
-{
-"by": "Camile Gévaudan",
-"f": "six-flags-great-adventure/4097d3bf77.jpg",
-"img": "Great American Scream Machine.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Great American Scream Machine",
-"The Great American Scream Machine"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Great_American_Scream_Machine.jpg",
-"qid": "Q1334442"
-},
-{
-"by": "Myk Streja",
-"f": "six-flags-great-adventure/a5a0a960a6.jpg",
-"img": "GA HH postcard front.jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Haunted Castle"
-],
-"page": "https://commons.wikimedia.org/wiki/File:GA_HH_postcard_front.jpg",
-"qid": "Q5682631"
-},
-{
-"by": "No machine-readable author provided. Dusso Janladde assumed (based on copyright ",
-"f": "six-flags-great-adventure/b094199880.jpg",
-"img": "Skull Mountain.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Skull Mountain"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Skull_Mountain.jpg",
-"qid": "Q954290"
-},
-{
-"by": "Chris Hagerman from New Port Richey, FL, US",
-"f": "six-flags-great-adventure/2229a5353a.jpg",
-"img": "Ultra Twister.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Ultra Twister"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Ultra_Twister.jpg",
-"qid": "Q2155457"
-},
-{
-"by": "Dusso Janladde",
-"f": "six-flags-great-adventure/e18e1155d6.jpg",
-"img": "BBLTT.jpg",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Blackbeard's Lost Treasure Train",
-"Harley Quinn Crazy Train"
-],
-"page": "https://commons.wikimedia.org/wiki/File:BBLTT.jpg",
-"qid": "Q13629857"
-}
-],
+"checked": "2026-12-28",
+"qid": null,
+"rides": [],
 "visitors": [
 2153000,
 2022
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.sixflags.com/greatadventure"
+]
 },
 "six-flags-great-america": {
 "checked": "2026-12-20",
@@ -12678,7 +12374,7 @@
 "website": "https://sixflagsqiddiyacity.com/ar"
 },
 "thorpe-park": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q2301819",
 "rides": [
 {
@@ -12786,17 +12482,6 @@
 "qid": "Q6667363"
 },
 {
-"by": "Jeremy Thompson",
-"f": "thorpe-park/4ed8c8ce20.jpg",
-"img": "Slammer at Thorpe Park (J.Thompson) 01.jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Slammer"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Slammer_at_Thorpe_Park_(J.Thompson)_01.jpg",
-"qid": "Q113559291"
-},
-{
 "by": "Stefan Scheer",
 "f": "thorpe-park/1a2f663bc0.jpg",
 "img": "NemesisInferno-1.jpg",
@@ -12806,6 +12491,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:NemesisInferno-1.jpg",
 "qid": "Q1977149"
+},
+{
+"by": "Jeremy Thompson",
+"f": "thorpe-park/4ed8c8ce20.jpg",
+"img": "Slammer at Thorpe Park (J.Thompson) 01.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Slammer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Slammer_at_Thorpe_Park_(J.Thompson)_01.jpg",
+"qid": "Q113559291"
 },
 {
 "by": "Suntooooth",
@@ -12867,9 +12563,7 @@
 "visitors": [
 1575000,
 2024
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.thorpepark.com/"
+]
 },
 "tokyo-disneyland": {
 "checked": "2026-12-20",
@@ -13339,7 +13033,7 @@
 "website": "https://www.tokyodisneyresort.jp/tds/"
 },
 "toverland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q1358423",
 "rides": [
 {
@@ -13453,17 +13147,6 @@
 "qid": "Q113680852"
 },
 {
-"by": "S. Perquin",
-"f": "toverland/93c9ea9bb4.jpg",
-"img": "Klokhuis Toverland (2024).jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Klokhuis (Toverland)"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Klokhuis_Toverland_(2024).jpg",
-"qid": "Q113680848"
-},
-{
 "by": "Mw007",
 "f": "toverland/6d73339247.jpg",
 "img": "Toverland Magische Vallei 01.jpg",
@@ -13476,6 +13159,17 @@
 },
 {
 "by": "S. Perquin",
+"f": "toverland/93c9ea9bb4.jpg",
+"img": "Klokhuis Toverland (2024).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Klokhuis (Toverland)"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Klokhuis_Toverland_(2024).jpg",
+"qid": "Q113680848"
+},
+{
+"by": "S. Perquin",
 "f": "toverland/1bc8641450.jpg",
 "img": "Fort Boreas Toverland (2024).jpg",
 "lic": "CC BY-SA 4.0",
@@ -13484,6 +13178,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Fort_Boreas_Toverland_(2024).jpg",
 "qid": "Q114073637"
+},
+{
+"by": "S. Perquin",
+"f": "toverland/4d2fd6efb2.jpg",
+"img": "Wirbelbaum Toverland (2024).jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Wirbelbaum"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Wirbelbaum_Toverland_(2024).jpg",
+"qid": "Q50082581"
 },
 {
 "by": "Mw007",
@@ -13507,17 +13212,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Theekopjes_Toverland_(2024).jpg",
 "qid": "Q19926556"
-},
-{
-"by": "S. Perquin",
-"f": "toverland/4d2fd6efb2.jpg",
-"img": "Wirbelbaum Toverland (2024).jpg",
-"lic": "CC BY-SA 4.0",
-"names": [
-"Wirbelbaum"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Wirbelbaum_Toverland_(2024).jpg",
-"qid": "Q50082581"
 },
 {
 "by": "Mw007",
@@ -13754,9 +13448,7 @@
 "visitors": [
 1137000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.toverland.nl/"
+]
 },
 "universal-epic-universe": {
 "checked": "2026-12-20",
@@ -14389,7 +14081,7 @@
 "website": "https://www.vulcania.com"
 },
 "walibi-belgium": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q489313",
 "rides": [
 {
@@ -14721,12 +14413,10 @@
 "visitors": [
 1050000,
 2018
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.walibi.be"
+]
 },
 "walibi-holland": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q391162",
 "rides": [
 {
@@ -14995,28 +14685,6 @@
 "qid": "Q13748608"
 },
 {
-"by": "Jérémy-Günther-Heinz Jähnick",
-"f": "walibi-holland/b5076078f6.jpg",
-"img": "Biddinghuizen (Dronten) - Walibi Holland, Mini Taxi's (A03).JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Mini taxi's"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Biddinghuizen_(Dronten)_-_Walibi_Holland,_Mini_Taxi%27s_(A03).JPG",
-"qid": "Q1949591"
-},
-{
-"by": "JZ85",
-"f": "walibi-holland/56d7990593.jpg",
-"img": "Walibi World - G-Force.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"G-Force"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Walibi_World_-_G-Force.JPG",
-"qid": "Q5693246"
-},
-{
 "by": "Thijslandsmeer",
 "f": "walibi-holland/8fa0bcc555.jpg",
 "img": "Wind Seekers.jpg",
@@ -15037,6 +14705,28 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Walibi_World_-_Cavalli_Barocca.JPG",
 "qid": "Q2380114"
+},
+{
+"by": "Jérémy-Günther-Heinz Jähnick",
+"f": "walibi-holland/b5076078f6.jpg",
+"img": "Biddinghuizen (Dronten) - Walibi Holland, Mini Taxi's (A03).JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Mini taxi's"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Biddinghuizen_(Dronten)_-_Walibi_Holland,_Mini_Taxi%27s_(A03).JPG",
+"qid": "Q1949591"
+},
+{
+"by": "JZ85",
+"f": "walibi-holland/56d7990593.jpg",
+"img": "Walibi World - G-Force.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"G-Force"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Walibi_World_-_G-Force.JPG",
+"qid": "Q5693246"
 },
 {
 "by": "JZ85",
@@ -15106,6 +14796,17 @@
 "qid": "Q133460330"
 },
 {
+"by": "Thijslandsmeer",
+"f": "walibi-holland/a5ae07b297.jpg",
+"img": "Eat My Dust.jpg",
+"lic": "CC BY 4.0",
+"names": [
+"Eat my Dust"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Eat_My_Dust.jpg",
+"qid": "Q122459760"
+},
+{
 "by": "Tomvandenberg97",
 "f": "walibi-holland/3de3a8cc91.jpg",
 "img": "Xpress-WalibiHolland.jpg",
@@ -15118,17 +14819,6 @@
 },
 {
 "by": "Thijslandsmeer",
-"f": "walibi-holland/a5ae07b297.jpg",
-"img": "Eat My Dust.jpg",
-"lic": "CC BY 4.0",
-"names": [
-"Eat my Dust"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Eat_My_Dust.jpg",
-"qid": "Q122459760"
-},
-{
-"by": "Thijslandsmeer",
 "f": "walibi-holland/c17276928d.jpg",
 "img": "Space Kidz.jpg",
 "lic": "CC BY 4.0",
@@ -15137,6 +14827,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Space_Kidz.jpg",
 "qid": "Q2461409"
+},
+{
+"by": "JZ85",
+"f": "walibi-holland/4c65e02a00.jpg",
+"img": "Walibi World - Rocky's Trucks.JPG",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Haaz' Garage"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Walibi_World_-_Rocky%27s_Trucks.JPG",
+"qid": "Q14941950"
 },
 {
 "by": "Thijslandsmeer",
@@ -15159,17 +14860,6 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Hudsonbay-Walibiworld.jpg",
 "qid": "Q2110196"
-},
-{
-"by": "JZ85",
-"f": "walibi-holland/4c65e02a00.jpg",
-"img": "Walibi World - Rocky's Trucks.JPG",
-"lic": "CC BY-SA 3.0",
-"names": [
-"Haaz' Garage"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Walibi_World_-_Rocky%27s_Trucks.JPG",
-"qid": "Q14941950"
 },
 {
 "by": "JZ85",
@@ -15321,12 +15011,10 @@
 "visitors": [
 972000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.walibi.com/holland/nl-nl"
+]
 },
 "walibi-rhone-alpes": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q258524",
 "rides": [
 {
@@ -15389,12 +15077,10 @@
 "visitors": [
 616000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.walibi.com/rhone-alpes/fr-fr"
+]
 },
 "walt-disney-studios-paris": {
-"checked": "2026-12-20",
+"checked": "2026-12-28",
 "qid": "Q764906",
 "rides": [
 {
@@ -15497,9 +15183,7 @@
 "visitors": [
 5919000,
 2025
-],
-"visitors_checked": "2026-12-20",
-"website": "https://www.disneylandparis.com/fr-fr/destinations/disney-adventure-world"
+]
 },
 "worlds-of-fun": {
 "checked": "2026-12-20",
