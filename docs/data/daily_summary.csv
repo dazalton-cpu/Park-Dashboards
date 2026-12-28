@@ -661,58 +661,61 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-27,Sunday,Walibi Rhône-Alpes,4.1,4.1,16:24,,,Timber,0,0,5.9,5.9,0.0,1.0
 2026-12-27,Sunday,Disney Adventure World (Paris),17.7,33.3,16:24,08,18,Frozen Ever After,6,277,6.7,9.5,0.6,4.7
 2026-12-28,Monday,Alton Towers,12.6,18.2,12:15,10,11,Octonauts Rollercoaster Adventure,2,90,7.1,7.8,0.0,8.1
-2026-12-28,Monday,Bellewaerde,11.0,13.5,12:30,11,12,Brazilian Buggies,0,0,10.4,10.9,0.0,6.6
-2026-12-28,Monday,Bobbejaanland,24.3,31,12:15,11,12,Dreamcatcher,2,90,10.1,10.7,0.1,6.1
-2026-12-28,Monday,Busch Gardens Tampa Bay,5,10,08:45,08,08,Iron Gwazi,0,0,10.1,10.1,0.0,3.6
-2026-12-28,Monday,Chessington World of Adventures,14.4,23.3,12:00,10,13,Chase's Mountain Mission,0,0,9.0,10.0,0.0,5.6
+2026-12-28,Monday,Bellewaerde,11.2,13.5,12:30,11,12,Brazilian Buggies,0,0,10.4,10.9,0.0,6.6
+2026-12-28,Monday,Bobbejaanland,24.1,31,12:15,11,12,Dreamcatcher,2,90,10.1,11.1,0.1,6.1
+2026-12-28,Monday,Busch Gardens Tampa Bay,6.2,10,08:45,08,08,Iron Gwazi,0,0,10.1,11.4,0.0,4.3
+2026-12-28,Monday,Chessington World of Adventures,14.6,23.3,12:00,10,13,Chase's Mountain Mission,1,15,9.0,10.0,0.0,5.6
 2026-12-28,Monday,Chimelong Ocean Kingdom,8.6,12.6,13:15,09,13,企鹅过山车,8,360,12.5,16.5,0.0,6.4
 2026-12-28,Monday,Chimelong Paradise,9.9,12.3,15:15,19,15,碰碰车,1,60,10.9,15.3,0.0,1.7
-2026-12-28,Monday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,4.8,13.3,0.0,6.1
-2026-12-28,Monday,Disneyland Park (Paris),24.1,36.7,12:00,08,12,Peter Pan's Flight,5,255,9.8,11.5,0.0,4.9
-2026-12-28,Monday,Disney's Animal Kingdom,21.0,36.1,08:45,07,08,Avatar Flight of Passage,0,0,11.1,11.6,0.0,4.1
-2026-12-28,Monday,Disney's Hollywood Studios,24.6,58.9,08:45,08,08,Slinky Dog Dash,0,0,11.2,11.2,0.0,3.8
-2026-12-28,Monday,Efteling,24.4,40,14:15,09,14,Danse Macabre,4,120,9.6,10.7,0.0,7.6
-2026-12-28,Monday,Energylandia,25.8,28,10:30,13,10,Jungle Adventure (96),1,30,3.5,4.6,0.5,6.1
-2026-12-28,Monday,EPCOT,40,40,08:45,,,Guardians of the Galaxy: Cosmic Rewind,0,0,11.6,11.6,0.0,3.9
-2026-12-28,Monday,Europa-Park,13.9,18.5,12:45,10,12,Voletarium,1,90,8.4,10.0,0.2,5.2
+2026-12-28,Monday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,4.8,13.4,0.0,6.1
+2026-12-28,Monday,Disneyland Park (Paris),24.5,36.7,12:00,08,12,Peter Pan's Flight,5,270,9.8,11.5,0.0,4.9
+2026-12-28,Monday,Disney's Animal Kingdom,22.4,36.1,08:45,07,08,Avatar Flight of Passage,0,0,11.1,11.6,0.0,4.1
+2026-12-28,Monday,Disney's Hollywood Studios,30.2,64,09:00,08,08,Star Wars: Rise of the Resistance,0,0,11.2,11.6,0.0,3.9
+2026-12-28,Monday,Dollywood,0,0,09:00,,,,0,0,2.6,2.6,0.0,2.5
+2026-12-28,Monday,Efteling,25.1,42.6,15:00,09,14,Danse Macabre,4,135,9.6,10.7,0.0,7.6
+2026-12-28,Monday,Energylandia,25.9,28,10:30,13,10,Jungle Adventure (96),1,30,3.5,4.6,0.6,6.2
+2026-12-28,Monday,EPCOT,42.1,44.3,09:00,,,Guardians of the Galaxy: Cosmic Rewind,2,30,11.6,11.6,0.0,3.9
+2026-12-28,Monday,Europa-Park,14.0,18.5,12:45,10,12,Voletarium,1,90,8.4,10.0,0.2,5.2
 2026-12-28,Monday,Everland,14.6,20,13:30,10,13,Lost Valley,15,2175,-2.0,0.7,0.0,3.5
 2026-12-28,Monday,Fuji-Q Highland,23.3,33.2,11:15,09,11,ZOKKON,10,1260,0.4,5.7,0.0,2.5
-2026-12-28,Monday,Futuroscope,14.9,51.3,13:30,14,13,Destination Mars,0,0,9.8,11.6,0.0,4.4
-2026-12-28,Monday,Gardaland,12.0,16.4,12:15,14,12,Jumanji - The Adventure,0,0,7.2,8.5,0.0,3.6
+2026-12-28,Monday,Futuroscope,15.8,51.3,13:30,14,13,Destination Mars,0,0,9.8,11.6,0.0,4.4
+2026-12-28,Monday,Gardaland,12.0,16.4,12:15,14,12,Jumanji - The Adventure,0,0,7.2,8.6,0.0,3.9
 2026-12-28,Monday,Gröna Lund,0,0,10:30,,,,1,75,4.4,4.8,0.2,4.7
 2026-12-28,Monday,Hong Kong Disneyland,31.9,48.3,16:00,10,16,Big Grizzly Mountain Runaway Mine Cars,11,1110,12.7,17.1,0.0,4.7
-2026-12-28,Monday,LEGOLAND Billund,12.7,20,12:45,10,12,Emmet’s Flying Adventure - Masters of Flight,1,15,5.9,7.8,1.5,9.1
-2026-12-28,Monday,LEGOLAND Deutschland,5.2,7.8,14:30,11,13,LEGOLAND® Express,2,30,6.2,7.7,0.5,8.3
+2026-12-28,Monday,LEGOLAND Billund,12.9,20,12:45,10,12,The Dragon,1,15,5.9,7.8,1.5,9.1
+2026-12-28,Monday,LEGOLAND Deutschland,5.3,7.8,14:30,11,13,LEGOLAND® Express,2,30,6.2,7.7,0.6,8.3
+2026-12-28,Monday,LEGOLAND Florida,0,0,09:00,,,,0,0,11.7,11.7,0.0,4.1
 2026-12-28,Monday,LEGOLAND Japan,19.2,29.2,14:15,09,14,Dragon's Apprentice,1,15,0.6,6.7,0.0,3.7
 2026-12-28,Monday,LEGOLAND Korea,5.4,5.5,11:00,10,11,LEGOLAND® Express,2,135,-0.9,1.5,0.0,3.2
-2026-12-28,Monday,LEGOLAND Windsor,26.2,35.3,13:15,10,13,Flight of the Sky Lion,2,135,9.7,10.3,0.0,5.4
-2026-12-28,Monday,Liseberg,9.4,13.4,14:45,12,14,Balder,0,0,7.3,7.5,0.0,9.4
-2026-12-28,Monday,Lotte World Adventure,0,0,00:24,,,,12,1830,-2.5,0.7,0.6,4.5
-2026-12-28,Monday,Magic Kingdom,14.9,17.6,08:45,08,08,TRON Lightcycle / Run,0,0,11.2,11.6,0.0,3.9
+2026-12-28,Monday,LEGOLAND Windsor,26.7,35.9,14:00,10,13,Flight of the Sky Lion,2,165,9.7,10.3,0.0,5.4
+2026-12-28,Monday,Liseberg,9.7,13.4,14:45,12,14,Balder,1,15,7.3,7.5,0.0,9.4
+2026-12-28,Monday,Lotte World Adventure,0,0,00:24,,,,12,1830,-3.2,0.7,0.6,4.5
+2026-12-28,Monday,Magic Kingdom,15.9,21.0,09:00,08,08,TRON Lightcycle / Run,0,0,11.2,11.6,0.0,3.9
 2026-12-28,Monday,Michigan's Adventure,0,0,00:00,,,,0,0,-4.1,-2.0,0.0,4.2
-2026-12-28,Monday,Movie Park Germany,15.3,20,13:15,12,13,Van Helsing’s Factory,3,120,9.1,9.6,0.2,6.5
-2026-12-28,Monday,Movieland,0,0,00:00,,,,0,0,5.9,8.5,0.0,3.6
-2026-12-28,Monday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,0,0,7.5,9.5,1.5,5.6
+2026-12-28,Monday,Movie Park Germany,15.4,20,13:15,12,13,Van Helsing’s Factory,3,135,9.1,9.6,0.2,6.5
+2026-12-28,Monday,Movieland,0,0,00:00,,,,0,0,5.9,8.6,0.0,3.9
+2026-12-28,Monday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,0,0,7.5,9.5,1.6,5.6
 2026-12-28,Monday,Ocean Park Hong Kong,0,0,10:15,,,,0,0,13.1,16.7,0.0,5.4
-2026-12-28,Monday,Parc Astérix,29.6,38.9,13:45,11,13,Thunder 2 Zeus,2,150,10.8,11.7,0.1,4.9
-2026-12-28,Monday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,6.0,9.4,0.2,6.0
-2026-12-28,Monday,Parque de Atracciones Madrid,19.5,21.2,14:00,13,14,TNT - Tren de la Mina,0,0,12.4,14.2,0.0,1.6
-2026-12-28,Monday,Parque Warner Madrid,21.4,29.8,13:45,12,14,BATMAN GOTHAM CITY ESCAPE,1,15,11.2,14.4,0.0,3.3
-2026-12-28,Monday,Paultons Park,6.4,10.2,11:15,10,11,George's Dinosaur Adventure,2,30,10.3,10.6,0.0,5.7
-2026-12-28,Monday,Phantasialand,19.3,28.2,14:45,11,14,Taron,2,45,9.3,9.7,0.6,7.0
-2026-12-28,Monday,Plopsaland De Panne,18.1,22.9,13:45,11,14,Plop's Woods,3,120,10.9,11.1,0.0,11.2
+2026-12-28,Monday,Parc Astérix,30.1,38.9,13:45,11,13,Thunder 2 Zeus,2,165,10.8,11.7,0.1,4.9
+2026-12-28,Monday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,6.0,9.4,0.3,6.0
+2026-12-28,Monday,Parque de Atracciones Madrid,19.3,21.2,14:00,13,14,TNT - Tren de la Mina,0,0,12.4,14.2,0.0,1.6
+2026-12-28,Monday,Parque Warner Madrid,21.8,29.8,13:45,12,14,BATMAN GOTHAM CITY ESCAPE,1,15,11.2,14.4,0.0,3.3
+2026-12-28,Monday,Paultons Park,6.5,10.2,11:15,10,11,George's Dinosaur Adventure,4,60,10.3,10.6,0.0,5.7
+2026-12-28,Monday,Phantasialand,19.7,28.2,14:45,11,14,Taron,2,45,9.3,9.7,0.6,7.0
+2026-12-28,Monday,Plopsaland De Panne,18.3,22.9,13:45,11,14,Plop's Woods,3,120,10.9,11.1,0.0,11.2
 2026-12-28,Monday,Plopsaland Deutschland,2.6,3.5,14:15,12,14,Bee Whirl,0,0,9.6,10.9,0.2,5.5
-2026-12-28,Monday,PortAventura Park,33.6,40,11:15,14,13,Uncharted,2,60,12.8,17.6,0.0,5.8
-2026-12-28,Monday,SeaWorld Orlando,1.9,5,08:15,08,08,Kraken®,2,60,11.0,11.6,0.0,3.9
+2026-12-28,Monday,PortAventura Park,33.5,40,11:15,14,13,Uncharted,2,60,12.8,17.6,0.0,5.8
+2026-12-28,Monday,SeaWorld Orlando,2.5,7.5,09:00,08,08,Penguin Trek,2,60,11.0,11.6,0.0,3.9
 2026-12-28,Monday,Shanghai Disneyland,36.1,54.2,19:30,07,19,TRON Lightcycle Power Run – Presented by Chevrolet,7,615,-0.2,10.4,0.0,3.6
 2026-12-28,Monday,Tokyo Disneyland,32.4,43.9,10:00,20,16,Enchanted Tale of Beauty and the Beast,7,1035,2.2,8.0,0.0,3.6
 2026-12-28,Monday,Tokyo DisneySea,66.9,91.0,11:00,20,11,Soaring: Fantastic Flight,6,2385,2.2,8.0,0.0,3.6
-2026-12-28,Monday,Toverland,7.8,10.4,13:15,10,13,Booster Bike,4,300,8.8,10.4,0.5,6.5
-2026-12-28,Monday,Universal Epic Universe,21.2,30.6,08:30,08,08,Harry Potter and the Battle at the Ministry™,0,0,11.0,11.6,0.0,3.9
-2026-12-28,Monday,Universal Islands of Adventure,25.9,34,08:30,08,08,Hagrid's Magical Creatures Motorbike Adventure™,0,0,11.1,11.4,0.0,3.9
+2026-12-28,Monday,Toverland,7.9,10.4,13:15,10,13,Booster Bike,4,315,8.8,10.4,0.5,6.5
+2026-12-28,Monday,Universal Epic Universe,23.3,31.8,09:00,08,08,Mine-Cart Madness™,1,15,11.0,11.6,0.0,3.9
+2026-12-28,Monday,Universal Islands of Adventure,24.9,34,08:30,08,08,Hagrid's Magical Creatures Motorbike Adventure™,0,0,11.1,11.4,0.0,3.9
 2026-12-28,Monday,Universal Studios Beijing,27.0,39.1,16:45,08,16,Flight of the Hippogriff™,3,1245,-7.1,2.3,0.0,4.8
+2026-12-28,Monday,Universal Studios Florida,30,30,09:00,,,Despicable Me Minion Mayhem™,0,0,11.4,11.4,0.0,3.9
 2026-12-28,Monday,Universal Studios Japan,60.8,82.3,13:30,07,13,Mine Cart Madness™,0,0,2.3,9.2,0.5,8.5
 2026-12-28,Monday,Valleyfair,0,0,00:00,,,,0,0,-0.9,0.7,0.0,6.1
-2026-12-28,Monday,Walibi Belgium,65.5,222,10:00,13,10,LOUP-GAROU,3,90,9.2,10.4,0.5,6.1
-2026-12-28,Monday,Walibi Rhône-Alpes,9.2,12.4,12:15,11,12,Timber,5,180,7.3,8.4,0.1,1.8
-2026-12-28,Monday,Disney Adventure World (Paris),39.3,55.8,11:30,08,11,Frozen Ever After,8,495,9.8,11.5,0.0,4.9
+2026-12-28,Monday,Walibi Belgium,63.5,222,10:00,13,10,LOUP-GAROU,3,90,9.2,10.4,0.5,6.1
+2026-12-28,Monday,Walibi Rhône-Alpes,9.2,12.4,12:15,11,12,Timber,5,195,7.3,8.4,0.1,1.8
+2026-12-28,Monday,Disney Adventure World (Paris),39.5,55.8,11:30,08,11,Frozen Ever After,8,495,9.8,11.5,0.0,4.9
