@@ -1063,7 +1063,8 @@ def add_voice(mix, lines):
         voice[i:i + len(v)] += v
     step = SR // 20
     talking = np.array([np.abs(voice[i:i + step]).max(initial=0) > .02 for i in range(0, len(voice), step)], float)
-    talking = np.convolve(np.convolve(talking, np.ones(9), "same") > 0, np.ones(5) / 5, "same")  # no pumping between words
+    talking = np.convolve(talking, np.ones(9), "same") > 0  # no pumping between words
+    talking = np.convolve(np.pad(talking.astype(float), 2, "edge"), np.ones(5) / 5, "valid")
     dip = 1 - .8 * np.interp(np.arange(len(mix)), np.arange(len(talking)) * step, talking)
     return mix * dip[:, None] + voice[:, None]
 

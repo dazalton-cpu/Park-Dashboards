@@ -46,8 +46,8 @@ def voice_file(name):
 
 def sound(path, rate, tempo=1.0):
     """A clip's sound as mono floats, optionally spoken faster."""
-    pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-af", f"atempo={tempo:.3f}", "-f", "s16le", "-ac", "1",
-                          "-ar", str(rate), "-"], capture_output=True, check=True).stdout
+    pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, *(["-af", f"atempo={tempo:.3f}"] if tempo > 1 else []),
+                          "-f", "s16le", "-ac", "1", "-ar", str(rate), "-"], capture_output=True, check=True).stdout
     return np.frombuffer(pcm, np.int16).astype(float) / 32768
 
 
