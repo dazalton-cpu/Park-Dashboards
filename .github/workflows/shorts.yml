@@ -18,6 +18,11 @@ on:
         type: boolean
         required: false
         default: false
+      presenter:
+        description: "Add the AI presenter (presenter.py). On for the daily reels since Daz's yes, 28 Dec."
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write
@@ -56,6 +61,7 @@ jobs:
       - name: Make the reels
         env:
           DAY: ${{ inputs.day }}
+          PRESENTER: ${{ inputs.presenter }}
           GH_TOKEN: ${{ github.token }}
         run: python reels.py make --out reels
       - name: Keep a test's reels with the run
@@ -65,6 +71,13 @@ jobs:
           name: test-reels
           path: reels
           retention-days: 3
+      - name: Keep a test on a draft release too (only people who can edit the repository see drafts)
+        if: ${{ inputs.test }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view test-reels -R "${{ github.repository }}" > /dev/null 2>&1 || gh release create test-reels --draft --title "Test reels" --notes "Trial videos, never uploaded" -R "${{ github.repository }}"
+          gh release upload test-reels reels/* --clobber -R "${{ github.repository }}"
       - name: Save them to the "reels" release
         if: ${{ !inputs.test }}
         env:
