@@ -67,7 +67,7 @@ def main():
     lines = {f"place-{r}-{p['slug']}": presenter.place_text(r, p["label"]) for p in parks for r in range(1, 6)}
     lines.update({f"wait-{m}": presenter.wait_text(m) for m in range(1, presenter.MAX_WAIT + 1)})
     lines["recap"], lines["plan"] = presenter.RECAP, presenter.PLAN
-    lines.update({f"pct-{n}": presenter.pct_text(n) for n in range(50, 101)})
+    lines.update({f"pct-{n}": presenter.pct_text(n) for n in range(500, 1001)})
     lines.update({f"time-{m // 60:02d}{m % 60:02d}": presenter.time_text(m) for m in presenter.DAY})
     for p in parks:  # every ride the day plan can pick
         for ride in rides(p["slug"]):

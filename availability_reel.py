@@ -235,7 +235,7 @@ def video(kind, day, out, stills=None, until=None, with_her=False):
             opening, ending = shorts.PresenterClip("week"), shorts.PresenterClip("end-1")
             t_intro, t_end = opening.length, ending.length
             if n > 4:
-                each, t_recap = [3.4] * (n - 1) + [3.95], 3.3  # 29.7 s
+                each, t_recap = [3.55] * (n - 1) + [3.95], 2.85  # 29.9 s, with time to say every figure
     starts = [t_intro + sum(each[:i]) for i in range(n)]
     s_recap = t_intro + sum(each)
     s_end = s_recap + t_recap
@@ -430,7 +430,7 @@ def video(kind, day, out, stills=None, until=None, with_her=False):
     lines = []
     if opening:
         lines = [(0, opening.voice), (s_end, ending.voice), (s_recap + .1, presenter.sound(presenter.voice_file("recap"), SR))]
-        lines += [(starts[k] + .1, presenter.pct_line(n - k, items[n - 1 - k]["slug"], items[n - 1 - k]["pct"], SR, each[k] - .15)) for k in range(n)]
+        lines += [(starts[k] + .1, presenter.pct_line(n - k, items[n - 1 - k]["slug"], items[n - 1 - k]["pct"], SR, each[k] - .05)) for k in range(n)]
     add_sound(silent, out, total, t_intro, starts, s_end, items[0], lines)
     os.remove(silent)
     write_caption(base, kind, items, day, full, where, bool(opening))
