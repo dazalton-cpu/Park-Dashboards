@@ -3,11 +3,12 @@ the website (Daz, 28 Dec).
 
 Everything she does is made once and kept in assets/presenter/, so the daily reels need no AI tools, downloads or accounts,
 only these files. Voice clips come from tools/presenter_voice.py; the on-camera clips were filmed on a cloud machine with
-the scripts in the project folder shorts/presenter/source/.
-  open-mon.mp4 ... open-sun.mp4   her opening on camera, one per weekday
-  day-<park>.mp4                  her opening for the park's 7am day plan reel (timeline_reel.py)
-  week.mp4                        her opening for Saturday's availability reel (availability_reel.py)
-  end-1.mp4                       her ending on camera, for every reel
+the scripts in the project folder shorts/presenter/source/. She dresses for the time of year (Daz, 29 Dec), so each
+on-camera clip is there four times, in winter/, spring/, summer/ and autumn/:
+  <season>/open-mon.mp4 ... open-sun.mp4   her opening, one per weekday
+  <season>/day-<park>.mp4                  her opening for the park's 7am day plan reel (timeline_reel.py)
+  <season>/week.mp4                        her opening for Saturday's availability reel (availability_reel.py)
+  <season>/end-1.mp4                       her ending, for every reel
   voice/place-<n>-<park>.ogg      "Number three, Thorpe Park."  (1 is "And our number one is Thorpe Park.")
   voice/wait-<n>.ogg              "Forecast average, 15 minutes."
   voice/recap.ogg                 the line over the full rundown
@@ -79,8 +80,14 @@ def ride_file(order, ride):
     return voice_file(f"ride-{order}-" + re.sub(r"[^a-z0-9]+", "-", plain).strip("-"))
 
 
-def video(name):
-    return os.path.join(CLIPS, name + ".mp4")
+def season(day):
+    """Winter is December to February, spring March to May, summer June to August and autumn September to November."""
+    return ("winter", "spring", "summer", "autumn")[day.month % 12 // 3]
+
+
+def video(name, day):
+    """An on-camera clip in the clothes for `day`, the day the reel is about."""
+    return os.path.join(CLIPS, season(day), name + ".mp4")
 
 
 def voice_file(name):
@@ -139,11 +146,11 @@ def pct_line(rank, slug, pct, rate, room):
     return v
 
 
-def absent(videos, voices):
-    """Which of these clips haven't been made."""
-    return [os.path.relpath(p, CLIPS) for p in [*map(video, videos), *map(voice_file, voices)] if not os.path.exists(p)]
+def absent(day, videos, voices):
+    """Which of these clips haven't been made (the videos in the clothes for `day`)."""
+    return [os.path.relpath(p, CLIPS) for p in [*(video(v, day) for v in videos), *map(voice_file, voices)] if not os.path.exists(p)]
 
 
-def missing(weekday, ranked):
-    """The files needed for a reel that haven't been made: weekday "tue", ranked = park slugs, best first."""
-    return absent(["open-" + weekday, "end-1"], ["recap"] + [f"place-{i + 1}-{s}" for i, s in enumerate(ranked)])
+def missing(day, ranked):
+    """The files needed for a reel that haven't been made: day = the date it is about, ranked = park slugs, best first."""
+    return absent(day, ["open-" + f"{day:%a}".lower(), "end-1"], ["recap"] + [f"place-{i + 1}-{s}" for i, s in enumerate(ranked)])
