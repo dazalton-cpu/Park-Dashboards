@@ -1035,7 +1035,8 @@ def _stamp(fig, x, y, size, te, t0, word, icon, col, rot):
 
 
 class PresenterClip:
-    """One of the AI presenter's clips (assets/presenter/<name>.mp4): its frames for drawing full screen, and its voice."""
+    """One of the AI presenter's clips (assets/presenter/<name>.mp4): its frames for drawing full screen, and its voice.
+    Nothing is written over her (Daz, 29 Dec): YouTube's AI setting tells viewers instead ("ai" in the reel's .json)."""
     RATE = 25
 
     def __init__(self, name):
@@ -1050,8 +1051,6 @@ class PresenterClip:
         ax = fig.add_axes([0, 0, 1, 1], zorder=1)
         ax.imshow(self.frames[min(max(int(t * self.RATE), 0), len(self.frames) - 1)], aspect="auto", interpolation="bilinear")
         ax.axis("off")
-        fig.text(.5, .255, "AI-generated presenter and voice", ha="center", va="center", color="white", fontsize=22, zorder=6,
-                 path_effects=[pe.withStroke(linewidth=3, foreground="#0a0a23")])
 
 
 def add_voice(mix, lines):
@@ -1672,10 +1671,7 @@ def countdown_video(args):
 
     def draw(fig, t):
         if t >= s_end and ending:
-            te = t - s_end
-            ending.show(fig, te)
-            say(fig, .5, .40, "Don't forget to\nlike & share", 46, fg="#0a0a23", bg=POP[2], a=ease(te / .3))
-            say(fig, .5, .315, check_back, 32, fg="#0a0a23", bg=POP[1], a=ease((te - .5) / .3))
+            ending.show(fig, t - s_end)
             return
         if t >= s_end:
             end_card(fig, min((t - s_end) / 1.2, 1), date_txt, follow=check_back, te=t - s_end)
@@ -1685,8 +1681,6 @@ def countdown_video(args):
             return
         if t < s_count and opening:
             opening.show(fig, t)
-            for i, ln in enumerate(title.split("\n")):
-                say(fig, .5, .405 - i * .067, ln, 46 if i == 0 else 40, fg="#0a0a23", bg=POP[2 - i], a=ease((t - .5 - i * .15) / .3))
             return
         if t < s_count:  # fast colourful photo montage with the hook (the first seconds decide if people stay)
             if montage:

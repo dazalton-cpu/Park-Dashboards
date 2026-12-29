@@ -394,14 +394,9 @@ def video(kind, day, out, stills=None, until=None, with_her=False):
 
     def draw(fig, t):
         if t >= s_end and ending:
-            te = t - s_end
-            ending.show(fig, te)
-            say(fig, .5, .40, "Don't forget to\nlike & share", 46, fg="#0a0a23", bg=POP[2], a=ease(te / .3))
-            say(fig, .5, .315, "Follow for more\nride availability", 32, fg="#0a0a23", bg=POP[1], a=ease((te - .5) / .3))
+            ending.show(fig, t - s_end)
         elif t < t_intro and opening:
             opening.show(fig, t)
-            for i, ln in enumerate(hook.split("\n")):
-                say(fig, .5, .425 - i * .057, ln, 36 * min(1, 26 / len(ln)), fg="#0a0a23", bg=POP[(0, 1, 3)[i]], a=ease((t - .5 - i * .15) / .3))
         elif t >= s_end:
             shorts.end_card(fig, min((t - s_end) / 1.2, 1), period, follow="Follow for more\nof the world's best rides"
                             if rides else "Follow for more\nride availability", te=t - s_end)
