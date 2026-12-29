@@ -453,24 +453,12 @@ class Reel:
 
     def her(self, clip, t):
         """The presenter full screen, t seconds into her clip."""
-        fr = Image.fromarray(clip.frames[min(max(int(t * clip.RATE), 0), len(clip.frames) - 1)]).resize((W, H), Image.BILINEAR)
-        put(fr, text("AI-generated presenter and voice", 30, WHITE, 3, weight=600), MID, 1455)
-        return fr
-
-    def her_opening(self, t):
-        fr = self.her(self.opening, t)
-        for i, (txt, size, fg, bg) in enumerate(((self.label, 54, INK, GOLD), ("Which ride first?", 72, WHITE, HOT),
-                                                 (f"Forecast for {self.day:%A %-d %B}", 44, INK, STOP_COLS[1]))):
-            put(fr, pill(txt, size, fg, bg, max_w=MID_W - 80), MID, (1130, 1250, 1366)[i], scale=pop(t - .4 - i * .15) if t > .4 + i * .15 else 0)
-        return fr
+        return Image.fromarray(clip.frames[min(max(int(t * clip.RATE), 0), len(clip.frames) - 1)]).resize((W, H), Image.BILINEAR)
 
     def ending(self, te):
         """The presenter's goodbye, or the channel's animated end card (shorts.end_card), te seconds in."""
         if self.closing:
-            fr = self.her(self.closing, te)
-            put(fr, pill("Don't forget to like & share", 50, INK, GOLD, max_w=MID_W - 80), MID, 1170, scale=pop(te - .1) if te > .1 else 0)
-            put(fr, pill("Follow for tomorrow's best ride times", 40, WHITE, HOT, max_w=MID_W - 60), MID, 1280, scale=pop(te - .5) if te > .5 else 0)
-            return fr
+            return self.her(self.closing, te)
         if self.end is None:  # one figure per worker, reused for every frame
             self.end = shorts.plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor=shorts.BG)
         fig, made = self.end, datetime.now(ZoneInfo(self.P["D"]["tz"]))
@@ -624,7 +612,8 @@ class Reel:
         fr = self.w.frame(self.plan[-1]["at"], clock)
         put(fr, self.head, W / 2, 142)
         put(fr, text("FORECAST DAY PLAN", 104, GOLD, 12, max_w=940), W / 2, 296)
-        put(fr, text(self.label, 50, WHITE, 7, max_w=940), W / 2, 378)
+        # nothing is written over the presenter, so with her the date is shown here
+        put(fr, text(self.label + (f", {self.day:%a %-d %B}" if self.opening else ""), 50, WHITE, 7, max_w=940), W / 2, 378)
         n = len(self.plan)
         for i, p in enumerate(self.plan):
             y = 472 + i * 124
@@ -656,7 +645,7 @@ class Reel:
     # -------------------------------------------------------------
     def draw(self, t):
         if t < self.s_stops[0]:
-            return self.her_opening(t) if self.opening else self.draw_hook(t, t)
+            return self.her(self.opening, t) if self.opening else self.draw_hook(t, t)
         if t < self.s_list:
             i = max(k for k, s in enumerate(self.s_stops) if t >= s)
             return self.draw_stop(i, t - self.s_stops[i], t)

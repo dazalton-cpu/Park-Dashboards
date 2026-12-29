@@ -18,10 +18,10 @@ on:
         required: false
         default: false
       presenter:
-        description: "Add the AI presenter (presenter.py)."
+        description: "Add the AI presenter (presenter.py). On since Daz's yes, 29 Dec."
         type: boolean
         required: false
-        default: false
+        default: true
 
 permissions:
   contents: write
