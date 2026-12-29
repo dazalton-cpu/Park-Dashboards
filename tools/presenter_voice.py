@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import date
 
 import numpy as np
 import soundfile as sf
@@ -91,7 +92,7 @@ def main():
         clips.update({f"day-{p['slug']}": presenter.day_text(p["label"]) for p in parks})
         clips.update({"week": presenter.WEEK, "end-1": presenter.END})
         for name, text in clips.items():
-            if a.new and os.path.exists(presenter.video(name)):
+            if a.new and all(os.path.exists(presenter.video(name, date(2027, m, 1))) for m in (1, 4, 7, 10)):
                 continue
             v = np.concatenate([np.zeros(int(.12 * RATE)), speak(k, text, .95), np.zeros(int(.35 * RATE))])
             sf.write(os.path.join(a.openings, name + ".wav"), v, RATE)

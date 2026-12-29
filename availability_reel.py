@@ -228,11 +228,11 @@ def video(kind, day, out, stills=None, until=None, with_her=False):
     each = [3.8] * (n - 1) + [4.7]  # the winner gets the longest
     opening = ending = None
     if with_her:  # the AI presenter opens and closes the reel, and talks over the rest
-        gone = presenter.absent(["week", "end-1"], ["recap"] + [f"place-{i + 1}-{it['slug']}" for i, it in enumerate(items)])
+        gone = presenter.absent(day, ["week", "end-1"], ["recap"] + [f"place-{i + 1}-{it['slug']}" for i, it in enumerate(items)])
         if kind != "uk" or gone:
             print("::warning::Made without the presenter, these clips are missing: " + (", ".join(gone) or "only the UK reel has them"))
         else:
-            opening, ending = shorts.PresenterClip("week"), shorts.PresenterClip("end-1")
+            opening, ending = shorts.PresenterClip("week", day), shorts.PresenterClip("end-1", day)
             t_intro, t_end = opening.length, ending.length
             if n > 4:
                 each, t_recap = [3.55] * (n - 1) + [3.95], 2.85  # 29.9 s, with time to say every figure

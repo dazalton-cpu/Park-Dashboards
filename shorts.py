@@ -1035,12 +1035,12 @@ def _stamp(fig, x, y, size, te, t0, word, icon, col, rot):
 
 
 class PresenterClip:
-    """One of the AI presenter's clips (assets/presenter/<name>.mp4): its frames for drawing full screen, and its voice.
+    """One of the AI presenter's clips (assets/presenter/<season>/<name>.mp4): its frames for drawing full screen, and its voice.
     Nothing is written over her (Daz, 29 Dec): YouTube's AI setting tells viewers instead ("ai" in the reel's .json)."""
     RATE = 25
 
-    def __init__(self, name):
-        path = presenter.video(name)
+    def __init__(self, name, day):
+        path = presenter.video(name, day)
         raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", f"fps={self.RATE},scale=720:1280", "-f", "rawvideo",
                               "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
         self.frames = np.frombuffer(raw, np.uint8).reshape(-1, 1280, 720, 3)
@@ -1576,12 +1576,12 @@ def countdown_video(args):
     T_INTRO, T_EACH, T_RECAP, T_END = (4.0, 4.0, 4.2, 4.5) if n <= 4 else (3.3, 4.0, 3.7, 2.9)  # always under 30 s
     opening = ending = None
     if args.presenter:
-        gone = presenter.missing(day.strftime("%a").lower(), [it["slug"] for it in items])
+        gone = presenter.missing(day, [it["slug"] for it in items])
         if gone:  # e.g. a new park: the reel goes out without her rather than not at all
             print("::warning::Made without the presenter, these clips are missing: " + ", ".join(gone))
             args.presenter = False
     if args.presenter:  # she opens and closes the reel, and talks over the rest
-        opening, ending = PresenterClip("open-" + day.strftime("%a").lower()), PresenterClip("end-1")
+        opening, ending = PresenterClip("open-" + day.strftime("%a").lower(), day), PresenterClip("end-1", day)
         T_INTRO, T_END = opening.length, ending.length
         T_EACH, T_RECAP = (4.0, 4.0) if n <= 4 else (3.55, 3.3)  # 5 parks: 29.9 s
     s_count = T_INTRO

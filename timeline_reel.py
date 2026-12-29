@@ -734,11 +734,11 @@ def main():
     cfg = shorts.load_config()[a.park]
     clips = []
     if a.presenter:
-        gone = presenter.absent(["day-" + a.park, "end-1"], ["plan"])
+        gone = presenter.absent(day, ["day-" + a.park, "end-1"], ["plan"])
         if gone:  # e.g. a new park: the reel goes out without her rather than not at all
             print("::warning::Made without the presenter, these clips are missing: " + ", ".join(gone))
         else:
-            clips = [shorts.PresenterClip("day-" + a.park), shorts.PresenterClip("end-1")]
+            clips = [shorts.PresenterClip("day-" + a.park, day), shorts.PresenterClip("end-1", day)]
     reel = Reel(P, day, cfg, *clips)
     base = os.path.splitext(a.out)[0]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
