@@ -11,7 +11,7 @@ the scripts in the project folder shorts/presenter/source/.
   voice/place-<n>-<park>.ogg      "Number three, Thorpe Park."  (1 is "And our number one is Thorpe Park.")
   voice/wait-<n>.ogg              "Forecast average, 15 minutes."
   voice/recap.ogg                 the line over the full rundown
-  voice/pct-<n>.ogg               "Availability, 96 percent."
+  voice/pct-<tenths>.ogg          "96.6 percent." (pct-966)
   voice/ride-<first|then|last>-<ride>.ogg   "First, Vampire."
   voice/time-<hhmm>.ogg           "Best time, ten past eleven."
   voice/plan.ogg                  the line over the day plan
@@ -56,8 +56,8 @@ def day_text(park):
     return f"Heading to {name}? Here's which ride to do first."
 
 
-def pct_text(n):
-    return f"Availability, {n} percent."
+def pct_text(tenths):
+    return f"{tenths / 10:g} percent."  # short, so it always fits; the card says availability
 
 
 def time_text(minutes):
@@ -128,11 +128,11 @@ def ride_lines(order, ride, minutes, rate, room, hit):
 
 def pct_line(rank, slug, pct, rate, room):
     """The line over one park of the availability reel: its place, then its figure, or the place alone if both don't fit."""
-    place, figure = voice_file(f"place-{rank}-{slug}"), voice_file(f"pct-{min(round(pct), 99) if pct < 100 else 100}")
+    place, figure = voice_file(f"place-{rank}-{slug}"), voice_file(f"pct-{f'{pct:.1f}'.replace('.', '')}")  # exactly the screen's figure (Daz, 28 Dec)
     v = sound(place, rate)
     if not os.path.exists(figure):
         return v
-    for tempo in (1.0, 1.1, 1.2):
+    for tempo in (1.0, 1.1, 1.2, 1.25, 1.3):
         both = np.concatenate([sound(place, rate, tempo), np.zeros(int(.1 * rate)), sound(figure, rate, tempo)])
         if len(both) <= room * rate:
             return both
