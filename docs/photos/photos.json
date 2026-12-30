@@ -3529,7 +3529,9 @@
 "visitors": [
 17406000,
 2025
-]
+],
+"visitors_checked": "2026-12-30",
+"website": "https://disneyland.disney.go.com"
 },
 "disneyland-park-paris": {
 "checked": "2026-12-28",
@@ -8844,7 +8846,9 @@
 "visitors": [
 5055000,
 2025
-]
+],
+"visitors_checked": "2026-12-30",
+"website": "https://www.lotteworld.com/"
 },
 "magic-kingdom": {
 "checked": "2026-12-28",
@@ -9972,7 +9976,9 @@
 "qid": "Q137557166"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2026-12-30",
+"website": "https://www.parquedeatracciones.es/"
 },
 "parque-warner-madrid": {
 "checked": "2026-12-28",
