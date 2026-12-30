@@ -1039,8 +1039,8 @@ class PresenterClip:
     Nothing is written over her (Daz, 29 Dec): YouTube's AI setting tells viewers instead ("ai" in the reel's .json)."""
     RATE = 25
 
-    def __init__(self, name, day):
-        path = presenter.video(name, day)
+    def __init__(self, name, day, who="her"):
+        path = presenter.video(name, day, who)
         raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", f"fps={self.RATE},scale=720:1280", "-f", "rawvideo",
                               "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
         self.frames = np.frombuffer(raw, np.uint8).reshape(-1, 1280, 720, 3)

@@ -199,7 +199,7 @@ def tidy(name, n):
     return name if len(name) <= n else name[:n - 1].rstrip(" -:,") + "…"
 
 
-def video(kind, day, out, stills=None, until=None, with_her=False):
+def video(kind, day, out, stills=None, until=None, who=None):
     last = until or day - timedelta(days=1)
     items = ranking(kind, last)
     n = len(items)
@@ -227,12 +227,17 @@ def video(kind, day, out, stills=None, until=None, with_her=False):
     t_intro, t_recap, t_end = 3.6, 3.5, 2.8
     each = [3.8] * (n - 1) + [4.7]  # the winner gets the longest
     opening = ending = None
-    if with_her:  # the AI presenter opens and closes the reel, and talks over the rest
-        gone = presenter.absent(day, ["week", "end-1"], ["recap"] + [f"place-{i + 1}-{it['slug']}" for i, it in enumerate(items)])
+    if who:  # the AI presenter opens and closes the reel, and talks over the rest
+        voices = ["recap"] + [f"place-{i + 1}-{it['slug']}" for i, it in enumerate(items)]
+        gone = presenter.absent(day, ["week", "end-1"], voices, who)
+        if who == "him" and gone:
+            print("::warning::Made with her instead of him, these clips of his are missing: " + ", ".join(gone))
+            who = "her"
+            gone = presenter.absent(day, ["week", "end-1"], voices)
         if kind != "uk" or gone:
             print("::warning::Made without the presenter, these clips are missing: " + (", ".join(gone) or "only the UK reel has them"))
         else:
-            opening, ending = shorts.PresenterClip("week", day), shorts.PresenterClip("end-1", day)
+            opening, ending = shorts.PresenterClip("week", day, who), shorts.PresenterClip("end-1", day, who)
             t_intro, t_end = opening.length, ending.length
             if n > 4:
                 each, t_recap = [3.55] * (n - 1) + [3.95], 2.85  # 29.9 s, with time to say every figure
@@ -424,8 +429,8 @@ def video(kind, day, out, stills=None, until=None, with_her=False):
     v.close()
     lines = []
     if opening:
-        lines = [(0, opening.voice), (s_end, ending.voice), (s_recap + .1, presenter.sound(presenter.voice_file("recap"), SR))]
-        lines += [(starts[k] + .1, presenter.pct_line(n - k, items[n - 1 - k]["slug"], items[n - 1 - k]["pct"], SR, each[k] - .05)) for k in range(n)]
+        lines = [(0, opening.voice), (s_end, ending.voice), (s_recap + .1, presenter.sound(presenter.voice_file("recap", who), SR))]
+        lines += [(starts[k] + .1, presenter.pct_line(n - k, items[n - 1 - k]["slug"], items[n - 1 - k]["pct"], SR, each[k] - .05, who)) for k in range(n)]
     add_sound(silent, out, total, t_intro, starts, s_end, items[0], lines)
     os.remove(silent)
     write_caption(base, kind, items, day, full, where, bool(opening))
@@ -500,9 +505,10 @@ def daily(out):
         base = os.path.join(out, f"availability-{kind}-{day.isoformat()}")
         cmd = [sys.executable, os.path.abspath(__file__), "video", "--kind", kind, "--day", day.isoformat(), "--out", base + ".mp4"]
         cmd += ["--until", os.environ["UNTIL"]] if os.environ.get("UNTIL") else []
-        with_her = os.environ.get("PRESENTER") == "true" and kind == "uk"  # the AI presenter (presenter.py)
-        if subprocess.run(cmd + (["--presenter"] if with_her else [])).returncode and with_her:
-            print("::warning::The reel with the presenter failed, so making it without her")
+        who = kind == "uk" and os.environ.get("PRESENTER")  # the AI presenter (presenter.py): him, her or none
+        who = who if who in ("him", "her") else None
+        if subprocess.run(cmd + (["--presenter", who] if who else [])).returncode and who:
+            print("::warning::The reel with the presenter failed, so making it without one")
             subprocess.run(cmd)
         if not os.path.exists(base + ".json"):  # leave nothing half-made behind for the publish step
             for f in glob.glob(base + "*"):
@@ -521,7 +527,7 @@ def main():
     ap.add_argument("--day", help="YYYY-MM-DD the reel is posted (default today, UK); it covers the 7 days before")
     ap.add_argument("--until", help="YYYY-MM-DD last day the reel covers (default the day before --day), for a remake posted later")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--presenter", action="store_true", help="the AI presenter opens and closes the UK reel and talks over it (presenter.py)")
+    ap.add_argument("--presenter", choices=["her", "him"], help="the AI presenter opens and closes the UK reel and talks over it (presenter.py)")
     ap.add_argument("--stills", help="comma separated seconds: save PNGs instead of a video")
     a = ap.parse_args()
     if a.step == "daily":

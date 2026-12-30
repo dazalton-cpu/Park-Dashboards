@@ -32,10 +32,11 @@ on:
         required: false
         default: false
       presenter:
-        description: "Add the AI presenter (presenter.py). On since Daz's yes, 29 Dec."
-        type: boolean
+        description: "Which AI presenter opens and closes it (presenter.py). Her since Daz's yes, 29 Dec."
+        type: choice
+        options: [her, him, none]
         required: false
-        default: true
+        default: her
 
 permissions:
   contents: write
