@@ -2795,7 +2795,7 @@
 "website": "https://disneyland.disney.go.com/destinations/disney-california-adventure/"
 },
 "disneyland-park-california": {
-"checked": "2026-12-22",
+"checked": "2026-12-30",
 "qid": "Q181185",
 "rides": [
 {
@@ -3087,7 +3087,7 @@
 "Disneyland Band"
 ],
 "page": "https://commons.wikimedia.org/wiki/File:DlandBandAndRR_wb.jpg",
-"qid": "Q69401997"
+"qid": "Q68410396"
 },
 {
 "by": "Ken Lund from Reno, Nevada, USA",
@@ -3124,17 +3124,6 @@
 "qid": "Q3280008"
 },
 {
-"by": "User:Jonnyboyca",
-"f": "disneyland-park-california/2812d67e53.jpg",
-"img": "Disneyland-Gallerysign.jpg",
-"lic": "Public domain",
-"names": [
-"The Disney Gallery"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Disneyland-Gallerysign.jpg",
-"qid": "Q3520641"
-},
-{
 "by": "Reedy",
 "f": "disneyland-park-california/4301c3d2be.jpg",
 "img": "TWA's corporate Moonliner II replica at NAHM side 2013-03-16.JPG",
@@ -3144,6 +3133,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:TWA%27s_corporate_Moonliner_II_replica_at_NAHM_side_2013-03-16.JPG",
 "qid": "Q7672529"
+},
+{
+"by": "User:Jonnyboyca",
+"f": "disneyland-park-california/2812d67e53.jpg",
+"img": "Disneyland-Gallerysign.jpg",
+"lic": "Public domain",
+"names": [
+"The Disney Gallery"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Disneyland-Gallerysign.jpg",
+"qid": "Q3520641"
 },
 {
 "by": "Boris Dzhingarov",
@@ -3416,17 +3416,6 @@
 },
 {
 "by": "Theme Park Tourist",
-"f": "disneyland-park-california/68eaa5c4cb.jpg",
-"img": "Toontown (28804712955).jpg",
-"lic": "CC BY 2.0",
-"names": [
-"Gag Factory - Toontown Five & Dime"
-],
-"page": "https://commons.wikimedia.org/wiki/File:Toontown_(28804712955).jpg",
-"qid": "Q68805031"
-},
-{
-"by": "Theme Park Tourist",
 "f": "disneyland-park-california/ea86cfdbf7.jpg",
 "img": "Toontown (28727527151).jpg",
 "lic": "CC BY 2.0",
@@ -3435,6 +3424,17 @@
 ],
 "page": "https://commons.wikimedia.org/wiki/File:Toontown_(28727527151).jpg",
 "qid": "Q68753277"
+},
+{
+"by": "Theme Park Tourist",
+"f": "disneyland-park-california/68eaa5c4cb.jpg",
+"img": "Toontown (28804712955).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Gag Factory - Toontown Five & Dime"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Toontown_(28804712955).jpg",
+"qid": "Q68805031"
 },
 {
 "by": "Albaum at English Wikipedia",
@@ -3529,9 +3529,7 @@
 "visitors": [
 17406000,
 2025
-],
-"visitors_checked": "2026-12-22",
-"website": "https://disneyland.disney.go.com"
+]
 },
 "disneyland-park-paris": {
 "checked": "2026-12-28",
@@ -8828,7 +8826,7 @@
 "website": "https://www.liseberg.se"
 },
 "lotte-world": {
-"checked": "2026-12-22",
+"checked": "2026-12-30",
 "qid": "Q494668",
 "rides": [
 {
@@ -8846,9 +8844,7 @@
 "visitors": [
 5055000,
 2025
-],
-"visitors_checked": "2026-12-22",
-"website": "https://www.lotteworld.com/"
+]
 },
 "magic-kingdom": {
 "checked": "2026-12-28",
@@ -9927,7 +9923,7 @@
 "visitors": null
 },
 "parque-de-atracciones-madrid": {
-"checked": "2026-12-22",
+"checked": "2026-12-30",
 "qid": "Q587612",
 "rides": [
 {
@@ -9976,9 +9972,7 @@
 "qid": "Q137557166"
 }
 ],
-"visitors": null,
-"visitors_checked": "2026-12-22",
-"website": "https://www.parquedeatracciones.es/"
+"visitors": null
 },
 "parque-warner-madrid": {
 "checked": "2026-12-28",
