@@ -5,7 +5,7 @@ Everything she does is made once and kept in assets/presenter/, so the daily ree
 only these files. Voice clips come from tools/presenter_voice.py; the on-camera clips were filmed on a cloud machine with
 the scripts in the project folder shorts/presenter/source/. She dresses for the time of year (Daz, 29 Dec), so each
 on-camera clip is there four times, in winter/, spring/, summer/ and autumn/. Openings show her walking through the park,
-full length (Daz, 30 Dec: winter first); the ending is a closer shot:
+full length (Daz, 30 Dec); the ending is a closer shot:
   <season>/open-mon.mp4 ... open-sun.mp4   her opening, one per weekday
   <season>/day-<park>.mp4                  her opening for the park's 7am day plan reel (timeline_reel.py)
   <season>/week.mp4                        her opening for Saturday's availability reel (availability_reel.py)
