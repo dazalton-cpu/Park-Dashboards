@@ -837,8 +837,8 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-30,Wednesday,Chimelong Ocean Kingdom,8.2,11.8,15:00,09,13,企鹅过山车,6,285,18.9,21.6,0.0,7.0
 2026-12-30,Wednesday,Chimelong Paradise,8.3,10.2,16:45,19,16,碰碰车,9,390,17.7,21.4,0.0,3.3
 2026-12-30,Wednesday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,9.3,13.8,4.9,8.7
-2026-12-30,Wednesday,Disney California Adventure,35.0,51.8,16:15,08,16,Radiator Springs Racers,14,3765,12.8,16.6,6.7,5.4
-2026-12-30,Wednesday,Disneyland Park (California),16.6,25.1,16:15,08,16,Star Wars: Rise of the Resistance,29,3765,12.8,16.6,6.7,5.4
+2026-12-30,Wednesday,Disney California Adventure,34.8,51.8,16:15,08,16,Radiator Springs Racers,17,3945,12.8,16.6,6.7,5.4
+2026-12-30,Wednesday,Disneyland Park (California),16.5,25.1,16:15,08,16,Star Wars: Rise of the Resistance,29,3825,12.8,16.6,6.7,5.4
 2026-12-30,Wednesday,Disneyland Park (Paris),19.5,29.3,11:45,21,14,Peter Pan's Flight,10,705,7.9,9.6,13.6,7.5
 2026-12-30,Wednesday,Disney's Animal Kingdom,38.6,69,18:00,07,18,Avatar Flight of Passage,6,330,7.1,14.1,0.0,4.8
 2026-12-30,Wednesday,Disney's Hollywood Studios,49.5,64.2,14:00,08,14,Slinky Dog Dash,4,540,7.6,14.1,0.0,4.8
@@ -858,7 +858,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-30,Wednesday,Kennywood,5,5,14:00,14,14,Aero 360,1,105,0.4,4.7,0.0,3.4
 2026-12-30,Wednesday,Kentucky Kingdom,7.5,10,15:00,16,19,Himalaya,5,120,-1.1,5.2,0.0,1.3
 2026-12-30,Wednesday,Kings Island,45.6,62.9,18:45,17,18,Mystic Timbers,0,0,-2.1,1.5,0.0,1.4
-2026-12-30,Wednesday,Knott's Berry Farm,13.8,22.1,18:15,09,18,GhostRider,17,1755,14.3,17.3,8.2,7.9
+2026-12-30,Wednesday,Knott's Berry Farm,13.8,22.1,18:15,09,18,GhostRider,17,1755,14.3,17.3,7.2,7.9
 2026-12-30,Wednesday,LEGOLAND Billund,12.9,17.9,12:45,10,15,The Dragon,1,30,5.4,7.0,0.0,5.6
 2026-12-30,Wednesday,LEGOLAND California,20.3,29.1,14:15,18,14,LEGO® Technic Coaster,18,1005,15.7,17.9,3.4,9.1
 2026-12-30,Wednesday,LEGOLAND Deutschland,13.8,19.8,15:30,11,15,The Great LEGO® Race,3,135,3.6,7.1,0.0,3.8
@@ -903,28 +903,28 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-30,Wednesday,Universal Islands of Adventure,43.7,62.6,12:30,21,12,Hagrid's Magical Creatures Motorbike Adventure™,11,765,7.1,14.0,0.0,4.5
 2026-12-30,Wednesday,Universal Studios Beijing,26.4,37.8,15:30,08,16,Flight of the Hippogriff™,3,1095,-5.4,2.3,0.0,1.9
 2026-12-30,Wednesday,Universal Studios Florida,43.4,69.5,16:45,09,16,Harry Potter and the Escape from Gringotts™,10,435,7.9,14.0,0.0,4.5
-2026-12-30,Wednesday,Universal Studios Hollywood,16.0,25.8,11:15,08,13,Fast & Furious: Hollywood Drift,3,375,11.0,14.0,27.9,6.9
+2026-12-30,Wednesday,Universal Studios Hollywood,15.9,25.8,11:15,08,13,Fast & Furious: Hollywood Drift,3,375,11.0,14.0,27.9,6.9
 2026-12-30,Wednesday,Universal Studios Japan,72.5,103.5,13:30,07,13,Mine Cart Madness™,0,0,0.7,9.2,0.0,4.0
 2026-12-30,Wednesday,Valleyfair,0,0,00:00,,,,0,0,-3.1,0.5,0.0,4.7
 2026-12-30,Wednesday,Walibi Belgium,32.4,222,10:00,18,10,DALTON TERROR,3,75,8.0,9.4,10.7,7.4
 2026-12-30,Wednesday,Walibi Rhône-Alpes,7.8,11.2,15:45,11,16,Timber,7,270,4.8,8.4,0.0,5.9
 2026-12-30,Wednesday,Disney Adventure World (Paris),33.1,60,12:15,08,12,Frozen Ever After,5,210,7.9,9.6,13.4,7.5
-2026-12-31,Thursday,Chimelong Ocean Kingdom,7.4,10,10:30,09,13,企鹅过山车,0,0,20.9,24.2,0.5,4.3
-2026-12-31,Thursday,Chimelong Paradise,8.9,10,11:30,12,11,碰碰车,0,0,22.3,23.2,0.0,2.5
+2026-12-31,Thursday,Chimelong Ocean Kingdom,7.5,10,10:30,09,13,企鹅过山车,0,0,20.9,24.2,0.5,5.2
+2026-12-31,Thursday,Chimelong Paradise,8.9,10,11:30,12,11,碰碰车,1,15,22.3,23.8,0.0,2.9
 2026-12-31,Thursday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,12.0,12.8,0.4,10.1
-2026-12-31,Thursday,Everland,10.4,17.4,14:15,10,14,Lost Valley,9,405,-0.9,5.8,1.2,3.8
-2026-12-31,Thursday,Hong Kong Disneyland,19.5,23.0,13:00,10,13,Playhouse in the Woods,2,45,21.7,22.4,1.5,3.0
-2026-12-31,Thursday,LEGOLAND Japan,10.5,15.2,12:01,09,12,Dragon's Apprentice,4,285,3.8,6.1,0.2,4.3
-2026-12-31,Thursday,LEGOLAND Korea,5.5,5.6,14:00,11,14,LEGOLAND® Express,3,120,2.7,4.4,0.6,2.8
-2026-12-31,Thursday,Lotte World Adventure,0,0,00:00,,,,15,5970,-3.3,3.5,1.1,3.2
-2026-12-31,Thursday,Michigan's Adventure,0,0,00:00,,,,0,0,0.2,0.2,0.0,4.6
+2026-12-31,Thursday,Everland,10.7,17.5,14:45,10,14,Lost Valley,9,540,-0.9,5.8,1.2,3.8
+2026-12-31,Thursday,Hong Kong Disneyland,19.8,23.5,13:45,10,13,Playhouse in the Woods,2,45,21.7,22.4,1.5,3.0
+2026-12-31,Thursday,LEGOLAND Japan,10.7,15.2,12:01,09,12,Dragon's Apprentice,4,300,3.8,6.1,0.2,4.3
+2026-12-31,Thursday,LEGOLAND Korea,5.5,5.6,14:00,11,14,LEGOLAND® Express,3,165,2.7,4.4,0.6,2.8
+2026-12-31,Thursday,Lotte World Adventure,0,0,00:00,,,,15,6090,-3.3,3.5,1.1,3.2
+2026-12-31,Thursday,Michigan's Adventure,0,0,00:00,,,,0,0,0.2,0.4,0.0,4.6
 2026-12-31,Thursday,Movieland,0,0,00:00,,,,0,0,6.2,7.1,9.5,2.7
 2026-12-31,Thursday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,0,0,5.7,7.4,1.6,7.0
 2026-12-31,Thursday,Ocean Park Hong Kong,0,0,10:15,,,,0,0,21.6,22.4,3.7,4.5
 2026-12-31,Thursday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,7.1,7.9,5.4,7.3
-2026-12-31,Thursday,Shanghai Disneyland,23.3,31.6,13:30,07,13,Seven Dwarfs Mine Train,1,15,8.4,12.4,0.0,6.6
+2026-12-31,Thursday,Shanghai Disneyland,23.6,31.6,13:30,07,13,Seven Dwarfs Mine Train,1,15,8.4,12.4,0.0,6.6
 2026-12-31,Thursday,Six Flags Qiddiya City,2,20,00:45,,,Gyrospin,0,0,15.2,16.0,0.0,2.3
-2026-12-31,Thursday,Tokyo Disneyland,24.8,34.3,09:30,14,09,Enchanted Tale of Beauty and the Beast,0,0,4.2,8.0,0.0,4.5
-2026-12-31,Thursday,Tokyo DisneySea,54.4,70.2,10:30,09,10,Anna and Elsa's Frozen Journey,6,960,4.2,8.0,0.0,4.5
-2026-12-31,Thursday,Universal Studios Beijing,21.6,34.2,12:30,08,12,Loop-Dee Doop-Dee,4,780,-7.2,-6.2,0.0,8.5
-2026-12-31,Thursday,Universal Studios Japan,31.9,44.2,10:30,08,10,Mine Cart Madness™,0,0,5.1,8.5,1.1,7.2
+2026-12-31,Thursday,Tokyo Disneyland,24.7,34.3,09:30,14,09,Enchanted Tale of Beauty and the Beast,0,0,4.2,8.0,0.0,4.5
+2026-12-31,Thursday,Tokyo DisneySea,54.5,70.2,10:30,09,10,Soaring: Fantastic Flight,6,1020,4.2,8.0,0.0,4.5
+2026-12-31,Thursday,Universal Studios Beijing,22.0,34.2,12:30,08,12,Loop-Dee Doop-Dee,4,825,-7.2,-6.2,0.0,8.5
+2026-12-31,Thursday,Universal Studios Japan,32.1,44.2,10:30,08,10,Mine Cart Madness™,0,0,5.1,8.5,1.6,7.5
