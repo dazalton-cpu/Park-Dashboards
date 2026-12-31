@@ -1041,9 +1041,12 @@ class PresenterClip:
 
     def __init__(self, name, day, who="her"):
         path = presenter.video(name, day, who)
-        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", f"fps={self.RATE},scale=720:1280", "-f", "rawvideo",
+        size = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", path],
+                              capture_output=True, text=True, check=True).stdout.strip()  # 1080 wide when she walks, so her small face stays sharp
+        w, h = (int(x) for x in size.split("x")[:2])
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", f"fps={self.RATE}", "-f", "rawvideo",
                               "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
-        self.frames = np.frombuffer(raw, np.uint8).reshape(-1, 1280, 720, 3)
+        self.frames = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
         self.voice = presenter.sound(path, SR)
         self.length = len(self.frames) / self.RATE
 
