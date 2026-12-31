@@ -910,31 +910,36 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-30,Wednesday,Walibi Rhône-Alpes,7.8,11.2,15:45,11,16,Timber,7,270,4.8,8.4,0.0,5.9
 2026-12-30,Wednesday,Disney Adventure World (Paris),33.1,60,12:15,08,12,Frozen Ever After,5,210,7.9,9.6,13.4,7.5
 2026-12-31,Thursday,Chessington World of Adventures,0,0,09:00,,,,0,0,3.8,3.8,0.0,5.2
-2026-12-31,Thursday,Chimelong Ocean Kingdom,8.4,11.2,17:30,09,17,鹦鹉过山车,3,195,20.9,24.2,0.5,5.8
-2026-12-31,Thursday,Chimelong Paradise,9.3,10.9,17:15,12,17,碰碰车,2,60,21.1,24.1,0.0,3.6
+2026-12-31,Thursday,Chimelong Ocean Kingdom,8.5,11.4,17:45,09,17,鹦鹉过山车,3,195,20.9,24.2,0.5,5.8
+2026-12-31,Thursday,Chimelong Paradise,9.4,11.4,17:45,12,17,碰碰车,2,60,21.1,24.1,0.0,3.6
 2026-12-31,Thursday,Cinecittà World,15,15,00:00,00,00,Aktium,0,0,12.0,14.8,0.4,10.1
-2026-12-31,Thursday,Disneyland Park (Paris),10.3,14.1,10:30,08,10,Peter Pan's Flight,1,60,4.4,5.6,0.0,6.9
-2026-12-31,Thursday,Efteling,4.9,13.2,10:30,09,10,Symbolica,0,0,4.7,4.7,0.0,6.2
-2026-12-31,Thursday,Europa-Park,7.2,8.4,10:30,10,10,ARTHUR,0,0,6.6,6.6,0.9,6.9
-2026-12-31,Thursday,Everland,13.5,20.5,16:00,10,16,Snow Buster (Family Course),10,1275,-0.9,5.8,1.9,5.3
+2026-12-31,Thursday,Disneyland Park (Paris),10.8,15.5,10:45,08,10,Peter Pan's Flight,1,75,4.4,5.6,0.0,6.9
+2026-12-31,Thursday,Efteling,6.2,15,10:45,09,10,Symbolica,0,0,4.7,4.7,0.0,6.2
+2026-12-31,Thursday,Europa-Park,7.8,9.4,10:45,10,10,ARTHUR,0,0,6.6,6.6,0.9,6.9
+2026-12-31,Thursday,Everland,13.6,20.5,16:00,10,16,Snow Buster (Family Course),10,1275,-2.4,5.8,1.9,5.6
 2026-12-31,Thursday,Futuroscope,0,0,09:00,,,,0,0,4.7,6.0,0.0,6.4
-2026-12-31,Thursday,Hong Kong Disneyland,23.3,32.9,16:00,10,16,Meet LinaBell at Duffy and Friends Play House,3,75,21.7,22.4,1.7,3.1
+2026-12-31,Thursday,Gardaland,5.6,5.6,10:45,,,Cinema 4D Experience: Prezzemolo e l'Enigma Svelato,0,0,7.6,7.6,2.4,2.3
+2026-12-31,Thursday,Hong Kong Disneyland,23.5,32.9,16:00,10,16,Meet LinaBell at Duffy and Friends Play House,3,90,21.7,22.4,1.7,3.1
 2026-12-31,Thursday,LEGOLAND Billund,17.5,17.5,10:15,10,10,The Dragon,0,0,4.5,4.5,1.8,6.4
 2026-12-31,Thursday,LEGOLAND Japan,10.0,15.2,12:01,09,12,Dragon's Apprentice,8,870,3.8,6.1,2.0,5.2
 2026-12-31,Thursday,LEGOLAND Korea,5.5,5.6,14:00,11,14,LEGOLAND® Express,3,285,1.4,4.4,0.9,3.1
-2026-12-31,Thursday,Lotte World Adventure,0,0,00:00,,,,19,8190,-3.3,3.5,1.5,5.2
+2026-12-31,Thursday,LEGOLAND Windsor,9,9,09:45,,,Flight of the Sky Lion,0,0,4.2,4.2,0.0,5.9
+2026-12-31,Thursday,Lotte World Adventure,0,0,00:00,,,,19,8340,-3.3,3.5,1.5,5.2
 2026-12-31,Thursday,Michigan's Adventure,0,0,00:00,,,,0,0,0.0,1.8,0.0,6.4
 2026-12-31,Thursday,Movieland,0,0,00:00,,,,0,0,6.2,7.6,16.6,2.7
 2026-12-31,Thursday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,0,0,4.2,7.4,1.9,7.5
-2026-12-31,Thursday,Ocean Park Hong Kong,0,0,10:15,,,,0,0,20.9,22.4,5.1,4.5
-2026-12-31,Thursday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,6.0,7.9,9.3,8.4
+2026-12-31,Thursday,Ocean Park Hong Kong,0,0,10:15,,,,3,45,20.3,22.4,5.1,4.5
+2026-12-31,Thursday,Parc Astérix,11.4,11.4,10:45,,,By Toutatis!,0,0,5.3,5.3,0.0,6.5
+2026-12-31,Thursday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,6.0,7.9,9.0,8.4
+2026-12-31,Thursday,Phantasialand,8,8,10:45,,,F.L.Y.,0,0,5.7,5.7,0.0,5.0
 2026-12-31,Thursday,Shanghai Disneyland,26.9,37.2,15:30,07,15,Seven Dwarfs Mine Train,1,15,8.4,12.4,0.4,8.8
 2026-12-31,Thursday,Six Flags Qiddiya City,2,20,00:45,,,Gyrospin,0,0,15.2,16.0,0.0,2.3
-2026-12-31,Thursday,Tokyo Disneyland,23.8,34.3,09:30,18,09,Enchanted Tale of Beauty and the Beast,5,645,4.2,8.0,1.0,4.5
-2026-12-31,Thursday,Tokyo DisneySea,52.3,70.2,10:30,09,10,Soaring: Fantastic Flight,9,1740,4.2,8.0,1.1,4.5
-2026-12-31,Thursday,Toverland,5.1,5.1,10:00,10,10,Magiezijn,0,0,5.2,5.2,0.0,5.9
-2026-12-31,Thursday,Universal Studios Beijing,26.4,37.1,16:15,08,16,Loop-Dee Doop-Dee,6,2118,-8.2,-6.0,0.0,8.5
+2026-12-31,Thursday,Tokyo Disneyland,23.7,34.3,09:30,18,09,Enchanted Tale of Beauty and the Beast,5,690,4.2,8.0,0.9,4.5
+2026-12-31,Thursday,Tokyo DisneySea,52.0,70.2,10:30,18,10,Soaring: Fantastic Flight,9,1845,4.2,8.0,1.1,4.5
+2026-12-31,Thursday,Toverland,5.1,5.1,10:00,10,10,Magiezijn,0,0,5.2,5.6,0.0,5.9
+2026-12-31,Thursday,Universal Studios Beijing,26.4,37.1,16:15,08,16,Loop-Dee Doop-Dee,6,2178,-8.7,-6.0,0.0,8.5
 2026-12-31,Thursday,Universal Studios Japan,29.4,44.2,10:30,08,10,Mine Cart Madness™,0,0,5.1,8.5,3.9,8.4
 2026-12-31,Thursday,Valleyfair,0,0,00:00,,,,0,0,-2.9,-0.2,0.0,3.1
-2026-12-31,Thursday,Walibi Belgium,222,222,10:00,10,10,CALAMITY MINE,0,0,4.8,4.8,0.0,6.5
-2026-12-31,Thursday,Disney Adventure World (Paris),14.7,22.8,10:00,08,10,Frozen Ever After,2,30,4.4,4.8,0.0,5.9
+2026-12-31,Thursday,Walibi Belgium,209.5,222,10:00,10,10,CALAMITY MINE,0,0,4.8,5.1,0.0,7.1
+2026-12-31,Thursday,Walibi Rhône-Alpes,1,1,10:45,,,Balloon Race,0,0,8.3,8.3,0.4,5.6
+2026-12-31,Thursday,Disney Adventure World (Paris),15.5,23.8,10:45,08,10,Frozen Ever After,2,60,4.4,4.8,0.0,5.9
