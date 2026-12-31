@@ -1039,8 +1039,8 @@ class PresenterClip:
     Nothing is written over her (Daz, 29 Dec): YouTube's AI setting tells viewers instead ("ai" in the reel's .json)."""
     RATE = 25
 
-    def __init__(self, name, day):
-        path = presenter.video(name, day)
+    def __init__(self, name, day, who="her"):
+        path = presenter.video(name, day, who)
         size = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", path],
                               capture_output=True, text=True, check=True).stdout.strip()  # 1080 wide when she walks, so her small face stays sharp
         w, h = (int(x) for x in size.split("x")[:2])

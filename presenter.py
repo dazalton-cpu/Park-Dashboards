@@ -17,6 +17,8 @@ full length (Daz, 30 Dec: winter first); the ending is a closer shot:
   voice/ride-<first|then|last>-<ride>.ogg   "First, Vampire."
   voice/time-<hhmm>.ogg           "Best time, ten past eleven."
   voice/plan.ogg                  the line over the day plan
+The man (who="him", Daz, 30 Dec: her for the daily reels, him for the weekly one) is an invented person too. His clips are in
+him/, laid out the same way, with only what Saturday's reel needs: week.mp4, end-1.mp4 and the place, pct and recap voices.
 """
 import os
 import re
@@ -86,13 +88,17 @@ def season(day):
     return ("winter", "spring", "summer", "autumn")[day.month % 12 // 3]
 
 
-def video(name, day):
+def folder(who):
+    return os.path.join(CLIPS, "him") if who == "him" else CLIPS
+
+
+def video(name, day, who="her"):
     """An on-camera clip in the clothes for `day`, the day the reel is about."""
-    return os.path.join(CLIPS, season(day), name + ".mp4")
+    return os.path.join(folder(who), season(day), name + ".mp4")
 
 
-def voice_file(name):
-    return os.path.join(CLIPS, "voice", name + ".ogg")
+def voice_file(name, who="her"):
+    return os.path.join(folder(who), "voice", name + ".ogg")
 
 
 def sound(path, rate, tempo=1.0):
@@ -134,9 +140,9 @@ def ride_lines(order, ride, minutes, rate, room, hit):
     return out
 
 
-def pct_line(rank, slug, pct, rate, room):
+def pct_line(rank, slug, pct, rate, room, who="her"):
     """The line over one park of the availability reel: its place, then its figure, or the place alone if both don't fit."""
-    place, figure = voice_file(f"place-{rank}-{slug}"), voice_file(f"pct-{f'{pct:.1f}'.replace('.', '')}")  # exactly the screen's figure (Daz, 28 Dec)
+    place, figure = voice_file(f"place-{rank}-{slug}", who), voice_file(f"pct-{f'{pct:.1f}'.replace('.', '')}", who)  # exactly the screen's figure (Daz, 28 Dec)
     v = sound(place, rate)
     if not os.path.exists(figure):
         return v
@@ -147,9 +153,9 @@ def pct_line(rank, slug, pct, rate, room):
     return v
 
 
-def absent(day, videos, voices):
+def absent(day, videos, voices, who="her"):
     """Which of these clips haven't been made (the videos in the clothes for `day`)."""
-    return [os.path.relpath(p, CLIPS) for p in [*(video(v, day) for v in videos), *map(voice_file, voices)] if not os.path.exists(p)]
+    return [os.path.relpath(p, CLIPS) for p in [*(video(v, day, who) for v in videos), *(voice_file(v, who) for v in voices)] if not os.path.exists(p)]
 
 
 def missing(day, ranked):
