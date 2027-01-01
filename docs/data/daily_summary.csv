@@ -920,7 +920,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-31,Thursday,Chimelong Ocean Kingdom,11.9,22.8,22:30,09,23,鹦鹉过山车,12,960,18.2,24.2,0.5,11.4
 2026-12-31,Thursday,Chimelong Paradise,11.1,16.6,22:00,12,21,碰碰车,4,225,16.3,24.1,0.0,5.5
 2026-12-31,Thursday,Cinecittà World,15,15,00:00,00,00,Aktium,1,255,12.0,16.0,2.6,10.6
-2026-12-31,Thursday,Disney California Adventure,13.3,20.6,12:00,08,12,Radiator Springs Racers,20,2534,13.9,16.7,51.8,7.0
+2026-12-31,Thursday,Disney California Adventure,13.2,20.6,12:00,08,12,Radiator Springs Racers,20,2534,13.9,16.7,51.8,7.0
 2026-12-31,Thursday,Disneyland Park (California),19.7,27.2,14:00,08,13,Star Wars: Rise of the Resistance,33,5188,13.9,16.7,49.3,7.0
 2026-12-31,Thursday,Disneyland Park (Paris),15.5,22.0,15:00,08,14,Peter Pan's Flight,14,780,3.4,6.9,0.0,7.7
 2026-12-31,Thursday,Disney's Animal Kingdom,19.6,33.3,17:00,07,17,Avatar Flight of Passage,7,300,8.4,17.5,0.0,4.3
@@ -939,7 +939,7 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-31,Thursday,Kennywood,5.4,5.6,16:30,14,17,Turtle,1,30,-1.4,4.6,0.0,2.0
 2026-12-31,Thursday,Kentucky Kingdom,10.4,16.5,18:45,15,19,Lightning Run,7,345,0.6,5.4,0.0,3.0
 2026-12-31,Thursday,Kings Island,29.9,38.3,17:45,17,21,Phantom Theater: Opening Nightmare,1,30,-0.1,2.3,0.0,3.5
-2026-12-31,Thursday,Knott's Berry Farm,8.5,14.2,22:45,09,23,Pony Express,27,4393,14.4,17.3,33.6,9.2
+2026-12-31,Thursday,Knott's Berry Farm,8.6,14.2,22:45,09,22,Pony Express,27,4513,14.4,17.3,34.6,9.2
 2026-12-31,Thursday,LEGOLAND Billund,8.5,17.5,10:15,15,10,Emmet’s Flying Adventure - Masters of Flight,0,0,3.5,4.7,2.1,6.4
 2026-12-31,Thursday,LEGOLAND California,11.8,16.0,11:45,18,11,LEGO® Technic Coaster,15,840,15.9,18.7,18.4,11.3
 2026-12-31,Thursday,LEGOLAND Florida,17.9,30.7,16:15,10,16,Coast Guard Academy,10,300,9.7,17.5,0.0,4.5
@@ -982,30 +982,31 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-31,Thursday,Universal Islands of Adventure,31.3,43.6,12:30,23,14,Hagrid's Magical Creatures Motorbike Adventure™,11,1230,8.5,17.6,0.0,4.1
 2026-12-31,Thursday,Universal Studios Beijing,24.8,37.1,16:15,08,16,Loop-Dee Doop-Dee,7,2580,-9.6,-6.0,0.0,8.5
 2026-12-31,Thursday,Universal Studios Florida,32.7,46.9,16:15,09,16,Harry Potter and the Escape from Gringotts™,6,105,9.3,17.6,0.0,4.1
-2026-12-31,Thursday,Universal Studios Hollywood,17.8,27.1,15:00,08,15,Fast & Furious: Hollywood Drift,6,315,11.4,15.2,51.2,7.8
+2026-12-31,Thursday,Universal Studios Hollywood,17.7,27.1,15:00,08,15,Fast & Furious: Hollywood Drift,6,315,11.4,15.2,51.1,7.8
 2026-12-31,Thursday,Universal Studios Japan,29.4,44.2,10:30,08,10,Mine Cart Madness™,0,0,5.1,8.5,3.9,8.4
 2026-12-31,Thursday,Valleyfair,0,0,00:00,,,,0,0,-3.7,2.8,0.0,3.5
 2026-12-31,Thursday,Walibi Belgium,42.1,222,10:00,12,10,PALAIS DU GÉNIE,4,150,3.8,6.3,0.5,8.9
 2026-12-31,Thursday,Walibi Rhône-Alpes,3.8,6.0,15:30,11,15,Woodstock Express,4,60,4.9,9.2,2.4,5.8
 2026-12-31,Thursday,Disney Adventure World (Paris),18.2,30,12:15,08,11,Frozen Ever After,9,615,3.7,6.9,0.2,7.7
-2027-01-01,Friday,Chimelong Ocean Kingdom,9.1,14.2,15:15,09,15,企鹅过山车,2,45,15.2,16.6,0.0,12.0
-2027-01-01,Friday,Chimelong Paradise,10.4,13.6,14:00,09,15,弹射过山车,3,210,13.1,16.9,0.0,5.0
+2027-01-01,Friday,Chimelong Ocean Kingdom,9.2,14.2,15:15,09,15,企鹅过山车,2,45,15.2,16.6,0.0,12.0
+2027-01-01,Friday,Chimelong Paradise,10.5,14.1,15:45,09,15,弹射过山车,3,210,13.1,16.9,0.0,5.0
 2027-01-01,Friday,Cinecittà World,15,15,00:00,00,00,Altair,0,0,7.8,13.5,0.0,11.0
-2027-01-01,Friday,Everland,11.4,13.3,13:15,10,14,Space Tour (4D Attraction),2,255,-12.3,-7.6,0.0,6.1
-2027-01-01,Friday,Fuji-Q Highland,16.4,24.2,15:30,09,15,Attack on Titan THE RIDE,21,2310,0.6,7.3,0.0,8.4
-2027-01-01,Friday,Hong Kong Disneyland,25.1,42.0,15:30,10,15,Meet LinaBell at Duffy and Friends Play House,2,75,14.2,16.1,0.0,7.7
-2027-01-01,Friday,LEGOLAND Japan,8.6,12.3,13:00,10,13,Dragon's Apprentice,6,300,3.7,9.6,0.9,13.2
+2027-01-01,Friday,Disneyland Park (Paris),5,5,08:45,,,Big Thunder Mountain,0,0,4.3,4.3,1.9,8.5
+2027-01-01,Friday,Everland,11.4,13.3,13:15,10,14,Space Tour (4D Attraction),4,315,-12.3,-7.6,0.0,6.1
+2027-01-01,Friday,Fuji-Q Highland,16.5,24.2,15:30,09,15,Attack on Titan THE RIDE,21,2445,-2.0,7.3,0.0,8.4
+2027-01-01,Friday,Hong Kong Disneyland,25.9,42.0,15:30,10,15,Meet LinaBell at Duffy and Friends Play House,2,75,14.2,16.1,0.0,7.7
+2027-01-01,Friday,LEGOLAND Japan,8.6,12.3,13:00,10,13,Dragon's Apprentice,8,345,3.7,9.6,0.9,13.2
 2027-01-01,Friday,LEGOLAND Korea,5.7,5.8,12:15,11,13,LEGOLAND® Express,0,0,-8.7,-6.3,0.0,5.4
-2027-01-01,Friday,Lotte World Adventure,0,0,00:00,,,,4,330,-11.6,-7.3,0.0,6.4
+2027-01-01,Friday,Lotte World Adventure,0,0,00:00,,,,4,375,-11.6,-7.3,0.0,6.4
 2027-01-01,Friday,Michigan's Adventure,0,0,00:00,,,,0,0,4.1,4.3,0.0,8.1
 2027-01-01,Friday,Movieland,0,0,00:00,,,,0,0,3.3,5.1,0.0,4.4
 2027-01-01,Friday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,0,0,2.9,4.1,0.9,9.0
-2027-01-01,Friday,Ocean Park Hong Kong,0,0,10:15,,,,2,30,13.9,16.5,0.0,9.6
+2027-01-01,Friday,Ocean Park Hong Kong,0,0,10:15,,,,2,45,13.9,16.5,0.0,9.6
 2027-01-01,Friday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,3.4,3.8,0.4,7.2
-2027-01-01,Friday,Shanghai Disneyland,23.7,33,15:15,08,15,Seven Dwarfs Mine Train,0,0,-1.2,1.8,0.0,7.2
-2027-01-01,Friday,Tokyo Disneyland,28.0,36.9,10:00,11,09,Enchanted Tale of Beauty and the Beast,8,1080,6.6,12.8,0.0,14.9
-2027-01-01,Friday,Tokyo DisneySea,58.1,69.8,10:00,09,10,Soaring: Fantastic Flight,10,1755,6.6,12.8,0.0,14.9
-2027-01-01,Friday,Universal Studios Beijing,19.7,27.3,13:00,08,13,Flight of the Hippogriff™,3,360,-11.6,-1.6,0.0,4.7
-2027-01-01,Friday,Universal Studios Japan,56.7,73.3,16:30,08,16,Mine Cart Madness™,0,0,5.0,8.0,0.2,14.6
-2027-01-01,Friday,Valleyfair,0,0,00:00,,,,0,0,0.0,0.1,0.0,3.5
-2027-01-01,Friday,Disney Adventure World (Paris),0,0,08:30,,,,0,0,4.3,4.3,1.9,8.5
+2027-01-01,Friday,Shanghai Disneyland,24.0,33,15:15,08,15,Seven Dwarfs Mine Train,0,0,-1.2,1.8,0.0,7.2
+2027-01-01,Friday,Tokyo Disneyland,28.0,36.9,10:00,11,09,Enchanted Tale of Beauty and the Beast,8,1140,5.6,12.8,0.0,14.9
+2027-01-01,Friday,Tokyo DisneySea,58.0,69.8,10:00,09,10,Soaring: Fantastic Flight,10,1830,6.6,12.8,0.0,14.9
+2027-01-01,Friday,Universal Studios Beijing,19.8,27.3,13:00,08,13,Flight of the Hippogriff™,3,360,-11.6,-1.6,0.0,4.7
+2027-01-01,Friday,Universal Studios Japan,56.9,73.3,16:30,08,16,Mine Cart Madness™,0,0,3.6,8.0,0.2,14.6
+2027-01-01,Friday,Valleyfair,0,0,00:00,,,,0,0,-0.5,0.1,0.0,3.5
+2027-01-01,Friday,Disney Adventure World (Paris),3.2,6.5,08:45,08,08,Frozen Ever After,0,0,4.3,4.3,1.9,8.5
