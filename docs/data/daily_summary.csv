@@ -989,42 +989,42 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2026-12-31,Thursday,Walibi Rhône-Alpes,3.8,6.0,15:30,11,15,Woodstock Express,4,60,4.9,9.2,2.4,5.8
 2026-12-31,Thursday,Disney Adventure World (Paris),18.2,30,12:15,08,11,Frozen Ever After,9,615,3.7,6.9,0.2,7.7
 2027-01-01,Friday,Alton Towers,11.5,17.3,13:00,10,12,In The Night Garden Magical Boat Ride,2,60,0.9,2.0,0.0,6.6
-2027-01-01,Friday,Busch Gardens Tampa Bay,17.4,32.2,15:00,09,16,Cheetah Hunt,4,270,9.5,19.9,0.0,2.9
-2027-01-01,Friday,Busch Gardens Williamsburg,14.9,30,17:30,14,17,DarKoaster®,0,0,4.3,9.3,0.0,2.2
-2027-01-01,Friday,Canada's Wonderland,0,0,12:15,,,,6,210,0.1,3.6,3.5,3.9
-2027-01-01,Friday,Carowinds,18.1,26.4,15:15,12,16,Carolina Goldrusher,2,90,4.5,9.8,0.0,2.3
+2027-01-01,Friday,Busch Gardens Tampa Bay,17.6,32.2,15:00,09,16,Cheetah Hunt,4,270,9.5,19.9,0.0,2.9
+2027-01-01,Friday,Busch Gardens Williamsburg,15.6,30,17:30,14,17,DarKoaster®,0,0,4.3,9.3,0.0,2.2
+2027-01-01,Friday,Canada's Wonderland,0,0,12:15,,,,7,225,0.1,3.6,4.1,3.9
+2027-01-01,Friday,Carowinds,18.3,26.4,15:15,12,16,Carolina Goldrusher,2,90,4.5,9.8,0.0,2.3
 2027-01-01,Friday,Chessington World of Adventures,4.4,5.7,13:15,10,11,Rattlesnake,6,750,1.5,2.2,3.8,10.1
 2027-01-01,Friday,Chimelong Ocean Kingdom,9.8,14.2,15:15,09,15,企鹅过山车,8,375,15.2,16.6,0.0,12.0
 2027-01-01,Friday,Chimelong Paradise,13.2,20.6,18:00,09,17,弹射过山车,4,255,13.1,16.9,0.0,5.0
 2027-01-01,Friday,Cinecittà World,15,15,00:00,00,00,Altair,0,0,7.8,14.4,0.0,11.4
-2027-01-01,Friday,Disney California Adventure,9.7,14.1,14:45,09,08,Toy Story Midway Mania!,10,840,14.2,16.5,23.2,9.2
-2027-01-01,Friday,Disneyland Park (California),6.9,10.9,11:30,08,14,Star Wars: Rise of the Resistance,28,3570,13.7,16.5,25.6,9.2
+2027-01-01,Friday,Disney California Adventure,9.8,14.1,14:45,09,08,Toy Story Midway Mania!,10,855,13.7,16.5,28.8,9.2
+2027-01-01,Friday,Disneyland Park (California),7.0,10.9,11:30,08,14,Star Wars: Rise of the Resistance,28,3720,13.7,16.5,31.2,9.2
 2027-01-01,Friday,Disneyland Park (Paris),16.9,31.4,17:00,09,17,Peter Pan's Flight,25,2325,4.3,8.1,9.5,11.4
-2027-01-01,Friday,Disney's Animal Kingdom,20.3,43.3,17:30,07,17,Avatar Flight of Passage,7,375,9.0,18.7,0.0,3.3
-2027-01-01,Friday,Disney's Hollywood Studios,31.8,40.4,12:30,08,13,Slinky Dog Dash,3,240,9.6,18.7,0.0,3.3
+2027-01-01,Friday,Disney's Animal Kingdom,20.9,48,18:00,07,17,Avatar Flight of Passage,7,375,9.0,18.7,0.0,3.3
+2027-01-01,Friday,Disney's Hollywood Studios,32.0,40.4,12:30,08,13,Slinky Dog Dash,4,270,9.6,18.7,0.0,3.3
 2027-01-01,Friday,Dollywood,29.5,38.9,15:45,09,15,Big Bear Mountain,5,360,2.3,9.3,0.0,2.2
 2027-01-01,Friday,Efteling,10.2,13.8,16:30,09,14,Stoomtrein Marerijk,13,1875,1.1,4.2,13.2,9.3
-2027-01-01,Friday,EPCOT,29.3,34,17:15,09,17,Guardians of the Galaxy: Cosmic Rewind,4,375,11.0,18.8,0.0,3.1
+2027-01-01,Friday,EPCOT,29.4,34,17:15,09,17,Guardians of the Galaxy: Cosmic Rewind,4,375,11.0,18.8,0.0,3.1
 2027-01-01,Friday,Europa-Park,8.4,11.1,16:30,10,16,Voltron Nevera powered by Rimac,4,90,4.7,6.9,11.1,11.3
 2027-01-01,Friday,Everland,11.2,13.3,13:15,10,14,Safari World :The Wild,8,870,-12.3,-7.6,0.0,6.1
 2027-01-01,Friday,Ferrari Land,33.2,60,17:15,21,17,Red Force,0,0,12.7,13.9,0.0,9.0
 2027-01-01,Friday,Fuji-Q Highland,16.9,24.2,15:30,09,15,Attack on Titan THE RIDE,21,2580,-2.9,7.3,0.0,8.4
 2027-01-01,Friday,Futuroscope,17.1,37.2,14:00,20,16,The Extraordinary Journey,18,1200,7.0,11.3,8.1,11.8
 2027-01-01,Friday,Gardaland,11.9,15.8,14:00,11,14,Blue Tornado,3,375,4.0,6.5,0.0,4.5
-2027-01-01,Friday,Hersheypark,23.9,43,13:15,17,13,Reese's Cupfusion,2,60,1.1,6.4,0.0,2.3
+2027-01-01,Friday,Hersheypark,23.6,43,13:15,17,13,Reese's Cupfusion,2,90,1.1,6.4,0.0,2.3
 2027-01-01,Friday,Hong Kong Disneyland,26.2,43.5,16:15,20,16,Meet LinaBell at Duffy and Friends Play House,10,1110,14.2,16.1,0.0,7.7
-2027-01-01,Friday,Kennywood,5.9,7.5,17:30,15,17,Turtle,0,0,2.2,4.7,0.0,2.9
-2027-01-01,Friday,Kentucky Kingdom,16.2,24.3,17:45,15,17,Bumper Cars,3,165,7.1,9.4,0.0,2.4
+2027-01-01,Friday,Kennywood,6.0,7.5,17:30,15,17,Turtle,0,0,2.2,4.7,0.0,2.9
+2027-01-01,Friday,Kentucky Kingdom,16.7,24.3,17:45,15,17,Bumper Cars,3,165,7.1,9.4,0.0,2.4
 2027-01-01,Friday,Knott's Berry Farm,0,0,10:15,,,,0,0,15.5,17.4,10.7,10.2
 2027-01-01,Friday,LEGOLAND Billund,0,0,11:15,,,,0,0,2.0,3.3,1.3,5.4
-2027-01-01,Friday,LEGOLAND Florida,13.8,21.5,16:15,10,14,Coast Guard Academy,5,300,11.4,19.4,0.0,3.4
+2027-01-01,Friday,LEGOLAND Florida,13.9,21.5,16:15,10,14,Coast Guard Academy,5,315,11.4,19.4,0.0,3.4
 2027-01-01,Friday,LEGOLAND Japan,8.2,12.3,13:00,17,13,Dragon's Apprentice,8,390,3.0,9.6,0.9,13.2
 2027-01-01,Friday,LEGOLAND Korea,5.7,5.8,12:15,11,13,LEGOLAND® Express,0,0,-8.7,-6.3,0.0,5.4
 2027-01-01,Friday,LEGOLAND New York,12.5,23,14:30,11,14,Minifigure Skyflyer - Brick Street Station,2,75,-1.0,4.2,0.0,1.5
 2027-01-01,Friday,LEGOLAND Windsor,8.1,11.3,12:15,16,12,Flight of the Sky Lion,9,915,1.6,2.1,3.5,9.7
 2027-01-01,Friday,Liseberg,5.1,6.2,14:30,11,14,Kaninlandsbanan,2,150,3.0,4.1,0.2,3.3
 2027-01-01,Friday,Lotte World Adventure,0,0,00:00,,,,13,1321,-11.6,-7.3,0.0,6.4
-2027-01-01,Friday,Magic Kingdom,25.0,31.4,16:15,09,16,TRON Lightcycle / Run,8,660,11.1,18.7,0.0,3.1
+2027-01-01,Friday,Magic Kingdom,25.1,31.4,16:15,09,16,TRON Lightcycle / Run,8,705,11.1,18.7,0.0,3.1
 2027-01-01,Friday,Michigan's Adventure,0,0,00:00,,,,0,0,1.2,4.3,0.0,8.1
 2027-01-01,Friday,Movieland,0,0,00:00,,,,0,0,3.3,7.0,0.6,4.5
 2027-01-01,Friday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,9,375,2.9,6.2,14.8,13.3
@@ -1036,26 +1036,31 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2027-01-01,Friday,Plopsaland De Panne,5.8,7.2,12:15,14,12,Bumba's World Trip,3,420,1.9,6.3,6.5,14.7
 2027-01-01,Friday,Plopsaland Deutschland,2.0,2.1,15:15,12,16,Bee Whirl,0,0,4.6,5.7,8.9,10.0
 2027-01-01,Friday,PortAventura Park,26.6,36.7,11:00,15,11,Uncharted,6,270,11.1,14.2,0.0,8.8
-2027-01-01,Friday,SeaWorld Orlando,23.0,57.9,16:00,08,16,Penguin Trek,7,690,9.1,18.8,0.0,3.4
-2027-01-01,Friday,SeaWorld San Antonio,3.8,6,14:45,12,15,Wave Breaker,2,180,20.9,24.5,0.0,4.2
+2027-01-01,Friday,SeaWorld Orlando,23.6,57.9,16:00,08,16,Penguin Trek,7,705,9.1,18.8,0.0,3.4
+2027-01-01,Friday,SeaWorld San Antonio,3.9,6,14:45,12,15,Wave Breaker,2,195,20.9,24.5,0.0,4.2
 2027-01-01,Friday,Sesame Place Philadelphia,0,0,13:15,,,,0,0,2.2,6.4,0.0,1.5
 2027-01-01,Friday,Shanghai Disneyland,24.7,34.7,19:15,08,16,Seven Dwarfs Mine Train,7,345,-1.9,1.8,0.0,7.2
-2027-01-01,Friday,Silver Dollar City,37.8,59.8,16:45,14,16,Time Traveler,3,120,14.1,16.8,0.0,3.3
-2027-01-01,Friday,Six Flags Discovery Kingdom,1.8,5,13:30,13,13,Superman Ultimate Flight,11,375,10.4,12.0,0.0,4.0
-2027-01-01,Friday,Six Flags Fiesta Texas,24.2,37.1,16:45,13,16,Roadrunner Express,12,555,20.0,23.6,0.0,4.4
-2027-01-01,Friday,Six Flags Great Adventure,16.9,28.8,16:45,13,17,JUSTICE LEAGUE: Battle for Metropolis,14,915,0.8,7.3,0.0,2.4
-2027-01-01,Friday,Six Flags Over Georgia,6.0,8,17:30,16,17,BATMAN™: The Ride,3,105,7.0,11.8,0.0,1.7
-2027-01-01,Friday,Six Flags Over Texas,28.7,48.2,16:30,13,16,Tormenta Rampaging Run,6,300,20.2,24.4,0.0,5.1
+2027-01-01,Friday,Silver Dollar City,39.2,59.8,16:45,14,16,Time Traveler,4,135,12.8,16.8,0.0,3.3
+2027-01-01,Friday,Six Flags Discovery Kingdom,1.7,5,13:30,13,13,Superman Ultimate Flight,11,390,10.4,12.0,0.0,4.0
+2027-01-01,Friday,Six Flags Fiesta Texas,24.8,37.9,17:00,13,16,Roadrunner Express,12,555,20.0,23.6,0.0,4.4
+2027-01-01,Friday,Six Flags Great Adventure,17.7,31.7,18:00,13,17,JUSTICE LEAGUE: Battle for Metropolis,15,975,0.8,7.3,0.0,2.4
+2027-01-01,Friday,Six Flags Over Georgia,6.2,9,18:00,16,17,BATMAN™: The Ride,4,135,7.0,11.8,0.0,1.7
+2027-01-01,Friday,Six Flags Over Texas,29.7,48.8,17:00,13,16,THE RIDDLER™'s Revenge,6,315,20.2,24.4,0.0,5.1
 2027-01-01,Friday,Six Flags Qiddiya City,11.4,20,23:30,16,19,Falcons Flight,10,450,10.3,18.7,0.0,4.3
 2027-01-01,Friday,Tokyo Disneyland,25.2,36.9,10:00,20,09,Enchanted Tale of Beauty and the Beast,10,1980,3.3,12.8,0.0,14.9
 2027-01-01,Friday,Tokyo DisneySea,51.1,69.8,10:00,20,10,Soaring: Fantastic Flight,12,3078,3.3,12.8,0.0,14.9
 2027-01-01,Friday,Toverland,5.9,6.5,15:00,11,15,Drakenslangen,9,2115,1.5,4.8,13.6,8.5
-2027-01-01,Friday,Universal Epic Universe,45.5,61.7,15:30,08,15,Mine-Cart Madness™,9,765,9.9,19.0,0.0,3.4
+2027-01-01,Friday,Universal Epic Universe,45.6,61.7,15:30,08,15,Mine-Cart Madness™,9,765,9.9,19.0,0.0,3.4
 2027-01-01,Friday,Universal Islands of Adventure,27.3,39.2,15:45,09,15,Hagrid's Magical Creatures Motorbike Adventure™,4,60,9.6,18.5,0.0,3.2
 2027-01-01,Friday,Universal Studios Beijing,19.6,27.3,13:00,08,16,Flight of the Hippogriff™,5,480,-11.6,-1.6,0.0,4.7
-2027-01-01,Friday,Universal Studios Florida,25.4,38.8,16:45,09,16,Harry Potter and the Escape from Gringotts™,8,300,10.6,18.5,0.0,3.0
-2027-01-01,Friday,Universal Studios Hollywood,8.8,11.2,12:45,08,12,Fast & Furious: Hollywood Drift,2,90,12.2,14.7,23.0,8.6
+2027-01-01,Friday,Universal Studios Florida,25.3,38.8,16:45,09,16,Harry Potter and the Escape from Gringotts™,8,300,10.6,18.5,0.0,3.0
+2027-01-01,Friday,Universal Studios Hollywood,8.8,11.2,12:45,08,12,Fast & Furious: Hollywood Drift,2,90,11.9,14.7,23.7,8.6
 2027-01-01,Friday,Universal Studios Japan,53.9,73.3,16:30,20,16,Mine Cart Madness™,0,0,1.9,8.0,0.2,14.6
 2027-01-01,Friday,Valleyfair,0,0,00:00,,,,0,0,-0.6,1.9,0.0,4.6
 2027-01-01,Friday,Disney Adventure World (Paris),22.9,38.8,14:45,08,15,Frozen Ever After,13,540,4.3,8.1,8.6,11.4
+2027-01-02,Saturday,Cinecittà World,15,15,00:00,,,Altair,0,0,13.6,13.6,0.0,11.4
 2027-01-02,Saturday,Lotte World Adventure,0,0,00:00,,,,0,0,-8.9,-8.9,0.0,1.0
+2027-01-02,Saturday,Movieland,0,0,00:00,,,,0,0,7.0,7.0,0.0,1.3
+2027-01-02,Saturday,Nigloland,5,5,00:00,,,Balade des Hérissons,0,0,4.1,4.1,0.0,6.6
+2027-01-02,Saturday,Le Parc du Petit Prince,11.2,11.2,00:00,,,Thunder Stone,0,0,4.5,4.5,1.3,9.1
+2027-01-02,Saturday,Universal Studios Japan,10,10,08:00,,,Harry Potter and the Forbidden Journey™ ,0,0,2.6,2.6,0.0,10.9
