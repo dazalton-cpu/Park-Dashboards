@@ -662,7 +662,12 @@
 "checked": "2027-01-02",
 "qid": "Q510648",
 "rides": [],
-"visitors": null
+"visitors": [
+2900000,
+2025
+],
+"visitors_checked": "2027-01-02",
+"website": "https://www.betocarrero.com.br/"
 },
 "blackpool-pleasure-beach": {
 "checked": "2026-12-28",
@@ -5957,7 +5962,9 @@
 "qid": "Q25002"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2027-01-02",
+"website": "https://www.ferrariworldabudhabi.com/"
 },
 "flamingo-land": {
 "checked": "2026-12-28",
@@ -10819,7 +10826,9 @@
 "qid": "Q571581"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2027-01-02",
+"website": "https://www.seaworld.com.au"
 },
 "seaworld-orlando": {
 "checked": "2026-12-28",
@@ -12058,7 +12067,12 @@
 "qid": "Q610105"
 }
 ],
-"visitors": null
+"visitors": [
+2082000,
+2025
+],
+"visitors_checked": "2027-01-02",
+"website": "https://www.sixflags.com.mx/"
 },
 "six-flags-new-england": {
 "checked": "2026-12-28",
@@ -13902,7 +13916,12 @@
 "qid": "Q15216634"
 }
 ],
-"visitors": null
+"visitors": [
+4194000,
+2025
+],
+"visitors_checked": "2027-01-02",
+"website": "https://www.rwsentosa.com/en/attractions/universal-studios-singapore"
 },
 "valleyfair": {
 "checked": "2026-12-28",
@@ -15131,13 +15150,20 @@
 "qid": "Q7372479"
 }
 ],
-"visitors": null
+"visitors": null,
+"visitors_checked": "2027-01-02",
+"website": "https://movieworld.myfun.com.au/"
 },
 "warner-bros-world-abu-dhabi": {
 "checked": "2027-01-02",
 "qid": "Q30590075",
 "rides": [],
-"visitors": null
+"visitors": [
+1575000,
+2024
+],
+"visitors_checked": "2027-01-02",
+"website": "https://www.wbworldabudhabi.com"
 },
 "worlds-of-fun": {
 "checked": "2026-12-28",
