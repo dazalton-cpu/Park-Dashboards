@@ -1058,24 +1058,24 @@ date,weekday,park,avg_wait,peak_wait,peak_time,quiet_hour,busy_hour,busiest_ride
 2027-01-01,Friday,Universal Studios Japan,53.9,73.3,16:30,20,16,Mine Cart Madness™,0,0,1.9,8.0,0.2,14.6
 2027-01-01,Friday,Valleyfair,0,0,00:00,,,,0,0,-0.6,1.9,0.0,4.6
 2027-01-01,Friday,Disney Adventure World (Paris),22.9,38.8,14:45,08,15,Frozen Ever After,13,540,4.3,8.1,8.6,11.4
-2027-01-02,Saturday,Chimelong Ocean Kingdom,10.6,16.8,13:00,09,13,雨林升降塔40米,1,15,14.3,16.2,0.0,9.7
-2027-01-02,Saturday,Chimelong Paradise,14.1,19.2,14:00,10,13,弹射过山车,2,165,11.7,14.9,0.0,3.8
+2027-01-02,Saturday,Chimelong Ocean Kingdom,10.7,16.8,13:00,09,13,雨林升降塔40米,1,15,14.3,16.2,0.0,9.7
+2027-01-02,Saturday,Chimelong Paradise,14.3,19.2,14:00,10,14,弹射过山车,3,180,11.7,14.9,0.0,3.8
 2027-01-02,Saturday,Cinecittà World,15,15,00:00,00,00,Altair,0,0,13.6,14.5,0.0,11.4
-2027-01-02,Saturday,Everland,11.4,13.7,14:15,10,14,Snow Buster (Racing Course),1,120,-6.8,-4.8,0.0,6.1
-2027-01-02,Saturday,Fuji-Q Highland,17.6,22.7,12:15,09,12,Attack on Titan THE RIDE,7,1665,-8.1,0.9,0.0,6.6
+2027-01-02,Saturday,Everland,11.4,13.7,14:15,10,14,Snow Buster (Racing Course),1,135,-6.8,-4.8,0.0,6.1
+2027-01-02,Saturday,Fuji-Q Highland,17.7,22.7,12:15,09,12,Attack on Titan THE RIDE,7,1770,-8.1,0.9,0.0,6.6
 2027-01-02,Saturday,Gröna Lund,0,0,04:30,,,,0,0,0.1,0.8,0.0,2.3
-2027-01-02,Saturday,Hong Kong Disneyland,34.0,43.1,14:00,10,13,Meet LinaBell at Duffy and Friends Play House,1,60,14.1,16.4,0.0,6.3
-2027-01-02,Saturday,LEGOLAND Japan,8.2,12.1,14:15,10,14,Dragon's Apprentice,4,195,3.6,7.3,0.0,10.3
+2027-01-02,Saturday,Hong Kong Disneyland,34.6,43.6,14:15,10,14,Meet LinaBell at Duffy and Friends Play House,1,60,14.1,16.4,0.0,6.3
+2027-01-02,Saturday,LEGOLAND Japan,8.3,12.1,14:15,10,14,Dragon's Apprentice,4,210,3.6,7.3,0.0,10.3
 2027-01-02,Saturday,LEGOLAND Korea,5.9,6.7,11:45,12,11,LEGOLAND® Express,1,60,-5.2,-3.8,0.0,6.1
-2027-01-02,Saturday,Lotte World Adventure,0,0,00:00,,,,3,210,-8.9,-4.3,0.0,5.6
+2027-01-02,Saturday,Lotte World Adventure,0,0,00:00,,,,4,270,-8.9,-4.3,0.0,5.6
 2027-01-02,Saturday,Michigan's Adventure,0,0,00:00,,,,0,0,0.2,0.2,0.0,4.7
 2027-01-02,Saturday,Movieland,0,0,00:00,,,,0,0,4.8,7.3,0.0,4.2
-2027-01-02,Saturday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,1,30,0.2,4.1,0.0,6.6
+2027-01-02,Saturday,Nigloland,5,5,00:00,00,00,Balade des Hérissons,1,45,0.2,4.1,0.0,6.6
 2027-01-02,Saturday,Ocean Park Hong Kong,0,0,10:15,,,,0,0,14.2,16.8,0.0,7.6
 2027-01-02,Saturday,Le Parc du Petit Prince,11.2,11.2,00:00,00,00,Thunder Stone,0,0,2.3,4.5,1.5,9.1
-2027-01-02,Saturday,Shanghai Disneyland,23.5,29.2,10:00,08,13,Seven Dwarfs Mine Train,1,45,-1.4,6.1,0.0,4.5
-2027-01-02,Saturday,Tokyo Disneyland,24.8,34.4,09:45,11,09,Enchanted Tale of Beauty and the Beast,2,165,3.1,7.9,0.0,6.1
-2027-01-02,Saturday,Tokyo DisneySea,57.3,73.0,10:15,09,10,Anna and Elsa's Frozen Journey,5,1050,3.1,7.9,0.0,6.1
-2027-01-02,Saturday,Universal Studios Beijing,28.9,37.5,12:15,08,12,Flight of the Hippogriff™,2,180,-3.5,2.7,0.0,6.4
-2027-01-02,Saturday,Universal Studios Japan,40.5,52.9,13:15,08,13,Mine Cart Madness™,0,0,2.6,6.7,0.0,12.2
+2027-01-02,Saturday,Shanghai Disneyland,23.6,29.2,10:00,08,13,Seven Dwarfs Mine Train,1,45,-1.4,6.1,0.0,4.5
+2027-01-02,Saturday,Tokyo Disneyland,24.8,34.4,09:45,11,09,Enchanted Tale of Beauty and the Beast,2,195,3.1,7.9,0.0,6.1
+2027-01-02,Saturday,Tokyo DisneySea,57.3,73.0,10:15,09,10,Anna and Elsa's Frozen Journey,5,1110,3.1,7.9,0.0,6.1
+2027-01-02,Saturday,Universal Studios Beijing,29.0,37.5,12:15,08,12,Flight of the Hippogriff™,2,210,-3.5,2.7,0.0,6.4
+2027-01-02,Saturday,Universal Studios Japan,40.7,52.9,13:15,08,13,Mine Cart Madness™,0,0,2.6,6.7,0.0,12.2
 2027-01-02,Saturday,Valleyfair,0,0,00:00,,,,0,0,-0.2,-0.2,0.0,3.7
