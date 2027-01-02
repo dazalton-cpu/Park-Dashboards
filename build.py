@@ -896,7 +896,7 @@ ICON_LINKS = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' 
 
 MANIFEST = {
     "name": "Theme Park Clock", "short_name": "Park Clock",
-    "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, North America and Asia.",
+    "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, the Americas, Asia and Australia.",
     "id": BASE, "start_url": BASE, "scope": BASE,
     "display": "standalone", "orientation": "any", "lang": "en-GB",
     "background_color": "#f1f5f9", "theme_color": "#0b1f3a",
@@ -1780,7 +1780,7 @@ def mini_map(slug, info, labels):
     vb = f"{x - w / 2:.1f} {y - h / 2:.1f} {w} {h}"
     ctry = country_of(p)
     win = (x - w, y - h, x + w, y + h)
-    paths = "".join(f'<path class="land{" home" if name == ctry else ""}" d="{d}"/>' for name, d in mp["countries"].items()
+    paths = "".join(f'<path class="land{" home" if name.split("~")[0] == ctry else ""}" d="{d}"/>' for name, d in mp["countries"].items()
                     if (lambda b: b[0] < win[2] and b[2] > win[0] and b[1] < win[3] and b[3] > win[1])(path_bbox(d)))
     near = []
     for s2, q in info.items():
@@ -2255,7 +2255,7 @@ def park_page(slug, label, days, all_metrics, info, labels, cfg, fc=None):
         body.append(fold("info", "ℹ️", f"Park information {status}", info_sub, info_body + more_sel))
         body.append(crowd)
         body.append('<section class="card"><h2>⏱️ Queue times</h2><p class="sub">No queue times recorded yet. '
-                    'Most UK parks close for winter, so this page will fill in once the park reopens.</p></section>')
+                    'This page fills in once the park is next open.</p></section>')
         body.append(plan_card)
     script = (f'<script src="{CHART_JS}"></script><script>const DATA={json.dumps(charts)};const HIST={json.dumps(hist)};'
               f'const SLUG={json.dumps(slug)};const PARKPOS={json.dumps([p.get("lat"), p.get("lon")])};'
@@ -2860,7 +2860,7 @@ const h=location.hash.slice(1);show(FC[h]?h:sel.value);
 """
     script = f'<script>const FC={json.dumps(fcs)};' + js + '</script>'
     return page("Theme park crowd forecast: the best days to visit", hero, f"<style>{FORECAST_CSS}{MINI_CSS}</style>" + body, cfg, script,
-                desc=f"Crowd forecasts for {len(fcs)} theme parks in the UK, Europe, North America and Asia. Pick a park to see its quietest and busiest days before you book.",
+                desc=f"Crowd forecasts for {len(fcs)} theme parks in the UK, Europe, the Americas, Asia and Australia. Pick a park to see its quietest and busiest days before you book.",
                 path="forecast/index.html")
 
 
@@ -3207,8 +3207,9 @@ def country_of(p):
     return "United Kingdom" if c in UK_NATIONS else c
 
 
-CHIP_NAME = {"United Kingdom": "UK", "United States": "USA"}
-FAR_COUNTRIES = {"United States", "Canada", "Saudi Arabia", "Japan", "China", "Hong Kong", "South Korea"}  # drawn on their own map panels, listed after Europe
+CHIP_NAME = {"United Kingdom": "UK", "United States": "USA", "United Arab Emirates": "UAE"}
+FAR_COUNTRIES = {"United States", "Canada", "Saudi Arabia", "Japan", "China", "Hong Kong", "South Korea",
+                 "United Arab Emirates", "Singapore", "Australia", "Mexico", "Brazil"}  # drawn on their own map panels, listed after Europe
 
 
 def load_map():
@@ -3324,7 +3325,11 @@ def today_kind_avgs(m):
 
 
 def map_panel(lat, lon):
-    """Which panel of the map a place is drawn on: the Americas, East Asia, the Middle East, or Europe."""
+    """Which panel of the map a place is drawn on."""
+    if lat < 10 and (lon < -30 or lon >= 95):
+        return "South America" if lon < -30 else "Australia" if lat < -10 else "Southeast Asia"
+    if lat < 24 and lon < -85:
+        return "Mexico"
     return "USA" if lon < -30 else "East Asia" if lon >= 95 else "Middle East" if lon >= 34 and lat < 34 else "Europe"
 
 
@@ -3761,12 +3766,14 @@ let mapTouched=false;['pointerdown','wheel'].forEach(ev=>svg.addEventListener(ev
 document.querySelectorAll('.mapctl button,.chipbtn[data-c]').forEach(b=>b.addEventListener('click',()=>{mapTouched=true;}));
 const TZC={'Europe/London':'United Kingdom','Europe/Paris':'France','Europe/Berlin':'Germany','Europe/Madrid':'Spain','Europe/Rome':'Italy',
   'Europe/Amsterdam':'Netherlands','Europe/Brussels':'Belgium','Europe/Copenhagen':'Denmark','Europe/Stockholm':'Sweden','Europe/Oslo':'Norway',
-  'Europe/Warsaw':'Poland','Europe/Vienna':'Austria','Europe/Zurich':'Switzerland','Europe/Lisbon':'Portugal','Europe/Dublin':'Ireland','Europe/Helsinki':'Finland','Asia/Riyadh':'Saudi Arabia','Asia/Tokyo':'Japan','Asia/Shanghai':'China','Asia/Hong_Kong':'Hong Kong','Asia/Seoul':'South Korea'};
+  'Europe/Warsaw':'Poland','Europe/Vienna':'Austria','Europe/Zurich':'Switzerland','Europe/Lisbon':'Portugal','Europe/Dublin':'Ireland','Europe/Helsinki':'Finland','Asia/Riyadh':'Saudi Arabia','Asia/Tokyo':'Japan','Asia/Shanghai':'China','Asia/Hong_Kong':'Hong Kong','Asia/Seoul':'South Korea','Asia/Dubai':'United Arab Emirates','Asia/Singapore':'Singapore'};
 function homeCountry(){
   if(here){let best=null;PARKS.forEach(p=>{if(p.lat==null)return;const d=dist(here[0],here[1],p.lat,p.lon);if(!best||d<best.d)best={c:p.country,d};});
     if(best&&best.d<600)return best.c;}
   let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
-  return TZC[tz]||(/^America[/](Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)$/.test(tz)?'Canada':tz.startsWith('America/')?'United States':null);
+  return TZC[tz]||(/^America[/](Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)$/.test(tz)?'Canada':tz.startsWith('Australia/')?'Australia'
+    :/^America[/](Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Ciudad_Juarez|Hermosillo|Mazatlan|Tijuana|Matamoros|Ojinaga|Bahia_Banderas)$/.test(tz)?'Mexico'
+    :/^America[/](Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Belem|Cuiaba|Campo_Grande|Porto_Velho|Maceio|Araguaina|Boa_Vista|Rio_Branco|Santarem|Noronha)$/.test(tz)?'Brazil':tz.startsWith('America/')?'United States':null);
 }
 /* No pick yet: open on the visitor's own country. If we track nothing there, just turn the map towards it. */
 function homeView(){if(mapTouched||country!=='All'||(savedC&&hasParks(savedC))||(start&&hasParks(start)))return;const c=homeCountry();
@@ -4153,7 +4160,7 @@ def index_page(days, all_metrics, labels, cfg):
     options = "".join(f'<option value="days/{d}.html">{nice_date(d, False)}</option>' for d in reversed(days)
                       if d < datetime.now(ZoneInfo("Europe/London")).date().isoformat())  # today has its own button
     built = datetime.now(timezone.utc).strftime("%-d %b %Y, %H:%M UTC")
-    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink brand" aria-label="{esc(title)} home"><img src="favicon.svg" alt="" width="44" height="44"><span class="bname">{esc(title.rsplit(" ", 1)[0]) + " <b>" + esc(title.rsplit(" ", 1)[-1]) + "</b>" if " " in title else esc(title)}</span></a> <small>UK, Europe, N. America &amp; Asia</small></h1>
+    body = f"""<header class="topbar"><div class="wrap"><h1><a href="index.html" class="homelink brand" aria-label="{esc(title)} home"><img src="favicon.svg" alt="" width="44" height="44"><span class="bname">{esc(title.rsplit(" ", 1)[0]) + " <b>" + esc(title.rsplit(" ", 1)[-1]) + "</b>" if " " in title else esc(title)}</span></a> <small>UK, Europe &amp; worldwide</small></h1>
 <div class="pills navrow">{f'<a class="pill navb" data-day="days/today.html" href="days/today.html"><span class="ni">📊</span><span class="nl">Today in full</span></a>' if latest else ''}
 <a class="pill navb" href="day.html"><span class="ni">🏠</span><span class="nl">Your day</span></a>
 <a class="pill navb" data-day="availability/index.html" href="availability/index.html"><span class="ni">🛠️</span><span class="nl nlsm">Ride performance</span></a>
@@ -4195,7 +4202,7 @@ def index_page(days, all_metrics, labels, cfg):
         {"@type": "Organization", "@id": SITE_URL + "/#org", "name": "Theme Park Clock", "url": SITE_URL + "/", "logo": SITE_URL + "/icon-512.png", "sameAs": [YOUTUBE_URL]}]}
     return f"""<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">{DAY_REDIRECT_JS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-{head_meta(f"{title}: live theme park queue times and forecasts", f"Live queue times for {len(parks)} theme parks in the UK, Europe, North America and Asia, with crowd forecasts, ride availability and a free plan for your day.", "", ld=home_ld)}{ICON_LINKS}{FONTS}
+{head_meta(f"{title}: live theme park queue times and forecasts", f"Live queue times for {len(parks)} theme parks in the UK, Europe, the Americas, Asia and Australia, with crowd forecasts, ride availability and a free plan for your day.", "", ld=home_ld)}{ICON_LINKS}{FONTS}
 <style>{CSS}{DASH_CSS}{HOME_CSS}</style></head><body class="dash">{body}{HOME_JS}{script}{POP_CLOSE_JS}{INSTALL_JS}{FRESH_JS}{PULL_JS}{USAGE_JS}</body></html>"""
 
 
