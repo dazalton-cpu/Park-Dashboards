@@ -715,6 +715,8 @@ def analyse_day(day, cfg=None):
         # of the day where hardly anything is running: under 10% of the day's peak, or under 25% once past the advertised close.
         adv = advertised_hours().get((park, day))
         close_at = adv[4] if adv and adv[4].tzinfo else None
+        if close_at is not None and datetime.fromisoformat(ts_sorted[0]) > close_at + timedelta(minutes=20):
+            continue  # first checked after it had shut (an attraction added that evening): not a day's record
         n_open = {t: sum(1 for r in samples[t] if r["is_open"] == "1") for t in ts_sorted}
         peak_n = max(n_open.values(), default=0)
         # Queue-Times can keep a whole park "open" for hours after closing. If the park's own feed (ThemeParks.wiki) says
