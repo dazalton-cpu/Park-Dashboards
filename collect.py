@@ -162,7 +162,9 @@ def resolve_parks(cfg):
         if p["id"] in seen:
             continue
         seen.add(p["id"])
-        chosen.append({**_park_record(p), "slug": entry["slug"], "label": entry["label"]})
+        rec = {**_park_record(p), "slug": entry["slug"], "label": entry["label"]}
+        rec["tz"] = entry.get("tz") or rec["tz"]  # Queue-Times has the wrong zone for a few (Six Flags Mexico on Toronto time)
+        chosen.append(rec)
 
     for country in cfg.get("include_all_parks_in_countries", []):
         for p in all_parks:
@@ -188,7 +190,7 @@ def _tpw_park_record(entry):
     return {"id": None, "source": "tpw", "tpw_id": entry["tpw_id"], "qt_name": "", "country": entry.get("country", ""),
             "lat": float(loc["latitude"]), "lon": float(loc["longitude"]),
             "tz": e.get("timezone") or COUNTRY_TZ.get(entry.get("country", ""), "Europe/London"),
-            "slug": entry["slug"], "label": entry["label"]}
+            "slug": entry["slug"], "label": entry["label"], **({"shows": False} if entry.get("shows") is False else {})}
 
 
 RESORTS = {}  # ThemeParks.wiki park id -> its resort's id, for resorts with several of our parks
@@ -221,12 +223,13 @@ def tpw_live(tpw_id):
     return {"liveData": [x for x in data.get("liveData", []) if x.get("parkId") == tpw_id]}
 
 
-def fetch_tpw_rides(tpw_id):
-    """Live queue times from ThemeParks.wiki in the same shape as Queue-Times rides (no lands)."""
+def fetch_tpw_rides(tpw_id, shows=True):
+    """Live queue times from ThemeParks.wiki in the same shape as Queue-Times rides (no lands).
+    shows=False (config "shows": false) leaves shows out, for feeds that list every show and character meet with no real queue."""
     data = tpw_live(tpw_id)
     rides = []
     for x in data.get("liveData", []):
-        if x.get("entityType") not in ("ATTRACTION", "SHOW"):
+        if x.get("entityType") not in (("ATTRACTION", "SHOW") if shows else ("ATTRACTION",)):
             continue
         wait = ((x.get("queue") or {}).get("STANDBY") or {}).get("waitTime")
         rides.append(("", {"id": x.get("id"), "name": x.get("name", ""), "is_open": x.get("status") == "OPERATING",
@@ -459,7 +462,8 @@ def refresh_themeparks_wiki(cfg, parks, now, checked=None):
                 kids, _ = http_json(TPW_URL.format(id=tid, what="children"))
                 entry["catalogue"] = [{"name": c["name"], "type": c.get("entityType", ""),
                                        "lat": (c.get("location") or {}).get("latitude"),
-                                       "lon": (c.get("location") or {}).get("longitude")} for c in kids.get("children", [])]
+                                       "lon": (c.get("location") or {}).get("longitude")} for c in kids.get("children", [])
+                                      if park.get("shows", True) or c.get("entityType") != "SHOW"]
                 entry["ids"] = {c["name"]: c["id"] for c in kids.get("children", []) if c.get("entityType") == "ATTRACTION"}
                 sched, _ = http_json(TPW_URL.format(id=tid, what="schedule"))
                 entry["schedule"] = [{"date": x["date"], "type": x.get("type", ""), "open": x.get("openingTime", ""),
@@ -483,7 +487,7 @@ def refresh_themeparks_wiki(cfg, parks, now, checked=None):
             if checked is None or park["slug"] in checked:  # parks not checked this run (closed) keep their last status
                 live = tpw_live(tid)
                 entry["live"] = {x["name"]: x.get("status", "") for x in live.get("liveData", [])
-                                 if x.get("entityType") in ("ATTRACTION", "SHOW")}
+                                 if x.get("entityType") in (("ATTRACTION", "SHOW") if park.get("shows", True) else ("ATTRACTION",))}
                 entry["live_ts"] = now.isoformat()
         except Exception as e:
             print(f"{park['label']}: ThemeParks.wiki fetch failed: {e}", file=sys.stderr)
@@ -516,13 +520,24 @@ def due_parks(parks, now):
     except (OSError, ValueError):
         state = {}
     due = []
-    patchy = set(load_config().get("patchy_hours") or [])  # their feed leaves out days they open, so a missing day isn't a closed one
+    cfg = load_config()
+    hand = cfg.get("opening_hours") or {}
+    fed = {e["slug"] for e in cfg.get("parks", []) if e.get("tpw_id")}
+    patchy = set(cfg.get("patchy_hours") or [])  # their feed leaves out days they open, so a missing day isn't a closed one
     for park in parks:
         st = state.get(park["slug"], {})
         last = datetime.fromisoformat(st["checked"]) if st.get("checked") else None
         sched = (tpw.get(park["slug"]) or {}).get("schedule") or []
         today = now.astimezone(ZoneInfo(park["tz"])).date().isoformat()
         listed = any(x.get("date") == today and x.get("type") == "OPERATING" for x in sched)
+        by_hand = (hand.get(park["slug"]) or {}).get(today) if not park.get("tpw_id") and park["slug"] not in fed else None
+        if by_hand:  # no source of hours at all: go by the hours entered in config.json (Beto Carrero's feed says open all night)
+            zone = ZoneInfo(park["tz"])
+            o, c = (datetime.fromisoformat(f"{today}T{x}").replace(tzinfo=zone) for x in by_hand)
+            c += timedelta(days=int(c <= o))
+            if o - timedelta(minutes=OPEN_MARGIN_MIN) <= now <= c + timedelta(minutes=CLOSE_MARGIN_MIN):
+                due.append(park)
+            continue
         if not sched or park["slug"] in patchy and not listed:
             if st.get("open") or last is None or (now - last).total_seconds() >= NO_HOURS_CHECK_MIN * 60:
                 due.append(park)
@@ -562,7 +577,7 @@ def main():
 
     for park in due:
         try:
-            rides = fetch_tpw_rides(park["tpw_id"]) if park.get("source") == "tpw" else fetch_rides(park["id"])
+            rides = fetch_tpw_rides(park["tpw_id"], park.get("shows", True)) if park.get("source") == "tpw" else fetch_rides(park["id"])
         except Exception as e:  # one park failing should not stop the rest
             print(f"{park['label']}: queue fetch failed: {e}", file=sys.stderr)
             continue
