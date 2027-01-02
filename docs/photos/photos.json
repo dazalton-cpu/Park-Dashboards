@@ -658,6 +658,12 @@
 "visitors_checked": "2026-12-28",
 "website": "https://www.bellewaerde.be"
 },
+"beto-carrero-world": {
+"checked": "2027-01-02",
+"qid": "Q510648",
+"rides": [],
+"visitors": null
+},
 "blackpool-pleasure-beach": {
 "checked": "2026-12-28",
 "qid": "Q578703",
@@ -5935,6 +5941,24 @@
 "visitors_checked": "2026-12-28",
 "website": "https://www.portaventuraworld.com/ferrari-land"
 },
+"ferrari-world-abu-dhabi": {
+"checked": "2027-01-02",
+"qid": "Q673656",
+"rides": [
+{
+"by": "Jazon88",
+"f": "ferrari-world-abu-dhabi/ae2fd6b574.jpg",
+"img": "Formula Rossa coaster.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Formula Rossa"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Formula_Rossa_coaster.jpg",
+"qid": "Q25002"
+}
+],
+"visitors": null
+},
 "flamingo-land": {
 "checked": "2026-12-28",
 "qid": "Q114525",
@@ -10724,6 +10748,79 @@
 "visitors_checked": "2026-12-28",
 "website": "https://www.portaventuraworld.com/portaventura"
 },
+"sea-world-gold-coast": {
+"checked": "2027-01-02",
+"qid": "Q505518",
+"rides": [
+{
+"by": "Jordan Messenger from Gold Coast, AU",
+"f": "sea-world-gold-coast/47367af456.jpg",
+"img": "Bermuda Triangle station at Sea World.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Bermuda Triangle"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Bermuda_Triangle_station_at_Sea_World.jpg",
+"qid": "Q4892661"
+},
+{
+"by": "Misaochan2",
+"f": "sea-world-gold-coast/d67c397135.jpg",
+"img": "Shark Bay.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Shark Bay"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Shark_Bay.jpg",
+"qid": "Q7489781"
+},
+{
+"by": "HutheMeow",
+"f": "sea-world-gold-coast/ca09480550.jpg",
+"img": "Gold Coast - Sea World monorail moving.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Sea World Monorail System"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Gold_Coast_-_Sea_World_monorail_moving.jpg",
+"qid": "Q7440049"
+},
+{
+"by": "Tristanb (talk).",
+"f": "sea-world-gold-coast/9690df60be.jpg",
+"img": "Sea world australia.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Storm Coaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sea_world_australia.jpg",
+"qid": "Q15047782"
+},
+{
+"by": "Jordan Messenger from Gold Coast, AU",
+"f": "sea-world-gold-coast/7ceba4458d.jpg",
+"img": "Sea Viper station - Sea World.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Sea Viper"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sea_Viper_station_-_Sea_World.jpg",
+"qid": "Q7440039"
+},
+{
+"by": "Forenti",
+"f": "sea-world-gold-coast/4fc71d1ab4.jpg",
+"img": "Seaworld Jet Rescue.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Jet Rescue"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Seaworld_Jet_Rescue.jpg",
+"qid": "Q571581"
+}
+],
+"visitors": null
+},
 "seaworld-orlando": {
 "checked": "2026-12-28",
 "qid": "Q2449490",
@@ -11921,6 +12018,47 @@
 ],
 "visitors_checked": "2026-12-28",
 "website": "https://www.sixflags.com/magicmountain"
+},
+"six-flags-mexico": {
+"checked": "2027-01-02",
+"qid": "Q2562111",
+"rides": [
+{
+"by": "cezzie901",
+"f": "six-flags-mexico/197c59576d.jpg",
+"img": "Boomerang (Six Flags México).jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Boomerang"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Boomerang_(Six_Flags_M%C3%A9xico).jpg",
+"qid": "Q4943492"
+},
+{
+"by": "Cohete verde",
+"f": "six-flags-mexico/ad88e10198.jpg",
+"img": "Superman El ultimo escape - SIx Flags Mexico.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Superman El Último Escape",
+"Superman el Último Escape"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Superman_El_ultimo_escape_-_SIx_Flags_Mexico.jpg",
+"qid": "Q617199"
+},
+{
+"by": "Martin Lewison from Forest Hills, NY, U.S.A.",
+"f": "six-flags-mexico/df7bebc3b4.jpg",
+"img": "Joker at Six Flags Mexico (was Tony Hawks Big Spin, then Pandemonium, at Six Flags Discovery Kingdom).jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"The Joker"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Joker_at_Six_Flags_Mexico_(was_Tony_Hawks_Big_Spin,_then_Pandemonium,_at_Six_Flags_Discovery_Kingdom).jpg",
+"qid": "Q610105"
+}
+],
+"visitors": null
 },
 "six-flags-new-england": {
 "checked": "2026-12-28",
@@ -13693,6 +13831,79 @@
 "visitors_checked": "2026-12-28",
 "website": "https://www.usj.co.jp/"
 },
+"universal-studios-singapore": {
+"checked": "2027-01-02",
+"qid": "Q1186714",
+"rides": [
+{
+"by": "Jpatokal",
+"f": "universal-studios-singapore/bcb4ad432f.jpg",
+"img": "USJ Super Nintendo World overview.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Super Nintendo World"
+],
+"page": "https://commons.wikimedia.org/wiki/File:USJ_Super_Nintendo_World_overview.jpg",
+"qid": "Q28104177"
+},
+{
+"by": "Battlestar_Galactica_at_night_-_Universal_Studios_Singapore.jpg: Ronnie Liew der",
+"f": "universal-studios-singapore/0aaa8d2022.jpg",
+"img": "Battlestar Galactica at night - Universal Studios Singapore cropped.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Battlestar Galactica"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Battlestar_Galactica_at_night_-_Universal_Studios_Singapore_cropped.jpg",
+"qid": "Q811022"
+},
+{
+"by": "Walter Lim from Singapore, Singapore",
+"f": "universal-studios-singapore/66a369b44b.jpg",
+"img": "Sesame Street Spaghetti Space Chase station 2.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Sesame Street Spaghetti Space Chase"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Sesame_Street_Spaghetti_Space_Chase_station_2.jpg",
+"qid": "Q7455995"
+},
+{
+"by": "verdandi_magic",
+"f": "universal-studios-singapore/3eb02109cc.jpg",
+"img": "Revenge of the Mummy Universal Studios Singapore.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Revenge of the Mummy"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Revenge_of_the_Mummy_Universal_Studios_Singapore.jpg",
+"qid": "Q21051432"
+},
+{
+"by": "verdandi_magic",
+"f": "universal-studios-singapore/9552cec5db.jpg",
+"img": "Jurassic Park Canopy Flyer Universal Studios Singapore.jpg",
+"lic": "CC BY-SA 2.0",
+"names": [
+"Canopy Flyer"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Jurassic_Park_Canopy_Flyer_Universal_Studios_Singapore.jpg",
+"qid": "Q15207176"
+},
+{
+"by": "Jeremy Thompson",
+"f": "universal-studios-singapore/356be6791b.jpg",
+"img": "Enchanted Airways overview at Universal Studios Singapore.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Enchanted Airways"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Enchanted_Airways_overview_at_Universal_Studios_Singapore.jpg",
+"qid": "Q15216634"
+}
+],
+"visitors": null
+},
 "valleyfair": {
 "checked": "2026-12-28",
 "qid": "Q3553873",
@@ -14848,6 +15059,85 @@
 ],
 "visitors_checked": "2026-12-28",
 "website": "https://www.disneylandparis.com/fr-fr/destinations/disney-adventure-world"
+},
+"warner-bros-movie-world": {
+"checked": "2027-01-02",
+"qid": "Q1417567",
+"rides": [
+{
+"by": "o b s k u r a",
+"f": "warner-bros-movie-world/1bda29c613.jpg",
+"img": "Batwing Spaceshot Warner Bros. Movie World.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Batwing Spaceshot"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Batwing_Spaceshot_Warner_Bros._Movie_World.jpg",
+"qid": "Q4873379"
+},
+{
+"by": "Benjamin \"Jeffrey\" Powell",
+"f": "warner-bros-movie-world/47f09d99e5.jpg",
+"img": "DC Rivals HyperCoaster's Non-Inverted Loop.jpg",
+"lic": "CC BY-SA 4.0",
+"names": [
+"DC Rivals HyperCoaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:DC_Rivals_HyperCoaster%27s_Non-Inverted_Loop.jpg",
+"qid": "Q30644596"
+},
+{
+"by": "Herry Lawford from London, UK",
+"f": "warner-bros-movie-world/796d119748.jpg",
+"img": "Lethal Weapon The Ride.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Arkham Asylum – Shock Therapy"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Lethal_Weapon_The_Ride.jpg",
+"qid": "Q4791978"
+},
+{
+"by": "David Crawshaw at English Wikipedia",
+"f": "warner-bros-movie-world/f51e570fb9.jpg",
+"img": "Road Runner Rollercoaster - Warner Bros. Movie World.jpg",
+"lic": "CC BY-SA 3.0",
+"names": [
+"Road Runner Rollercoaster"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Road_Runner_Rollercoaster_-_Warner_Bros._Movie_World.jpg",
+"qid": "Q7339403"
+},
+{
+"by": "Chensiyuan",
+"f": "warner-bros-movie-world/cf4f3ad415.jpg",
+"img": "Movie world superman escape zz.JPG",
+"lic": "CC BY-SA 4.0",
+"names": [
+"Superman Escape"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Movie_world_superman_escape_zz.JPG",
+"qid": "Q258188"
+},
+{
+"by": "Mohd Fazlin Mohd Effendy Ooi",
+"f": "warner-bros-movie-world/3a19f10db7.jpg",
+"img": "Warner Bros. Movie World - Journey to the Center of the Earth 4-D Adventure.jpg",
+"lic": "CC BY 2.0",
+"names": [
+"Roxy Theatre"
+],
+"page": "https://commons.wikimedia.org/wiki/File:Warner_Bros._Movie_World_-_Journey_to_the_Center_of_the_Earth_4-D_Adventure.jpg",
+"qid": "Q7372479"
+}
+],
+"visitors": null
+},
+"warner-bros-world-abu-dhabi": {
+"checked": "2027-01-02",
+"qid": "Q30590075",
+"rides": [],
+"visitors": null
 },
 "worlds-of-fun": {
 "checked": "2026-12-28",

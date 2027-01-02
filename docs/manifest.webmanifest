@@ -1,7 +1,7 @@
 {
  "name": "Theme Park Clock",
  "short_name": "Park Clock",
- "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, North America and Asia.",
+ "description": "Live queue times, ride availability and the best days to visit visitor attractions in the UK, Europe, the Americas, Asia and Australia.",
  "id": "/",
  "start_url": "/",
  "scope": "/",
